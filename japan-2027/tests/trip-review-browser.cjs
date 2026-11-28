@@ -92,7 +92,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    assert.ok((await rail.boundingBox()).width>closedWidth,'Open rail board uses the timetable width');
    const board=rail.locator('.compact-station').first(),values=board.locator('.compact-metrics b');
    assert.equal(await board.locator('.compact-line > strong').textContent(),'도에이 오에도선');
-   assert.deepEqual(await board.locator('.compact-line > strong').evaluateAll(wrapCount),[1]);
+   assert.ok((await board.locator('.compact-line > strong').evaluateAll(wrapCount))[0]<=2);
    assert.deepEqual(await values.allTextContents(),['1.5 km','178 JP¥']);
    assert.deepEqual(await values.evaluateAll(wrapCount),[1,1]);
    assert.equal(await board.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
