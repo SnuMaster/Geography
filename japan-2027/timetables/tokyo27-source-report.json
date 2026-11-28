@@ -350,6 +350,16 @@
       }
     },
     {
+      "key": "tokyo27-b7caa3df96bfb2",
+      "from": "우에노히로코지",
+      "to": "시부야",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 326,
+        "SaturdayHoliday": 248
+      }
+    },
+    {
       "key": "tokyo27-51d8b5bf01e1b6",
       "from": "니시신주쿠 고초메",
       "to": "다이몬",

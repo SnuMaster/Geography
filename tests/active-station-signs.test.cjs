@@ -33,6 +33,7 @@ const verified={
  'Tobu.TobuSkytree':{'北千住':'TS09','春日部':'TS27'},
  'Toei.Mita':{'御成門':'I06','大手町':'I09'},
  'Toei.Oedo':{'西新宿五丁目':'E29','新宿':'E27','月島':'E16','築地市場':'E18','汐留':'E19','大門':'E20'},
+ 'TokyoMetro.Ginza':{'上野広小路':'G15','渋谷':'G01'},
  'TokyoMetro.Hibiya':{'北千住':'H22','秋葉原':'H16'},
  'TokyoMetro.Marunouchi':{'霞ケ関':'M15','新宿':'M08','新宿御苑前':'M10'},
  'TokyoMetro.Yurakucho':{'月島':'Y21','豊洲':'Y22'},
