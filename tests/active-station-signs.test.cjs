@@ -1,0 +1,92 @@
+'use strict';
+
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const {routes}=require('../japan-2027/trip-update.json');
+
+const context={
+ URL,URLSearchParams,DepartureCore:require('../japan-2027/departure-core'),
+ TravelStore:{VERSION:'test'},BoundedCache:require('../japan-2027/lru-cache'),FareCore:require('../japan-2027/fare-core'),
+ document:{addEventListener(){}},window:{TripPersonal:require('../japan-2027/personal-trip')},
+ esc:String,icon:String,MODE:{rail:{color:'#777'}}
+};
+vm.createContext(context);
+for(const name of ['rail-departure-profiles','rail-ui','rail-departures']){
+ vm.runInContext(fs.readFileSync(require.resolve('../japan-2027/'+name+'.js'),'utf8'),context);
+}
+const {api,number}=vm.runInContext('({api:RailDepartures,number:railStationNumber})',context);
+
+// Independent check of the active stops against the operators' numbering maps.
+const verified={
+ 'JR-East.ChuoRapid':{'新宿':'JC05','吉祥寺':'JC11','東京':'JC01'},
+ 'JR-East.ChuoSobuLocal':{'新宿':'JB10','秋葉原':'JB19'},
+ 'JR-East.ShonanShinjuku':{'新宿':'JS20','横浜':'JS13'},
+ 'JR-East.Yamanote':{'新宿':'JY17','渋谷':'JY20','原宿':'JY19','秋葉原':'JY03','上野':'JY05'},
+ 'Keio.Inokashira':{'吉祥寺':'IN17','下北沢':'IN05'},
+ 'Minatomirai.Minatomirai':{'横浜':'MM01','元町・中華街':'MM06'},
+ 'Odakyu.Odawara':{'下北沢':'OH07','新宿':'OH01'},
+ 'NaritaExpress':{'나리타공항 제2·3터미널':'JO36','신주쿠':'JS20'},
+ 'FujiExcursion':{'신주쿠':'JC05','가와구치코':'FJ18'},
+ 'Tobu.Nikko':{'春日部':'TS27','東武日光':'TN25'},
+ 'Tobu.TobuSkytree':{'北千住':'TS09','春日部':'TS27'},
+ 'Toei.Mita':{'御成門':'I06','大手町':'I09'},
+ 'Toei.Oedo':{'西新宿五丁目':'E29','新宿':'E27','月島':'E16','築地市場':'E18','汐留':'E19','大門':'E20'},
+ 'TokyoMetro.Hibiya':{'北千住':'H22','秋葉原':'H16'},
+ 'TokyoMetro.Marunouchi':{'霞ケ関':'M15','新宿':'M08','新宿御苑前':'M10'},
+ 'TokyoMetro.Yurakucho':{'月島':'Y21','豊洲':'Y22'},
+ 'TokyoMonorail.HanedaAirport':{'モノレール浜松町':'MO01','羽田空港第3ターミナル':'MO08'},
+ 'Yurikamome.Yurikamome':{'豊洲':'U16','市場前':'U14','東京国際クルーズターミナル':'U08','お台場海浜公園':'U06','汐留':'U02'}
+};
+function expected(part,side){
+ const edge=side==='to'?part.throughParts?.at(-1):part.throughParts?.[0];
+ const lineId=edge?.lineId||part.lineId;
+ if(lineId==='Special.Direct')return verified[part.airportExpress?'NaritaExpress':'FujiExcursion'][part[side]];
+ return verified[lineId]?.[part[side+'Ja']];
+}
+function assertEndpoint(part,side,label){
+ const code=expected(part,side);
+ assert.ok(code,label+' is missing from the verification list');
+ assert.equal(number(part,side).code,code,label);
+ return code;
+}
+
+test('all active rail legs and their departure profiles show the checked station numbers',()=>{
+ api.setRouteReferences(routes);
+ const profileKeys=new Set();
+ let rides=0;
+ for(const legs of Object.values(routes.days))for(const leg of legs){
+  const parts=leg.parts.filter(p=>['metro','rail'].includes(p.mode));
+  if(!parts.length)continue;
+  const html=api.html(leg.dayNumber,leg,null,{},true);
+  for(const part of parts){
+   rides++;
+   for(const side of ['from','to'])assertEndpoint(part,side,`${leg.legId} ${part.lineId} ${part[side]}`);
+   const key=api.keyFor(leg,part),profile=context.RailDepartureProfiles.profiles[key];
+   for(const profileKey of [key,profile?.reverseKey].filter(Boolean))profileKeys.add(profileKey);
+   for(const side of ['from','to']){
+    const code=profile?assertEndpoint(profile,side,key):expected(part,side);
+    assert.match(html,new RegExp(`aria-label="역 번호 ${code}(?: · |")`),leg.legId);
+   }
+  }
+ }
+ assert.ok(rides>50);
+ for(const key of profileKeys){
+  const profile=context.RailDepartureProfiles.profiles[key];
+  for(const side of ['from','to'])assertEndpoint(profile,side,key+' '+side);
+ }
+});
+
+test('station sign lookups keep JR and subway codes separate at shared stations',()=>{
+ const narita=routes.days['1-main'][2].parts.find(p=>p.airportExpress);
+ assert.equal(number({...narita,toCode:'JC05'},'to').lineId,'JR-East.ShonanShinjuku');
+ assert.equal(number({...narita,fromCode:'KS41'}).code,'JO36');
+ assert.equal(number({lineId:'Toei.Oedo',from:'신주쿠',fromJa:'新宿駅',fromCode:'M08'}).code,'E27');
+ assert.equal(number({lineId:'Toei.Oedo',from:'신주쿠',fromJa:'未確認駅',fromCode:'M08'}).code,null);
+ const haneda=routes.days['12-main'].at(-1);
+ const html=api.html(12,haneda,null,{},true);
+ for(const code of ['MO01','MO08']){
+  assert.match(html,new RegExp('endpoint-circle operator-station-number operator-outline[^>]+aria-label="역 번호 '+code+'"'));
+ }
+});

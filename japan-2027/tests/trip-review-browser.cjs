@@ -376,7 +376,23 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
     if(expenseRows.some(row=>row.querySelectorAll(':scope > .itinerary-expense input').length!==1))throw Error('Missing or duplicated cost input on day '+d.n);
     if(document.querySelector('#stopList .stop-card details'))throw Error('An itinerary stop still has an expandable detail panel '+d.n);
     const panel=document.querySelector('#itineraryScroll');if(panel.scrollWidth>panel.clientWidth+2)throw Error('Sidebar overflow '+d.n);
-    const legs=b.routeData.days[d.n+'-main'];for(let i=0;i<legs.length;i++)r.selectLeg(i+1);
+    const legs=b.routeData.days[d.n+'-main'];
+    const isTrain=leg=>leg.parts.some(part=>['rail','metro'].includes(part.mode));
+    const trainCards=[...document.querySelectorAll('#stopList [data-itinerary-train-leg]')];
+    if(trainCards.length!==legs.filter(isTrain).length)throw Error('Wrong train card count on day '+d.n);
+    const assertSigns=(scope,label)=>{
+     const endpoints=[...scope.querySelectorAll('.departure-station-name')];
+     if(!endpoints.length||endpoints.length%2)throw Error('Incomplete station pair '+label);
+     for(const endpoint of endpoints){
+      const sign=endpoint.querySelector('.departure-endpoint-code');
+      if(!sign||!sign.getBoundingClientRect().width||!/^역 번호 [A-Z]{1,3}\d{2}/.test(sign.getAttribute('aria-label')))throw Error('Missing visible station number '+label+' '+endpoint.textContent);
+     }
+    };
+    for(const card of trainCards){card.open=true;assertSigns(card,d.n+' timetable');card.open=false;}
+    for(const [i,leg] of legs.entries()){
+     r.selectLeg(i+1);
+     if(isTrain(leg))assertSigns(r.map._popup.getElement(),leg.legId+' map');
+    }
     for(const [i,l]of legs.entries())if(l.busRoute){r.selectLeg(i+1);const box=r.map._popup?.getElement()?.querySelector('.bus-boarding-info');if(!box||!box.textContent.includes(l.busRoute.boarding.name)||!box.textContent.includes(l.busRoute.alighting.name))throw Error('Missing bus boarding details '+l.legId);if(l.busTimetable&&!box.querySelector('.bus-timetable')?.textContent.includes(l.busTimetable.trips[0][0]))throw Error('Missing official bus schedule '+l.legId);r.map.closePopup();}
     const photo={4:'day-10',7:'odaiba',8:'nikko',10:'day-6',11:'yokohama'}[d.n];
     if(photo&&!document.querySelector('#kisekiHeroPhoto').src.endsWith('/'+photo+'.jpg'))throw Error('Wrong itinerary photo '+d.n);

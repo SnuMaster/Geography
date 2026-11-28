@@ -58,7 +58,7 @@ const RAIL_LINES={
  'TobuBus.Nikko.C':{code:'C',color:'#d96a24',shape:'rounded',vehicle:'bus',source:'https://www.tobu-bus.com/pc/area/nikko/'},
  'Atami.FuuaShuttle':{code:'FUUA',color:'#226b8e',shape:'rounded',vehicle:'bus',source:'https://www.atamibayresort.com/access/'},
  'JR-Central.TokaidoShinkansen':{code:'新幹線',color:'#0068b7',shape:'rounded',logo:true},
- 'TokyoMonorail.HanedaAirport':{code:'MO',color:'#657078',shape:'rounded',colorUnknown:true},
+ 'TokyoMonorail.HanedaAirport':{code:'MO',color:'#158ec4',shape:'circle',stationLayout:'outline',source:'https://tokyo-haneda.com/kids/pdf/tokyo_monorail_1day_Pass.pdf'},
  'KORAIL.GyeongbuHSR':{code:'KTX',color:'#0054a6',shape:'square'},
  'TokyoMetro.Ginza':{code:'G',color:'#ff9500',shape:'circle'},
  'TokyoMetro.Marunouchi':{code:'M',color:'#f62e36',shape:'circle'},
@@ -109,12 +109,7 @@ const METRO_STATION_NUMBERS={
 };
 function metroStationCode(part){
  if(!/^(TokyoMetro|Toei)\./.test(part?.lineId||''))return null;
- const name=String(part.from||'').replace(/\([^)]*\)|（[^）]*）/g,'').trim(),ja=String(part.fromJa||'').replace(/駅$/,'').trim();
- const verified=RAIL_STATION_NUMBERS[part.lineId]?.find(row=>row[1]===name||ja&&row[2]===ja);if(verified)return verified[0];
- // Reuse existing exact station codes for older itinerary variants, without guessing numbers.
- const prefix=railInfo(part)?.code,profiles=globalThis.RailDepartureProfiles?.profiles||{};
- const candidates=[part.fromCode,...Object.values(profiles).flatMap(p=>p.lineId===part.lineId?[p.from===part.from?p.fromCode:null,p.to===part.from?p.toCode:null]:[])];
- return candidates.find(code=>typeof code==='string'&&code.startsWith(prefix)&&/^[A-Z]\d{2}$/.test(code))||null;
+ return railStationNumber(part).code;
 }
 // Additional active rail endpoints, checked 2026-11-06 against operator station lists.
 // JR: https://www.jreast.co.jp/estation/ and https://www.jreast.co.jp/press/2018/yokohama/181122_y02.pdf
@@ -123,16 +118,21 @@ function metroStationCode(part){
 // https://www.mm21railway.co.jp/global/english/info/pdf/map.pdf ; https://www.tobu.co.jp/kr/service/station/
 // https://www.keio.co.jp/assets/pdf/global/routes/stations/shibuya/k55_shibuya.pdf
 const RAIL_STATION_NUMBERS={...METRO_STATION_NUMBERS,
- 'Yurikamome.Yurikamome':[['U01','신바시','新橋'],['U06','오다이바카이힌코엔','お台場海浜公園'],['U07','다이바','台場'],['U08','도쿄국제크루즈터미널','東京国際クルーズターミナル'],['U14','시조마에','市場前']],
+ 'Yurikamome.Yurikamome':[['U01','신바시','新橋'],['U02','시오도메','汐留'],['U06','오다이바카이힌코엔','お台場海浜公園'],['U07','다이바','台場'],['U08','도쿄국제크루즈터미널','東京国際クルーズターミナル'],['U14','시조마에','市場前']],
  'Minatomirai.Minatomirai':[['MM01','요코하마','横浜'],['MM06','모토마치·주카가이','元町・中華街']],
- 'JR-East.Yamanote':[['JY13','이케부쿠로','池袋'],['JY19','하라주쿠','原宿']],
+ 'JR-East.Yamanote':[['JY03','아키하바라','秋葉原'],['JY05','우에노','上野'],['JY13','이케부쿠로','池袋'],['JY17','신주쿠','新宿'],['JY19','하라주쿠','原宿'],['JY20','시부야','渋谷']],
  'JR-East.Tokaido':[['JT05','요코하마','横浜']],
  'JR-East.KeihinTohokuNegishi':[['JK11','사쿠라기초','桜木町'],['JK12','요코하마','横浜']],
- 'JR-East.ChuoSobuLocal':[['JB02','기치조지','吉祥寺'],['JB10','신주쿠','新宿'],['JB17','스이도바시','水道橋']],
- 'JR-East.ChuoRapid':[['JC01','도쿄','東京']],
+ 'JR-East.ChuoSobuLocal':[['JB02','기치조지','吉祥寺'],['JB10','신주쿠','新宿'],['JB17','스이도바시','水道橋'],['JB19','아키하바라','秋葉原']],
+ 'JR-East.ChuoRapid':[['JC01','도쿄','東京'],['JC05','신주쿠','新宿'],['JC11','기치조지','吉祥寺'],['JC32','오쓰키','大月']],
+ 'JR-East.ShonanShinjuku':[['JS13','요코하마','横浜'],['JS20','신주쿠','新宿']],
  'JR-East.Yokosuka':[['JO19','도쿄','東京']],
  'JR-East.Ito':[['JT21','아타미','熱海'],['JT22','기노미야','来宮']],
  'Keio.Inokashira':[['IN01','시부야','渋谷'],['IN05','시모키타자와','下北沢'],['IN17','기치조지','吉祥寺']],
+ 'Fujikyu.Fujikyu':[['FJ01','오쓰키','大月'],['FJ18','가와구치코','河口湖']],
+ 'Keisei.Main':[['KS01','게이세이 우에노','京成上野'],['KS10','게이세이타카사고','京成高砂'],['KS41','나리타공항 제2 ·제3 터미널','空港第2ビル']],
+ 'Keisei.NaritaSkyAccess':[['KS10','게이세이타카사고','京成高砂'],['KS41','나리타공항 제2 ·제3 터미널','空港第2ビル']],
+ 'TokyoMonorail.HanedaAirport':[['MO01','모노레일 하마마쓰초','モノレール浜松町'],['MO08','하네다공항 제3터미널','羽田空港第3ターミナル'],['MO10','하네다 공항 제1 터미널','羽田空港第1ターミナル']],
  'Tobu.Tojo':[['TJ01','이케부쿠로','池袋'],['TJ21','가와고에','川越']],
  'Odakyu.Odawara':[['OH47','오다와라','小田原']],
  'OdakyuHakone.HakoneTozan':[['OH47','오다와라','小田原'],['OH51','하코네유모토','箱根湯本'],['OH57','고라','強羅']],
@@ -140,28 +140,30 @@ const RAIL_STATION_NUMBERS={...METRO_STATION_NUMBERS,
  'Hakone.Cable':[['OH57','고라','強羅'],['OH62','소운잔','早雲山']],
  'Enoden.Enoden':[['EN12','하세','長谷'],['EN15','가마쿠라','鎌倉']],
  'Tobu.TobuSkytree':[['TS09','기타센주','北千住'],['TS30','도부도부쓰코엔','東武動物公園']],
- 'Tobu.Nikko':[['TS30','도부도부쓰코엔','東武動物公園'],['TN25','도부닛코','東武日光']]
+ 'Tobu.Nikko':[['TN25','도부닛코','東武日光']]
 };
-// Reviewed additional endpoints for time-priority routes, 2026-11-10.
-// Metro line/station lists; Toei route map; JR East Tokyo-area numbering map.
+// Additional endpoints verified against the operator maps and station guides.
+// https://www.tokyometro.jp/station/line_marunouchi/index.html
+// https://www.kotsu.metro.tokyo.jp/subway/mita/
+// https://www.jreast.co.jp/map/
 for(const [id,rows]of Object.entries({
  'TokyoMetro.Hibiya':[['H08','히비야','日比谷'],['H10','히가시긴자','東銀座'],['H11','쓰키지','築地'],['H14','닌교초','人形町']],
  'TokyoMetro.Ginza':[['G15','우에노히로코지','上野広小路'],['G19','아사쿠사','浅草']],
- 'TokyoMetro.Marunouchi':[['M22','고라쿠엔','後楽園'],['M17','도쿄','東京']],
- 'TokyoMetro.Yurakucho':[['Y20','신토미초','新富町'],['Y22','도요스','豊洲']],
- 'Toei.Mita':[['I01','메구로','目黒'],['I08','히비야','日比谷'],['I10','진보초','神保町'],['I11','스이도바시','水道橋'],['I12','가스가','春日']],
+ 'TokyoMetro.Marunouchi':[['M08','신주쿠','新宿'],['M10','신주쿠교엔마에','新宿御苑前'],['M15','가스미가세키','霞ケ関'],['M17','도쿄','東京'],['M22','고라쿠엔','後楽園']],
+ 'TokyoMetro.Yurakucho':[['Y20','신토미초','新富町'],['Y21','쓰키시마','月島'],['Y22','도요스','豊洲']],
+ 'Toei.Mita':[['I01','메구로','目黒'],['I06','오나리몬','御成門'],['I08','히비야','日比谷'],['I09','오테마치','大手町'],['I10','진보초','神保町'],['I11','스이도바시','水道橋'],['I12','가스가','春日']],
  'Toei.Shinjuku':[['S01','신주쿠','新宿'],['S08','이와모토초','岩本町']],
  'Toei.Asakusa':[['A14','닌교초','人形町']],
  'Yurikamome.Yurikamome':[['U16','도요스','豊洲']],
  'Tobu.Tojo':[['TJ22','가와고에시','川越市']],
  'Tobu.TobuSkytree':[['TS01','아사쿠사','浅草'],['TS27','가스카베','春日部']],
- 'Tobu.Nikko':[['TS27','가스카베','春日部'],['TN23','시모이마이치','下今市']],
+ 'Tobu.Nikko':[['TN23','시모이마이치','下今市']],
  'Odakyu.Odawara':[['OH07','시모키타자와','下北沢'],['OH01','신주쿠','新宿']],
  'JR-East.Yamanote':[['JY02','간다','神田'],['JY06','우구이스다니','鶯谷'],['JY18','요요기','代々木']],
  'JR-East.KeihinTohokuNegishi':[['JK30','우에노','上野'],['JK31','우구이스다니','鶯谷'],['JK26','도쿄','東京'],['JK28','아키하바라','秋葉原'],['JK24','신바시','新橋'],['JK27','간다','神田']],
  'JR-East.ChuoRapid':[['JC02','간다','神田'],['JC04','요쓰야','四ツ谷']],
  'JR-East.ChuoSobuLocal':[['JB14','요쓰야','四ツ谷'],['JB28','모토야와타','本八幡']],
- 'JR-East.SobuRapid':[['JO21','바쿠로초','馬喰町'],['JO19','도쿄','東京']],
+ 'JR-East.SobuRapid':[['JO19','도쿄','東京'],['JO21','바쿠로초','馬喰町'],['JO36','나리타공항 제2·3터미널','空港第2ビル']],
  'JR-East.Yokosuka':[['JO09','오후나','大船']],
  'JR-East.Tokaido':[['JT07','오후나','大船']],
  'JR-East.Ome':[['JC55','하이지마','拝島'],['JC56','우시하마','牛浜']],
@@ -171,22 +173,45 @@ for(const [id,rows]of Object.entries({
 // https://www.jreast.co.jp/press/2016/20160402.pdf (pages 1 and 3), checked 2026-11-10.
 const JR_STATION_SHORT_CODES=[['TYO','도쿄','東京'],['KND','간다','神田'],['AKB','아키하바라','秋葉原'],['UEN','우에노','上野'],['NPR','닛포리','日暮里'],['IKB','이케부쿠로','池袋'],['SJK','신주쿠','新宿'],['SBY','시부야','渋谷'],['EBS','에비스','恵比寿'],['OSK','오사키','大崎'],['SGW','시나가와','品川'],['HMC','하마마쓰초','浜松町'],['SMB','신바시','新橋'],['ABN','아카바네','赤羽'],['URW','우라와','浦和'],['OMY','오미야','大宮'],['OFN','오후나','大船'],['TTK','도쓰카','戸塚'],['YHM','요코하마','横浜'],['MKG','무사시코스기','武蔵小杉']];
 function jrStationAbbreviation(part,side='from'){
- const name=String(part[side]||'').replace(/\([^)]*\)|（[^）]*）/g,'').trim(),ja=String(part[side+'Ja']||'').replace(/駅$/,'').trim();
- return JR_STATION_SHORT_CODES.find(row=>row[1]===name||ja&&row[2]===ja)?.[0]||null;
+ const station=stationSignNames(part[side],part[side+'Ja']);
+ return JR_STATION_SHORT_CODES.find(([,name,ja])=>sameStationSign(station,stationSignNames(name,ja)))?.[0]||null;
+}
+const stationSignText=value=>String(value||'').normalize('NFKC').replace(/\s*\([^)]*\)/g,'').trim().replace(/\s*[역駅]$/,'');
+const stationSignNames=(name,ja)=>({name:stationSignText(name),ja:stationSignText(ja)});
+const sameStationSign=(a,b)=>a.ja&&b.ja?a.ja===b.ja:!!a.name&&a.name===b.name;
+function stationSignLines(part,side){
+ const edge=side==='to'?part.throughParts?.at(-1):part.throughParts?.[0],lineId=edge?.lineId||part.lineId;
+ // Several services share the direct-service ID. Each keeps its own operators and line numbers.
+ if(lineId==='Special.Direct'){
+  if(part.airportExpress)return ['JR-East.SobuRapid','JR-East.ShonanShinjuku'];
+  if(fujiExcursionLogo(part))return ['JR-East.ChuoRapid','Fujikyu.Fujikyu'];
+  if(skylinerLogo(part))return ['Keisei.Main','Keisei.NaritaSkyAccess'];
+  return [];
+ }
+ // A mapped Nikko express segment can include stations on the SkyTree line.
+ return lineId==='Tobu.Nikko'?[lineId,'Tobu.TobuSkytree']:[lineId];
 }
 function railStationNumber(part,side='from'){
- const endpoint=side==='to'?'to':'from',edge=endpoint==='to'?part.throughParts?.at(-1):part.throughParts?.[0],lineId=edge?.lineId||part.lineId;
- const name=String(part[endpoint]||'').replace(/\([^)]*\)|（[^）]*）/g,'').trim(),ja=String(part[endpoint+'Ja']||'').replace(/駅$/,'').trim();
- const verified=RAIL_STATION_NUMBERS[lineId]?.find(row=>row[1]===name||ja&&row[2]===ja);
- // Tobu Nikko through services can start on the blue TS section. The
- // endpoint keeps the station's actual TS/TN identity and its matching color.
- const stationLine=code=>lineId?.startsWith('Tobu.')?code?.startsWith('TS')?'Tobu.TobuSkytree':code?.startsWith('TN')?'Tobu.Nikko':lineId:lineId;
- if(verified)return {code:verified[0],lineId:stationLine(verified[0])};
- const profiles=Object.values(globalThis.RailDepartureProfiles?.profiles||{}),same=n=>String(n||'').replace(/\([^)]*\)|（[^）]*）/g,'').trim()===name;
- const candidates=[part[endpoint+'Code'],...profiles.flatMap(p=>p.lineId===lineId?[same(p.from)?p.fromCode:null,same(p.to)?p.toCode:null]:[])];
- const code=candidates.find(code=>typeof code==='string'&&/^[A-Z]{1,3}\d{2}$/.test(code))||null;
- const numberedLine=lineId==='Special.Direct'?({KS:'Keisei.Main',JC:'JR-East.ChuoRapid',FJ:'Fujikyu.Fujikyu'}[code?.replace(/\d+$/,'')]||lineId):stationLine(code);
- return {code,lineId:numberedLine};
+ const lines=stationSignLines(part,side),station=stationSignNames(part[side],part[side+'Ja']);
+ for(const lineId of lines){
+  const verified=RAIL_STATION_NUMBERS[lineId]?.find(([,name,ja])=>sameStationSign(station,stationSignNames(name,ja)));
+  if(verified)return {code:verified[0],lineId};
+ }
+ const withCode=(code,candidates)=>{
+  if(typeof code!=='string'||!/^[A-Z]{1,3}\d{2}$/.test(code))return null;
+  const prefix=code.slice(0,-2),lineId=candidates.find(id=>RAIL_LINES[id]?.code===prefix);
+  return lineId?{code,lineId}:null;
+ };
+ const explicit=withCode(part[side+'Code'],lines);
+ if(explicit)return explicit;
+ if(!lines.length||(!station.name&&!station.ja))return {code:null,lineId:lines[0]||part.lineId};
+ for(const profile of Object.values(globalThis.RailDepartureProfiles?.profiles||{}))for(const endpoint of ['from','to']){
+  const compatible=stationSignLines(profile,endpoint).filter(id=>lines.includes(id));
+  if(!compatible.length||!sameStationSign(station,stationSignNames(profile[endpoint],profile[endpoint+'Ja'])))continue;
+  const sign=withCode(profile[endpoint+'Code'],compatible);
+  if(sign)return sign;
+ }
+ return {code:null,lineId:lines[0]||part.lineId};
 }
 function railLineBadge(part,extra=''){
  const spacia=spaciaXLogo(part,extra);if(spacia)return spacia;
@@ -234,13 +259,13 @@ function splitRailService(part){
  let cut=1,best=Infinity;part.coords.forEach((p,i)=>{const d=L.latLng(p).distanceTo(L.latLng(junction));if(d<best){best=d;cut=i;}});
  const outbound=fuji?part.from.includes('신주쿠'):part.from.includes('나리타');
  let sections=fuji?[
-  {lineId:'JR-East.ChuoRapid',line:'JR 주오선 · 후지회유',from:'신주쿠',to:'오쓰키'},
-  {lineId:'Fujikyu.Fujikyu',line:'후지급행선 · 후지회유',from:'오쓰키',to:'가와구치코'}
+   {lineId:'JR-East.ChuoRapid',line:'JR 주오선 · 후지회유',from:'신주쿠',to:'오쓰키',fromJa:'新宿',toJa:'大月'},
+   {lineId:'Fujikyu.Fujikyu',line:'후지급행선 · 후지회유',from:'오쓰키',to:'가와구치코',fromJa:'大月',toJa:'河口湖'}
  ]:[
-  {lineId:'Keisei.NaritaSkyAccess',line:'나리타 스카이액세스 · 스카이라이너',from:part.from,to:'게이세이타카사고'},
-  {lineId:'Keisei.Main',line:'게이세이 본선 · 스카이라이너',from:'게이세이타카사고',to:part.to}
+   {lineId:'Keisei.NaritaSkyAccess',line:'나리타 스카이액세스 · 스카이라이너',from:outbound?part.from:part.to,to:'게이세이타카사고',fromJa:outbound?part.fromJa:part.toJa,toJa:'京成高砂'},
+   {lineId:'Keisei.Main',line:'게이세이 본선 · 스카이라이너',from:'게이세이타카사고',to:outbound?part.to:part.from,fromJa:'京成高砂',toJa:outbound?part.toJa:part.fromJa}
  ];
- if(!outbound)sections=sections.reverse().map(s=>({...s,from:s.to,to:s.from}));
+ if(!outbound)sections=sections.reverse().map(s=>({...s,from:s.to,to:s.from,fromJa:s.toJa,toJa:s.fromJa}));
  const result=sections.map((s,i)=>{const coords=i===0?part.coords.slice(0,cut+1):part.coords.slice(cut);return {...part,...s,coords,distanceM:railPathLength(coords),throughService:part.line};});
  railSectionCache.set(part,result);return result;
 }
