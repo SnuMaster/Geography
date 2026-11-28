@@ -122,6 +122,26 @@
       }
     },
     {
+      "key": "tokyo27-f5a204dba5ba77",
+      "from": "우에노오카치마치",
+      "to": "료고쿠",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 199,
+        "SaturdayHoliday": 178
+      }
+    },
+    {
+      "key": "tokyo27-6530c50c7266be",
+      "from": "료고쿠",
+      "to": "아키하바라",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 230,
+        "SaturdayHoliday": 205
+      }
+    },
+    {
       "key": "tokyo27-ec3ffbd7d0a056",
       "from": "우에노",
       "to": "아키하바라",
