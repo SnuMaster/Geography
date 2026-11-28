@@ -20,6 +20,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.match(sky.milestones[0][1],/1\/5부터/);
  assert.match(sky.url,/shibuya-scramble-square\.com\/sky\/ticket/);
  assert(P.onSite(context()).some(item=>item.name==='SOMPO 미술관'&&item.date==='1/19'));
+ assert(P.onSite(context()).some(item=>item.name==='도쿄도청 북쪽 전망대'&&item.date==='1/19'&&item.note.includes('무료 현장 입장')));
  const bus=by['airport-bus-back-0650'];
  assert.equal(bus.date,'1/20 06:50 → 10:56');
  assert.match(bus.details.join(' '),/10B-3.*직통 07:20편 또는 08:00편/);
