@@ -42,96 +42,28 @@
   "cableSourceSha256": "da216edeaf3dbd97ea2122445c6bc852b8595db4909fe63cc750f4f7a187415a",
   "profiles": [
     {
-      "key": "tokyo27-2323712af65647",
-      "from": "우에노",
-      "to": "요코하마",
-      "throughParts": [
-        {
-          "lineId": "JR-East.Takasaki",
-          "from": "우에노",
-          "to": "도쿄",
-          "line": "다카사키 선"
-        },
-        {
-          "lineId": "JR-East.Tokaido",
-          "from": "도쿄",
-          "to": "요코하마",
-          "line": "도카이도 선"
-        }
-      ],
+      "key": "tokyo27-630a32a4a952be",
+      "from": "신주쿠",
+      "to": "니시신주쿠 고초메",
       "sourceClass": "public-reference",
       "counts": {
-        "Weekday": 54,
-        "SaturdayHoliday": 53
+        "Weekday": 211,
+        "SaturdayHoliday": 181
       }
     },
     {
-      "key": "tokyo27-0054b94aca5ee1",
-      "from": "요코하마",
-      "to": "가마쿠라",
+      "key": "tokyo27-fb1e3a6f54db2e",
+      "from": "니시신주쿠 고초메",
+      "to": "신주쿠",
       "sourceClass": "public-reference",
       "counts": {
-        "Weekday": 88,
-        "SaturdayHoliday": 86
+        "Weekday": 211,
+        "SaturdayHoliday": 181
       }
     },
     {
-      "key": "tokyo27-8801a1fd4e688b",
-      "from": "하세",
-      "to": "에노시마",
-      "sourceClass": "public-reference",
-      "counts": {
-        "Weekday": 76,
-        "SaturdayHoliday": 76
-      }
-    },
-    {
-      "key": "tokyo27-9a81b96776e2f0",
-      "from": "에노시마",
-      "to": "후지사와",
-      "sourceClass": "public-reference",
-      "counts": {
-        "Weekday": 76,
-        "SaturdayHoliday": 76
-      }
-    },
-    {
-      "key": "tokyo27-acfed6351fed55",
-      "from": "후지사와",
-      "to": "우에노",
-      "throughParts": [
-        {
-          "lineId": "JR-East.Tokaido",
-          "from": "후지사와",
-          "to": "도쿄",
-          "line": "도카이도 선"
-        },
-        {
-          "lineId": "JR-East.Takasaki",
-          "from": "도쿄",
-          "to": "우에노",
-          "line": "다카사키 선"
-        }
-      ],
-      "sourceClass": "public-reference",
-      "counts": {
-        "Weekday": 53,
-        "SaturdayHoliday": 51
-      }
-    },
-    {
-      "key": "tokyo27-12ab279aed0428",
-      "from": "우에노",
-      "to": "간다",
-      "sourceClass": "public-reference",
-      "counts": {
-        "Weekday": 259,
-        "SaturdayHoliday": 254
-      }
-    },
-    {
-      "key": "tokyo27-51672ae0d49a57",
-      "from": "간다",
+      "key": "tokyo27-af8d7d21ae67c2",
+      "from": "신주쿠",
       "to": "기치조지",
       "sourceClass": "public-reference",
       "counts": {
@@ -140,58 +72,88 @@
       }
     },
     {
-      "key": "tokyo27-c0ce6d3903af56",
-      "from": "시모키타자와",
-      "to": "시부야",
+      "key": "tokyo27-e8582678808b32",
+      "from": "신주쿠",
+      "to": "도쿄",
       "sourceClass": "public-reference",
       "counts": {
-        "Weekday": 305,
-        "SaturdayHoliday": 267
+        "Weekday": 291,
+        "SaturdayHoliday": 256
       }
     },
     {
-      "key": "tokyo27-71ec7535529bde",
-      "from": "시부야",
+      "key": "tokyo27-d6c2155d107caf",
+      "from": "오테마치",
+      "to": "오나리몬",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 202,
+        "SaturdayHoliday": 175
+      }
+    },
+    {
+      "key": "tokyo27-64b3dadf1217b1",
+      "from": "가스미가세키",
+      "to": "신주쿠",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 313,
+        "SaturdayHoliday": 214
+      }
+    },
+    {
+      "key": "tokyo27-80863c00917bad",
+      "from": "신주쿠",
+      "to": "아키하바라",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 230,
+        "SaturdayHoliday": 205
+      }
+    },
+    {
+      "key": "tokyo27-123e227f7625d7",
+      "from": "아키하바라",
       "to": "우에노",
       "sourceClass": "public-reference",
       "counts": {
-        "Weekday": 325,
+        "Weekday": 246,
         "SaturdayHoliday": 247
       }
     },
     {
-      "key": "tokyo27-f7170e62bd15cb",
+      "key": "tokyo27-ec3ffbd7d0a056",
       "from": "우에노",
+      "to": "아키하바라",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 259,
+        "SaturdayHoliday": 254
+      }
+    },
+    {
+      "key": "tokyo27-ebdace97c9304d",
+      "from": "아키하바라",
       "to": "신주쿠",
       "sourceClass": "public-reference",
       "counts": {
-        "Weekday": 241,
-        "SaturdayHoliday": 242
+        "Weekday": 230,
+        "SaturdayHoliday": 205
       }
     },
     {
-      "key": "tokyo27-a39418a14cdfa5",
-      "from": "신주쿠",
-      "to": "하라주쿠",
+      "key": "tokyo27-6fcb75e3746900",
+      "from": "니시신주쿠 고초메",
+      "to": "쓰키시마",
       "sourceClass": "public-reference",
       "counts": {
-        "Weekday": 250,
-        "SaturdayHoliday": 250
+        "Weekday": 210,
+        "SaturdayHoliday": 180
       }
     },
     {
-      "key": "tokyo27-2871246f8ec2a4",
-      "from": "신주쿠",
-      "to": "우에노",
-      "sourceClass": "public-reference",
-      "counts": {
-        "Weekday": 257,
-        "SaturdayHoliday": 253
-      }
-    },
-    {
-      "key": "tokyo27-1ea899a1457754",
-      "from": "신토미초",
+      "key": "tokyo27-85a7440f8c2d65",
+      "from": "쓰키시마",
       "to": "도요스",
       "sourceClass": "public-reference",
       "counts": {
@@ -220,9 +182,9 @@
       }
     },
     {
-      "key": "tokyo27-cdd92c5a2f55fb",
+      "key": "tokyo27-689f1fc85bfcf4",
       "from": "오다이바카이힌코엔",
-      "to": "신바시",
+      "to": "시오도메",
       "sourceClass": "public-reference",
       "counts": {
         "Weekday": 238,
@@ -230,18 +192,18 @@
       }
     },
     {
-      "key": "tokyo27-fbc3128c67bd87",
-      "from": "신바시",
-      "to": "우에노",
+      "key": "tokyo27-54cd3b3c731053",
+      "from": "시오도메",
+      "to": "니시신주쿠 고초메",
       "sourceClass": "public-reference",
       "counts": {
-        "Weekday": 326,
-        "SaturdayHoliday": 248
+        "Weekday": 211,
+        "SaturdayHoliday": 181
       }
     },
     {
-      "key": "tokyo27-301d7cf9718f72",
-      "from": "이리야",
+      "key": "tokyo27-8dc8afeec4795e",
+      "from": "아키하바라",
       "to": "기타센주",
       "sourceClass": "public-reference",
       "counts": {
@@ -298,9 +260,9 @@
       }
     },
     {
-      "key": "tokyo27-ac0fce9c26f519",
+      "key": "tokyo27-5e69228fed4e48",
       "from": "기타센주",
-      "to": "이리야",
+      "to": "아키하바라",
       "sourceClass": "public-reference",
       "counts": {
         "Weekday": 275,
@@ -308,33 +270,93 @@
       }
     },
     {
-      "key": "tokyo27-a7b85a6de15b38",
-      "from": "히가시긴자",
-      "to": "이리야",
+      "key": "tokyo27-c946bbdd4640bf",
+      "from": "니시신주쿠 고초메",
+      "to": "쓰키지시조",
       "sourceClass": "public-reference",
       "counts": {
-        "Weekday": 284,
-        "SaturdayHoliday": 207
+        "Weekday": 210,
+        "SaturdayHoliday": 180
       }
     },
     {
-      "key": "tokyo27-89c5a2e800bd4f",
-      "from": "우에노",
-      "to": "도쿄",
+      "key": "tokyo27-1f1b1e18ba4484",
+      "from": "쓰키지시조",
+      "to": "니시신주쿠 고초메",
       "sourceClass": "public-reference",
       "counts": {
-        "Weekday": 259,
-        "SaturdayHoliday": 254
+        "Weekday": 210,
+        "SaturdayHoliday": 180
       }
     },
     {
-      "key": "tokyo27-d6c2155d107caf",
-      "from": "오테마치",
-      "to": "오나리몬",
+      "key": "tokyo27-15c08f3f46e616",
+      "from": "신주쿠",
+      "to": "신주쿠교엔마에",
       "sourceClass": "public-reference",
       "counts": {
-        "Weekday": 202,
-        "SaturdayHoliday": 175
+        "Weekday": 311,
+        "SaturdayHoliday": 212
+      }
+    },
+    {
+      "key": "tokyo27-a39418a14cdfa5",
+      "from": "신주쿠",
+      "to": "하라주쿠",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 250,
+        "SaturdayHoliday": 250
+      }
+    },
+    {
+      "key": "tokyo27-f2275127641714",
+      "from": "시부야",
+      "to": "신주쿠",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 263,
+        "SaturdayHoliday": 257
+      }
+    },
+    {
+      "key": "tokyo27-47fefcff189067",
+      "from": "신주쿠",
+      "to": "요코하마",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 67,
+        "SaturdayHoliday": 66
+      }
+    },
+    {
+      "key": "tokyo27-f573696ed05477",
+      "from": "요코하마",
+      "to": "모토마치·주카가이",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 297,
+        "SaturdayHoliday": 272
+      }
+    },
+    {
+      "key": "tokyo27-21071c2f1a6f6c",
+      "from": "요코하마",
+      "to": "신주쿠",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 67,
+        "SaturdayHoliday": 65
+      }
+    },
+    {
+      "key": "tokyo27-51d8b5bf01e1b6",
+      "from": "니시신주쿠 고초메",
+      "to": "다이몬",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 211,
+        "SaturdayHoliday": 181
       }
     },
     {
@@ -355,70 +377,6 @@
       "counts": {
         "Weekday": 30,
         "SaturdayHoliday": 30
-      }
-    },
-    {
-      "key": "tokyo27-50ce030891dbfb",
-      "from": "히비야",
-      "to": "이리야",
-      "sourceClass": "public-reference",
-      "counts": {
-        "Weekday": 284,
-        "SaturdayHoliday": 207
-      }
-    },
-    {
-      "key": "tokyo27-f573696ed05477",
-      "from": "요코하마",
-      "to": "모토마치·주카가이",
-      "sourceClass": "public-reference",
-      "counts": {
-        "Weekday": 297,
-        "SaturdayHoliday": 272
-      }
-    },
-    {
-      "key": "tokyo27-67468cf09a7e12",
-      "from": "요코하마",
-      "to": "우에노",
-      "throughParts": [
-        {
-          "lineId": "JR-East.Tokaido",
-          "from": "요코하마",
-          "to": "도쿄",
-          "line": "도카이도 선"
-        },
-        {
-          "lineId": "JR-East.Takasaki",
-          "from": "도쿄",
-          "to": "우에노",
-          "line": "다카사키 선"
-        }
-      ],
-      "sourceClass": "public-reference",
-      "counts": {
-        "Weekday": 53,
-        "SaturdayHoliday": 51
-      }
-    },
-    {
-      "key": "tokyo27-ad36a18b1b54c1",
-      "from": "이리야",
-      "to": "히비야",
-      "sourceClass": "public-reference",
-      "counts": {
-        "Weekday": 281,
-        "SaturdayHoliday": 206
-      }
-    },
-    {
-      "key": "tokyo27-a23b6e046b00a0",
-      "from": "모토마치·주카가이",
-      "to": "요코하마",
-      "sourceClass": "public-reference",
-      "counts": {
-        "Weekday": 298,
-        "SaturdayHoliday": 272
       }
     }
   ],

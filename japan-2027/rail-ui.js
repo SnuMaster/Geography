@@ -105,7 +105,7 @@ const METRO_STATION_NUMBERS={
  'TokyoMetro.Namboku':[['N11','고라쿠엔','後楽園'],['N01','메구로','目黒']],
  'Toei.Shinjuku':[['S06','진보초','神保町'],['S09','바쿠로요코야마','馬喰横山'],['S11','모리시타','森下'],['S21','모토야와타','本八幡']],
  'Toei.Asakusa':[['A15','히가시니혼바시','東日本橋'],['A17','구라마에','蔵前'],['A16','아사쿠사바시','浅草橋']],
- 'Toei.Oedo':[['E11','구라마에','蔵前'],['E13','모리시타','森下'],['E23','롯폰기','六本木'],['E07','가스가','春日']]
+ 'Toei.Oedo':[['E11','구라마에','蔵前'],['E13','모리시타','森下'],['E16','쓰키시마','月島'],['E18','쓰키지시조','築地市場'],['E19','시오도메','汐留'],['E20','다이몬','大門'],['E23','롯폰기','六本木'],['E27','신주쿠','新宿'],['E29','니시신주쿠 고초메','西新宿五丁目'],['E07','가스가','春日']]
 };
 function metroStationCode(part){
  if(!/^(TokyoMetro|Toei)\./.test(part?.lineId||''))return null;
@@ -195,7 +195,7 @@ function railLineBadge(part,extra=''){
 }
 const railSectionCache=new WeakMap();
 let railHoverCard=null,railSymbolKeys=new Set(),railSymbolGroups=new Map();
-function railInfo(part){return RAIL_LINES[part.lineId]||(skylinerLogo(part)?{code:'Skyliner',color:MODE.rail.color,shape:'rounded',logo:true}:part.lineId==='Special.Direct'&&/후지/.test(part.line||'')?{code:'富士回遊',color:'#276bad',shape:'rounded',markClass:'fuji-service',source:'https://www.jreast.co.jp/multi/traininformation/fuji_excursion/'}:part.mode==='bus'?{code:/레드라인|Red Line/i.test(part.line||'')?'RED':'BUS',color:/레드라인|Red Line/i.test(part.line||'')?'#c83d3d':'#477b95',shape:'rounded',vehicle:'bus'}:null);}
+function railInfo(part){return RAIL_LINES[part.lineId]||(skylinerLogo(part)?{code:'Skyliner',color:MODE.rail.color,shape:'rounded',logo:true}:part.lineId==='Special.Direct'&&/후지/.test(part.line||'')?{code:'富士回遊',color:'#276bad',shape:'rounded',markClass:'fuji-service',source:'https://www.jreast.co.jp/multi/traininformation/fuji_excursion/'}:part.lineId==='Special.Direct'&&part.airportExpress?{code:'N’EX',color:'#c7102d',shape:'rounded',source:'https://www.jreast.co.jp/multi/en/nex/'}:part.mode==='bus'?{code:/레드라인|Red Line/i.test(part.line||'')?'RED':'BUS',color:/레드라인|Red Line/i.test(part.line||'')?'#c83d3d':'#477b95',shape:'rounded',vehicle:'bus'}:null);}
 function busCompanyFor(part){
  if(part?.mode!=='bus')return null;
  if(part.operatorBrand==='kyungbuk-express')return {id:'kyungbuk-express',name:'경북고속',src:'assets/operators/kyungbuk-express.png'};
@@ -326,8 +326,9 @@ function railOrderDetails(leg){
  const booking=day?.railOrders?.find(row=>row.date===day.date&&row.leg===leg.legIndex);
  if(!booking)return '';
  const {service,departure,arrival,seat,shownKrw,source}=booking;
- const platform=departure.platform?` · 신청 화면 승강장 ${esc(departure.platform)}번`:'';
- return `<aside class="departure-route-choice" data-rail-order><b>신청한 열차 · ${esc(service)}</b><p>${esc(departure.station)} ${esc(departure.time)} → ${esc(arrival.station)} ${esc(arrival.time)}</p><small>${esc(seat)}${platform} · 결제 화면 ${esc(shownKrw.toLocaleString('ko-KR'))}원</small><a href="${esc(source)}" target="_blank" rel="noopener noreferrer">공식 시간표 ↗</a></aside>`;
+ const details=[seat,departure.platform&&`출발 승강장 ${departure.platform}번`,arrival.platform&&`도착 승강장 ${arrival.platform}번`,
+  Number.isFinite(shownKrw)&&`결제 화면 ${shownKrw.toLocaleString('ko-KR')}원`].filter(Boolean).join(' · ');
+ return `<aside class="departure-route-choice" data-rail-order><b>신청한 열차 · ${esc(service)}</b><p>${esc(departure.station)} ${esc(departure.time)} → ${esc(arrival.station)} ${esc(arrival.time)}</p><small>${esc(details)}</small><a href="${esc(source)}" target="_blank" rel="noopener noreferrer">공식 시간표 ↗</a></aside>`;
 }
 
 function uniqueRailParts(legs){const seen=new Set();return legs.filter(Boolean).flatMap(railParts).filter(p=>{const info=railInfo(p);if(!info)return false;const key=skylinerLogo(p)?'service:skyliner':fujiExcursionLogo(p)?'service:fuji-excursion':spaciaXLogo(p)?'service:spacia-x':revatyLogo(p)?'service:revaty':info.code+'|'+info.color+'|'+(info.vehicle||'');if(seen.has(key))return false;seen.add(key);return true;});}

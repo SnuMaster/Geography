@@ -514,7 +514,7 @@ function renderOverview({redraw=true,fit=true}={}){
  const summary=(label,c)=>`<div class="trip-cost" data-summary="${label==='기본안 기준'?'baseline':'selected'}"><small>${label} · ${label==='기본안 기준'?'패스 미적용':FareCore.passWindow(state.pass).simulation?'시작 미설정 · 전체 합계 미적용':state.passEnabled?'설정한 유효시간 반영':'패스 미적용'}</small><strong>교통 ${c.transportJPY.toLocaleString()}엔${c.transportKRW?' + '+c.transportKRW.toLocaleString()+'원':''}</strong><p>관광·입장료 ${c.admissionMin.toLocaleString()}~${c.admissionMax.toLocaleString()}엔${c.admissionUnknown?' · 미확인 '+c.admissionUnknown+'곳':''}<br>변동 교통 ${c.transportVariableJPY.min.toLocaleString()}~${c.transportVariableJPY.max.toLocaleString()}엔 · 미확인 ${c.transportUnknown}구간 별도${c.passCost?'<br>패스 구매 '+c.passCost.toLocaleString()+'엔 별도':''}${c.prepaid.JPY?'<br>선결제 '+c.prepaid.JPY+'엔':''}</p><details class="category-costs"><summary>식음료·쇼핑 등 별도 예산</summary>${Object.entries(c.categories).filter(([kind])=>['food','cafe','drink','shopping'].includes(kind)).map(([kind,value])=>`<p>${({food:'식비',cafe:'카페',drink:'음료·시음',shopping:'쇼핑'})[kind]}: ${['JPY','KRW'].map(cur=>{const r=value[cur];return r.min+'~'+r.max+(cur==='JPY'?'엔':'원')+(r.unknown?' · 미확인'+r.unknown+'곳':'');}).join(' / ')}</p>`).join('')}</details></div>`;
  const days=state.data.days;
  $('#dayHeader').innerHTML=`<div class="detail-date-row"><span class="detail-date">${esc(days[0].date)} – ${esc(days.at(-1).date)}, 2027</span><span class="detail-badge">${state.data.metadata.nights}박 ${days.length}일</span></div><h2>전체 시간표</h2>`;
- $('#dayNote').innerHTML=`<details class="overview-budget"><summary>여행 예산·비용 비교</summary><div class="trip-cost-comparison">${summary('기본안 기준',baseline)}${summary('현재 선택 기준',selected)}</div><p class="summary-scope">교통은 확인된 시내·근교 계획값입니다. 스카이라이너 금액은 입력 보류·합계 제외. 항공·숙소·식음료 별도. 관광·입장료는 입장료·체험만 합산합니다. 식사·카페·음료·시음·쇼핑은 별도이며 중복 합산하지 않습니다.</p></details>`;
+ $('#dayNote').innerHTML=`<details class="overview-budget"><summary>여행 예산·비용 비교</summary><div class="trip-cost-comparison">${summary('기본안 기준',baseline)}${summary('현재 선택 기준',selected)}</div><p class="summary-scope">교통은 확인된 시내·근교 계획값입니다. 항공·숙소·식음료 별도. 관광·입장료는 입장료·체험만 합산합니다. 식사·카페·음료·시음·쇼핑은 별도이며 중복 합산하지 않습니다.</p></details>`;
  renderOverviewTimetable();
  renderOverviewPreview(overviewContext);
  $('#routeDetails').replaceChildren();
@@ -572,7 +572,7 @@ function bindEvents(){
  });
  bindTripPlan();
  bindRouteFocus();
- ReservationUI.initChecklist?.({context:()=>({days:state.data.days,preferences:state.selectedVariantByDay,metadata:state.data.metadata,prepaidCosts:state.data.prepaidCosts,routeData:state.routeData})});
+ ReservationUI.initChecklist?.({context:()=>({days:state.data.days,preferences:state.selectedVariantByDay,metadata:state.data.metadata,prepaidCosts:state.data.prepaidCosts,lodgingBooking:state.data.lodgingBooking,routeData:state.routeData})});
  window.addEventListener('routebook:booking-jump',event=>{
   const target=event.detail;DetailView.close();navigateScreen({day:target.day,variant:target.variant,view:'daily'});window.ItineraryDrawer?.open();
   if(Number.isInteger(target.leg)){window.dispatchEvent(new CustomEvent('routebook:detail-jump',{detail:{itinerary:true,kind:'leg',index:target.leg,day:target.day,variant:target.variant}}));return;}

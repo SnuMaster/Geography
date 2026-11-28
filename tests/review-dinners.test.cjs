@@ -15,7 +15,7 @@ test('Kawaguchiko returns via dinner in Shinjuku and Nikko leaves dinner open',(
  assert(G.distance([dinner.lat,dinner.lng],toHotel.parts[0].coords[0])<2);
  assert(nikko.meals.includes('저녁 자유식 · 당일 결정'));
  assert.match(nikkoStops.at(-1).description,/당일 결정/);
- assert.equal(nikkoLegs.at(-1).fare.icYen,4091);
+ assert.equal(nikkoLegs.at(-1).fare.icYen,4509);
  assert.equal(nikkoLegs.at(-1).toUid,nikkoStops.at(-1).uid);
  for(const [stops,legs] of [[fujiStops,fujiLegs],[nikkoStops,nikkoLegs]]){
   assert.deepEqual(C.warnings(stops,legs).filter(w=>['overlap','travel'].includes(w.type)),[]);

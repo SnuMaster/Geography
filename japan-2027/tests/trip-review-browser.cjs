@@ -101,13 +101,13 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   }
   await page.locator('#ccDaySelect').selectOption('1');
   const dailyRows=page.locator('#stopList :is([data-itinerary-stop],[data-expense-leg])');
-  assert.equal(await dailyRows.count(),17);
-  assert.equal(await dailyRows.locator(':scope > .itinerary-expense input:visible').count(),17);
-  const firstDayRail='[data-expense-leg="5"] > .itinerary-expense';
+  assert.equal(await dailyRows.count(),13);
+  assert.equal(await dailyRows.locator(':scope > .itinerary-expense input:visible').count(),13);
+  const firstDayRail='[data-expense-leg="4"] > .itinerary-expense';
   assert.equal(await page.locator(firstDayRail).getAttribute('data-currency'),'JPY');
   assert.equal(await page.locator('[data-expense-leg="1"] > .itinerary-expense').getAttribute('data-currency'),'KRW');
-  assert.equal(await page.locator('[data-expense-leg="3"] > .itinerary-expense').getAttribute('data-currency'),'KRW');
-  const hotelCost=page.locator('#stop-6 > .itinerary-expense');
+  assert.equal(await page.locator('[data-expense-leg="3"] > .itinerary-expense').getAttribute('data-currency'),'JPY');
+  const hotelCost=page.locator('#stop-4 > .itinerary-expense');
   await hotelCost.locator('input').fill('980');
   await hotelCost.locator('[type=submit]').click();
   assert.match(await hotelCost.locator('.itinerary-expense-saved').innerText(),/980 JP¥/);
@@ -153,7 +153,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await overviewRailCost.locator('input').fill('400');
   await overviewRailCost.locator('[type=submit]').click();
   assert.match(await overviewRailCost.locator('.itinerary-expense-saved').innerText(),/400 JP¥/);
-  assert.match(await firstDay.locator('[data-itinerary-stop="6"] .itinerary-expense-saved').innerText(),/0 JP¥/);
+  assert.match(await firstDay.locator('[data-itinerary-stop="4"] .itinerary-expense-saved').innerText(),/0 JP¥/);
   assert.equal(await firstDay.evaluate(el=>el.open),true);
   assert.equal(await page.evaluate(()=>__routebook.state.day),7);
   const emptyDay=dates.nth(1),odaibaDay=dates.nth(6),returnDay=dates.last();
@@ -206,7 +206,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    const item=document.querySelector('[data-booking-item="fuji-excursion"]'),date=item?.querySelector('.booking-date')?.textContent||'';
    if(!date.includes('1/12'))throw Error('Wrong visible Fuji date '+date);
    const next=[...document.querySelectorAll('#bookingNextActions [data-booking-item]')].map(el=>el.dataset.bookingItem);
-   if(next.join(',')!=='fuji-excursion,nikko-express,matsumotoro,kurofunetei,nikko-maas-chuzenji-kegon')throw Error('Booking actions out of order: '+next);
+   if(next.join(',')!=='fuji-excursion,nikko-express,narita-express-outbound,hotel-apa-nishishinjuku,matsumotoro,kurofunetei,nikko-maas-chuzenji-kegon,art-aquarium-ginza')throw Error('Booking actions out of order: '+next);
    const originalNow=Date.now;
    try{Date.now=()=>Date.parse('2026-12-12T10:01:00+09:00');ReservationUI.renderChecklist();
     if(!document.querySelector('[data-booking-item="fuji-excursion"] .booking-kind').textContent.includes('발권 확인 필요'))throw Error('Opening did not promote the Fuji request to ticket check');
@@ -215,7 +215,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
 
    const fuji=document.querySelector('[data-booking-item="fuji-excursion"]'),railGroup=fuji.closest('.booking-group'),nikko=railGroup.querySelector('[data-booking-item="nikko-express"]');
    if(!fuji.textContent.includes('12/12 10:00')||!nikko?.textContent.includes('12/15 09:00'))throw Error('Missing rail sale openings');
-   if(!fuji.textContent.includes('공식 판매 대기 중')||!nikko.textContent.includes('공식 판매 대기 중')||!fuji.textContent.includes('78,032원')||!nikko.textContent.includes('47,100원'))throw Error('Pending rail orders are missing');
+   if(!fuji.textContent.includes('공식 판매 대기 중')||!nikko.textContent.includes('공식 판매 대기 중')||!fuji.textContent.includes('39,016원')||!nikko.textContent.includes('47,100원'))throw Error('Pending rail orders are missing');
    if(fuji.querySelector('input').checked||nikko.querySelector('input').checked)throw Error('Pending rail ticket was marked confirmed');
    if(fuji.querySelector('[data-booking-memo]').value!=='열차표 메모')throw Error('Existing railway booking memo disappeared');
    const pass=document.querySelector('[data-booking-item="nikko-maas-chuzenji-kegon"]');
@@ -227,17 +227,17 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    document.querySelector('[data-booking-item="nikko-maas-chuzenji-kegon"] [data-booking-complete]').click();
    const insurance=document.querySelector('[data-booking-item="travel-insurance"]');
    const sim=document.querySelector('[data-booking-item="japan-travel-sim"]');
-   const skyliner=document.querySelector('[data-booking-item="narita-skyliner-outbound"]');
-   if(!insurance?.textContent.includes('1/8~1/20')||!sim?.textContent.includes('유심·eSIM')||!skyliner?.textContent.includes('제2터미널 지하 1층'))throw Error('Missing travel preparation checklist items');
-   if(!skyliner.textContent.includes('나리타 T2 15:02 → 게이세이우에노 15:43'))throw Error('Missing Skyliner backup in reservations');
-   if([insurance,sim,skyliner].some(el=>el.querySelector('[data-booking-complete]').checked))throw Error('Travel preparation was marked complete');
+   const nex=document.querySelector('[data-booking-item="narita-express-outbound"]');
+   if(!insurance?.textContent.includes('1/8~1/20')||!sim?.textContent.includes('유심·eSIM')||!nex?.textContent.includes('나리타 T2 지하 1층'))throw Error('Missing travel preparation checklist items');
+   if(!nex.textContent.includes('신주쿠 도착 5번 승강장'))throw Error('Missing N’EX booking platform');
+   if([insurance,sim,nex].some(el=>el.querySelector('[data-booking-complete]').checked))throw Error('Travel preparation was marked complete');
    insurance.querySelector('[data-booking-complete]').click();
    const prep=ReservationUI.getAssistantBookings();
    if(!prep.find(x=>x.key==='travel-insurance').confirmed||prep.find(x=>x.key==='japan-travel-sim').confirmed)throw Error('Travel insurance completion was not independent');
    document.querySelector('[data-booking-item="travel-insurance"] [data-booking-complete]').click();
-   document.querySelector('[data-booking-jump="narita-skyliner-outbound"]').click();
+   document.querySelector('[data-booking-jump="narita-express-outbound"]').click();
    const trainCard=document.querySelector('[data-leg="3"].search-highlight')?.closest('[data-itinerary-train-leg]');
-   if(!trainCard?.getAttribute('aria-label')?.includes('스카이라이너'))throw Error('Skyliner booking jump failed');
+   if(!trainCard?.getAttribute('aria-label')?.includes('나리타 익스프레스'))throw Error('N’EX booking jump failed');
    document.getElementById('bookingChecklistBtn').click();
    const onSite=document.querySelector('#bookingOnSite');
    onSite.querySelector('summary').click();
@@ -263,7 +263,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261128-tokyo-timetable-copy-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261128-tokyo-nishishinjuku-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -316,11 +316,8 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(!r.map._popup.getElement().querySelector('.airline-trinity')||!document.querySelector('#stopList [data-leg="1"] .airline-trinity'))throw Error('Missing Trinity logo');
    r.map.closePopup();
    r.selectLeg(3);
-   if(!r.map._popup?.getElement()?.textContent.includes('나리타 T2 15:02 → 게이세이우에노 15:43'))throw Error('Missing Skyliner map backup');
-   const skyPicker=document.querySelector('#stopList [data-connection-choice]');
-   skyPicker.value='15:02';skyPicker.dispatchEvent(new Event('change',{bubbles:true}));
-   const skyImpact=r.map._popup.getElement().querySelector('[data-connection-impact]').textContent;
-   if(!skyImpact.includes('15:43')||!skyImpact.includes('우에노역 15:35')||!skyImpact.includes('열차 도착 전')||!skyImpact.includes('STAY&GO'))throw Error('Skyliner backup did not show missed and affected times');
+   const nexOrder=r.map._popup?.getElement()?.querySelector('[data-rail-order]')?.textContent||'';
+   if(!/나리타 익스프레스 32호.*15:18.*16:41.*출발 승강장 1번.*도착 승강장 5번/s.test(nexOrder))throw Error('Wrong N’EX map reservation');
    r.map.closePopup();
    const pasmo=r.getStops().findIndex(s=>s.visitLabel==='TOURIST PASMO 구매');
    const pasmoPin=r.map.getContainer().querySelector('.leaflet-marker-icon[title*="TOURIST PASMO"]');
@@ -331,7 +328,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    r.map.closePopup();
    r.setDay(12);
    const lastDay=document.querySelector('#stopList')?.textContent||'';
-   if(!lastDay.includes('야나카 긴자')||!lastDay.includes('18:30부터 숙소 프런트')||lastDay.includes('보관함'))throw Error('Wrong last city day or baggage arrangement');
+   if(!lastDay.includes('야나카 긴자')||!lastDay.includes('18:30부터 호텔 프런트')||lastDay.includes('보관함'))throw Error('Wrong last city day or baggage arrangement');
    const airportLeg=r.getStops().length-1;
    if(r.getStops().at(-1).uid!=='t27-12-hanedaT3'||r.getLeg(airportLeg)?.toUid!=='t27-12-hanedaT3'||r.getLeg(airportLeg+1))throw Error('January 19 did not end at Haneda');
    document.querySelector('#nextDay').click();
@@ -386,6 +383,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
     if(d.n===5&&!ss.some(s=>s.planKey==='mentsudan'))throw Error('Missing Shinjuku dinner');
     if(d.n===5&&(ss.some(s=>s.planKey==='ropeway')||!document.querySelector('#dayNote')?.textContent.includes('15:50 레드라인 → 가와구치코역 16:09')))throw Error('Wrong Kawaguchiko return itinerary');
     if(d.n===8&&!document.querySelector('#stopList .connection-backup')?.textContent.includes('기본 15:50 → 16:26 · 대체 16:30 → 17:06'))throw Error('Missing Nikko bus choices in the itinerary');
+    if(d.n===9&&!/16:45.*아트 아쿠아리움.*18:00.*긴자 스시 덴/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Ginza museum before dinner');
     out.push({day:d.n,stops:ss.length,legs:legs.length});
    }
    r.setDay(11);
@@ -399,7 +397,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(!cruise?.closest('.departure-station-name')?.textContent.includes('도쿄국제크루즈터미널'))throw Error('Missing Cruise Terminal station sign');
    r.setDay(2);
    if(r.getStops().length||document.querySelector('#stopList .stop-card')||!document.querySelector('#stopList')?.textContent.includes('비워뒀어요')||document.querySelector('#routeDetails').hasChildNodes()||!document.querySelector('#playBtn').disabled)throw Error('Day 2 is not empty');
-   for(const [day,leg,name,when] of [[5,2,'후지회유 15호','10:30'],[5,7,'후지회유 48호','17:41'],[8,1,'스페이시아 X 5호','10:12'],[8,7,'스페이시아 X 12호','17:44']]){
+   for(const [day,leg,name,when] of [[5,2,'후지회유 11호','09:30'],[5,7,'후지회유 48호','17:41'],[8,1,'스페이시아 X 5호','10:12'],[8,7,'스페이시아 X 12호','17:44']]){
     r.setDay(day);r.selectLeg(leg);
     const order=r.map._popup?.getElement()?.querySelector('[data-rail-order]')?.textContent||'';
     if(!order.includes(name)||!order.includes(when))throw Error('Missing requested train in map details: '+name);
@@ -413,7 +411,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.evaluate(()=>{window.__routebook.map.closePopup();document.getElementById('shellBudget').click();});
   await page.locator('#expenseAllTab').click();
   const costs=(await page.locator('#expenseOverviewBody').innerText()).replace(/\s*JP¥/g,'엔');
-  for(const value of ['118,538엔','528,852원','89,808엔','28,230엔','359,000원','18,400원','39,016원','23,900원','23,200원','26,320원','발권 전 참고 경비','45,200원']){
+  for(const value of ['28,730엔','471,436원','28,230엔','359,000원','39,016원','23,900원','23,200원','26,320원','발권 전 참고 경비','45,200원']){
    assert(costs.includes(value),'Missing trip cost '+value);
   }
   await page.locator('#expenseClose').click();

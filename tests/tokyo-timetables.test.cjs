@@ -8,9 +8,9 @@ const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const ctx={URL,URLSearchParams,DepartureCore:D,FareCore:F,TravelStore:{VERSION:'test'},RailDepartureProfiles:manifest,BoundedCache:require('../japan-2027/lru-cache'),window:{TripPersonal:{station:(a,b)=>b?`${a}(${b})`:a}},TripPersonal:{station:(a,b)=>b?`${a}(${b})`:a},document:{addEventListener(){}},esc:h,railBadge:()=>'<span>노선</span>'};
 vm.createContext(ctx);vm.runInContext(fs.readFileSync(require.resolve('../japan-2027/rail-departures.js'),'utf8')+';globalThis.api=RailDepartures;',ctx);
 
-test('every active rail part has a timetable profile',()=>{
+test('every active rail part has a timetable profile or a booked service',()=>{
  const remaining=[];let total=0;
- for(const legs of Object.values(bundle.routes.days))for(const leg of legs)for(const part of leg.parts.filter(p=>['rail','metro'].includes(p.mode))){total++;if(!ctx.api.keyFor(leg,part))remaining.push(part.lineId);}
+ for(const legs of Object.values(bundle.routes.days))for(const leg of legs)for(const part of leg.parts.filter(p=>['rail','metro'].includes(p.mode))){total++;if(!ctx.api.keyFor(leg,part)&&!(part.lineId==='Special.Direct'&&bundle.data.days.find(d=>d.n===leg.dayNumber)?.railOrders?.some(o=>o.leg===leg.legIndex)))remaining.push(part.lineId);}
  assert.ok(total>20);assert.deepEqual(remaining,[]);
  assert.ok(entries.length>10);assert.ok(Object.keys(manifest.profiles).length-entries.length>=102);
 });
@@ -28,27 +28,30 @@ test('all active train cards and reverse directions have measured distances and 
     const payment=leg.fare.purchase;
     if(payment&&ctx.api.keysFor(leg).includes(key)&&(payment.scope==='full'||manifest.profiles[key]?.lineId.startsWith('Tobu.')))assert.equal(quote.fare,F.format(leg.fare,leg),key);
     else if(leg.fare.displayBlank){assert.equal(quote.fare,'');assert.equal(quote.displayBlank,true);}
-    else assert.match(quote.fare,/^[\d,]+ JP¥$/,key);
+    else if(quote.fare===undefined){
+     const reverse=manifest.profiles[key]?.reverseKey;
+     const planned=manifest.profiles[reverse];
+     assert(ctx.api.keysFor(leg).includes(reverse)&&F.boardingFare(leg,planned)?.joined,key);
+    }else assert.match(quote.fare,/^[\d,]+ JP¥$/,key);
    }
   }
  }
 });
-test('Haneda rail cards use the Yamanote outer loop and the Monorail terminal 3 stop',()=>{
- const legs=bundle.routes.days['12-main'];
- const [metro,jr,mono]=ctx.api.keysFor(legs.at(-1));
- assert.equal(metro,'metro-iriya-ueno');
- assert.equal(jr,'yamanote-ueno-hamamatsucho-outer');
+test('Haneda rail cards use Oedo to Daimon and the Monorail terminal 3 stop',()=>{
+ const leg=bundle.routes.days['12-main'].at(-1);
+ const [metro,mono]=ctx.api.keysFor(leg);
+ const route=manifest.profiles[metro];
+ assert.equal(route.sourceFromId,'Toei.Oedo.NishiShinjukuGochome');
+ assert.equal(route.sourceToId,'Toei.Oedo.Daimon');
  assert.equal(mono,'monorail-hamamatsucho-haneda-t3');
- for(const [key,counts] of [[jr,[259,254]],[mono,[215,203]]]){
-  const p=manifest.profiles[key],data=schedule(key,p);
-  assert.deepEqual([data.Weekday.length,data.SaturdayHoliday.length],counts);
-  for(const row of [...data.Weekday,...data.SaturdayHoliday]){
-   assert(row.id.startsWith(p.lineId+'.'));
-   assert.equal(row.stops[0].id,p.sourceFromId);
-   assert.equal(row.stops.at(-1).id,p.sourceToId);
-   assert.equal(row.destinationArrival,row.stops.at(-1).arrival??null);
-   assert.equal(row.destinationDeparture,row.stops.at(-1).departure??null);
-  }
+ const p=manifest.profiles[mono],data=schedule(mono,p);
+ assert.deepEqual([data.Weekday.length,data.SaturdayHoliday.length],[215,203]);
+ for(const row of [...data.Weekday,...data.SaturdayHoliday]){
+  assert(row.id.startsWith(p.lineId+'.'));
+  assert.equal(row.stops[0].id,p.sourceFromId);
+  assert.equal(row.stops.at(-1).id,p.sourceToId);
+  assert.equal(row.destinationArrival,row.stops.at(-1).arrival??null);
+  assert.equal(row.destinationDeparture,row.stops.at(-1).departure??null);
  }
 });
 test('every new train survives real weekday and Japanese-holiday normalization with ordered source stop events',()=>{

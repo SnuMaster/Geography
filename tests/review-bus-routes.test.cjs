@@ -32,6 +32,6 @@ test('Fujikyu Red Line respects the official stop order rather than a direct car
  assert.equal(p.geometryAccuracy,'stop-verified-reference');assert.match(p.geometrySource,/道路|도로/);
  const park=b.data.days[4].variants[0].stops.find(s=>s.planKey==='oishi');assert(G.distance([park.lat,park.lng],p.alightingStop.point)<2);assert.match(park.coordinateNote,/입구/);
 });
-test('reviewed bus patch is idempotent and preserves rail fares and the blank Skyliner',()=>{
- const copy=structuredClone(b),before=JSON.stringify(copy.routes);P.apply(copy,{...e,routes:e.routes.filter(r=>r.key!=='8-main'||r.index===1).map(r=>({...r,index:activeIndex(r.key,r.index)}))});assert.equal(JSON.stringify(copy.routes),before);assert.equal(copy.routes.days['1-main'].find(l=>l.fare.displayBlank).fare.min,null);
+test('reviewed bus patch is idempotent and preserves the Narita Express fare',()=>{
+ const copy=structuredClone(b),before=JSON.stringify(copy.routes);P.apply(copy,{...e,routes:e.routes.filter(r=>r.key!=='8-main'||r.index===1).map(r=>({...r,index:activeIndex(r.key,r.index)}))});assert.equal(JSON.stringify(copy.routes),before);assert.equal(copy.routes.days['1-main'][2].fare.min,3325);
 });

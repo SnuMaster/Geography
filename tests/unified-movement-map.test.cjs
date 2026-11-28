@@ -32,12 +32,12 @@ test('every daily and overview movement has one complete hit target and all stro
   assert.equal(JSON.stringify(leg),snapshot);
  }
 });
-test('the Haneda journey from Iriya includes all three boardings',()=>{
+test('the Haneda journey from Nishishinjuku uses Oedo and the Monorail',()=>{
  const {ctx}=context(),leg=bundle.routes.days['12-main'].at(-1),plan=ctx.movementMapPlan(leg);
- assert(plan.parts.some(p=>p.lineId==='TokyoMonorail.HanedaAirport'));assert.equal(plan.boardings,3);
- assert.equal(leg.parts.filter(p=>p.mode==='walk'&&p.from==='JR 하마마쓰초'&&p.durationMinutes>0).length,1);
- const html=ctx.railHoverHtml(leg,plan.hover);assert.match(html,/환승 2회/);assert.doesNotMatch(html,/직통 열차 · 환승 없이 계속 탑승/);
- const tobu=bundle.routes.days['8-main'].at(-1);assert.equal(ctx.movementMapPlan(tobu).boardings,2,'direct Spacia X followed by Metro uses two boardings');
+ assert(plan.parts.some(p=>p.lineId==='TokyoMonorail.HanedaAirport'));assert.equal(plan.boardings,2);
+ assert.equal(leg.parts.filter(p=>p.mode==='walk'&&p.from==='다이몬'&&p.durationMinutes>0).length,1);
+ const html=ctx.railHoverHtml(leg,plan.hover);assert.match(html,/환승 1회/);assert.doesNotMatch(html,/직통 열차 · 환승 없이 계속 탑승/);
+ const tobu=bundle.routes.days['8-main'].at(-1);assert.equal(ctx.movementMapPlan(tobu).boardings,4,'direct Spacia X followed by three local boardings');
 });
 test('walking, rail and schematic segments keep their own colors and dash patterns',()=>{
  const {ctx}=context(),leg=structuredClone(bundle.routes.days['12-main'].at(-1)),p=leg.parts.find(p=>p.mode==='rail');p.geometryAccuracy='schematic';

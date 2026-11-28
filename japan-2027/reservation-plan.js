@@ -19,14 +19,17 @@
  function orderDetails(day,recommendation){
   const orders=(day.railOrders||[]).filter(o=>o.date===day.date);
   if(!orders.length)return null;
-  const total=orders.reduce((sum,order)=>sum+order.shownKrw,0);
+  const prices=orders.map(order=>order.shownKrw).filter(Number.isFinite);
+  const payment=prices.length===orders.length?' · 결제 화면 합계 '+krw(prices.reduce((sum,price)=>sum+price,0)):'';
   return {
    kind:'공식 판매 대기 중',url:orders[0].source,
    orderSelection:JSON.stringify(orders.map(({date,service,departure,arrival,seat})=>[date,service,departure.time,arrival.time,seat])),
-   note:`왕복 ${orders.length}편 신청 · 결제 화면 합계 ${krw(total)} · 발권 대기`,
+   note:`왕복 ${orders.length}편 신청${payment} · 발권 확인`,
    trips:orders.map(({service,departure,arrival,seat,shownKrw},index)=>
-    `${index===0?'가는 편':'돌아오는 편'} · ${service} · ${departure.station} ${departure.time} → ${arrival.station} ${arrival.time} · ${seat} · 결제 화면 ${krw(shownKrw)}.`+
-    (departure.platform?` 신청 화면의 출발 승강장 ${departure.platform}번.`:'')),
+    `${index===0?'가는 편':'돌아오는 편'} · ${service} · ${departure.station} ${departure.time} → ${arrival.station} ${arrival.time} · ${seat}.`+
+    (Number.isFinite(shownKrw)?` 결제 화면 ${krw(shownKrw)}.`:'')+
+    (departure.platform?` 출발 승강장 ${departure.platform}번.`:'')+
+    (arrival.platform?` 도착 승강장 ${arrival.platform}번.`:'')),
    instructions:['판매가 열리면 신청처의 발권 완료 메일과 좌석 정보를 확인하세요. 왕복 두 편 모두 발권을 확인한 뒤 완료로 체크하세요.',recommendation]
   };
  }
@@ -53,7 +56,20 @@
     source:'https://www.japan.travel/en/plan/airport-access/narita-airport/',
     details:['eSIM은 기기 지원 여부와 유효기간이 시작되는 조건을 확인한 뒤 판매처 안내에 따라 설치·활성화하세요.','실물 유심은 잠금이 해제된 휴대폰에서 사용할 수 있어요. 나리타 공항 도착층에서도 구매할 수 있어요.']
    });
-   for(const variant of departure.variants||[]){
+   const airportTrain=departure.railOrders?.find(order=>order.airportTransfer);
+   if(airportTrain)items.push({
+    key:'narita-express-outbound',group:'rail',kind:'지정석 발권 확인',action:'confirm',
+    name:airportTrain.service,day:departure.n,variant:'main',leg:airportTrain.leg,
+    date:date(departure)+' · '+airportTrain.departure.time+' → '+airportTrain.arrival.time,
+    note:airportTrain.departure.station+' → '+airportTrain.arrival.station+' · 직통',
+    url:airportTrain.source,source:'https://www.jreast.co.jp/multi/en/nex/',
+    details:[
+     '나리타 T2 지하 1층 JR 개찰구 · 출발 1번 승강장, 신주쿠 도착 5번 승강장.',
+     '신청처에서 발권을 확인한 뒤 승차권·지정석권과 탑승 차량을 확인하세요.',
+     'TOURIST PASMO 구입처는 나리타 T2 지하 1층 게이세이 안내센터예요.'
+    ]
+   });
+   for(const variant of airportTrain?[]:departure.variants||[]){
     const stationIndex=variant.stops.findIndex((stop,index)=>stop.name==='공항제2빌딩역'&&variant.stops[index+1]?.name==='게이세이우에노역');
     if(stationIndex<0)continue;
     const backup=variant.stops[stationIndex].connectionBackup;
@@ -70,7 +86,12 @@
    }
   }
   if(outbound?.length)items.push(...outbound);else push(copy('flight-tokyo'));
-  const hotel=copy('hotel-tokyo');
+  const lodging=context.lodgingBooking;
+  const hotel=lodging?{
+   ...lodging,stop:lodging.name,group:'travel',kind:'숙소 예약 확인',action:'confirm',url:lodging.source,
+   note:'11박 · Agoda 조회 금액 '+krw(lodging.quote.amount)+' · 예약·결제 상태 확인',
+   details:[...lodging.details,'Agoda 화면에 표시된 금액이에요. 예약 확인서에서 실제 결제액과 취소 조건을 확인하세요.']
+  }:copy('hotel-tokyo');
   const stay=(context.prepaidCosts||[]).find(item=>item.id==='trip-paid-hotel');
   if(hotel&&stay)hotel.details=['숙소 결제액 '+stay.amount.toLocaleString('ko-KR')+'엔 · 11박',...(hotel.details||[])];
   push(hotel);
@@ -138,6 +159,14 @@
    skytree.details=['공식 해외 판매처는 약 두 달 전부터 달력을 순차 오픈해요. 날짜와 덴보데크 입장 시각을 확인하세요.','덴보회랑(450m)은 선택 사항이에요. 공식 가격은 날짜에 따라 다르고 현장권은 잔여분에 한해 판매해요.'];
    push(skytree);
   }
+  const aquarium=anchor({
+   key:'art-aquarium-ginza',group:'visit',kind:'온라인 입장권 권장',action:'reserve',
+   name:'아트 아쿠아리움 뮤지엄 GINZA 입장권',
+   note:'16:45 관람 계획 · 일반 온라인권 2,500엔, 현장권 2,700엔',
+   url:'https://ticket.artaquarium.jp/',source:'https://artaquarium.jp/time_price/',
+   details:['공식 예매에서 1월 16일 입장권을 확인하세요.','긴자 미쓰코시 신관 9층에서 입장 접수. 마지막 입장은 18:00이에요.']
+  },'artAquarium');
+  push(aquarium);
   const firstDome=find('domeBags')||find('dome'),checkout=find('domeCheckout');
   if(firstDome&&checkout)push({key:'hotel-dome',group:'travel',kind:'필수',name:'도쿄 돔 호텔 · 3박',day:firstDome.day.n,variant:firstDome.variant.id,stop:firstDome.stop.name,date:date(firstDome.day)+' 체크인 → '+date(checkout.day)+' 체크아웃',note:'예약·결제 상태·오전 짐 보관 확인',url:'https://www.tokyodome-hotels.co.jp/',details:['예약 상품의 체크인·체크아웃 시각을 확인하세요.','체크인 전·체크아웃 후 짐 보관을 확인하세요. 예약 완료로 자동 처리하지 않습니다.']});
   items.push(...days.filter(day=>day.n!==1).flatMap(day=>day.travelBookings||[]));

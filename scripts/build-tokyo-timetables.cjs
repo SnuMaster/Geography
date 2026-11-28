@@ -111,7 +111,9 @@ function collect(parts){
  return {out,files:[...files],from,to,config,direction};
 }
 const groups=new Map();
+const reservedLegs=new Set(bundle.data.days.flatMap(day=>(day.railOrders||[]).map(order=>day.n+':'+order.leg)));
 for(const legs of Object.values(bundle.routes.days))for(const leg of legs)for(const ps of segments(leg.parts)){
+ if(ps[0].lineId==='Special.Direct'&&reservedLegs.has(leg.dayNumber+':'+leg.legIndex))continue;
  if(ps.every(oldKey))continue;
  const id=ps.map(p=>[p.lineId,p.from,p.to,p.line]).flat().join('|');groups.set(id,ps);
 }
