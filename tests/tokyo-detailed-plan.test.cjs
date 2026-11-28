@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261128-tokyo-shibuya-final-day-1');
+ assert.equal(b.revision,'20261128-tokyo-budget-meals-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -57,7 +57,7 @@ test('public map stops have unique new IDs, sources and one connected leg per in
 });
 test('every requested restaurant has its own dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
- const expected=[['tarekatsu','rakkan'],['luvfish','matsumotoro'],['kobaiya','mentsudan'],['kurofunetei','aona'],['ikinoya','kukuru','fugetsu'],['tsumikko','katsura'],['ginzakashiwa','sushiden'],['negishi','bebuya'],['santon','wangfujing','edosei','okkon'],['noboritei']];
+ const expected=[['tarekatsu','rakkan'],['luvfish','matsumotoro'],['fudoEkimae','mentsudan'],['kurofunetei','aona'],['ikinoya','kukuru','fugetsu'],['tsumikko','katsura'],['okomeOkazu','sushiden'],['negishi','bebuya'],['santon','wangfujing','edosei','okkon'],['noboritei']];
  const days=b.data.days.slice(2,12);
  for(const [i,d] of days.entries()){
   const dining=d.variants[0].stops.filter(s=>s.kind==='food');
@@ -81,6 +81,20 @@ test('every requested restaurant has its own dated stop, address and menu',()=>{
  assert(all.some(s=>s.name==='도쿄 기프트 팔레트'));
  assert(all.some(s=>/돈키호테 신주쿠/.test(s.name)));
  assert(all.some(s=>s.planKey==='drug'));
+});
+test('budget meal changes retain the bus departures and the confirmed Ginza dinner',()=>{
+ const fuji=b.data.days[4].variants[0].stops;
+ assert.equal(fuji[3].planKey,'fudoEkimae');
+ assert.equal(fuji[3].details.costMin,1320);
+ assert.equal(fuji[3].start,'11:45');
+ const bus=b.routes.days['5-main'][3];
+ assert.equal(bus.fromUid,fuji[3].uid);
+ assert.equal(bus.toUid,fuji[4].uid);
+ assert.deepEqual(bus.busTimetable.trips.slice(0,2),[['12:45','13:12'],['13:00','13:27']]);
+ const ginza=b.data.days[8].variants[0].stops;
+ assert.equal(ginza[2].details.costMin,1265);
+ assert.equal(ginza[2].diningBooking,undefined);
+ assert.equal(ginza.find(stop=>stop.planKey==='sushiden').diningBooking.arrival,'2027-01-16T18:00');
 });
 test('BEBU-YA dinner follows Center Gai and connects to the APA hotel',()=>{
  const day=b.data.days[9];
@@ -219,7 +233,7 @@ test('active routes retain continuous public endpoints and explicit reference-on
  assert.match(b.routes.days['5-main'][returnOrder.leg-1].summary,/후지회유 48호/);
  assert.equal(b.data.days[7].variants[0].stops[1].start,"11:49");
  assert.equal(b.data.days[7].variants[0].stops[6].end,"17:44");
- assert.deepEqual(b.routes.days['5-main'][2].busTimetable.trips[0],['12:45','13:12']);
+ assert.deepEqual(b.routes.days['5-main'][3].busTimetable.trips[0],['12:45','13:12']);
  assert.deepEqual(b.routes.days['8-main'][1].busTimetable.trips[0],['12:15','13:00']);
  assert.match(b.routes.days['8-main'][5].connectionBackup.text,/기본 15:50 → 16:26 · 대체 16:30 → 17:06.*17:44.*38분/);
  assert.doesNotMatch(JSON.stringify(b.data.days[11]),/보관함|multiecube/);

@@ -206,7 +206,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    const item=document.querySelector('[data-booking-item="fuji-excursion"]'),date=item?.querySelector('.booking-date')?.textContent||'';
    if(!date.includes('1/12'))throw Error('Wrong visible Fuji date '+date);
    const next=[...document.querySelectorAll('#bookingNextActions [data-booking-item]')].map(el=>el.dataset.bookingItem);
-   if(next.join(',')!=='fuji-excursion,nikko-express,shibuya-sky,narita-express-outbound,hotel-apa-nishishinjuku,matsumotoro,kurofunetei,nikko-maas-chuzenji-kegon,art-aquarium-ginza')throw Error('Booking actions out of order: '+next);
+   if(next.join(',')!=='fuji-excursion,nikko-express,shibuya-sky,narita-express-outbound,hotel-apa-nishishinjuku,matsumotoro,kurofunetei,nikko-maas-chuzenji-kegon,ginzakashiwa,art-aquarium-ginza')throw Error('Booking actions out of order: '+next);
    const originalNow=Date.now;
    try{Date.now=()=>Date.parse('2026-12-12T10:01:00+09:00');ReservationUI.renderChecklist();
     if(!document.querySelector('[data-booking-item="fuji-excursion"] .booking-kind').textContent.includes('발권 확인 필요'))throw Error('Opening did not promote the Fuji request to ticket check');
@@ -263,7 +263,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261128-tokyo-shibuya-final-day-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261128-tokyo-budget-meals-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -271,7 +271,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    const sushi=document.querySelector('[data-booking-item="sushiden"]'),okkon=document.querySelector('[data-booking-item="okkon"]');
    if(!sushi?.querySelector('.booking-date')?.textContent.includes('1/16 · 18:00')||document.querySelector('[data-booking-item="ibuki"]'))throw Error('Wrong Ginza dinner reservation');
    if(!okkon?.textContent.includes('1/18 · 18:30')||!okkon.querySelector('a[href*="ikyu.com"]'))throw Error('Missing Yokohama dinner reservation');
-   for(const key of ['luvfish','ikinoya','fugetsu','ginzakashiwa','sushiden','bebuya-shibuya','okkon']){
+   for(const key of ['luvfish','ikinoya','fugetsu','sushiden','bebuya-shibuya','okkon']){
     if(!by[key]?.confirmed||!document.querySelector('[data-booking-complete="'+key+'"]').checked)throw Error('Confirmed dining reservation missing: '+key);
    }
    if(by.kurofunetei?.confirmed||by.kurofunetei?.status!=='예약 요청 · 승인 대기'||by.kurofunetei?.time!=='2027-01-13T11:30')throw Error('Dining request state is wrong');
@@ -279,10 +279,15 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    const diningTable=document.getElementById('bookingDiningTable'),cancellations=document.getElementById('bookingDiningCancellation');
    const lastDinner=[...diningTable.querySelectorAll('tbody tr')].find(row=>row.cells[0].textContent==='01/19'&&row.cells[1].textContent==='저녁');
    if(lastDinner?.cells[2].textContent!=='미정'||!cancellations.textContent.includes('1/13 13:00 이전'))throw Error('Missing dining overview or cancellation terms');
-   if(diningTable.querySelectorAll('[data-dining-state="confirmed"]').length!==7)throw Error('Dining overview did not count the confirmed bookings');
+   if(diningTable.querySelectorAll('[data-dining-state="confirmed"]').length!==6)throw Error('Dining overview did not count the confirmed bookings');
+   const ginzaLunch=[...diningTable.tBodies[0].rows].find(row=>row.cells[2].textContent.includes('오코메토 오카즈'));
+   if(!ginzaLunch||!ginzaLunch.cells[3].textContent.includes('치킨 난반')||ginzaLunch.cells[4].textContent!=='현장 방문'||diningTable.textContent.includes('긴자 카시와'))throw Error('Old Ginza lunch remained on the active dining plan');
+   const previous=document.querySelector('[data-booking-item="ginzakashiwa"]');
+   if(by.ginzakashiwa.confirmed||by.ginzakashiwa.status!=='기존 예약 · 취소 확인'||!previous.textContent.includes('1/13까지 권장')||!previous.textContent.includes('샐러드 + 차완무시'))throw Error('Previous Ginza reservation still needs a cancellation follow-up');
+   const oldPhoto=previous.querySelector('[data-reservation-photos]');
+   if(!oldPhoto||!ReservationUI.photoOwners(oldPhoto.dataset.reservationPhotos).includes('booking:ginzakashiwa'))throw Error('Previous reservation photos were disconnected');
    const confirmedDetails=[
     ['fugetsu','츠루하시 후게츠 오다이바점',['금연 테이블석','당일 현장 결제','최대 2시간 이용']],
-    ['ginzakashiwa','긴자 카시와',['샐러드 + 차완무시','카운터석']],
     ['sushiden','긴자 스시 덴',['【上】 덴 오마카세 코스','카운터석']],
     ['okkon','웃콘',['흑모와규 스키야키 정식 (저녁 한정)','테이블석']]
    ];

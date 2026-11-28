@@ -62,7 +62,8 @@
  function open(opener){
   const uid=opener.dataset.reservationPhotos;
   for(const day of window.__routebook.state.data.days){
-   const stop=day.variants.flatMap(v=>v.stops).find(s=>s.uid===uid&&s.kind==='food');
+   const stop=day.variants.flatMap(v=>v.stops).find(s=>s.uid===uid&&s.kind==='food')
+    ||day.replacedDiningBookings?.find(s=>s.uid===uid);
    if(!stop)continue;
    const owner='place:'+uid;
    const view={owner,owners:[owner,...ReservationUI.photoOwners(uid)],scope:AccountRecords.scope(),read:0,selected:null};

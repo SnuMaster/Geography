@@ -37,7 +37,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(pass.url,'https://www.tobu-maas.jp/traffic-tickets/1562/details');
  assert.equal(by['nikko-pass-all-area'],undefined);
  assert.equal(by.ibuki,undefined);
- const confirmed={luvfish:['1/11 · 12:45','핫페퍼'],ikinoya:['1/14 · 13:00','TableCheck'],fugetsu:['1/14 · 18:00','타베로그'],ginzakashiwa:['1/16 · 12:30','이큐'],sushiden:['1/16 · 18:00','이큐'],'bebuya-shibuya':['1/17 · 18:45','타베로그',3],okkon:['1/18 · 18:30','이큐']};
+ const confirmed={luvfish:['1/11 · 12:45','핫페퍼'],ikinoya:['1/14 · 13:00','TableCheck'],fugetsu:['1/14 · 18:00','타베로그'],sushiden:['1/16 · 18:00','이큐'],'bebuya-shibuya':['1/17 · 18:45','타베로그',3],okkon:['1/18 · 18:30','이큐']};
  for(const [key,[start,provider,partySize=1]] of Object.entries(confirmed)){
   assert.equal(by[key].date,`${start} · ${partySize}인 · ${provider}`);
   assert.equal(by[key].diningStatus,'confirmed');
@@ -46,7 +46,6 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  }
  const confirmations={
   fugetsu:['예약 메뉴 · 좌석만 예약','좌석 · 금연 테이블석','당일 현장 결제','최대 2시간 이용','별도 룸 요금 없음'],
-  ginzakashiwa:['예약 메뉴 · 히나이 토종닭 토리마부시 + 샐러드 + 차완무시','좌석 · 카운터석'],
   sushiden:['예약 메뉴 · 디너 【上】 덴 오마카세 코스','좌석 · 카운터석'],
   okkon:['예약 메뉴 · 흑모와규 스키야키 정식 (저녁 한정)','좌석 · 테이블석']
  };
@@ -54,6 +53,13 @@ test('booking checklist follows the actual itinerary dates and removes retired t
   assert.deepEqual(by[key].diningDetails,details);
   assert(details.every(detail=>by[key].details.includes(detail)));
  }
+ assert.equal(by.ginzakashiwa.kind,'기존 예약 · 취소 확인');
+ assert.equal(by.ginzakashiwa.action,'confirm');
+ assert.equal(by.ginzakashiwa.replacedDiningUid,'t27-12-d9-main-ginzakashiwa');
+ assert.equal(by.ginzakashiwa.diningStatus,undefined);
+ assert.equal(by.ginzakashiwa.date,'1/16 · 12:30 · 1인 · 이큐');
+ assert.equal(by.ginzakashiwa.confirmDate,'cancel:2027-01-16T12:30');
+ assert.match(by.ginzakashiwa.details.join(' '),/샐러드 \+ 차완무시.*카운터석.*1\/13까지 권장/);
  assert.equal(by.kurofunetei.date,'1/13 · 11:30 · 1인 · 핫페퍼');
  assert.equal(by.kurofunetei.diningStatus,'requested');
  assert.equal(by.kurofunetei.action,'confirm');
@@ -62,7 +68,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(by.matsumotoro.kind,'예약 개시 대기');
  assert.match(by.matsumotoro.note,/12\/11부터/);
  assert.equal(by.goku,undefined);
- assert.deepEqual(rows.filter(x=>x.group==='food').map(x=>x.key),['luvfish','matsumotoro','kurofunetei','ikinoya','fugetsu','ginzakashiwa','sushiden','bebuya-shibuya','okkon']);
+ assert.deepEqual(rows.filter(x=>x.group==='food').map(x=>x.key),['luvfish','matsumotoro','kurofunetei','ikinoya','fugetsu','sushiden','bebuya-shibuya','okkon','ginzakashiwa']);
  const bebuya=by['bebuya-shibuya'];
  assert.equal(bebuya.day,10);assert.equal(bebuya.stop,'BEBU-YA 시부야점');
  assert.equal(bebuya.url,'https://tabelog.com/tokyo/A1303/A130301/13249575/');
@@ -104,6 +110,8 @@ test('the arrival IC card and local buses are listed as on-site purchases for th
  assert.equal(dining.find(x=>x.name.includes('왕푸징')).date,'1/18');
  assert.equal(dining.find(x=>x.name.includes('락칸')).date,'1/10');
  assert(dining.some(x=>x.name.includes('츠밋코')));
- assert(!dining.some(x=>/무테키야|가야시마|포니피리카|호토 후도/.test(x.name)));
+ assert(!dining.some(x=>/무테키야|가야시마|포니피리카|호토 후도 가와구치코 북본점/.test(x.name)));
+ assert.equal(dining.find(x=>x.name==='호토 후도 가와구치코역 앞점').date,'1/12');
+ assert.equal(dining.find(x=>x.name==='오코메토 오카즈 히가시긴자점').date,'1/16');
  assert.deepEqual(P.onSite({days:[]}),[]);
 });
