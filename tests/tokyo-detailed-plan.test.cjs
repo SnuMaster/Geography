@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261128-tokyo-tocho-1');
+ assert.equal(b.revision,'20261128-tokyo-tocho-2');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -148,6 +148,8 @@ test('Narita Express and airport movements retain the correct local dates and fa
  assert(!b.data.days[11].pendingReturn);
  const last=b.data.days[11].variants[0].stops;
  assert.equal(last.at(-2).time,'19:25~19:55');
+ assert(last[0].description.includes(last.at(-2).start+' 수령'));
+ assert(b.data.lodgingBooking.details.some(note=>note.includes(last.at(-2).start+' 수령')));
  assert.match(last.at(-2).name,/짐 수령/);
  assert.equal(last.at(-1).name,'하네다공항 제3터미널');
  assert.equal(last.at(-1).start,'22:15');

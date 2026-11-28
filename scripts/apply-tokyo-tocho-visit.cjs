@@ -69,7 +69,13 @@ function walkingLeg(from, to) {
 }
 
 hotel.time = '19:25~19:55';
-hotel.description = hotel.details.feature = '19:25부터 호텔 프런트에서 짐 수령. 20:50에 하네다공항 제3터미널로 출발.';
+const [pickupTime] = hotel.time.split('~');
+hotel.description = hotel.details.feature = `${pickupTime}부터 호텔 프런트에서 짐 수령. 20:50에 하네다공항 제3터미널로 출발.`;
+const checkout = variant.stops[0];
+checkout.description = checkout.details.feature = `10:00까지 체크아웃. 프런트에 당일 짐 보관과 ${pickupTime} 수령이 가능한지 확인.`;
+data.lodgingBooking.details = data.lodgingBooking.details.map(note =>
+  note.replace('18:30 수령', pickupTime + ' 수령')
+);
 variant.stops.splice(index + 1, 0, tocho);
 legs.splice(index, 1, walkingLeg(illumination, tocho), walkingLeg(tocho, hotel));
 variant.stops.forEach((stop, position) => { stop.selectionId = position; });
@@ -86,7 +92,7 @@ for (const i of [index, index + 1]) {
     throw Error('Insufficient walking time from ' + from.name + ' to ' + to.name);
   }
 }
-const revision = '20261128-tokyo-tocho-1';
+const revision = '20261128-tokyo-tocho-2';
 bundle.revision = data.version = data.metadata.revision = routes.version = revision;
 fs.writeFileSync(file, JSON.stringify(bundle) + '\n');
 console.log('Added the Jan 19 north observatory with walking routes and kept the Haneda departure.');
