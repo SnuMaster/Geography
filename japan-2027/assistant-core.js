@@ -29,7 +29,7 @@
   for(const day of data.days){
    const variant=selectedVariant(day);
    for(const leg of routes?.days?.[day.n+'-'+variant]||[]){
-    if(!leg||hasItineraryRecord(day.n,variant,leg.legId))continue;
+    if(!leg||hasItineraryRecord(day.n,variant,leg.expenseUid||leg.legId))continue;
     const fare=leg.fare,purchase=fare?.purchase;
     if(purchase)paid.push({id:'trip-paid-'+leg.legId,day:day.n,amount:purchase.amount,currency:purchase.currency,category:purchase.category,memo:purchase.label,tripPayment:true});
     else if(fare?.status==='publishedTariff'&&leg.parts.some(part=>part.mode==='bus'))estimates.push({day:day.n,memo:leg.summary,amount:fare.min,currency:fare.currency});

@@ -85,15 +85,15 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
     return range.getClientRects().length;
    });
    const names=rail.locator('.itinerary-train-name');
-   assert.deepEqual(await names.allTextContents(),['히비야선','→ 야마노테 선','→ 주오 선 쾌속']);
-   assert.deepEqual(await names.evaluateAll(wrapCount),[1,1,1]);
+   assert.deepEqual(await names.allTextContents(),['도에이 오에도선','→ JR 주오선 쾌속']);
+   assert.deepEqual(await names.evaluateAll(wrapCount),[1,1]);
    const closedWidth=(await rail.boundingBox()).width;
    await rail.locator('.itinerary-train-summary').click();
    assert.ok((await rail.boundingBox()).width>closedWidth,'Open rail board uses the timetable width');
    const board=rail.locator('.compact-station').first(),values=board.locator('.compact-metrics b');
-   assert.equal(await board.locator('.compact-line > strong').textContent(),'히비야선');
+   assert.equal(await board.locator('.compact-line > strong').textContent(),'도에이 오에도선');
    assert.deepEqual(await board.locator('.compact-line > strong').evaluateAll(wrapCount),[1]);
-   assert.deepEqual(await values.allTextContents(),['1.2 km','178 JP¥']);
+   assert.deepEqual(await values.allTextContents(),['1.5 km','178 JP¥']);
    assert.deepEqual(await values.evaluateAll(wrapCount),[1,1]);
    assert.equal(await board.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
    await page.setViewportSize(fullSize);
@@ -263,7 +263,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261128-tokyo-nishishinjuku-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261128-tokyo-nishishinjuku-2')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');

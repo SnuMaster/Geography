@@ -9,9 +9,9 @@ const M=require('./tokyo-plan-map-tools.cjs');
 const Trip=require('../japan-2027/data-model');
 const Roads=require('../japan-2027/offline-roads');
 const file=path.join(M.root,'trip-update.json');
-const revision='20261128-tokyo-nishishinjuku-1';
+const revision='20261128-tokyo-nishishinjuku-2';
 const bundle=JSON.parse(fs.readFileSync(process.argv[2]||file,'utf8'));
-if(bundle.revision===revision)throw Error('This itinerary already includes the Nishishinjuku stay');
+if(bundle.revision!=='20261128-tokyo-timetable-copy-1')throw Error('Expected the original Tokyo itinerary before the Nishishinjuku stay');
 const {data,routes}=bundle;
 const hotelName='APA 호텔 앤 리조트 니시신주쿠 고초메 에키마에 타워';
 const hotel='https://www3.apahotel.com/en/hotel/syutoken/tokyo/nishishinjuku-tower/';
@@ -150,6 +150,7 @@ function build(n,i,parts,minutes,options={}){
  }
  const fare=options.fare||(rows.length?fareFrom(rows):undefined);
  const leg=M.connection(a,b,{parts,minutes,...options,fare});
+ if(!fare?.purchase)leg.expenseUid='t27-apa-d'+n+'-leg-'+(i+1);
  leg.parts=leg.parts.map(p=>storedWalk(n,p));
  for(const [stop,leading] of [[a,true],[b,false]]){
   const p=leading?leg.parts[0]:leg.parts.at(-1),end=p.coords.at(leading?0:-1),point=M.point(stop);
@@ -178,10 +179,13 @@ function homeEnds(n,out,back,outMin,backMin){
  build(n,stops(n).length-2,back,backMin);
 }
 
-// Update all lodging stops while preserving the identities of the existing itinerary cards.
+// Leave expenses and visits recorded for the old hotel attached to the old hotel.
 for(const d of data.days)for(const [i,s] of stops(d.n).entries()){
- if(s.kind==='hotel')stops(d.n)[i]=stay(s,hotelName,s.time,
-  i===0?'숙소에서 출발 준비. 니시신주쿠 고초메역 A2 출입구 이용.':'숙소 도착·휴식.');
+ if(s.kind==='hotel'){
+  const uid='t27-apa-d'+d.n+'-hotel-'+i;
+  stops(d.n)[i]=stay({...s,uid,id:uid},hotelName,s.time,
+   i===0?'숙소에서 출발 준비. 니시신주쿠 고초메역 A2 출입구 이용.':'숙소 도착·휴식.');
+ }
 }
 data.lodgingBooking={key:'hotel-apa-nishishinjuku',name:hotelName,day:1,variant:'main',date:'1/8 체크인 → 1/19 체크아웃 · 11박 · 1인',
  source:hotel,quote:{amount:1069097,currency:'KRW'},
@@ -232,7 +236,8 @@ s1.splice(3,3,place({uid:'t27-apa-d1-shinjuku',id:'t27-apa-d1-shinjuku',timeConf
  ['도착 승강장 5번 · JR 개찰구를 나와 오에도선 표지를 따라 이동.',
   '오에도선 히카리가오카 방면에 탑승해 니시신주쿠 고초메역에서 내립니다.']));
 s1[4]=stay(s1[4],hotelName,'17:20~18:20','숙소 체크인·짐 정리. 니시신주쿠 고초메역 A2에서 도보 약 1분.');
-s1[5]=place(s1[5],{...addrPoint('東京都新宿区歌舞伎町1-16-5',35.69379,139.701645),
+s1[5]=place({...s1[5],uid:'t27-apa-d1-donki',id:'t27-apa-d1-donki'},
+ {...addrPoint('東京都新宿区歌舞伎町1-16-5',35.69379,139.701645),
  name:'돈키호테 신주쿠 가부키초점',jp:'ドン・キホーテ 新宿歌舞伎町店',planKey:'donkiKabukicho',
  source:'https://www.donki.com/store/shop_list.php?pref=13',time:'19:15~20:00'},
  '숙소와 가까운 신주쿠 가부키초점에서 생활용품과 간식을 구매해요.',[]);
@@ -277,6 +282,7 @@ back.arrival.platform='9';
 const fOutbound=f5[1],fPart=fOutbound.parts.find(p=>p.mode==='rail');
 Object.assign(fPart,{serviceName:out.service,durationMinutes:118,minutes:118,source:fuji11});
 Object.assign(fOutbound,{summary:out.service+' · 직통',durationMinutes:118,minutes:118,durationLabel:'1시간 58분 · 직통',departureLocal:'2027-01-12T09:30'});
+fOutbound.expenseUid='t27-apa-d5-leg-2';
 delete fOutbound.fare.purchase;
 s5[2].transportFromPrevious=out.service+' · 1시간 58분';
 const od=toJR(),returnOd=fromJR();

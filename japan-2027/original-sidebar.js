@@ -17,7 +17,7 @@
   const currency=leg?.fare?.purchase?.currency||
    (leg?.fare?.currency==='KRW'||(localCurrency(from)==='KRW'&&localCurrency(to)==='KRW')?'KRW':'JPY');
   const category=modes.includes('flight')?'항공료':modes.includes('ferry')?'선박료':'교통비';
-  return {type:'leg',uid:leg?.legId||'d'+c.day.n+'-'+c.variant.id+'-leg-'+index,name:costName(from)+' → '+costName(to),currency,category};
+  return {type:'leg',uid:leg?.expenseUid||leg?.legId||'d'+c.day.n+'-'+c.variant.id+'-leg-'+index,name:costName(from)+' → '+costName(to),currency,category};
  }
  function itineraryContext(group){
   if(!group)return api.context();
