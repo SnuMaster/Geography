@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261129-yokohama-no-skating-1');
+ assert.equal(b.revision,'20261129-jan13-uenotoakihabara-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -69,17 +69,18 @@ test('the museum is open in the Ueno morning itinerary without moving the lunch 
  const point=[museum.lat,museum.lng];
  assert.deepEqual(legs[0].parts.at(-1).coords.at(-1),point);
  assert.deepEqual(legs[1].parts[0].coords[0],point);
- const [edo,radio,shops]=stops.slice(4,7);
- assert.equal(edo.planKey,'edoTokyoMuseum');
- assert.equal(edo.time,'13:00~14:30');
- assert.equal(edo.details.costMax,800);
- assert.equal(radio.time,'15:00~15:35');
- assert.equal(shops.time,'15:45~16:25');
- assert.deepEqual(legs.slice(3,5).map(l=>l.parts.filter(p=>['rail','metro'].includes(p.mode)).map(p=>[p.lineId,p.from,p.to])),[
-  [['Toei.Oedo','우에노오카치마치','료고쿠']],
-  [['JR-East.ChuoSobuLocal','료고쿠','아키하바라']]
- ]);
- assert.deepEqual(legs.slice(3,5).map(l=>l.fare.icYen),[178,155]);
+ assert.doesNotMatch(JSON.stringify(day),/에도도쿄박물관|edoTokyoMuseum/);
+ const [radio,shops]=stops.slice(4,6);
+ assert.equal(radio.planKey,'radio');
+ assert.equal(radio.time,'13:00~13:35');
+ assert.equal(shops.time,'13:45~16:25');
+ const direct=legs[3];
+ assert.deepEqual([direct.fromUid,direct.toUid],[lunch.uid,radio.uid]);
+ assert.deepEqual(direct.parts.filter(p=>['rail','metro'].includes(p.mode)).map(p=>[p.lineId,p.fromCode,p.toCode]),[['JR-East.Yamanote','JY04','JY03']]);
+ assert.equal(direct.fare.icYen,155);
+ assert.ok(direct.durationMinutes <= T.minutes(radio.start) - T.minutes(lunch.end));
+ const roads=require('../japan-2027/offline-roads'),streetManifest=require('../japan-2027/assets/offline-streets/tokyo-12/manifest.json');
+ assert.ok(roads.covers(streetManifest.days['6'],roads.centres(day,b.routes)));
 });
 test('public map stops have unique new IDs, sources and one connected leg per interval',()=>{
  const ids=new Set();

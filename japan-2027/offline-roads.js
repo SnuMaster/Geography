@@ -3,9 +3,11 @@
  const CACHE='trip-street-data-v1',BUNDLE='assets/offline-streets/tokyo-12/',ENDPOINTS=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter'],RADIUS=800;
  const validPoint=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180;
  const pointKey=p=>p.map(n=>n.toFixed(2)).join(',');
+ const hasRoads=elements=>Array.isArray(elements)&&elements.some(item=>item?.type==='way'&&item.tags?.highway&&Array.isArray(item.geometry)&&item.geometry.length>1);
  function covers(data,points){
   if(!Array.isArray(data?.points)||!Array.isArray(points)||data.points.some(p=>!validPoint(p))||points.some(p=>!validPoint(p)))return false;
-  const stored=new Set(data.points.map(pointKey));return stored.size===points.length&&points.every(p=>stored.has(pointKey(p)));
+  // Saved maps can still cover the whole day after a stop is removed.
+  const stored=new Set(data.points.map(pointKey));return points.every(p=>stored.has(pointKey(p)));
  }
  function centres(day,routeData){
   const result=[];function add(p){if(!validPoint(p))return;const coarse=p.map(x=>Math.round(x*100)/100);if(!result.some(q=>q[0]===coarse[0]&&q[1]===coarse[1]))result.push(coarse);}
@@ -28,7 +30,7 @@
  async function get(day,routeData){
   if(!day)return null;
   try{const cache=await caches.open(CACHE),r=await cache.match(id(day.n));if(!r)return null;
-   const value=await r.json();return value?.version===1&&value.day===day.n&&covers(value,centres(day,routeData))&&Array.isArray(value.elements)&&value.elements.length?value:null;
+   const value=await r.json();return value?.version===1&&value.day===day.n&&covers(value,centres(day,routeData))&&hasRoads(value.elements)?value:null;
   }catch(_){return null;}
  }
  let bundleManifest=null;
@@ -54,7 +56,7 @@
    if([...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('')!==entry.sha256)return null;
    const stream=new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'));
    const value=await new Response(stream).json();
-   if(value?.version!==1||value.day!==Number(day.n)||!covers(value,points)||!Array.isArray(value.elements)||!value.elements.some(e=>e.type==='way'&&e.tags?.highway&&Array.isArray(e.geometry)))return null;
+   if(value?.version!==1||value.day!==Number(day.n)||!covers(value,points)||!hasRoads(value.elements))return null;
    return {...value,savedAt:Date.now()};
   }catch(error){if(signal?.aborted)throw new DOMException('중단','AbortError');return null;}
  }
