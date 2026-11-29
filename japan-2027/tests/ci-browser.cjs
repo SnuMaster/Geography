@@ -25,7 +25,8 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+deco
   const initialProgress=await preparedPage.locator('#navigationProgress').evaluate(n=>n.value);await prepared.setGeolocation({latitude:35.713742,longitude:139.796637,accuracy:5});
   await preparedPage.waitForFunction(value=>document.querySelector('#navigationProgress').value>value,initialProgress);
   await preparedPage.reload();await preparedPage.waitForSelector('#ridePanel',{state:'attached'});
-  if(await preparedPage.evaluate(()=>RouteNavigation.isActive()||RouteLocation.isActive()))failures.push({suite:'offline-navigation-resume',message:'GPS started without a click after reload'});
+  await preparedPage.waitForSelector('.gps-location-marker');
+  if(await preparedPage.evaluate(()=>RouteNavigation.isActive()||RouteLocation.isInteractive()))failures.push({suite:'offline-navigation-resume',message:'passive GPS resumed active guidance or map following'});
   if(!await preparedPage.locator('#routeNavigationStart').textContent().then(s=>s.includes('계속')))failures.push({suite:'offline-navigation-resume',message:'saved movement was not offered'});
   await preparedPage.locator('#routeNavigationStart').click();await preparedPage.waitForFunction(()=>document.querySelector('#navigationCard').dataset.state==='guiding');
   await preparedPage.evaluate(()=>{const e=new Event('deviceorientation');Object.defineProperties(e,{webkitCompassHeading:{value:180},webkitCompassAccuracy:{value:8}});window.dispatchEvent(e);});

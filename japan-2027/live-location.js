@@ -5,6 +5,8 @@
  let resolution=null,lastMatch=null,previousFix=null,selectedHint=null,passedLegs=new Set();
  let compass=null,orientationPermission='idle',orientationGeneration=0,orientationAttached=false,headingFrame=null,lastOrientation=null;
  let watchGeneration=0,watchStartedAt=0,freshWatch=false,suspended=false,waitingReason=null,lowAccuracy=false,probeTimer=null;
+ let rememberNextFix=false,locationPreference=null;
+ const preferenceKey='routebook-live-location-display-v1';
  const staleAfter=30000,firstProbeAfter=6000,quietProbeAfter=15000,watchTimeout=25000,retryAfter=45000;
  const tripCalendar=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'});
  const screenAngle=()=>Number.isFinite(window.screen?.orientation?.angle)?window.screen.orientation.angle:Number.isFinite(window.orientation)?window.orientation:0;
@@ -65,6 +67,19 @@
    days.find(d=>d.variants.some(v=>v.stops.some(s=>s.dayOffset>0&&TripData.date(d.n,s.dayOffset)===today)))?.n||null;
  }
  function active(){return phase==='starting'||phase==='tracking';}
+ function interactive(){return active()&&(following||!$('#locationCard').hidden);}
+ function saveLocationPreference(value){
+  locationPreference=value;
+  try{localStorage.setItem(preferenceKey,value);}catch(_){/* Keep the preference for this page. */}
+ }
+ async function restoreLocation(){
+  if(phase!=='off'||document.hidden||locationPreference==='off'||!window.isSecureContext||!navigator.geolocation)return;
+  const generation=watchGeneration;
+  let permission;
+  try{permission=(await navigator.permissions?.query({name:'geolocation'}))?.state;}catch(_){/* Some WebViews omit this API. */}
+  if(generation!==watchGeneration||phase!=='off'||document.hidden||locationPreference==='off')return;
+  if(permission==='granted'||(locationPreference==='on'&&permission!=='denied'))start({passive:true,remember:false});
+ }
  function pendingPosition(){
   if(suspended||document.hidden)return '화면을 다시 열면 위치를 확인해요';
   return {
@@ -78,8 +93,12 @@
  function currentHeading(){return RouteMatch.displayHeading(currentFix(),compass);}
  function canRetry(){return phase==='denied'||active()&&['timeout','unavailable'].includes(waitingReason);}
  function show(){document.querySelector('.map-panel').classList.add('location-active');$('#locationCard').hidden=false;}
+ function hide(){document.querySelector('.map-panel').classList.remove('location-active');$('#locationCard').hidden=true;}
  function buttonState(){
-  $('#locationBtn').setAttribute('aria-pressed',String(active()));
+  const button=$('#locationBtn');
+  button.setAttribute('aria-pressed',String(active()));
+  button.setAttribute('aria-expanded',String(!$('#locationCard').hidden));
+  button.title=active()?($('#locationCard').hidden?'현재 위치로 이동':'내 위치 정보 닫기'):'현재 위치 표시';
   $('#locationBtnLabel').textContent=active()?'위치 켜짐':'내 위치';
   $('#locationFollow').textContent=following?'지도 따라가는 중':'내 위치로 돌아가기';
   $('#locationFollow').setAttribute('aria-pressed',String(following));
@@ -146,6 +165,10 @@
   const offset=bounds.height/2-safeY,center=options.map.unproject(options.map.project(p).add([0,offset]));
   options.map.panTo(center,{animate:zoom===null,duration:.5});
  }
+ function followFirstFix(){
+  const mode=resolution?.match?.part.mode,zoom=fix.accuracy>1000?10:mode==='ferry'?9:mode==='rail'?13:15;
+  followFix(zoom);firstFix=fix.accuracy>1000;
+ }
  function addTrail(){if(fix.accuracy>120||Date.now()-fix.timestamp>30000)return;const p=[fix.lat,fix.lng],dt=lastTrailFix?(fix.timestamp-lastTrailFix.timestamp)/1000:Infinity,dm=lastTrailFix?RouteMatch.distance(p,[lastTrailFix.lat,lastTrailFix.lng]):Infinity;
   if(lastTrailFix&&dt>=0&&dt<5)return;if(lastTrailFix&&dt<=30&&dm<10)return;
   if(!lastTrailFix||dt>30||dt<=0||dm/dt>350)trailSegments.push([]);trailSegments.at(-1).push(p);lastTrailFix={...fix};
@@ -166,13 +189,13 @@
   }
   if(!recent){lastMatch=null;passedLegs.clear();offSince=null;offCount=0;}
   waitingReason=null;rejectedNotice='';previousFix=recent;fix=next;phase='tracking';offCount++;
+  if(rememberNextFix){saveLocationPreference('on');rememberNextFix=false;}
   scheduleProbe(watchGeneration,quietProbeAfter);
-  resolveFix();render();addTrail();
+  resolveFix();render();if(interactive())addTrail();
   window.dispatchEvent(new CustomEvent('routebook:location',{detail:{...fix}}));
   if(!following)return;
   if(!firstFix){followFix();return;}
-  const mode=resolution?.match?.part.mode,zoom=fix.accuracy>1000?10:mode==='ferry'?9:mode==='rail'?13:15;
-  followFix(zoom);firstFix=fix.accuracy>1000;
+  followFirstFix();
  }
  function cancelProbe(){
   clearTimeout(probeTimer);probeTimer=null;
@@ -279,10 +302,9 @@
   if(!fix&&watch!==null&&!waitingReason){scheduleProbe(watchGeneration,firstProbeAfter);render();return;}
   requestFresh();
  }
- function start({preserveDay=false}={}){
+ function start({preserveDay=false,passive=false,remember=true}={}){
   if(!options||active())return;
-  window.dispatchEvent(new CustomEvent('routebook:location-start'));
-  show();
+  if(!passive){window.dispatchEvent(new CustomEvent('routebook:location-start'));show();}
   hideLocationAccess();
   if(!window.isSecureContext||!navigator.geolocation){
    phase='unsupported';$('#locationStatus').textContent='이 환경에서 위치를 사용할 수 없어요';
@@ -292,42 +314,63 @@
   }
   const today=tripDay(),c=options.context();
   observedDay=today;chosen=null;selectedHint=null;$('#locationLeg').value='auto';
-  if(!preserveDay&&today!==null&&today!==c.day.n)options.selectDay(today);
-  else if(c.view==='overview')options.selectDay(c.day.n);
+  if(!passive){
+   if(!preserveDay&&today!==null&&today!==c.day.n)options.selectDay(today);
+   else if(c.view==='overview')options.selectDay(c.day.n);
+   options.prepareMap?.();
+  }
   dateNotice=today!==null&&today!==options.context().day.n;dateReason='selection';
-  options.prepareMap?.();following=true;firstFix=true;phase='starting';offSince=null;offCount=0;
+  following=!passive;firstFix=true;phase='starting';offSince=null;offCount=0;rememberNextFix=remember;
   waitingReason=null;suspended=false;
   refresh();
   // On iOS, request location first. The compass has its own permission button.
-  if(typeof window.DeviceOrientationEvent?.requestPermission!=='function')startOrientation();
+  if(!passive&&typeof window.DeviceOrientationEvent?.requestPermission!=='function')startOrientation();
   render();
   timer=setInterval(tick,5000);
   watchPosition();
  }
- function retry(){
-  if(active())requestFresh();
-  else start({preserveDay:true});
+ function retry({remember=true}={}){
+  if(active()){rememberNextFix||=remember;requestFresh();}
+  else start({preserveDay:true,remember});
+ }
+ function toggleLocationCard(){
+  if(!active()){start();return;}
+  if(!$('#locationCard').hidden){hide();pauseFollow();return;}
+  if(window.RouteNavigation?.isActive()){follow();return;}
+  window.dispatchEvent(new CustomEvent('routebook:location-start'));
+  options.prepareMap?.();show();following=true;
+  if(currentFix()){saveLocationPreference('on');followFirstFix();}
+  else rememberNextFix=true;
+  if(orientationPermission==='idle'&&typeof window.DeviceOrientationEvent?.requestPermission!=='function')startOrientation();
+  render();
+ }
+ function follow(){
+  following=true;
+  if(currentFix()){firstFix=false;followFix(Math.max(15,options.map.getZoom()));}
+  if(orientationPermission==='idle'&&typeof window.DeviceOrientationEvent?.requestPermission!=='function')startOrientation();
+  buttonState();
  }
  function stop(){
-  phase='off';suspended=false;waitingReason=null;firstFix=true;
+  phase='off';suspended=false;waitingReason=null;firstFix=true;rememberNextFix=false;
   stopOrientation();clearWatch();clearInterval(timer);timer=null;clearPosition();
   selectedHint=null;chosen=null;
   window.dispatchEvent(new CustomEvent('routebook:location',{detail:null}));
   hideLocationAccess();
-  $('#locationCard').hidden=true;document.querySelector('.map-panel').classList.remove('location-active');buttonState();
+  hide();buttonState();
  }
  function init(config){
   options=config;layer=L.layerGroup().addTo(config.map);
-  $('#locationBtn').addEventListener('click',()=>active()?stop():start());
-  $('#locationStop').addEventListener('click',stop);
-  $('#locationRetry').addEventListener('click',retry);
+  try{locationPreference=localStorage.getItem(preferenceKey);}catch(_){/* Storage may be disabled. */}
+  $('#locationBtn').addEventListener('click',toggleLocationCard);
+  $('#locationStop').addEventListener('click',()=>{saveLocationPreference('off');stop();});
+  $('#locationRetry').addEventListener('click',()=>retry());
   $('#locationCompass').addEventListener('click',startOrientation);
   $('#locationFollow').addEventListener('click',()=>{following=!following;if(following&&currentFix())followFix(Math.max(12,config.map.getZoom()));buttonState();});
   $('#locationAuto').addEventListener('click',()=>{$('#locationLeg').value='auto';chosen=null;selectedHint=null;lastMatch=null;if(fix){resolveFix();render();}});
   $('#locationToday').addEventListener('click',()=>{const today=tripDay();if(today){options.selectDay(today);dateNotice=false;refresh();}});
   $('#locationLeg').addEventListener('change',e=>{chosen=e.target.value==='auto'?null:Number(e.target.value);window.RouteUI?.userExplore();selectedHint=null;lastMatch=null;offSince=null;offCount=0;if(fix){resolveFix();render();}});
   config.map.on('dragstart popupopen',pauseFollow);
-  document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(active())resume();else restoreLocation();});
   document.addEventListener('freeze',()=>suspend(true));
   document.addEventListener('resume',resume);
   window.addEventListener('focus',()=>{
@@ -339,11 +382,11 @@
   window.addEventListener('pageshow',event=>{if(event.persisted)resume();});
   const rotate=()=>{if(lastOrientation&&Date.now()-(compass?.timestamp||0)<=10000)orientationChanged(lastOrientation);};
   window.addEventListener('orientationchange',rotate);window.screen?.orientation?.addEventListener('change',rotate);
-  refresh();buttonState();queueMicrotask(()=>window.RouteNavigation?.init());
+  refresh();buttonState();queueMicrotask(()=>{window.RouteNavigation?.init();restoreLocation();});
  }
  window.RouteLocation={
   init,refresh,selectLeg,pauseFollow,start,stop,retry,requestHeading:startOrientation,
-  follow:()=>{following=true;if(currentFix()){firstFix=false;followFix(Math.max(15,options.map.getZoom()));}buttonState();},
+  follow,isInteractive:interactive,
   getStatus:()=>({phase,following,rejectedNotice,orientationPermission,pending:pendingPosition(),canRetry:canRetry()}),
   getHeading:currentHeading,getFix:()=>fix?{...fix}:null,isActive:active
  };

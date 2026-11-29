@@ -88,19 +88,19 @@
   document.querySelector('.map-panel').classList.add('navigation-active');$('#navigationCard').hidden=false;$('#navigationMore').open=false;
   setText('#navigationDestination',stopLabel(c.variant.stops[index]));$('#navigationProgress').max=plan.totalM;steps();save();
   // Keep permission requests in the original button activation, including iOS compass permission.
-  RouteLocation.start({preserveDay:true});RouteLocation.selectLeg(index-1);RouteLocation.follow();render();
+  RouteLocation.start({preserveDay:true,remember:false});RouteLocation.selectLeg(index-1);RouteLocation.follow();render();
   if(timer)clearInterval(timer);timer=setInterval(render,1000);
   const current=generation;OfflinePack.verifyStored().then(value=>{if(active&&generation===current){packageReady=value;render();}});
  }
  function stop({clearSaved=true,keepGPS=false}={}){
   if(!active)return;active=null;previous=null;if(rerouteLine){map.removeLayer(rerouteLine);rerouteLine=null;}generation++;if(timer)clearInterval(timer);timer=null;
   $('#navigationCard').hidden=true;document.querySelector('.map-panel').classList.remove('navigation-active');
-  if(clearSaved)clear();if(ownsGPS&&!keepGPS)RouteLocation.stop();ownsGPS=false;refresh();
+  if(clearSaved)clear();if(!keepGPS){if(ownsGPS)RouteLocation.stop();else if($('#locationCard').hidden)RouteLocation.pauseFollow();}ownsGPS=false;refresh();
  }
  function init(){
   if(ready)return;ready=true;$('#navigationPause').onclick=()=>{if(!active)return;active.paused=!active.paused;$('#navigationPause').textContent=active.paused?'재개':'일시정지';$('#navigationPause').setAttribute('aria-pressed',String(active.paused));if(active.paused)RouteLocation.pauseFollow();render();};$('#routeNavigationStart').addEventListener('click',start);$('#navigationStop').addEventListener('click',()=>stop());
   $('#navigationFollow').addEventListener('click',()=>{RouteLocation.follow();render();});$('#navigationCompass').addEventListener('click',()=>RouteLocation.requestHeading());
-  $('#navigationRetry').addEventListener('click',()=>{RouteLocation.retry();if(active)RouteLocation.selectLeg(active.index-1);render();});
+  $('#navigationRetry').addEventListener('click',()=>{RouteLocation.retry({remember:false});if(active)RouteLocation.selectLeg(active.index-1);render();});
   $('#navigationSave').addEventListener('click',()=>OfflinePack.show());
   $('#navigationArrived').addEventListener('click',()=>{const c=focusedContext(),next=active?.index+1;stop();if(c&&next<c.variant.stops.length)setFocusedLeg(next,{fit:true});announce('도착 확인 · 다음 이동은 길 안내를 눌러 시작하세요.');});
   window.addEventListener('routebook:location',event=>{if(active&&event.detail===null){stop({clearSaved:false});return;}render();});window.addEventListener('routebook:heading',renderDirection);

@@ -170,11 +170,48 @@ async function recovery(page,url){
  await page.locator('#locationStop').click();
 }
 
+async function automaticLocation(browser,origin,webView){
+ const context=await browser.newContext({permissions:['geolocation'],geolocation:{latitude:37.5665,longitude:126.978,accuracy:8},viewport:{width:390,height:844}});
+ try{
+  const page=await context.newPage();
+  await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+  if(webView)await page.addInitScript(()=>{
+   Object.defineProperty(navigator.permissions,'query',{value:async()=>({state:'prompt'})});
+  });
+  await page.goto(origin+'/japan-2027/?day=3&variant=main');
+  await page.waitForFunction(()=>window.__routebook);
+  const button=page.locator('#locationBtn'),card=page.locator('#locationCard'),marker=page.locator('.gps-location-marker');
+  if(webView){
+   assert.equal(await page.evaluate(()=>RouteLocation.isActive()),false,'a fresh WebView waits for opt-in');
+   await button.click();await marker.waitFor();await page.reload();
+  }
+  await marker.waitFor();
+  assert.equal(await card.isVisible(),false,'automatic location shows the dot without opening the card');
+  assert.equal(await page.evaluate(()=>RouteLocation.isInteractive()||RouteNavigation.isActive()),false);
+  assert.equal(await page.evaluate(()=>__routebook.state.day),3);
+  if(!webView)assert.ok(await page.evaluate(()=>__routebook.map.getCenter().lng>130),'the dot does not pan to Korea away from Tokyo');
+  await context.setGeolocation({latitude:37.5667,longitude:126.9784,accuracy:8});
+  await page.waitForFunction(()=>RouteLocation.getFix()?.lat===37.5667);
+  await button.click();await card.waitFor();
+  assert.ok(await page.evaluate(()=>Math.abs(__routebook.map.getCenter().lng-126.9784)<.01),'the location control centers the dot');
+  await button.click();
+  assert.equal(await card.isVisible(),false);
+  assert.equal(await marker.count(),1,'closing the card keeps the passive dot');
+  await button.click();await page.locator('#locationStop').click();
+  await page.reload();await page.waitForFunction(()=>window.__routebook);
+  assert.equal(await marker.count(),0,'explicitly stopping persists across reload');
+  assert.equal(await page.evaluate(()=>RouteLocation.isActive()),false);
+ }finally{await context.close();}
+}
+
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({headless:true,channel:'chrome'});
  try{
+  await automaticLocation(browser,origin,false);
+  await automaticLocation(browser,origin,true);
+  console.log('Automatic location: browser grant, WebView opt-in, recentering and persistent stop passed');
   for(const width of [390,1440]){
    const page=await browser.newPage({viewport:{width,height:900},isMobile:width<700});
    await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());

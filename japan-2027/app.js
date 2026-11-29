@@ -302,7 +302,7 @@ function renderMap(fit=true){
  if(window.FlightPlayback?.isActive())stopPlay();
  window.RouteLocation?.refresh();
  hideRailHover();railSymbolKeys.clear();railSymbolGroups.clear();map.closePopup();
- setTiles(state.view==='overview'||isIntercityDay()||state.day>=21||window.RouteLocation?.isActive()?'world':'gsi');
+ setTiles(state.view==='overview'||isIntercityDay()||state.day>=21||window.RouteLocation?.isInteractive?.()?'world':'gsi');
  routeLayer.clearLayers();routeVisuals=[];overviewPlaceGroups=[];markers=[];arrows=[];legLines=[];stopGroups=[];
  if(state.view==='overview'){renderOverviewMap(fit);return;}
  const stops=getStops();
@@ -674,7 +674,7 @@ function refreshTrip(){
  })();return tripRefresh;
 }
 function tripUpdateBlocked(){
- return document.hidden||performance.now()-tripInteractionAt<1200||DetailView.isOpen()||window.RouteUI?.hasLayer()||document.querySelector('dialog[open]')||window.RouteNavigation?.isActive()||window.RouteLocation?.isActive()||!!state.playing||window.FlightPlayback?.isActive()||document.activeElement?.matches('input,textarea,select,[contenteditable="true"]');
+ return document.hidden||performance.now()-tripInteractionAt<1200||DetailView.isOpen()||window.RouteUI?.hasLayer()||document.querySelector('dialog[open]')||window.RouteNavigation?.isActive()||window.RouteLocation?.isInteractive?.()||!!state.playing||window.FlightPlayback?.isActive()||document.activeElement?.matches('input,textarea,select,[contenteditable="true"]');
 }
 function flushTripUpdate(){
  if(tripUpdateTimer){clearTimeout(tripUpdateTimer);tripUpdateTimer=null;}
