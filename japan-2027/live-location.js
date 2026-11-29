@@ -6,7 +6,8 @@
  let compass=null,orientationPermission='idle',orientationGeneration=0,orientationAttached=false,headingFrame=null,lastOrientation=null;
  let watchGeneration=0,watchStartedAt=0,freshWatch=false,suspended=false,waitingReason=null,lowAccuracy=false,probeTimer=null;
  let rememberNextFix=false,locationPreference=null;
- const preferenceKey='routebook-live-location-display-v1';
+ let devicePort=null,deviceWatch=null,deviceSequence=0,deviceUnavailable=false;
+ const preferenceKey='routebook-live-location-display-v1',deviceChannel='kiseki-device-gps-v1';
  const staleAfter=30000,firstProbeAfter=6000,quietProbeAfter=15000,watchTimeout=25000,retryAfter=45000;
  const tripCalendar=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'});
  const screenAngle=()=>Number.isFinite(window.screen?.orientation?.angle)?window.screen.orientation.angle:Number.isFinite(window.orientation)?window.orientation:0;
@@ -72,13 +73,14 @@
   locationPreference=value;
   try{localStorage.setItem(preferenceKey,value);}catch(_){/* Keep the preference for this page. */}
  }
+ function useDeviceGps(){return devicePort&&!navigator.onLine&&!deviceUnavailable&&documentAllowsLocation()!==false;}
  async function restoreLocation(){
   if(phase!=='off'||document.hidden||locationPreference==='off'||!window.isSecureContext||!navigator.geolocation)return;
   const generation=watchGeneration;
   let permission;
   try{permission=(await navigator.permissions?.query({name:'geolocation'}))?.state;}catch(_){/* Some WebViews omit this API. */}
   if(generation!==watchGeneration||phase!=='off'||document.hidden||locationPreference==='off')return;
-  if(permission==='granted'||(locationPreference==='on'&&permission!=='denied'))start({passive:true,remember:false});
+  if(permission==='granted'||(locationPreference==='on'&&(permission!=='denied'||useDeviceGps())))start({passive:true,remember:false});
  }
  function pendingPosition(){
   if(suspended||document.hidden)return '화면을 다시 열면 위치를 확인해요';
@@ -132,7 +134,7 @@
   if(!fix){
    $('#locationCard').dataset.state=canRetry()?'uncertain':'checking';
    $('#locationStatus').textContent=pending||'현재 위치 확인 중…';
-   $('#locationExplain').textContent=canRetry()?'휴대폰의 위치 서비스와 이 사이트의 위치 권한을 확인해 주세요.':'위치 권한을 허용하면 지도에 현재 위치를 표시해요.';
+   $('#locationExplain').textContent=!navigator.onLine?'오프라인에서는 위치를 받는 데 시간이 걸릴 수 있어요. 휴대폰 위치 서비스를 켜고 하늘이 보이는 곳에서 기다려 주세요.':canRetry()?'휴대폰의 위치 서비스와 이 사이트의 위치 권한을 확인해 주세요.':'위치 권한을 허용하면 지도에 현재 위치를 표시해요.';
    renderHeading();buttonState();
    return;
   }
@@ -204,6 +206,7 @@
  function clearWatch(){
   watchGeneration++;
   cancelProbe();
+  if(deviceWatch!==null){devicePort.postMessage('stop');deviceWatch=null;}
   if(watch!==null)navigator.geolocation?.clearWatch(watch);
   watch=null;
  }
@@ -215,7 +218,7 @@
  function scheduleProbe(generation,delay){
   cancelProbe();
   const geo=navigator.geolocation;
-  if(typeof geo?.getCurrentPosition!=='function')return;
+  if(deviceWatch!==null||typeof geo?.getCurrentPosition!=='function')return;
   probeTimer=setTimeout(()=>{
    if(generation!==watchGeneration||!active()||suspended||document.hidden)return;
    // Some providers stop publishing watch updates even as single fixes still work.
@@ -224,7 +227,7 @@
     geo.getCurrentPosition(
      position=>{if(generation===watchGeneration)accept(position);},
      failure=>{if(generation===watchGeneration&&failure.code===1)error(failure);},
-     {enableHighAccuracy:false,maximumAge:fix||freshWatch?0:5000,timeout:8000}
+     {enableHighAccuracy:!navigator.onLine,maximumAge:fix||freshWatch?0:5000,timeout:8000}
     );
    }catch(_){/* The watch and foreground timer can still recover. */}
   },delay);
@@ -233,6 +236,11 @@
   clearWatch();
   const generation=watchGeneration,geo=navigator.geolocation;
   lowAccuracy=!highAccuracy;freshWatch=fresh;watchStartedAt=Date.now();
+  if(useDeviceGps()){
+   deviceWatch=++deviceSequence;
+   devicePort.postMessage('start:'+deviceWatch);
+   return;
+  }
   try{
    const id=geo.watchPosition(
     position=>{if(generation===watchGeneration)accept(position);},
@@ -243,6 +251,26 @@
    watch=id;
    scheduleProbe(generation,currentFix()?quietProbeAfter:firstProbeAfter);
   }catch(_){error({code:2});}
+ }
+ function connectDeviceGps(event){
+  if(event.data!==deviceChannel||event.ports.length!==1||devicePort||event.source&&event.source!==window)return;
+  devicePort=event.ports[0];
+  devicePort.onmessage=event=>{
+   let message;
+   try{message=JSON.parse(event.data);}catch(_){return;}
+   if(deviceWatch===null||message?.id!==deviceWatch||!active())return;
+   if(message.coords){accept(message);return;}
+   if(message.code===1){error(message);return;}
+   if(message.code===2){deviceUnavailable=true;watchPosition({fresh:true});}
+  };
+  if(!options||!useDeviceGps()||document.hidden)return;
+  if(active()&&!suspended)watchPosition({fresh:true});
+  else if(phase==='off')restoreLocation();
+ }
+ function changeGpsProvider(){
+  deviceUnavailable=false;
+  if(!active()||suspended||document.hidden)return;
+  if(Boolean(useDeviceGps())!==(deviceWatch!==null))watchPosition({fresh:true});
  }
  function error(e){
   if(!active())return;
@@ -281,6 +309,10 @@
   if(!active()||suspended||document.hidden)return;
   updateTripDay();
   const now=Date.now();
+  if(deviceWatch!==null){
+   if((!fix||now-fix.timestamp>staleAfter)&&now-watchStartedAt>=watchTimeout)waitingReason='timeout';
+   render();return;
+  }
   if(fix&&!waitingReason&&now-fix.timestamp>staleAfter){requestFresh();return;}
   if((!fix||waitingReason)&&now-watchStartedAt>=watchTimeout){
    if(!lowAccuracy)return standardAccuracy();
@@ -331,6 +363,7 @@
   watchPosition();
  }
  function retry({remember=true}={}){
+  deviceUnavailable=false;
   if(active()){rememberNextFix||=remember;requestFresh();}
   else start({preserveDay:true,remember});
  }
@@ -372,6 +405,8 @@
   $('#locationToday').addEventListener('click',()=>{const today=tripDay();if(today){options.selectDay(today);dateNotice=false;refresh();}});
   $('#locationLeg').addEventListener('change',e=>{chosen=e.target.value==='auto'?null:Number(e.target.value);window.RouteUI?.userExplore();selectedHint=null;lastMatch=null;offSince=null;offCount=0;if(fix){resolveFix();render();}});
   config.map.on('dragstart popupopen',pauseFollow);
+  window.addEventListener('offline',changeGpsProvider);
+  window.addEventListener('online',changeGpsProvider);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(active())resume();else restoreLocation();});
   document.addEventListener('freeze',()=>suspend(true));
   document.addEventListener('resume',resume);
@@ -386,6 +421,7 @@
   window.addEventListener('orientationchange',rotate);window.screen?.orientation?.addEventListener('change',rotate);
   refresh();buttonState();queueMicrotask(()=>{window.RouteNavigation?.init();restoreLocation();});
  }
+ window.addEventListener('message',connectDeviceGps);
  window.RouteLocation={
   init,refresh,selectLeg,pauseFollow,start,stop,retry,requestHeading:startOrientation,
   follow,isInteractive:interactive,

@@ -503,6 +503,30 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   assert.equal(await page.evaluate(()=>OfflinePack.verifyStored()),true);
   await page.waitForFunction(()=>document.querySelector('#map').classList.contains('offline-world-active'));
   assert.equal(await page.evaluate(()=>__routebook.map.getMinZoom()),0);
+  const locationButton=page.locator('#locationBtn');
+  const gpsDot=page.locator('.gps-location-marker');
+  await context.setGeolocation({latitude:40.75,longitude:-73.98,accuracy:8});
+  await locationButton.click();
+  await gpsDot.waitFor();
+  assert.equal(await page.evaluate(()=>RouteLocation.getFix()?.lat),40.75,'browser geolocation works on the saved map');
+  await page.locator('#locationClose').click();
+  await page.evaluate(()=>{
+   const {port1,port2}=new MessageChannel();
+   window.offlineGpsCommands=[];
+   port1.onmessage=event=>window.offlineGpsCommands.push(event.data);
+   window.offlineGps=port1;
+   window.postMessage('kiseki-device-gps-v1',location.origin,[port2]);
+  });
+  await page.waitForFunction(()=>offlineGpsCommands.includes('start:1'));
+  await page.evaluate(()=>offlineGps.postMessage(JSON.stringify({id:1,timestamp:Date.now(),coords:{latitude:40.7502,longitude:-73.98,accuracy:8}})));
+  await page.waitForFunction(()=>Object.values(__routebook.map._layers).some(layer=>
+   layer.getElement?.()?.classList.contains('gps-location-marker')&&layer.getLatLng().lat===40.7502));
+  assert.equal(await page.locator('#locationCard').isVisible(),false);
+  await locationButton.click();
+  await page.locator('#locationSettings summary').click();
+  await page.locator('#locationStop').click();
+  await page.waitForFunction(()=>offlineGpsCommands.includes('stop'));
+  assert.equal(await gpsDot.count(),0,'stopping location also releases Android GPS');
   await page.evaluate(()=>__routebook.map.setView([40.75,-73.98],6,{animate:false}));
   await page.locator('.offline-city-label').filter({hasText:'뉴욕'}).waitFor();
   assert.ok(await page.evaluate(()=>[...__routebook.map.getPane('offlineBase').querySelectorAll('path')].some(path=>path.getAttribute('d').length>30)));
