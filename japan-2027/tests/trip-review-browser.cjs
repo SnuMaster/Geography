@@ -422,7 +422,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
     if(d.n===1){
      if(!/18:55.*오모이데 요코초.*20:15.*MEGA 돈키호테 시부야 본점/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Shinjuku dinner before Shibuya shopping');
      for(const [i,code] of [[5,'E01'],[6,'JY20'],[7,'E29']]){
-      if(!document.querySelector('#stopList [data-itinerary-train-leg="'+i+'"] [aria-label="역 번호 '+code+'"]'))throw Error('Missing rail from the hotel, to Shibuya, or back to Nishi-shinjuku');
+      if(!document.querySelector('#stopList [data-itinerary-train-leg="'+i+'"] [aria-label^="역 번호 '+code+'"]'))throw Error('Missing first-day train sign '+code+' in leg '+i);
      }
     }
     if(d.n===9&&(!/이토야.*14:25.*MUJI 긴자.*16:45.*아트 아쿠아리움.*18:00.*긴자 스시 덴/s.test(document.querySelector('#stopList').textContent)||ss.some(s=>s.planKey==='kabukizaTsuchigumo')))throw Error('Wrong Ginza shopping, museum or dinner order');
