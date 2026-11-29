@@ -4,8 +4,8 @@
  let observedLegs=null,observedDay=null,dateNotice=false,dateReason='selection',rejectedNotice='';
  let resolution=null,lastMatch=null,previousFix=null,selectedHint=null,passedLegs=new Set();
  let compass=null,orientationPermission='idle',orientationGeneration=0,orientationAttached=false,headingFrame=null,lastOrientation=null;
- let watchGeneration=0,watchStartedAt=0,freshWatch=false,suspended=false,waitingReason=null,lowAccuracy=false,refreshAttempted=false,probeTimer=null;
- const staleAfter=30000;
+ let watchGeneration=0,watchStartedAt=0,freshWatch=false,suspended=false,waitingReason=null,lowAccuracy=false,probeTimer=null;
+ const staleAfter=30000,firstProbeAfter=6000,quietProbeAfter=15000,watchTimeout=25000,retryAfter=45000;
  const tripCalendar=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'});
  const screenAngle=()=>Number.isFinite(window.screen?.orientation?.angle)?window.screen.orientation.angle:Number.isFinite(window.orientation)?window.orientation:0;
  function renderHeading(){
@@ -142,8 +142,8 @@
    return;
   }
   if(!recent){lastMatch=null;passedLegs.clear();offSince=null;offCount=0;}
-  clearTimeout(probeTimer);probeTimer=null;
-  waitingReason=null;rejectedNotice='';refreshAttempted=false;previousFix=recent;fix=next;phase='tracking';offCount++;
+  waitingReason=null;rejectedNotice='';previousFix=recent;fix=next;phase='tracking';offCount++;
+  scheduleProbe(watchGeneration,quietProbeAfter);
   resolveFix();render();addTrail();
   window.dispatchEvent(new CustomEvent('routebook:location',{detail:{...fix}}));
   if(!following)return;
@@ -151,9 +151,12 @@
   const mode=resolution?.match?.part.mode,zoom=fix.accuracy>1000?10:mode==='ferry'?9:mode==='rail'?13:15;
   followFix(zoom);firstFix=fix.accuracy>1000;
  }
+ function cancelProbe(){
+  clearTimeout(probeTimer);probeTimer=null;
+ }
  function clearWatch(){
   watchGeneration++;
-  clearTimeout(probeTimer);probeTimer=null;
+  cancelProbe();
   if(watch!==null)navigator.geolocation?.clearWatch(watch);
   watch=null;
  }
@@ -161,6 +164,23 @@
   fix=null;previousFix=null;lastMatch=null;resolution=null;passedLegs.clear();rejectedNotice='';
   layer?.clearLayers();marker=null;circle=null;trail=null;trailSegments=[];lastTrailFix=null;
   for(const id of ['locationAccuracy','locationDistance','locationNext'])$('#'+id).textContent='';
+ }
+ function scheduleProbe(generation,delay){
+  cancelProbe();
+  const geo=navigator.geolocation;
+  if(typeof geo?.getCurrentPosition!=='function')return;
+  probeTimer=setTimeout(()=>{
+   if(generation!==watchGeneration||!active()||suspended||document.hidden)return;
+   // Some providers stop publishing watch updates even as single fixes still work.
+   scheduleProbe(generation,quietProbeAfter);
+   try{
+    geo.getCurrentPosition(
+     position=>{if(generation===watchGeneration)accept(position);},
+     failure=>{if(generation===watchGeneration&&failure.code===1)error(failure);},
+     {enableHighAccuracy:false,maximumAge:fix||freshWatch?0:5000,timeout:8000}
+    );
+   }catch(_){/* The watch and foreground timer can still recover. */}
+  },delay);
  }
  function watchPosition({fresh=false,highAccuracy=true}={}){
   clearWatch();
@@ -172,19 +192,9 @@
     failure=>{if(generation===watchGeneration)error(failure);},
     {enableHighAccuracy:highAccuracy,maximumAge:fresh?0:5000,timeout:20000}
    );
-   if(generation===watchGeneration)watch=id;else geo.clearWatch(id);
-   if(generation===watchGeneration&&typeof geo.getCurrentPosition==='function'){
-    probeTimer=setTimeout(()=>{
-     if(generation!==watchGeneration||!active()||document.hidden||fix&&currentFix())return;
-     try{
-      geo.getCurrentPosition(
-       position=>{if(generation===watchGeneration)accept(position);},
-       failure=>{if(generation===watchGeneration&&failure.code===1)error(failure);},
-       {enableHighAccuracy:false,maximumAge:fresh?0:5000,timeout:8000}
-      );
-     }catch(_){/* The active watch still reports provider failures. */}
-    },6000);
-   }
+   if(generation!==watchGeneration){geo.clearWatch(id);return;}
+   watch=id;
+   scheduleProbe(generation,currentFix()?quietProbeAfter:firstProbeAfter);
   }catch(_){error({code:2});}
  }
  function error(e){
@@ -198,7 +208,7 @@
    renderHeading();buttonState();
    return;
   }
-  if(suspended||document.hidden)return;
+  if(suspended||document.hidden||currentFix())return;
   if(!lowAccuracy&&(!fix||waitingReason==='refresh'))return standardAccuracy();
   waitingReason=e.code===3?'timeout':'unavailable';
   render();
@@ -208,7 +218,7 @@
   watchPosition({fresh:true,highAccuracy:false});render();
  }
  function requestFresh(){
-  waitingReason='refresh';refreshAttempted=true;compass=null;
+  waitingReason='refresh';compass=null;
   render();watchPosition({fresh:true});
  }
  function updateTripDay(){
@@ -220,10 +230,12 @@
  function tick(){
   if(!active()||suspended||document.hidden)return;
   updateTripDay();
-  if(fix&&Date.now()-fix.timestamp>staleAfter&&!refreshAttempted){requestFresh();return;}
-  if((!fix||waitingReason)&&Date.now()-watchStartedAt>25000&&!canRetry()){
+  const now=Date.now();
+  if(fix&&!waitingReason&&now-fix.timestamp>staleAfter){requestFresh();return;}
+  if((!fix||waitingReason)&&now-watchStartedAt>=watchTimeout){
    if(!lowAccuracy)return standardAccuracy();
-   waitingReason='timeout';
+   if(now-watchStartedAt>=retryAfter)return requestFresh();
+   if(!canRetry())waitingReason='timeout';
   }
   render();
  }
@@ -231,13 +243,14 @@
   if(!active())return;
   suspended=true;compass=null;
   if(release||fix)clearWatch();
+  else cancelProbe();
   render();
  }
  function resume(){
   if(!active()||!suspended||document.hidden)return;
   suspended=false;updateTripDay();
   // A browser permission prompt can itself briefly hide the page.
-  if(!fix&&watch!==null&&!waitingReason){render();return;}
+  if(!fix&&watch!==null&&!waitingReason){scheduleProbe(watchGeneration,firstProbeAfter);render();return;}
   requestFresh();
  }
  function start({preserveDay=false}={}){
@@ -254,7 +267,7 @@
   else if(c.view==='overview')options.selectDay(c.day.n);
   dateNotice=today!==null&&today!==options.context().day.n;dateReason='selection';
   options.prepareMap?.();following=true;firstFix=true;phase='starting';offSince=null;offCount=0;
-  waitingReason=null;suspended=false;refreshAttempted=false;
+  waitingReason=null;suspended=false;
   refresh();
   // On iOS, request location first. The compass has its own permission button.
   if(typeof window.DeviceOrientationEvent?.requestPermission!=='function')startOrientation();
@@ -290,7 +303,7 @@
   window.addEventListener('focus',()=>{
    if(document.hidden||!active())return;
    if(suspended)return resume();
-   if(canRetry()||fix&&Date.now()-fix.timestamp>staleAfter&&!refreshAttempted)requestFresh();
+   if(canRetry()||fix&&!waitingReason&&Date.now()-fix.timestamp>staleAfter)requestFresh();
   });
   window.addEventListener('pagehide',event=>event.persisted?suspend(true):stop());
   window.addEventListener('pageshow',event=>{if(event.persisted)resume();});

@@ -127,6 +127,30 @@ async function recovery(page,url){
  assert.equal((await readFix()).lat,35.8793,'single-fix fallback renders a marker while the watch is silent');
  await page.evaluate(()=>{gpsQA.clock(1000);gpsQA.send(gpsQA.requests().length-1,35.8795,128.6282);});
  assert.equal((await readFix()).lat,35.8795,'the same watch keeps updating after a fallback fix');
+
+  const tracking=await page.evaluate(()=>({watch:gpsQA.requests().length-1,probes:gpsQA.probes()}));
+  await page.evaluate(()=>gpsQA.clock(16000));
+  await page.waitForFunction(count=>gpsQA.probes()>count,tracking.probes,{timeout:18000});
+  await page.evaluate(()=>gpsQA.sendProbe(35.8798,128.6285));
+  assert.equal((await readFix()).lat,35.8798,'a quiet watch can still update through single fixes after tracking begins');
+  assert.equal(await page.evaluate(()=>gpsQA.requests().length),tracking.watch+1,'a working probe does not replace the watch');
+  await page.evaluate(id=>gpsQA.error(id,2),tracking.watch);
+  assert.notEqual(await state(),'stale','a temporary provider error does not hide a recent fix');
+
+  await page.evaluate(()=>gpsQA.clock(31000));
+  await page.waitForFunction(count=>gpsQA.requests().length===count,tracking.watch+2,{timeout:8000});
+  await page.evaluate(id=>{gpsQA.error(id,3);gpsQA.error(id+1,3);},tracking.watch+1);
+  assert.equal(await state(),'stale');
+  assert.match(await page.locator('#locationAccuracy').textContent(),/마지막 위치/);
+  assert.equal(await page.locator('#locationRetry').isVisible(),true);
+  await page.evaluate(()=>gpsQA.clock(46000));
+  await page.waitForFunction(count=>gpsQA.requests().length===count,tracking.watch+4,{timeout:8000});
+  const recovered=tracking.watch+3;
+  await page.evaluate(id=>gpsQA.send(id-1,35.87,128.62),recovered);
+  assert.equal((await readFix()).lat,35.8798,'a delayed callback from the replaced provider is ignored');
+  await page.evaluate(id=>gpsQA.send(id,35.8801,128.6289),recovered);
+  assert.equal((await readFix()).lat,35.8801,'automatic reconnection restores updates after both requests failed');
+  assert.notEqual(await state(),'stale');
  await page.locator('#locationStop').click();
 }
 
@@ -140,7 +164,7 @@ async function recovery(page,url){
    await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
    await recovery(page,origin+'/japan-2027/?day=11&variant=main');
    await page.close();
-   console.log(width+'px: first fix, provider timeout, stale position, resume, permission revocation and overnight date passed');
+   console.log(width+'px: first fix, quiet watch, automatic reconnection, resume, permission revocation and overnight date passed');
   }
  }finally{await browser.close();server.close();}
 })().catch(error=>{console.error(error);server.close();process.exitCode=1;});
