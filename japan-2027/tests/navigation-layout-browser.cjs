@@ -11,5 +11,26 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
  for(const id of ['#navigationPause','#navigationStop']){const b=await clickable(p,id);assert.ok(b.hit&&b.width>=43.9&&b.height>=43.9,`${width} ${id}: ${JSON.stringify(b)}`);}await p.locator('#navigationPause').click();assert.equal(await p.locator('#navigationPause').textContent(),'재개');await p.locator('#navigationPause').click();assert.equal(await p.locator('#navigationPause').textContent(),'일시정지');
  await p.evaluate(()=>__denyNavigationLocation());await p.locator('#navigationRetry').waitFor();assert.ok((await clickable(p,'#navigationRetry')).hit);g=await geometry(p);assert.ok(g.inside&&!g.sidebarOverlap,JSON.stringify(g));await p.locator('#navigationMore>summary').click();g=await geometry(p);assert.ok(g.inside&&!g.sidebarOverlap,JSON.stringify(g));const stopTarget=await clickable(p,'#navigationStop');if(!stopTarget.hit)await p.screenshot({path:`qa-navigation-blocked-${engine.name()}-${width}.png`});assert.ok(stopTarget.hit,JSON.stringify(stopTarget));await p.locator('#navigationMore>summary').click();
  if(width>=700){await p.locator('#ccSidebarToggle').click();g=await geometry(p);assert.ok(g.inside&&!g.sidebarOverlap,JSON.stringify(g));await p.locator('#ccSidebarToggle').click();g=await geometry(p);assert.ok(g.inside&&!g.sidebarOverlap,JSON.stringify(g));}
- assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await p.screenshot({path:`qa-navigation-layout-${engine.name()}-${width}.png`});await p.locator('#navigationStop').click();assert.equal(await p.locator('#navigationCard').isVisible(),false);assert.equal(await p.locator('#routeNavigationStart').isVisible(),true);assert.deepEqual(errors,[]);assert.deepEqual(paid,[]);await c.close();console.log(`${engine.name()} ${width}x${height}: pending/denied GPS, sidebar open/closed, expanded instructions, pause/resume, stop, containment and button hit targets passed`);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await p.screenshot({path:`qa-navigation-layout-${engine.name()}-${width}.png`});await p.locator('#navigationStop').click();assert.equal(await p.locator('#navigationCard').isVisible(),false);assert.equal(await p.locator('#routeNavigationStart').isVisible(),true);
+ if(width===390||width===1440){
+  await p.evaluate(()=>{__routebook.setDay(12);__routebook.focusLeg(2);});
+  await p.locator('#routeNavigationStart').click();
+  const maps=p.locator('#navigationMaps');
+  assert.equal(await maps.isVisible(),false,'the external option stays hidden while requesting a GPS fix');
+  await p.evaluate(()=>__denyNavigationLocation());
+  await maps.waitFor();
+  const link=new URL(await maps.getAttribute('href'));
+  const target=await p.evaluate(()=>{const stop=__routebook.focusedContext().variant.stops[2];return stop.lat+','+stop.lng;});
+  assert.equal(link.origin,'https://www.google.com');
+  assert.equal(link.pathname,'/maps/dir/');
+  assert.deepEqual(Object.fromEntries(link.searchParams),{api:'1',destination:target,travelmode:'walking',dir_action:'navigate'});
+  const hit=await clickable(p,'#navigationMaps');
+  assert.ok(hit.hit&&hit.height>=44,JSON.stringify(hit));
+  await c.route('https://www.google.com/maps/dir/**',route=>route.fulfill({body:'Directions requested'}));
+  const [external]=await Promise.all([c.waitForEvent('page'),maps.click()]);
+  await external.waitForURL(link.href);
+  await external.close();
+  await p.locator('#navigationStop').click();
+ }
+ assert.deepEqual(errors,[]);assert.deepEqual(paid,[]);await c.close();console.log(`${engine.name()} ${width}x${height}: pending/denied GPS, sidebar open/closed, expanded instructions, pause/resume, stop, containment and button hit targets passed`);
  }}finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});

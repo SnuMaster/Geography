@@ -55,3 +55,6 @@ body:not(.route-playing) .map-playbar{display:none}body.route-playing .route-foc
 .offline-road-label {display:none;font-size:10px;color:#77786f;text-shadow:0 1px 2px #fff,1px 0 2px #fff;white-space:nowrap;pointer-events:none;}
 
 .offline-show-labels .offline-road-label {display:block;}
+
+#navigationMaps:not([hidden]){display:inline-flex;align-items:center;min-height:44px;padding:8px 10px;border:1px solid #d3ddcd;border-radius:7px;background:#fff;color:#234f40;font:11px RouteSans,sans-serif;text-decoration:none}
+#navigationMaps:focus-visible{outline:3px solid #6b9161;outline-offset:2px}
