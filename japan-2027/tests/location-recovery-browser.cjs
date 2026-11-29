@@ -27,6 +27,9 @@ async function recovery(page,url){
    static now(){return now;}
   };
   Object.defineProperty(document,'hidden',{configurable:true,get:()=>hidden});
+  let locationPolicy=true;
+  Object.defineProperty(document,'featurePolicy',{value:{allowsFeature:()=>locationPolicy}});
+  Object.defineProperty(navigator.permissions,'query',{value:async()=>({state:'denied'})});
   const watches=[],cleared=[],probes=[];
   Object.defineProperty(navigator,'geolocation',{configurable:true,value:{
    watchPosition(success,error,options){return watches.push({success,error,options})-1;},
@@ -34,6 +37,7 @@ async function recovery(page,url){
    getCurrentPosition(success,error,options){probes.push({success,error,options});}
   }});
   window.gpsQA={
+   setLocationPolicy(value){locationPolicy=value;},
    show(value){hidden=!value;document.dispatchEvent(new Event('visibilitychange'));},
    lifecycle(type){document.dispatchEvent(new Event(type));},
    page(type,persisted){window.dispatchEvent(new PageTransitionEvent(type,{persisted}));},
@@ -76,11 +80,20 @@ async function recovery(page,url){
  assert.equal(await button.getAttribute('aria-pressed'),'false');
  assert.equal(await readFix(),null);
  assert.equal(await page.locator('.gps-location-marker').count(),0);
+ const diagnostic=page.locator('#locationDiagnostics');
+ assert.equal(await diagnostic.isVisible(),true);
+ await diagnostic.locator('summary').click();
+ assert.match(await diagnostic.locator('#locationEnvironment').textContent(),/127\.0\.0\.1/);
+ assert.equal(await diagnostic.locator('#locationDocumentPolicy').textContent(),'페이지 위치 정책 · 허용');
+ await diagnostic.locator('#locationPermission').filter({hasText:'지도 위치 권한 · 거부'}).waitFor();
+ assert.equal(await page.locator('#locationCompass').isVisible(),false);
+ assert.equal(await page.locator('#locationFollow').isVisible(),false);
  await page.evaluate(()=>{gpsQA.show(false);gpsQA.show(true);});
  assert.equal(await page.evaluate(()=>gpsQA.requests().length),3,'denied tracking never restarts on focus');
 
  await page.evaluate(()=>{gpsQA.clock('2027-01-20T11:15:00+09:00');__routebook.setDay(1);});
  await button.click();
+ assert.equal(await diagnostic.isVisible(),false);
  assert.equal(await page.evaluate(()=>__routebook.state.day),13,'the January 20 return uses its own itinerary day');
  await page.evaluate(()=>gpsQA.error(3,3));
  assert.equal(await page.evaluate(()=>gpsQA.isHighAccuracy(4)),false,'first timeout falls back to a standard location request');
@@ -151,6 +164,9 @@ async function recovery(page,url){
   await page.evaluate(id=>gpsQA.send(id,35.8801,128.6289),recovered);
   assert.equal((await readFix()).lat,35.8801,'automatic reconnection restores updates after both requests failed');
   assert.notEqual(await state(),'stale');
+  await page.evaluate(id=>{gpsQA.setLocationPolicy(false);gpsQA.error(id,1);},recovered);
+  assert.equal(await page.locator('#locationStatus').textContent(),'이 페이지에서 위치 요청이 차단됐어요');
+  assert.equal(await diagnostic.locator('#locationDocumentPolicy').textContent(),'페이지 위치 정책 · 차단');
  await page.locator('#locationStop').click();
 }
 

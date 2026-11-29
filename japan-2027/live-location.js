@@ -12,6 +12,7 @@
   const heading=currentHeading(),el=marker?.getElement(),cone=el?.querySelector('.gps-heading-cone'),label=$('#locationDirection');
   if(cone){cone.hidden=!heading;if(heading){cone.style.transform=`rotate(${heading.degrees}deg)`;el.dataset.heading=String(Math.round(heading.degrees));el.dataset.headingSource=heading.source;}else{delete el.dataset.heading;delete el.dataset.headingSource;}}
   label.textContent=heading?`${heading.source==='compass'?'휴대폰 방향':'이동 방향'} · ${RouteMatch.directionName(heading.degrees)} ${Math.round(heading.degrees)%360}°`:phase==='denied'?'위치 권한이 필요해요':orientationPermission==='denied'?'방향 권한 꺼짐 · 이동 중에는 GPS 방향 표시':orientationPermission==='unsupported'?'이동 중에는 GPS 방향 표시':'방향 확인 중';
+  label.parentElement.hidden=!active();
   $('#locationCompass').hidden=orientationPermission==='granted'||orientationPermission==='pending'||orientationPermission==='unsupported';
   window.dispatchEvent(new Event('routebook:heading'));
  }
@@ -35,6 +36,27 @@
  }
  const $=s=>document.querySelector(s),h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const metres=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1)+'km':Math.round(n)+'m';
+ function documentAllowsLocation(){
+  const policy=document.permissionsPolicy||document.featurePolicy;
+  return policy?.allowsFeature?.('geolocation')??null;
+ }
+ async function reportLocationAccess(note,policy){
+  const panel=$('#locationDiagnostics');
+  if(!panel)return;
+  const permission=$('#locationPermission'),generation=watchGeneration;
+  const webView=/; wv\b/i.test(navigator.userAgent);
+  $('#locationAccessNote').textContent=note;
+  $('#locationEnvironment').textContent=`${webView?'Android WebView · ':''}${location.host||location.protocol}`;
+  $('#locationDocumentPolicy').textContent=`페이지 위치 정책 · ${policy===null?'확인할 수 없음':policy?'허용':'차단'}`;
+  permission.textContent='지도 위치 권한 · 확인 중';
+  panel.hidden=false;
+  let state;
+  try{state=(await navigator.permissions?.query({name:'geolocation'}))?.state;}catch(_){/* Older WebViews may not support permissions queries. */}
+  if(generation!==watchGeneration||panel.hidden)return;
+  const label={granted:'허용',denied:'거부',prompt:'요청 가능'}[state]||'확인할 수 없음';
+  permission.textContent=`지도 위치 권한 · ${label}`;
+ }
+ function hideLocationAccess(){const panel=$('#locationDiagnostics');if(panel)panel.hidden=true;}
  function tripDay(){
   const parts=tripCalendar.formatToParts(new Date());
   const {year,month,day}=Object.fromEntries(parts.map(p=>[p.type,p.value]));
@@ -62,6 +84,7 @@
   $('#locationFollow').textContent=following?'지도 따라가는 중':'내 위치로 돌아가기';
   $('#locationFollow').setAttribute('aria-pressed',String(following));
   $('#locationFollow').disabled=!currentFix();
+  $('#locationFollow').hidden=!active();
   $('#locationRetry').hidden=!canRetry();
  }
  function pauseFollow(){following=false;if(options)buttonState();}
@@ -202,9 +225,12 @@
   if(e.code===1){
    phase='denied';suspended=false;waitingReason=null;
    clearWatch();clearInterval(timer);timer=null;clearPosition();stopOrientation();
+   const policy=documentAllowsLocation();
+   const note=policy===false?'이 주소의 페이지 정책이 지도 위치 요청을 차단했어요.':'앱 설정에서 허용해도 지도 자체의 위치 요청은 별도로 거부될 수 있어요.';
    $('#locationCard').dataset.state='uncertain';
-   $('#locationStatus').textContent='위치 권한이 꺼져 있어요';
-   $('#locationExplain').textContent='이 사이트의 위치 권한을 허용한 뒤 ‘위치 다시 시도’를 눌러 주세요.';
+   $('#locationStatus').textContent=policy===false?'이 페이지에서 위치 요청이 차단됐어요':'지도가 위치 권한을 받지 못했어요';
+   $('#locationExplain').textContent=note;
+   reportLocationAccess(note,policy);
    renderHeading();buttonState();
    return;
   }
@@ -257,9 +283,12 @@
   if(!options||active())return;
   window.dispatchEvent(new CustomEvent('routebook:location-start'));
   show();
+  hideLocationAccess();
   if(!window.isSecureContext||!navigator.geolocation){
-   phase='unsupported';$('#locationStatus').textContent='이 브라우저에서 위치를 사용할 수 없어요';
-   $('#locationExplain').textContent='HTTPS 주소를 Safari 또는 Chrome으로 열어 주세요.';buttonState();return;
+   phase='unsupported';$('#locationStatus').textContent='이 환경에서 위치를 사용할 수 없어요';
+   const note=window.isSecureContext?'앱에서 지도에 위치 기능을 제공하지 않아요.':'현재 주소가 위치 요청에 필요한 보안 조건을 충족하지 않아요.';
+   $('#locationExplain').textContent=note;
+   reportLocationAccess(note,documentAllowsLocation());renderHeading();buttonState();return;
   }
   const today=tripDay(),c=options.context();
   observedDay=today;chosen=null;selectedHint=null;$('#locationLeg').value='auto';
@@ -284,6 +313,7 @@
   stopOrientation();clearWatch();clearInterval(timer);timer=null;clearPosition();
   selectedHint=null;chosen=null;
   window.dispatchEvent(new CustomEvent('routebook:location',{detail:null}));
+  hideLocationAccess();
   $('#locationCard').hidden=true;document.querySelector('.map-panel').classList.remove('location-active');buttonState();
  }
  function init(config){
