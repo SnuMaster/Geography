@@ -127,8 +127,9 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   const firstTime=timetable.locator('.stop-time').first(),firstPlace=timetable.locator('.stop-name').first();
   const [timeBox,placeBox]=await Promise.all([firstTime.boundingBox(),firstPlace.boundingBox()]);
   assert.ok(timeBox.x<placeBox.x&&Math.abs(timeBox.y-placeBox.y)<2,'Time and place share a timetable row');
-  const cruiseTrain=timetable.locator('[data-itinerary-train-leg="4"]');
-  const cruiseStation=cruiseTrain.locator('[aria-label="역 번호 U08"]');
+  const cruiseNumber='[aria-label="역 번호 U08"]';
+  const cruiseTrain=timetable.locator('[data-itinerary-train-leg]').filter({has:page.locator(cruiseNumber)});
+  const cruiseStation=cruiseTrain.locator(cruiseNumber);
   assert.equal(await cruiseStation.isVisible(),false);
   await cruiseTrain.locator('summary.itinerary-train-summary').click();
   assert.equal(await cruiseStation.isVisible(),true);
@@ -168,7 +169,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await odaibaDay.locator(':scope>summary').click();
   const [overviewTimeBox,overviewPlaceBox]=await Promise.all(['.stop-time','.stop-name'].map(selector=>odaibaDay.locator(selector).first().boundingBox()));
   assert.ok(overviewTimeBox.x<overviewPlaceBox.x&&Math.abs(overviewTimeBox.y-overviewPlaceBox.y)<2,'Overview time and place share a timetable row');
-  const overviewTrain=odaibaDay.locator('[data-itinerary-train-leg="4"]');
+  const overviewTrain=odaibaDay.locator('[data-itinerary-train-leg]').filter({has:page.locator(cruiseNumber)});
   await overviewTrain.locator('.itinerary-train-summary').click();
   assert.equal(await overviewTrain.getByRole('link',{name:/Google 지도 대중교통/}).isVisible(),true);
   await page.evaluate(()=>__routebook.map.setView([35.627,139.773],13,{animate:false}));
@@ -263,7 +264,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261129-tokyo-shorter-walks-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261129-tokyo-seaside-shibuya-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -416,22 +417,26 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
     if(d.n===3&&!/14:00.*고토쿠지.*14:35.*세타가야선 고양이 전차.*시모키타자와 북쪽/s.test(document.querySelector('#stopList').textContent))throw Error('Wrong Gotokuji or Setagaya itinerary');
     if(d.n===4&&!/12:45.*Luv.Fish\?.*14:05.*JR 도쿄역 종이 스탬프.*교코도리/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Tokyo Station stamp after lunch');
     if(d.n===5&&(ss.some(s=>s.planKey==='ropeway')||!document.querySelector('#dayNote')?.textContent.includes('15:50 레드라인 → 가와구치코역 16:09')))throw Error('Wrong Kawaguchiko return itinerary');
-    if(d.n===7&&!/17:25.*오다이바 레인보우브리지 야경.*18:00.*츠루하시 후게츠/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Odaiba night view before dinner');
+    if(d.n===7&&!/12:20.*도요스 8층 바다 전망 족욕 정원.*13:00.*이키노야.*16:00.*오다이바 덱스 해변 전망 데크.*17:25.*오다이바 레인보우브리지 야경.*18:00.*츠루하시 후게츠/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Toyosu and Odaiba waterfront stops');
     if(d.n===8&&!document.querySelector('#stopList .connection-backup')?.textContent.includes('기본 15:50 → 16:26 · 대체 16:30 → 17:06'))throw Error('Missing Nikko bus choices in the itinerary');
-    if(d.n===1&&!/18:55.*오모이데 요코초.*19:50.*돈키호테/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Shinjuku dinner before shopping');
-    if(d.n===1&&[5,7].some(i=>!document.querySelector('#stopList [data-itinerary-train-leg="'+i+'"] [aria-label="역 번호 E01"]')))throw Error('Missing first-day Oedo ride to Shinjuku-nishiguchi');
+    if(d.n===1){
+     if(!/18:55.*오모이데 요코초.*20:15.*MEGA 돈키호테 시부야 본점/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Shinjuku dinner before Shibuya shopping');
+     for(const [i,code] of [[5,'E01'],[6,'JY20'],[7,'E29']]){
+      if(!document.querySelector('#stopList [data-itinerary-train-leg="'+i+'"] [aria-label="역 번호 '+code+'"]'))throw Error('Missing rail from the hotel, to Shibuya, or back to Nishi-shinjuku');
+     }
+    }
     if(d.n===9&&(!/이토야.*14:25.*MUJI 긴자.*16:45.*아트 아쿠아리움.*18:00.*긴자 스시 덴/s.test(document.querySelector('#stopList').textContent)||ss.some(s=>s.planKey==='kabukizaTsuchigumo')))throw Error('Wrong Ginza shopping, museum or dinner order');
     if(d.n===10&&!/캣스트리트.*15:55.*하라카도 잡지 도서관 COVER.*시부야 PARCO.*18:45.*BEBU-YA/s.test(document.querySelector('#stopList').textContent))throw Error('Missing COVER between Cat Street and Shibuya');
     out.push({day:d.n,stops:ss.length,legs:legs.length});
    }
    r.setDay(11);
    const yokohama=document.querySelector('#stopList')?.textContent||'';
-   if(!/산톤 2호점.*왕푸징.*에도세이.*나베고야 전골 축제.*아카렌가 야외 아이스스케이트.*웃콘/s.test(yokohama)||/선샤인 수족관|아사쿠사/.test(yokohama))throw Error('Wrong Jan 18 route');
+   if(!/산톤 2호점.*왕푸징.*에도세이.*오산바시.*15:00.*조노하나 항구 전망 산책로.*나베고야 전골 축제.*아카렌가 야외 아이스스케이트.*웃콘/s.test(yokohama)||/선샤인 수족관|아사쿠사/.test(yokohama))throw Error('Wrong Jan 18 route');
    const transit=document.querySelector('#stopList a[href*="travelmode=transit"]');
    const link=new URL(transit.href);
    if(link.hostname!=='www.google.com'||!link.searchParams.get('origin')||!link.searchParams.get('destination'))throw Error('Missing Google Maps transit handoff');
    r.setDay(7);
-   const cruise=document.querySelector('#stopList [data-itinerary-train-leg="4"] [aria-label="역 번호 U08"]');
+   const cruise=document.querySelector('#stopList [data-itinerary-train-leg] [aria-label="역 번호 U08"]');
    if(!cruise?.closest('.departure-station-name')?.textContent.includes('도쿄국제크루즈터미널'))throw Error('Missing Cruise Terminal station sign');
    r.setDay(2);
    if(r.getStops().length||document.querySelector('#stopList .stop-card')||!document.querySelector('#stopList')?.textContent.includes('비워뒀어요')||document.querySelector('#routeDetails').hasChildNodes()||!document.querySelector('#playBtn').disabled)throw Error('Day 2 is not empty');

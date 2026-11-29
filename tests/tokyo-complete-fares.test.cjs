@@ -26,7 +26,8 @@ test('bus fares are separate from the Japanese rail-only subtotal and carry stop
  for(const [key,i,price] of [['5-main',3,570],['5-main',4,280],['5-main',5,370],['8-main',1,1250],['8-main',5,1250]])assert.equal(bundle.routes.days[key][i].fare.icYen,price);
 });
 test('Yurikamome amounts follow their exact station pairs',()=>{
- assert.equal(bundle.routes.days['7-main'][3].fare.icYen,325);
+ const cruise=bundle.routes.days['7-main'].find(leg=>leg.parts.some(p=>p.lineId==='Yurikamome.Yurikamome'&&p.toJa==='東京国際クルーズターミナル'));
+ assert.equal(cruise.fare.icYen,325);
  assert.equal(bundle.routes.days['7-main'].at(-1).fare.breakdown.find(r=>r.operator==='Yurikamome').icYen,325);
 });
 test('applying fare evidence preserves the current airport train and selected flights',()=>{

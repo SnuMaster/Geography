@@ -72,23 +72,23 @@
       }
     },
     {
-      "key": "tokyo27-1ae8ecdfb62e56",
-      "from": "신주쿠니시구치",
-      "to": "도초마에",
+      "key": "tokyo27-db5de4c88bc244",
+      "from": "신주쿠",
+      "to": "시부야",
       "sourceClass": "public-reference",
       "counts": {
-        "Weekday": 200,
-        "SaturdayHoliday": 179
+        "Weekday": 250,
+        "SaturdayHoliday": 250
       }
     },
     {
-      "key": "tokyo27-da4b8a82b6a43c",
-      "from": "도초마에",
-      "to": "니시신주쿠 고초메",
+      "key": "tokyo27-f2275127641714",
+      "from": "시부야",
+      "to": "신주쿠",
       "sourceClass": "public-reference",
       "counts": {
-        "Weekday": 212,
-        "SaturdayHoliday": 182
+        "Weekday": 263,
+        "SaturdayHoliday": 257
       }
     },
     {
@@ -420,16 +420,6 @@
       }
     },
     {
-      "key": "tokyo27-f2275127641714",
-      "from": "시부야",
-      "to": "신주쿠",
-      "sourceClass": "public-reference",
-      "counts": {
-        "Weekday": 263,
-        "SaturdayHoliday": 257
-      }
-    },
-    {
       "key": "tokyo27-47fefcff189067",
       "from": "신주쿠",
       "to": "요코하마",
@@ -477,6 +467,16 @@
       "counts": {
         "Weekday": 326,
         "SaturdayHoliday": 248
+      }
+    },
+    {
+      "key": "tokyo27-da4b8a82b6a43c",
+      "from": "도초마에",
+      "to": "니시신주쿠 고초메",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 212,
+        "SaturdayHoliday": 182
       }
     },
     {

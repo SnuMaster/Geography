@@ -65,8 +65,8 @@ test('Haneda rail cards use Oedo to Daimon and the Monorail terminal 3 stop',()=
   assert.equal(row.destinationDeparture,row.stops.at(-1).departure??null);
  }
 });
-test('Tochomae branch timetable uses the western platforms for the short hotel ride',()=>{
- const [outbound,,inbound]=bundle.routes.days['1-main'].slice(4);
+test('Tochomae branch timetable uses the western platforms for both hotel rides',()=>{
+ const outbound=bundle.routes.days['1-main'][4],inbound=bundle.routes.days['12-main'].at(-2);
  for(const [leg,ids] of [
   [outbound,['Toei.Oedo.NishiShinjukuGochome','Toei.Oedo.Tochomae.1']],
   [inbound,['Toei.Oedo.Tochomae.1','Toei.Oedo.NishiShinjukuGochome']]

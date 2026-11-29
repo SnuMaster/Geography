@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261129-tokyo-shorter-walks-1');
+ assert.equal(b.revision,'20261129-tokyo-seaside-shibuya-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -12,7 +12,7 @@ test('approved calendar with Jan 9 empty and three excursions',()=>{
  assert.equal(b.data.days[1].title,'일정 없음');assert.deepEqual(b.data.days[1].variants[0].stops,[]);assert.deepEqual(b.routes.days['2-main'],[]);
  const day11=b.data.days[10],stops=day11.variants[0].stops;
  assert.equal(day11.title,'요코하마 차이나타운·항구 야경');
- assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['motomachiChukagai','santon','wangfujing','edosei','osanbashi','redBrick','nabeGoya','yokohamaArtRink','minatoMiraiView','okkon']);
+ assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['motomachiChukagai','santon','wangfujing','edosei','osanbashi','zonohanaHarborView','redBrick','nabeGoya','yokohamaArtRink','minatoMiraiView','okkon']);
  assert.equal(b.data.nightRows[10][1],day11.title);
  const parks=b.data.days.flatMap(d=>d.variants[0].stops).filter(stop=>stop.kind==='sight'&&/공원|교엔|은사정원/.test(stop.name));
  assert.deepEqual(parks.map(s=>s.name),['이노카시라공원','오이시공원','신주쿠교엔']);
@@ -111,7 +111,8 @@ test('every requested restaurant has its own dated stop, address and menu',()=>{
  assert(b.data.days[7].meals.includes('저녁 자유식 · 당일 결정'));
  assert(!all.some(s=>/도쿄 돔 호텔|스시노미도리/.test(s.name)));
  assert(all.some(s=>s.name==='도쿄 기프트 팔레트'));
- assert(all.some(s=>/돈키호테 신주쿠/.test(s.name)));
+ assert(b.data.days[0].variants[0].stops.some(s=>s.planKey==='megaDonkiShibuya'&&s.name==='MEGA 돈키호테 시부야 본점'));
+ assert(!all.some(s=>s.planKey==='donkiKabukicho'));
  assert(all.some(s=>s.planKey==='drug'));
 });
 test('budget meal changes retain the bus departures and the confirmed Ginza dinner',()=>{
