@@ -18,6 +18,12 @@ const server=http.createServer(async(req,res)=>{
  }catch(_){res.writeHead(404).end();}
 });
 
+async function stopLocation(page){
+ const settings=page.locator('#locationSettings');
+ if(await settings.getAttribute('open')===null)await settings.locator('summary').click();
+ await settings.getByRole('button',{name:'GPS 끄기'}).click();
+}
+
 async function recovery(page,url){
  await page.addInitScript(()=>{
   const NativeDate=Date;
@@ -108,7 +114,7 @@ async function recovery(page,url){
  assert.match(await page.locator('#locationAccuracy').textContent(),/마지막 위치/);
  await page.evaluate(()=>gpsQA.send(6,35.8792,128.6281));
  assert.equal((await readFix()).lat,35.8792);
- await page.locator('#locationStop').click();
+ await stopLocation(page);
  assert.equal(await button.getAttribute('aria-pressed'),'false');
  await page.evaluate(()=>{gpsQA.page('pagehide',true);gpsQA.page('pageshow',true);});
  assert.equal(await page.evaluate(()=>gpsQA.requests().length),7,'stopped tracking never restarts on restore');
@@ -130,7 +136,7 @@ async function recovery(page,url){
  await page.evaluate(()=>{gpsQA.clock(35000);window.dispatchEvent(new Event('focus'));});
  assert.equal(await state(),'stale','focus recovers a stale watch when the browser omitted visibility changes');
  assert.equal(await page.evaluate(()=>gpsQA.isHighAccuracy(11)),true);
- await page.locator('#locationStop').click();
+ await stopLocation(page);
 
  await button.click();
  const count=await page.evaluate(()=>gpsQA.probes());
@@ -167,7 +173,7 @@ async function recovery(page,url){
   await page.evaluate(id=>{gpsQA.setLocationPolicy(false);gpsQA.error(id,1);},recovered);
   assert.equal(await page.locator('#locationStatus').textContent(),'이 페이지에서 위치 요청이 차단됐어요');
   assert.equal(await diagnostic.locator('#locationDocumentPolicy').textContent(),'페이지 위치 정책 · 차단');
- await page.locator('#locationStop').click();
+ await stopLocation(page);
 }
 
 async function automaticLocation(browser,origin,webView){
@@ -196,8 +202,20 @@ async function automaticLocation(browser,origin,webView){
   assert.ok(await page.evaluate(()=>Math.abs(__routebook.map.getCenter().lng-126.9784)<.01),'the location control centers the dot');
   await button.click();
   assert.equal(await card.isVisible(),false);
-  assert.equal(await marker.count(),1,'closing the card keeps the passive dot');
-  await button.click();await page.locator('#locationStop').click();
+  assert.equal(await marker.count(),1,'the map control can close the panel without removing the dot');
+  await button.click();
+  await card.getByRole('button',{name:'내 위치 패널 닫기'}).click();
+  assert.equal(await card.isVisible(),false);
+  assert.equal(await button.getAttribute('aria-pressed'),'true');
+  assert.equal(await button.getAttribute('aria-expanded'),'false');
+  assert.equal(await page.evaluate(()=>RouteLocation.isInteractive()),false,'closing the panel pauses map following');
+  await context.setGeolocation({latitude:37.5668,longitude:126.9785,accuracy:8});
+  await page.waitForFunction(()=>RouteLocation.getFix()?.lat===37.5668);
+  assert.equal(await marker.count(),1,'the dot keeps updating with the panel closed');
+  await page.reload();await marker.waitFor();
+  assert.equal(await card.isVisible(),false);
+  await button.click();await stopLocation(page);
+  assert.equal(await marker.count(),0,'GPS off removes the dot immediately');
   await page.reload();await page.waitForFunction(()=>window.__routebook);
   assert.equal(await marker.count(),0,'explicitly stopping persists across reload');
   assert.equal(await page.evaluate(()=>RouteLocation.isActive()),false);
@@ -211,7 +229,7 @@ async function automaticLocation(browser,origin,webView){
  try{
   await automaticLocation(browser,origin,false);
   await automaticLocation(browser,origin,true);
-  console.log('Automatic location: browser grant, WebView opt-in, recentering and persistent stop passed');
+  console.log('Automatic location: browser grant, WebView opt-in, panel dismissal, live dot and persistent stop passed');
   for(const width of [390,1440]){
    const page=await browser.newPage({viewport:{width,height:900},isMobile:width<700});
    await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());

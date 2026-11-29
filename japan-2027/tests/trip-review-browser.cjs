@@ -200,6 +200,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    const dot=layer.getLatLng();
    return dot.lat===p.latitude&&dot.lng===p.longitude;
   }),geo[1]);
+  await page.locator('#locationSettings summary').click();
   await page.locator('#locationStop').click();
   assert.equal(await page.locator('.gps-location-marker').count(),0);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());

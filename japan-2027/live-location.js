@@ -107,6 +107,7 @@
   $('#locationRetry').hidden=!canRetry();
  }
  function pauseFollow(){following=false;if(options)buttonState();}
+ function closeLocationCard(){hide();pauseFollow();$('#locationBtn').focus({preventScroll:true});}
  function refresh(){if(!options)return;const c=options.context(),newKey=c.day.n+'|'+c.variant.id;if(key!==newKey||observedLegs!==c.legs){observedLegs=c.legs;dateReason='selection';dateNotice=tripDay()!==null&&tripDay()!==c.day.n;key=newKey;chosen=null;selectedHint=null;lastMatch=null;previousFix=null;resolution=null;passedLegs=new Set();segments=RouteMatch.build(c.legs);$('#locationLeg').innerHTML='<option value="auto">자동 · 방향·진행 순서로 비교</option>'+c.legs.map((l,i)=>l&&l.distanceM>20?`<option value="${i}">${h(l.from)} → ${h(l.to)}</option>`:'').join('');offSince=null;offCount=0;}
   $('#locationDay').textContent=`${c.day.date} · ${c.variant.label||c.day.cityLabel} 기준`;
   if(fix){resolveFix();render();}
@@ -335,7 +336,7 @@
  }
  function toggleLocationCard(){
   if(!active()){start();return;}
-  if(!$('#locationCard').hidden){hide();pauseFollow();return;}
+  if(!$('#locationCard').hidden){closeLocationCard();return;}
   if(window.RouteNavigation?.isActive()){follow();return;}
   window.dispatchEvent(new CustomEvent('routebook:location-start'));
   options.prepareMap?.();show();following=true;
@@ -362,7 +363,8 @@
   options=config;layer=L.layerGroup().addTo(config.map);
   try{locationPreference=localStorage.getItem(preferenceKey);}catch(_){/* Storage may be disabled. */}
   $('#locationBtn').addEventListener('click',toggleLocationCard);
-  $('#locationStop').addEventListener('click',()=>{saveLocationPreference('off');stop();});
+  $('#locationClose').addEventListener('click',closeLocationCard);
+  $('#locationStop').addEventListener('click',()=>{saveLocationPreference('off');stop();$('#locationBtn').focus({preventScroll:true});});
   $('#locationRetry').addEventListener('click',()=>retry());
   $('#locationCompass').addEventListener('click',startOrientation);
   $('#locationFollow').addEventListener('click',()=>{following=!following;if(following&&currentFix())followFix(Math.max(12,config.map.getZoom()));buttonState();});
