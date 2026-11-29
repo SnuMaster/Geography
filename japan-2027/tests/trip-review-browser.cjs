@@ -263,7 +263,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261128-tokyo-edo-shitamachi-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261129-tokyo-winter-outings-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -409,14 +409,17 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
     const photo={4:'day-10',7:'odaiba',8:'nikko',10:'day-6',11:'yokohama'}[d.n];
     if(photo&&!document.querySelector('#kisekiHeroPhoto').src.endsWith('/'+photo+'.jpg'))throw Error('Wrong itinerary photo '+d.n);
     if(d.n===5&&!ss.some(s=>s.planKey==='mentsudan'))throw Error('Missing Shinjuku dinner');
+    if(d.n===3&&!/14:00.*고토쿠지.*14:35.*세타가야선 고양이 전차.*시모키타자와 북쪽/s.test(document.querySelector('#stopList').textContent))throw Error('Wrong Gotokuji or Setagaya itinerary');
+    if(d.n===4&&!/12:45.*Luv.Fish\?.*14:05.*JR 도쿄역 종이 스탬프.*교코도리/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Tokyo Station stamp after lunch');
     if(d.n===5&&(ss.some(s=>s.planKey==='ropeway')||!document.querySelector('#dayNote')?.textContent.includes('15:50 레드라인 → 가와구치코역 16:09')))throw Error('Wrong Kawaguchiko return itinerary');
+    if(d.n===7&&!/17:25.*오다이바 레인보우브리지 야경.*18:00.*츠루하시 후게츠/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Odaiba night view before dinner');
     if(d.n===8&&!document.querySelector('#stopList .connection-backup')?.textContent.includes('기본 15:50 → 16:26 · 대체 16:30 → 17:06'))throw Error('Missing Nikko bus choices in the itinerary');
     if(d.n===9&&!/16:45.*아트 아쿠아리움.*18:00.*긴자 스시 덴/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Ginza museum before dinner');
     out.push({day:d.n,stops:ss.length,legs:legs.length});
    }
    r.setDay(11);
    const yokohama=document.querySelector('#stopList')?.textContent||'';
-   if(!/산톤 2호점.*왕푸징.*에도세이.*웃콘/s.test(yokohama)||/선샤인 수족관|아사쿠사/.test(yokohama))throw Error('Wrong Jan 18 route');
+   if(!/산톤 2호점.*왕푸징.*에도세이.*나베고야 전골 축제.*아카렌가 야외 아이스스케이트.*웃콘/s.test(yokohama)||/선샤인 수족관|아사쿠사/.test(yokohama))throw Error('Wrong Jan 18 route');
    const transit=document.querySelector('#stopList a[href*="travelmode=transit"]');
    const link=new URL(transit.href);
    if(link.hostname!=='www.google.com'||!link.searchParams.get('origin')||!link.searchParams.get('destination'))throw Error('Missing Google Maps transit handoff');

@@ -8,9 +8,20 @@ const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const ctx={URL,URLSearchParams,DepartureCore:D,FareCore:F,TravelStore:{VERSION:'test'},RailDepartureProfiles:manifest,BoundedCache:require('../japan-2027/lru-cache'),window:{TripPersonal:{station:(a,b)=>b?`${a}(${b})`:a}},TripPersonal:{station:(a,b)=>b?`${a}(${b})`:a},document:{addEventListener(){}},esc:h,railBadge:()=>'<span>노선</span>'};
 vm.createContext(ctx);vm.runInContext(fs.readFileSync(require.resolve('../japan-2027/rail-departures.js'),'utf8')+';globalThis.api=RailDepartures;',ctx);
 
-test('every active rail part has a timetable profile or a booked service',()=>{
+test('every active rail part has a timetable profile, booked service or official lookup',()=>{
  const remaining=[];let total=0;
- for(const legs of Object.values(bundle.routes.days))for(const leg of legs)for(const part of leg.parts.filter(p=>['rail','metro'].includes(p.mode))){total++;if(!ctx.api.keyFor(leg,part)&&!(part.lineId==='Special.Direct'&&bundle.data.days.find(d=>d.n===leg.dayNumber)?.railOrders?.some(o=>o.leg===leg.legIndex)))remaining.push(part.lineId);}
+ for(const legs of Object.values(bundle.routes.days))for(const leg of legs)for(const part of leg.parts.filter(p=>['rail','metro'].includes(p.mode))){
+  total++;
+  const booked=part.lineId==='Special.Direct'&&bundle.data.days.find(d=>d.n===leg.dayNumber)?.railOrders?.some(o=>o.leg===leg.legIndex);
+  if(ctx.api.keyFor(leg,part)||booked)continue;
+  if(part.lineId==='Tokyu.Setagaya'){
+   assert.equal(part.departureInfo?.kind,'official-lookup');
+   assert.equal(part.departureInfo.source,'https://www.tokyu.co.jp/railway/nekodensya/timetable/');
+   assert.match(ctx.api.html(leg.dayNumber,leg,part,{},true),/고양이 전차 운행표/);
+   continue;
+  }
+  remaining.push(part.lineId);
+ }
  assert.ok(total>20);assert.deepEqual(remaining,[]);
  assert.ok(entries.length>10);assert.ok(Object.keys(manifest.profiles).length-entries.length>=102);
 });

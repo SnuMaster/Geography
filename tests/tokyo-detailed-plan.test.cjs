@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261128-tokyo-edo-shitamachi-1');
+ assert.equal(b.revision,'20261129-tokyo-winter-outings-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -12,7 +12,7 @@ test('approved calendar with Jan 9 empty and three excursions',()=>{
  assert.equal(b.data.days[1].title,'일정 없음');assert.deepEqual(b.data.days[1].variants[0].stops,[]);assert.deepEqual(b.routes.days['2-main'],[]);
  const day11=b.data.days[10],stops=day11.variants[0].stops;
  assert.equal(day11.title,'요코하마 차이나타운·항구 야경');
- assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['motomachiChukagai','santon','wangfujing','edosei','osanbashi','redBrick','minatoMiraiView','okkon']);
+ assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['motomachiChukagai','santon','wangfujing','edosei','osanbashi','redBrick','nabeGoya','yokohamaArtRink','minatoMiraiView','okkon']);
  assert.equal(b.data.nightRows[10][1],day11.title);
  const parks=b.data.days.flatMap(d=>d.variants[0].stops).filter(stop=>stop.kind==='sight'&&/공원|교엔|은사정원/.test(stop.name));
  assert.deepEqual(parks.map(s=>s.name),['이노카시라공원','오이시공원','신주쿠교엔']);
@@ -201,8 +201,8 @@ test('the Gundam shop and revised restaurant pins have connected routes',()=>{
  assert.equal(gundam.name,'건담 베이스 도쿄');
  assert.match(gundam.address,/7F/);
  assert.doesNotMatch(JSON.stringify([odaiba,b.routes.days['7-main']]),/유니콘 건담|15:00 변신/);
- for(const [day,index,expectedName] of [[nikko,4,'수타소바 카츠라'],[tower,7,'히비야 마츠모토로 본점']]){
-  const stops=day.variants[0].stops,meal=stops[index];
+ for(const [day,expectedName] of [[nikko,'수타소바 카츠라'],[tower,'히비야 마츠모토로 본점']]){
+  const stops=day.variants[0].stops,index=stops.findIndex(stop=>stop.name===expectedName),meal=stops[index];
   const [inbound,outbound]=b.routes.days[day.n+'-main'].slice(index-1,index+1);
   assert(day.meals.includes(expectedName));
   assert.equal(b.data.food[meal.foodKey].name,expectedName);
@@ -211,8 +211,9 @@ test('the Gundam shop and revised restaurant pins have connected routes',()=>{
   assert(T.minutes(meal.start)-T.minutes(stops[index-1].end)>=inbound.durationMinutes);
   assert(T.minutes(stops[index+1].start)-T.minutes(meal.end)>=outbound.durationMinutes);
  }
- assert.equal(tower.variants[0].stops[7].time,'18:15~19:10');
- assert(b.routes.days['4-main'][7].parts.some(part=>part.mode==='metro'&&part.from==='가스미가세키'&&part.geometryAccuracy==='mapped'));
+ const matsumotoro=tower.variants[0].stops.find(stop=>stop.planKey==='matsumotoro');
+ assert.equal(matsumotoro.time,'18:15~19:10');
+ assert(b.routes.days['4-main'].find(leg=>leg.fromUid===matsumotoro.uid).parts.some(part=>part.mode==='metro'&&part.from==='가스미가세키'&&part.geometryAccuracy==='mapped'));
 });
 test('Ginza museum fits between shopping and the confirmed sushi dinner',()=>{
  const day=b.data.days[8],stops=day.variants[0].stops,index=stops.findIndex(s=>s.planKey==='artAquarium');

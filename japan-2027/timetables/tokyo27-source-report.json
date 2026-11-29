@@ -72,6 +72,26 @@
       }
     },
     {
+      "key": "tokyo27-54d47e0bbffc14",
+      "from": "시모키타자와",
+      "to": "고토쿠지",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 137,
+        "SaturdayHoliday": 116
+      }
+    },
+    {
+      "key": "tokyo27-280080772e1fb0",
+      "from": "고토쿠지",
+      "to": "시모키타자와",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 145,
+        "SaturdayHoliday": 118
+      }
+    },
+    {
       "key": "tokyo27-e8582678808b32",
       "from": "신주쿠",
       "to": "도쿄",
@@ -410,5 +430,13 @@
       }
     }
   ],
-  "unavailable": []
+  "unavailable": [
+    {
+      "lines": [
+        "Tokyu.Setagaya"
+      ],
+      "from": "미야노사카",
+      "to": "야마시타"
+    }
+  ]
 }

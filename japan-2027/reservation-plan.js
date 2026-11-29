@@ -267,6 +267,7 @@
   add('tokyoNationalMuseum','도쿄국립박물관 본관','성인 상설전 1,000엔. 정문 매표소에서 구매할 수 있어요.','https://www.tnm.jp/modules/r_free_page/index.php?id=113-0&lang=en');
   add('edoTokyoMuseum','에도도쿄박물관','성인 상설전 800엔. 1층 매표소에서 당일권을 살 수 있어요.','https://www.edo-tokyo-museum.or.jp/en/information/guide/');
   add('shitamachiMuseum','시타마치 뮤지엄','성인 입장료 300엔. 현장에서 입장권을 살 수 있어요.','https://www.taitogeibun.net/shitamachi/kannai/riyou/');
+  add('yokohamaArtRink','아카렌가 야외 아이스스케이트','1월 18일 성인 현장 입장 1,700엔. 스케이트 대여가 포함돼요.','https://akarenga.yafjp.org/event/art_rink_2026_2027/');
   add('sompoMuseum','SOMPO 미술관','현장권 이용 가능. 26세 이상 일반권 현장 1,600엔, 온라인 1,500엔. 25세 이하는 할인 조건과 신분증을 확인하세요.','https://www.sompo-museum.org/en/exhibitions/2025/togoseiji-130th-anniversary/');
   add('tochoNorthObservatory','도쿄도청 북쪽 전망대','무료 현장 입장. 제1본청사 1층에서 북쪽 전망대 전용 엘리베이터를 이용해요.','https://www.zaimu.metro.tokyo.lg.jp/tochousha/goannai/tenbou');
   add('oishi','가와구치코 레드라인 버스','일반 노선버스라 좌석 예약 없이 정류장에서 탑승해요.','https://bus.fujikyu.co.jp/en/fujitour/kawaguchiko/');
