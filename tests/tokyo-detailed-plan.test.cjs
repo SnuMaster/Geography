@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261129-tokyo-seaside-shibuya-1');
+ assert.equal(b.revision,'20261129-yokohama-no-skating-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -12,7 +12,12 @@ test('approved calendar with Jan 9 empty and three excursions',()=>{
  assert.equal(b.data.days[1].title,'일정 없음');assert.deepEqual(b.data.days[1].variants[0].stops,[]);assert.deepEqual(b.routes.days['2-main'],[]);
  const day11=b.data.days[10],stops=day11.variants[0].stops;
  assert.equal(day11.title,'요코하마 차이나타운·항구 야경');
- assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['motomachiChukagai','santon','wangfujing','edosei','osanbashi','zonohanaHarborView','redBrick','nabeGoya','yokohamaArtRink','minatoMiraiView','okkon']);
+ assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['motomachiChukagai','santon','wangfujing','edosei','osanbashi','zonohanaHarborView','redBrick','nabeGoya','minatoMiraiView','okkon']);
+ const market=stops.findIndex(s=>s.planKey==='nabeGoya'),promenade=stops[market+1],walk=b.routes.days['11-main'][market];
+ assert.deepEqual([walk.fromUid,walk.toUid],[stops[market].uid,promenade.uid]);
+ assert.deepEqual(walk.parts.map(part=>[part.mode,part.geometryAccuracy]),[['walk','mapped']]);
+ assert.ok(walk.durationMinutes<=T.minutes(promenade.start)-T.minutes(stops[market].end));
+ assert.equal(stops.find(s=>s.planKey==='okkon').diningBooking.arrival,'2027-01-18T18:30');
  assert.equal(b.data.nightRows[10][1],day11.title);
  const parks=b.data.days.flatMap(d=>d.variants[0].stops).filter(stop=>stop.kind==='sight'&&/공원|교엔|은사정원/.test(stop.name));
  assert.deepEqual(parks.map(s=>s.name),['이노카시라공원','오이시공원','신주쿠교엔']);

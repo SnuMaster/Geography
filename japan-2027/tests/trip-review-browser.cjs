@@ -264,7 +264,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261129-tokyo-seaside-shibuya-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261129-yokohama-no-skating-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -431,7 +431,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    }
    r.setDay(11);
    const yokohama=document.querySelector('#stopList')?.textContent||'';
-   if(!/산톤 2호점.*왕푸징.*에도세이.*오산바시.*15:00.*조노하나 항구 전망 산책로.*나베고야 전골 축제.*아카렌가 야외 아이스스케이트.*웃콘/s.test(yokohama)||/선샤인 수족관|아사쿠사/.test(yokohama))throw Error('Wrong Jan 18 route');
+   if(!/산톤 2호점.*왕푸징.*에도세이.*오산바시.*15:00.*조노하나 항구 전망 산책로.*나베고야 전골 축제.*17:10.*미나토미라이 기샤미치.*18:30.*웃콘/s.test(yokohama)||/스케이트|선샤인 수족관|아사쿠사/.test(yokohama))throw Error('Wrong Jan 18 route');
    const transit=document.querySelector('#stopList a[href*="travelmode=transit"]');
    const link=new URL(transit.href);
    if(link.hostname!=='www.google.com'||!link.searchParams.get('origin')||!link.searchParams.get('destination'))throw Error('Missing Google Maps transit handoff');
