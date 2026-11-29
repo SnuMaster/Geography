@@ -500,6 +500,11 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   assert.equal(response.fromServiceWorker(),true);
   await page.waitForFunction(()=>window.__routebook?.state.data.days.length===13);
   assert.equal(await page.evaluate(()=>OfflinePack.verifyStored()),true);
+  await page.waitForFunction(()=>document.querySelector('#map').classList.contains('offline-world-active'));
+  assert.equal(await page.evaluate(()=>__routebook.map.getMinZoom()),0);
+  await page.evaluate(()=>__routebook.map.setView([40.75,-73.98],6,{animate:false}));
+  await page.locator('.offline-city-label').filter({hasText:'뉴욕'}).waitFor();
+  assert.ok(await page.evaluate(()=>[...__routebook.map.getPane('offlineBase').querySelectorAll('path')].some(path=>path.getAttribute('d').length>30)));
   const stored=await page.evaluate(async()=>{
    const r=window.__routebook,trip=r.state;
    const maps=await Promise.all(trip.data.days.map(d=>OfflineRoads.get(d,trip.routeData)));

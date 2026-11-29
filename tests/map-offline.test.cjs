@@ -25,6 +25,11 @@ test('offline manifest covers every active timetable and matches the exact shipp
  for(const p of Object.values(globalThis.RailDepartureProfiles.profiles))assert.ok(m.files.some(f=>f.path===p.file));
  for(const f of m.files){assert.ok(!f.path.includes('://'));const bytes=fs.readFileSync(path.join(root,f.path));assert.equal(bytes.length,f.bytes,f.path);assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),f.sha256,f.path);}
  assert.equal(m.totalBytes,m.files.reduce((n,f)=>n+f.bytes,0));assert.ok(m.files.some(f=>f.path==='assets/maps/offline-land.json'));
+ assert.ok(m.files.some(f=>f.path==='assets/maps/offline-world.json'&&f.kind==='json'));
+ const world=require('../japan-2027/assets/maps/offline-world.json');
+ const areas=new Set(world.features.map(f=>f.properties.code));
+ for(const code of ['USA','BRA','FRA','ZAF','KOR','JPN','AUS','ATA'])assert.ok(areas.has(code),code);
+ for(const name of ['뉴욕','런던','오클랜드','오사카'])assert.ok(world.labels.cities.some(city=>city.name.startsWith(name)),name);
 });
 
 function packFixture(){
