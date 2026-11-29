@@ -59,6 +59,9 @@ body.command-center.travel-shell .shell-view-tabs button.active:not([aria-presse
 body.command-center.travel-shell .shell-view-tabs button[aria-pressed=true]{background:#10202e!important;color:#faf8f2!important;box-shadow:none}
 body.command-center.travel-shell .shell-view-tabs button[aria-pressed=false]{background:transparent!important;color:#4f5a60!important}
 body.command-center.travel-shell .map-action{background:#faf8f2;color:#10202e;border-color:#d8cbbb;border-radius:5px}
+.shell-google-maps{display:inline-flex;align-self:stretch;align-items:center;margin-inline-start:auto;min-height:44px;padding:0 10px;border:1px solid #d8cbbb;border-radius:5px;background:#faf8f2;color:#10202e;font-size:11px;white-space:nowrap;text-decoration:none}
+.shell-google-maps:hover{text-decoration:underline}
+.shell-google-maps:focus-visible{outline:2px solid #946332;outline-offset:2px}
 body.command-center.travel-shell .cc-next>small{color:#805334}
 body.command-center.travel-shell :is(.route-focus-buttons button,.kiseki-external-links a,.navigation-controls button){background:#f3eee5;color:#253440;border-color:#d3c4b1;border-radius:4px}
 body.command-center.travel-shell :is(#routeNavigationStart,#kisekiRecordExpense){background:#10202e;color:#faf8f2;border-color:#10202e;border-radius:4px}

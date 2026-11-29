@@ -25,6 +25,7 @@
   header.replaceChildren($('#bookingChecklistBtn'),budget,$('#ccRecords'));
   const map=document.querySelector('.map-panel'),bar=document.createElement('div');bar.className='shell-map-toolbar';bar.setAttribute('aria-label','지도 보기');
   const views=document.createElement('div');views.className='shell-view-tabs';views.setAttribute('role','group');views.setAttribute('aria-label','지도 범위');views.append(...mapViews);bar.append(views);map.append(bar);$('#overviewView').textContent='전체 여정';$('#dailyView').textContent='오늘 동선';
+  bar.insertAdjacentHTML('beforeend','<a class="shell-google-maps" href="https://www.google.com/maps/" target="_blank" rel="noopener noreferrer">Google 지도</a>');
   const mission=document.querySelector('.cc-mission'),hero=document.createElement('div');hero.className='shell-hero';hero.append(mission.querySelector('.cc-kicker'),mission.querySelector('.cc-day-heading'));hero.insertAdjacentHTML('beforeend','<p id="shellDaySummary"></p><span class="shell-hero-caption">JOURNEY NOTES</span>');mission.prepend(hero);
   const selectRow=document.createElement('div');selectRow.className='shell-date-select';selectRow.innerHTML='<button id="shellPrevDay" type="button" aria-label="이전 여행 날짜">‹</button><button id="shellNextDay" type="button" aria-label="다음 여행 날짜">›</button>';selectRow.insertBefore($('#ccDaySelect'),selectRow.lastChild);hero.after(selectRow);
   $('#shellPrevDay').onclick=()=>changeDay(-1);$('#shellNextDay').onclick=()=>changeDay(1);
