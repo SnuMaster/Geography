@@ -59,7 +59,13 @@ for(const [file]of Object.values(configs)){
 }
 const rail=p=>['rail','metro'].includes(p.mode),match=(a,b)=>a.lineId===b.lineId&&a.from===b.from&&a.to===b.to&&(!a.line||a.line===b.line);
 const oldKey=p=>Object.keys(legacy).find(key=>(legacy[key].matches||[legacy[key].match||legacy[key]]).some(m=>match(m,p)));
-function stationId(part,side){const name=part[side+'Ja'];return stations.find(s=>s.railway===part.lineId&&(name?s.title.ja===name:s.title.ko===part[side]))?.id;}
+function stationId(part,side){
+ const name=part[side+'Ja'];
+ const explicit=part[side==='from'?'sourceFromId':'sourceToId'];
+ const matches=s=>s.railway===part.lineId&&(name?s.title.ja===name:s.title.ko===part[side]);
+ if(explicit){const station=stationMap.get(explicit);if(!station||!matches(station))throw Error('Invalid source station '+explicit);return explicit;}
+ return stations.find(matches)?.id;
+}
 const minutes=s=>typeof s==='string'&&/^\d{1,2}:[0-5]\d$/.test(s)?Number(s.split(':')[0])*60+Number(s.split(':')[1]):null;
 const calendar=t=>['Weekday','SaturdayHoliday','Saturday','SundayHoliday','Daily'].find(c=>t.id.split('.').includes(c));
 const sameStation=(a,b)=>a===b||!!(stationMap.get(a)?.title.ja&&stationMap.get(a).title.ja===stationMap.get(b)?.title.ja);

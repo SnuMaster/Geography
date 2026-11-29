@@ -62,7 +62,7 @@ const RailDepartures = (() => {
   const saved=routeFares.get(key);
   if(saved)return saved;
   const opposite=profiles[profile.reverseKey];
-  const symmetricFare=profile.lineId?.startsWith('TokyoMetro.')||profile.lineId==='Minatomirai.Minatomirai';
+  const symmetricFare=/^(TokyoMetro|Toei)\./.test(profile.lineId)||profile.lineId==='Minatomirai.Minatomirai';
   if(!opposite||!symmetricFare||opposite.lineId!==profile.lineId||
      profile.throughParts||opposite.throughParts||profile.from!==opposite.to||profile.to!==opposite.from)return null;
   const fare=routeFares.get(profile.reverseKey);

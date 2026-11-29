@@ -177,16 +177,6 @@
    skytree.details=['공식 해외 판매처는 약 두 달 전부터 달력을 순차 오픈해요. 날짜와 덴보데크 입장 시각을 확인하세요.','덴보회랑(450m)은 선택 사항이에요. 공식 가격은 날짜에 따라 다르고 현장권은 잔여분에 한해 판매해요.'];
    push(skytree);
   }
-  push(anchor({
-   key:'kabukiza-tsuchigumo',group:'visit',kind:'선택 · 시간표 공개 대기',action:'reserve',
-   name:'가부키자 〈츠치구모〉 4층 단막권',
-   note:'1/15 12:00 온라인 예매 · 단막 시작 시각과 가격 공개 후 선택',
-   url:'https://www.kabukiweb.net/about/ticket/single-act-tickets/4thlevel/',
-   source:'https://www.kabukiweb.net/theatres/kabukiza/kabukiza_january_2027/',
-   details:['1/16 신년 낮 공연의 마지막 작품이에요. 14:30~15:20은 일정에 비워둔 시간대예요.',
-    '공식 단막 시간표를 확인하고 16:45 아트 아쿠아리움에 맞는 경우 예매하세요. 당일 잔여석은 가부키자 1층 단막 매표소에서 확인하세요.'],
-   milestones:[['2027-01-15T12:00:00+09:00','1/15 12:00 · 4층 단막권 온라인 예매 (일본 시각)']]
-  },'kabukizaTsuchigumo'));
   const aquarium=anchor({
    key:'art-aquarium-ginza',group:'visit',kind:'온라인 입장권 권장',action:'reserve',
    name:'아트 아쿠아리움 뮤지엄 GINZA 입장권',

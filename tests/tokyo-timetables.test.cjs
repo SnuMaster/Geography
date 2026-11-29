@@ -65,6 +65,20 @@ test('Haneda rail cards use Oedo to Daimon and the Monorail terminal 3 stop',()=
   assert.equal(row.destinationDeparture,row.stops.at(-1).departure??null);
  }
 });
+test('Tochomae branch timetable uses the western platforms for the short hotel ride',()=>{
+ const [outbound,,inbound]=bundle.routes.days['1-main'].slice(4);
+ for(const [leg,ids] of [
+  [outbound,['Toei.Oedo.NishiShinjukuGochome','Toei.Oedo.Tochomae.1']],
+  [inbound,['Toei.Oedo.Tochomae.1','Toei.Oedo.NishiShinjukuGochome']]
+ ]){
+  const branch=leg.parts.find(part=>part.sourceFromId===ids[0]&&part.sourceToId===ids[1]);
+  assert(branch.distanceM<1000);
+  const key=ctx.api.keyFor(leg,branch),profile=manifest.profiles[key];
+  assert.deepEqual([profile.sourceFromId,profile.sourceToId],ids);
+  assert(Object.values(schedule(key,profile)).flat().every(row=>row.stops.length===2));
+  assert.equal(leg.fare.icYen,178);
+ }
+});
 test('every new train survives real weekday and Japanese-holiday normalization with ordered source stop events',()=>{
  let rows=0;
  for(const[key,p]of entries)for(const [calendar,records]of Object.entries(schedule(key,p))){
