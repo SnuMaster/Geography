@@ -111,6 +111,7 @@ test('the arrival IC card and local buses are listed as on-site purchases for th
  assert.equal(rows.find(x=>x.name.includes('레드라인')).date,'1/12');
  assert.equal(rows.find(x=>x.name.includes('주젠지온센')).date,'1/15');
  const dining=rows.filter(x=>x.group==='food');
+ assert.equal(dining.find(x=>x.name.includes('오모이데 요코초')).date,'1/8');
  assert(!dining.some(x=>/무기토로|요로이야|미즈마치/.test(x.name)));
  assert.equal(dining.find(x=>x.name.includes('왕푸징')).date,'1/18');
  assert.equal(dining.find(x=>x.name.includes('락칸')).date,'1/10');

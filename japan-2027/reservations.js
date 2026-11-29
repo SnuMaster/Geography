@@ -150,7 +150,8 @@
     if(Object.hasOwn(counts,status))counts[status]++;
     return {slot:stop.details?.mealSlot,name:stop.name,menu:stop.details?.menu,status,booking:stop.diningBooking,item};
    });
-   return [...meals,...(day.mealNotes||[])].map(row=>({...row,date:day.date}));
+   const notes=day.mealNotes||[];
+   return [...notes.filter(row=>row.slot==='점심'),...meals,...notes.filter(row=>row.slot!=='점심')].map(row=>({...row,date:day.date}));
   });
   const table=(id,title,headers,body)=>`<div class="dining-table-wrap" role="region" aria-label="${title}" tabindex="0"><table class="dining-table" id="${id}"><thead><tr>${headers.map(label=>`<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
   const visits=rows.map(({date,slot,name,menu,status,booking,item})=>{

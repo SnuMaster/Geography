@@ -177,6 +177,16 @@
    skytree.details=['공식 해외 판매처는 약 두 달 전부터 달력을 순차 오픈해요. 날짜와 덴보데크 입장 시각을 확인하세요.','덴보회랑(450m)은 선택 사항이에요. 공식 가격은 날짜에 따라 다르고 현장권은 잔여분에 한해 판매해요.'];
    push(skytree);
   }
+  push(anchor({
+   key:'kabukiza-tsuchigumo',group:'visit',kind:'선택 · 시간표 공개 대기',action:'reserve',
+   name:'가부키자 〈츠치구모〉 4층 단막권',
+   note:'1/15 12:00 온라인 예매 · 단막 시작 시각과 가격 공개 후 선택',
+   url:'https://www.kabukiweb.net/about/ticket/single-act-tickets/4thlevel/',
+   source:'https://www.kabukiweb.net/theatres/kabukiza/kabukiza_january_2027/',
+   details:['1/16 신년 낮 공연의 마지막 작품이에요. 14:30~15:20은 일정에 비워둔 시간대예요.',
+    '공식 단막 시간표를 확인하고 16:45 아트 아쿠아리움에 맞는 경우 예매하세요. 당일 잔여석은 가부키자 1층 단막 매표소에서 확인하세요.'],
+   milestones:[['2027-01-15T12:00:00+09:00','1/15 12:00 · 4층 단막권 온라인 예매 (일본 시각)']]
+  },'kabukizaTsuchigumo'));
   const aquarium=anchor({
    key:'art-aquarium-ginza',group:'visit',kind:'온라인 입장권 권장',action:'reserve',
    name:'아트 아쿠아리움 뮤지엄 GINZA 입장권',
@@ -275,6 +285,7 @@
   add('nikkoStation','닛코 주젠지온센 방면 버스','일반 도부 노선버스는 지정석 없이 정류장에서 탑승해요. 주젠지·게곤폭포 프리패스를 쓸 수 있고, 개별 승차는 겨울 공표 운임 기준 성인 편도 1,250엔이에요.','https://www.tobu-bus.com/pc/assets/pdf/nikko_rosen_winter_en.pdf?20261118=');
   add('kegon','게곤폭포 엘리베이터','현장에서 표를 살 수 있어요.','https://www.kegon.jp/info/');
   add('sunshineAquarium','이케부쿠로 선샤인 수족관','날짜별 가격과 입장권 잔여는 공식 달력에서 확인하세요. 온라인 입장권과 현장권을 안내해요.','https://sunshinecity.jp/aquarium/ticket/');
+  dining('omoideYokocho','오모이데 요코초 야키토리 저녁','신주쿠역 서쪽 골목에서 자리 있는 가게를 고르세요. 야키토리와 모츠야키 등을 주문할 수 있어요.','https://shinjuku-omoide.com/map');
   dining('kayashima','가야시마 점심','예약은 16:00 이후에 받는다고 안내돼 있어요. 점심은 현장 방문이에요.','https://tabelog.com/tokyo/A1320/A132001/13040521/');
   dining('poni','포니피리카 저녁','매장 안내 기준으로 토·일·공휴일은 예약을 받지 않아요. 일요일 저녁은 현장에서 줄을 서면 돼요.','https://tabelog.com/tokyo/A1318/A131802/13164953/');
   dining('acacia','아카시아 신주쿠 본점','전 좌석 자유석이라 현장에서 이용해요.','https://www.restaurant-acacia.com/%E3%82%A2%E3%82%AB%E3%82%B7%E3%82%A2shinjuku-honten/');

@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261129-tokyo-winter-outings-1');
+ assert.equal(b.revision,'20261129-tokyo-cultural-stops-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -103,7 +103,10 @@ test('every requested restaurant has its own dated stop, address and menu',()=>{
    }
   }
  }
- assert(!b.data.days[0].variants[0].stops.some(s=>s.kind==='food'));
+ const [firstDinner]=b.data.days[0].variants[0].stops.filter(s=>s.kind==='food');
+ assert.equal(firstDinner.planKey,'omoideYokocho');
+ assert.equal(firstDinner.details.mealSlot,'저녁');
+ assert.deepEqual(b.data.days[0].mealNotes,[{slot:'점심',name:'미정'}]);
  assert.deepEqual(b.data.days[11].mealNotes,[{slot:'저녁',name:'미정'}]);
  assert(b.data.days[7].meals.includes('저녁 자유식 · 당일 결정'));
  assert(!all.some(s=>/도쿄 돔 호텔|스시노미도리/.test(s.name)));
