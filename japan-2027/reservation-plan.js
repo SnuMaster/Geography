@@ -291,6 +291,7 @@
   dining('rakkan','락칸 시모키타자와점','미칸 시모키타 D202. 소금라멘은 메뉴에서 시오(塩) 또는 신주(真珠)를 확인하세요.','https://mikanshimokita.jp/areaguide/detail/?cd=000100');
   dining('oyama','니쿠노오야마 우에노점','멘치카츠는 매장 앞에서 주문해요.','https://tabelog.com/tokyo/A1311/A131101/13016728/');
   dining('kukuru','쿠쿠루 오다이바점','덱스 도쿄 비치 4층에서 타코야키를 현장 주문해요.','https://dotonbori-kukuru.com/shop/');
+  dining('restaurantNikko','레스토랑 닛코','유바 소바 점심은 현장 방문. 휴점 시 주젠지 관광센터에서 유바 요리를 먹을 수 있어요.','https://www.nikko-kankou.org/product/1445');
   dining('tsumikko','게곤폭포 츠밋코','엘리베이터 입구 앞 간식점. 겨울에는 당일 영업을 확인하세요.','https://www.kegon.jp/foods_taxonomy/category_meal/');
   dining('wangfujing','왕푸징 본점','차이나타운 본점에서 구운 샤오롱바오를 현장 주문해요.','https://www.wangfujing.co.jp/f/shoplist');
   dining('edosei','에도세이 본점','본점에서 부타만을 포장해요.','https://edosei.co.jp/service/store-guide/');

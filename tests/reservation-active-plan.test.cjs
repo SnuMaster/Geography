@@ -116,6 +116,7 @@ test('the arrival IC card and local buses are listed as on-site purchases for th
  assert.equal(dining.find(x=>x.name.includes('왕푸징')).date,'1/18');
  assert.equal(dining.find(x=>x.name.includes('락칸')).date,'1/10');
  assert(dining.some(x=>x.name.includes('츠밋코')));
+ assert.equal(dining.find(x=>x.name==='레스토랑 닛코').date,'1/15');
  assert(!dining.some(x=>/무테키야|가야시마|포니피리카|호토 후도 가와구치코 북본점/.test(x.name)));
  assert.equal(dining.find(x=>x.name==='호토 후도 가와구치코역 앞점').date,'1/12');
  assert.equal(dining.find(x=>x.name==='오코메토 오카즈 히가시긴자점').date,'1/16');

@@ -265,7 +265,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261129-jan13-uenotoakihabara-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261130-nikko-lunch-route-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -372,7 +372,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(!taxiCard?.querySelector('.stop-time')?.textContent.includes('버스 도착·짐 수령 후')||!taxiCard?.textContent.includes('도보 약 10분'))throw Error('Missing relative taxi pickup and walk on the itinerary');
    const station=r.getStops().at(-1),walk=b.routeData.days['13-main'].at(-1);
    if(station.name!=='동대구역 택시 승강장'||station.dayOffset!==0||walk.parts[0].mode!=='walk')throw Error('Private destination remains in the public itinerary');
-   for(const [day,name,place] of [[7,'건담 베이스 도쿄','7층'],[8,'수타소바 카츠라','유바 소바'],[4,'히비야 마츠모토로 본점','카츠카레']]){
+   for(const [day,name,place] of [[7,'건담 베이스 도쿄','7층'],[8,'레스토랑 닛코','유바 소바'],[4,'히비야 마츠모토로 본점','카츠카레']]){
     r.setDay(day);
     const index=r.getStops().findIndex(stop=>stop.name===name);
     const card=document.querySelector('#stopList [data-stop="'+index+'"]');
@@ -420,7 +420,12 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
     if(d.n===4&&!/12:45.*Luv.Fish\?.*14:05.*JR 도쿄역 종이 스탬프.*교코도리/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Tokyo Station stamp after lunch');
     if(d.n===5&&(ss.some(s=>s.planKey==='ropeway')||!document.querySelector('#dayNote')?.textContent.includes('15:50 레드라인 → 가와구치코역 16:09')))throw Error('Wrong Kawaguchiko return itinerary');
     if(d.n===7&&!/12:20.*도요스 8층 바다 전망 족욕 정원.*13:00.*이키노야.*16:00.*오다이바 덱스 해변 전망 데크.*17:25.*오다이바 레인보우브리지 야경.*18:00.*츠루하시 후게츠/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Toyosu and Odaiba waterfront stops');
-    if(d.n===8&&!document.querySelector('#stopList .connection-backup')?.textContent.includes('기본 15:50 → 16:26 · 대체 16:30 → 17:06'))throw Error('Missing Nikko bus choices in the itinerary');
+    if(d.n===8){
+     const itinerary=document.querySelector('#stopList').textContent;
+     if(!/08:35.*13:10.*레스토랑 닛코.*13:55.*게곤폭포.*14:28.*츠밋코.*15:00.*주젠지호 동쪽 호숫가/s.test(itinerary)||itinerary.includes('수타소바 카츠라'))throw Error('Wrong Nikko lunch and lakeshore itinerary');
+     const choices=[...document.querySelectorAll('#stopList .connection-backup')].map(box=>box.textContent);
+     if(!choices.some(text=>text.includes('기본 12:15 → 13:00 · 대체 12:45 → 13:30')&&text.includes('신쿄와 도쇼구'))||!choices.some(text=>text.includes('기본 15:50 → 16:26 · 대체 16:30 → 17:06')))throw Error('Missing Nikko bus choices in the itinerary');
+    }
     if(d.n===1){
      if(!/18:55.*오모이데 요코초.*20:15.*MEGA 돈키호테 시부야 본점/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Shinjuku dinner before Shibuya shopping');
      for(const [i,code] of [[5,'E01'],[6,'JY20'],[7,'E29']]){
