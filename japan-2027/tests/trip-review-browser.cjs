@@ -266,7 +266,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261130-day1-shibuya-pokemon-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261130-pokemon-jan17-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -429,14 +429,17 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
      if(!choices.some(text=>text.includes('기본 12:15 → 13:00 · 대체 12:45 → 13:30')&&text.includes('신쿄와 도쇼구'))||!choices.some(text=>text.includes('기본 15:50 → 16:26 · 대체 16:30 → 17:06')))throw Error('Missing Nikko bus choices in the itinerary');
     }
     if(d.n===1){
-     if(!/18:55.*오모이데 요코초.*20:20.*포켓몬센터 시부야.*친구에게 줄 포켓몬 선물.*20:55.*MEGA 돈키호테 시부야 본점/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Pokémon gift stop before Don Quijote');
-     if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="포켓몬센터 시부야"]'))throw Error('Missing Pokémon Center map marker');
-     for(const [i,code] of [[5,'E01'],[6,'JY20'],[8,'E29']]){
+     const firstDay=document.querySelector('#stopList').textContent;
+     if(!/18:55.*오모이데 요코초.*20:15.*MEGA 돈키호테 시부야 본점.*21:45/s.test(firstDay)||firstDay.includes('포켓몬센터'))throw Error('Wrong first-day Shibuya schedule');
+     for(const [i,code] of [[5,'E01'],[6,'JY20'],[7,'E29']]){
       if(!document.querySelector('#stopList [data-itinerary-train-leg="'+i+'"] [aria-label^="역 번호 '+code+'"]'))throw Error('Missing first-day train sign '+code+' in leg '+i);
      }
     }
     if(d.n===9&&(!/이토야.*14:25.*MUJI 긴자.*16:45.*아트 아쿠아리움.*18:00.*긴자 스시 덴/s.test(document.querySelector('#stopList').textContent)||ss.some(s=>s.planKey==='kabukizaTsuchigumo')))throw Error('Wrong Ginza shopping, museum or dinner order');
-    if(d.n===10&&!/캣스트리트.*15:55.*하라카도 잡지 도서관 COVER.*시부야 PARCO.*18:45.*BEBU-YA/s.test(document.querySelector('#stopList').textContent))throw Error('Missing COVER between Cat Street and Shibuya');
+    if(d.n===10){
+     if(!/캣스트리트.*15:55.*하라카도 잡지 도서관 COVER.*16:45.*시부야 PARCO 6층 · 포켓몬센터.*친구에게 줄 포켓몬 선물.*18:45.*BEBU-YA/s.test(document.querySelector('#stopList').textContent))throw Error('Wrong PARCO gift stop before BEBU-YA');
+     if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="포켓몬센터"]'))throw Error('Missing Pokémon Center map marker');
+    }
     out.push({day:d.n,stops:ss.length,legs:legs.length});
    }
    r.setDay(11);
