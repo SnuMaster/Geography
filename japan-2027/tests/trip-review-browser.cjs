@@ -266,7 +266,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261130-pokemon-jan17-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261201-tokyo-evening-edits-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -346,7 +346,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(lunchRide?.lineId!=='JR-East.Yamanote'||lunchRide.fromCode!=='JY04'||lunchRide.toCode!=='JY03')throw Error('Wrong direct train from Ueno lunch');
    r.setDay(12);
    const lastDay=document.querySelector('#stopList')?.textContent||'';
-   if(!/아트레 우에노.*11:25.*시타마치 뮤지엄.*12:15.*노보리테이.*시부야 스트림.*14:40.*시부야 스카이.*16:25.*신주쿠 미나미루미.*18:05.*도쿄도청 북쪽 전망대.*19:25부터 호텔 프런트/s.test(lastDay)||/SOMPO 미술관|보관함/.test(lastDay))throw Error('Wrong last city day or baggage arrangement');
+   if(!/아트레 우에노.*11:25.*시타마치 뮤지엄.*12:15.*노보리테이.*시부야 스트림.*14:40.*시부야 스카이.*16:40.*신주쿠 미나미루미.*18:05.*도쿄도청 북쪽 전망대.*19:25부터 호텔 프런트.*22:15.*하네다/s.test(lastDay)||/SOMPO 미술관|보관함/.test(lastDay))throw Error('Wrong last city day or baggage arrangement');
    if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="시타마치 뮤지엄"]'))throw Error('Missing Shitamachi Museum map marker');
    if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="도쿄도청 북쪽 전망대"]'))throw Error('Missing government observatory map marker');
    if(r.map.getContainer().querySelector('.leaflet-marker-icon[title*="SOMPO"]')||r.getLeg(7)?.summary!=='도보')throw Error('SOMPO remains or direct walk is missing');
@@ -435,7 +435,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
       if(!document.querySelector('#stopList [data-itinerary-train-leg="'+i+'"] [aria-label^="역 번호 '+code+'"]'))throw Error('Missing first-day train sign '+code+' in leg '+i);
      }
     }
-    if(d.n===9&&(!/이토야.*14:25.*MUJI 긴자.*16:45.*아트 아쿠아리움.*18:00.*긴자 스시 덴/s.test(document.querySelector('#stopList').textContent)||ss.some(s=>s.planKey==='kabukizaTsuchigumo')))throw Error('Wrong Ginza shopping, museum or dinner order');
+    if(d.n===9&&(!/이토야.*14:25.*MUJI 긴자.*16:00.*아트 아쿠아리움.*17:10.*마쓰모토키요시.*선택.*18:00.*긴자 스시 덴/s.test(document.querySelector('#stopList').textContent)||ss.some(s=>s.planKey==='kabukizaTsuchigumo')))throw Error('Wrong Ginza shopping, museum or dinner order');
     if(d.n===10){
      if(!/캣스트리트.*15:55.*하라카도 잡지 도서관 COVER.*16:45.*시부야 PARCO 6층 · 포켓몬센터.*친구에게 줄 포켓몬 선물.*18:45.*BEBU-YA/s.test(document.querySelector('#stopList').textContent))throw Error('Wrong PARCO gift stop before BEBU-YA');
      if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="포켓몬센터"]'))throw Error('Missing Pokémon Center map marker');
@@ -444,7 +444,13 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    }
    r.setDay(11);
    const yokohama=document.querySelector('#stopList')?.textContent||'';
-   if(!/산톤 2호점.*왕푸징.*에도세이.*오산바시.*15:00.*조노하나 항구 전망 산책로.*나베고야 전골 축제.*17:10.*미나토미라이 기샤미치.*18:30.*웃콘/s.test(yokohama)||/스케이트|선샤인 수족관|아사쿠사/.test(yokohama))throw Error('Wrong Jan 18 route');
+   if(!/산톤 2호점.*왕푸징.*에도세이.*오산바시.*15:00.*조노하나 항구 전망 산책로.*나베고야 전골 축제.*17:15.*시바스.*17:50.*베이쿼터.*18:30.*웃콘/s.test(yokohama)||/기샤미치|스케이트|선샤인 수족관|아사쿠사/.test(yokohama))throw Error('Wrong Jan 18 route');
+   const ferryIndex=b.routeData.days['11-main'].findIndex(leg=>leg.parts.some(part=>part.mode==='ferry'));
+   const ferryBackup=document.querySelector('#stopList .connection-backup a');
+   if(!ferryBackup?.textContent.includes('대체 전철 Google 지도')||new URL(ferryBackup.href).searchParams.get('travelmode')!=='transit')throw Error('Missing Sea Bass rail fallback');
+   r.selectLeg(ferryIndex+1);
+   const seaBassPopup=r.map._popup?.getElement();
+   if(!seaBassPopup?.querySelector('.travel-clock')?.textContent.includes('17:15')||!seaBassPopup.textContent.includes('1,300엔')||!seaBassPopup.querySelector('.connection-backup a'))throw Error('Missing Sea Bass sailing details in map popup');
    const transit=document.querySelector('#stopList a[href*="travelmode=transit"]');
    const link=new URL(transit.href);
    if(link.hostname!=='www.google.com'||!link.searchParams.get('origin')||!link.searchParams.get('destination'))throw Error('Missing Google Maps transit handoff');

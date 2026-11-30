@@ -12,7 +12,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(by['narita-skyliner-outbound'],undefined);
  assert.equal(by['hotel-tokyo'],undefined);
  assert.match(by['hotel-apa-nishishinjuku'].note,/1,069,097원/);
- assert.match(by['art-aquarium-ginza'].date,/1\/16 · 16:45/);
+ assert.match(by['art-aquarium-ginza'].date,/1\/16 · 16:00/);
  assert.equal(by['art-aquarium-ginza'].url,'https://ticket.artaquarium.jp/');
  const sky=by['shibuya-sky'];
  assert.equal(sky.day,12);

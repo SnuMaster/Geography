@@ -180,9 +180,9 @@
   const aquarium=anchor({
    key:'art-aquarium-ginza',group:'visit',kind:'온라인 입장권 권장',action:'reserve',
    name:'아트 아쿠아리움 뮤지엄 GINZA 입장권',
-   note:'16:45 관람 계획 · 일반 온라인권 2,500엔, 현장권 2,700엔',
+   note:'일반 온라인권 2,500엔, 현장권 2,700엔',
    url:'https://ticket.artaquarium.jp/',source:'https://artaquarium.jp/time_price/',
-   details:['공식 예매에서 1월 16일 입장권을 확인하세요.','긴자 미쓰코시 신관 9층에서 입장 접수. 마지막 입장은 18:00이에요.']
+   details:['공식 예매에서 일정에 표시된 날짜와 시간으로 입장권을 확인하세요.','긴자 미쓰코시 신관 9층에서 입장 접수. 마지막 입장은 18:00이에요.']
   },'artAquarium');
   push(aquarium);
   push(anchor({
