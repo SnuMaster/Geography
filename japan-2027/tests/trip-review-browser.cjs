@@ -265,7 +265,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261130-nikko-lunch-route-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261130-jan19-tocho-direct-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -345,9 +345,10 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(lunchRide?.lineId!=='JR-East.Yamanote'||lunchRide.fromCode!=='JY04'||lunchRide.toCode!=='JY03')throw Error('Wrong direct train from Ueno lunch');
    r.setDay(12);
    const lastDay=document.querySelector('#stopList')?.textContent||'';
-   if(!/아트레 우에노.*11:25.*시타마치 뮤지엄.*12:15.*노보리테이.*시부야 스트림.*14:40.*시부야 스카이.*16:25.*신주쿠 미나미루미.*17:05.*SOMPO 미술관.*18:05.*도쿄도청 북쪽 전망대.*19:25부터 호텔 프런트/s.test(lastDay)||lastDay.includes('보관함'))throw Error('Wrong last city day or baggage arrangement');
+   if(!/아트레 우에노.*11:25.*시타마치 뮤지엄.*12:15.*노보리테이.*시부야 스트림.*14:40.*시부야 스카이.*16:25.*신주쿠 미나미루미.*18:05.*도쿄도청 북쪽 전망대.*19:25부터 호텔 프런트/s.test(lastDay)||/SOMPO 미술관|보관함/.test(lastDay))throw Error('Wrong last city day or baggage arrangement');
    if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="시타마치 뮤지엄"]'))throw Error('Missing Shitamachi Museum map marker');
    if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="도쿄도청 북쪽 전망대"]'))throw Error('Missing government observatory map marker');
+   if(r.map.getContainer().querySelector('.leaflet-marker-icon[title*="SOMPO"]')||r.getLeg(7)?.summary!=='도보')throw Error('SOMPO remains or direct walk is missing');
    const airportLeg=r.getStops().length-1;
    if(r.getStops().at(-1).uid!=='t27-12-hanedaT3'||r.getLeg(airportLeg)?.toUid!=='t27-12-hanedaT3'||r.getLeg(airportLeg+1))throw Error('January 19 did not end at Haneda');
    document.querySelector('#nextDay').click();

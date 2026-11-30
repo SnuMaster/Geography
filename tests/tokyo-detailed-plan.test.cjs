@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261130-nikko-lunch-route-1');
+ assert.equal(b.revision,'20261130-jan19-tocho-direct-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -239,13 +239,14 @@ test('Ginza museum fits between shopping and the confirmed sushi dinner',()=>{
 test('Jan 19 uses the Ginza line from lunch to Shibuya and fits Shinjuku before the airport',()=>{
  const day=b.data.days[11],stops=day.variants[0].stops,legs=b.routes.days['12-main'];
  assert.equal(day.date,'01/19');
- assert.deepEqual(stops.slice(1,-2).map(s=>s.planKey),['atreUeno','shitamachiMuseum','noboritei','shibuyaStream','shibuyaSky','shinjukuMinamillumi','sompoMuseum','tochoNorthObservatory']);
- assert.deepEqual(stops.slice(2,-2).map(s=>s.start),['11:25','12:15','13:55','14:40','16:25','17:05','18:05']);
+ assert.deepEqual(stops.slice(1,-2).map(s=>s.planKey),['atreUeno','shitamachiMuseum','noboritei','shibuyaStream','shibuyaSky','shinjukuMinamillumi','tochoNorthObservatory']);
+ assert.deepEqual(stops.slice(2,-2).map(s=>s.start),['11:25','12:15','13:55','14:40','16:25','18:05']);
  assert.equal(stops[2].end,'12:00');
  assert.equal(stops[2].details.costMax,300);
  assert(legs.slice(1,3).every(l=>l.parts[0].mode==='walk'&&l.parts[0].geometryAccuracy==='mapped'));
- assert.match(stops.find(s=>s.planKey==='sompoMuseum').description,/해바라기/);
- assert.match(stops.find(s=>s.planKey==='shinjukuMinamillumi').details.hours,/2\/14.*16:30 점등/);
+ assert.doesNotMatch(JSON.stringify(day),/SOMPO 미술관|sompoMuseum/);
+ const terrace=stops.find(s=>s.planKey==='shinjukuMinamillumi');
+ assert.match(terrace.details.hours,/2\/14.*16:30 점등/);
  const toShibuya=legs.find(l=>l.fromUid===stops.find(s=>s.planKey==='noboritei').uid);
  assert.deepEqual(toShibuya.parts.filter(p=>p.mode==='metro').map(p=>[p.lineId,p.from,p.to]),[['TokyoMetro.Ginza','우에노히로코지','시부야']]);
  assert.equal(toShibuya.fare.icYen,209);
@@ -255,8 +256,12 @@ test('Jan 19 uses the Ginza line from lunch to Shibuya and fits Shinjuku before 
  const [inbound,outbound]=legs.slice(-3,-1);
  assert.equal(observatory.details.costMax,0);
  assert.match(observatory.details.hours,/북쪽 전망대.*22:00.*21:30/);
+ assert.equal(inbound.fromUid,terrace.uid);
  assert.equal(inbound.toUid,observatory.uid);
  assert.equal(outbound.fromUid,observatory.uid);
+ assert.deepEqual(inbound.parts[0].coords[0],[terrace.lat,terrace.lng]);
+ assert.equal(inbound.parts.length,1);
+ assert(inbound.durationMinutes<=T.minutes(observatory.start)-T.minutes(terrace.end));
  assert.deepEqual(inbound.parts.at(-1).coords.at(-1),[observatory.lat,observatory.lng]);
  assert.deepEqual(outbound.parts[0].coords[0],[observatory.lat,observatory.lng]);
  assert([inbound,outbound].every(l=>l.parts[0].mode==='walk'&&l.parts[0].geometryAccuracy==='mapped'));
