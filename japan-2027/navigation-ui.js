@@ -41,7 +41,11 @@
   finally{current.rerouting=false;}
  }
  function render(){
-  if(!active)return;if(active.paused){setText('#navigationInstruction','길 안내 일시정지 · 재개를 눌러 계속하세요.');return;}const fix=RouteLocation.getFix(),status=RouteLocation.getStatus(),value=TripNavigation.guide(active.plan,fix,previous);
+  if(!active)return;
+  const mapsLink=$('#navigationMaps');
+  if(mapsLink)mapsLink.hidden=!active.mapsUrl||!navigator.onLine;
+  if(active.paused){setText('#navigationInstruction','길 안내 일시정지 · 재개를 눌러 계속하세요.');return;}
+  const fix=RouteLocation.getFix(),status=RouteLocation.getStatus(),value=TripNavigation.guide(active.plan,fix,previous);
   if(status.phase==='denied'||status.phase==='unsupported'){value.state='permission';value.text=$('#locationStatus').textContent;}
   else if(status.pending){value.state=fix?'stale':'waiting';value.text=status.pending;previous=null;}
   else if(status.rejectedNotice){value.state='uncertain';value.text='GPS 위치 도약 · 다음 관측을 기다려요';}
@@ -62,8 +66,6 @@
   const accurate=fix&&!status.pending&&Date.now()-fix.timestamp<=30000;setText('#navigationAccuracy',accurate?'GPS ±'+metres(fix.accuracy):'위치 갱신 대기');
   const explanation=value.state==='off'?'저장된 도보 지도에서 재탐색을 시도해요. 경로를 찾지 못하면 안전한 보행로로 기존 경로에 돌아와 주세요.':value.state==='transit'?`${value.part.line||'철도'} · 승하차는 현장 안내와 탑승 열차에서 확인하세요.`:value.state==='reference'?'개략선·역내 통로·차량 이동은 회전 안내를 하지 않아요. 현장 안내를 확인하세요.':value.state==='permission'?'위치 접근이 허용되면 ‘위치 다시 시도’를 눌러 주세요.':value.state==='stale'||value.state==='uncertain'?'화면을 켜고 GPS가 다시 잡힐 때까지 기다려 주세요.':active.rerouted?'저장된 도로로 재탐색한 도보 경로 · 실제 표지판과 횡단보도를 따라 이동하세요.':'저장된 보행 경로 기준 · 실제 표지판과 횡단보도를 따라 이동하세요.';
   setText('#navigationNote',explanation);$('#navigationRetry').hidden=!status.canRetry;
-  const mapsLink=$('#navigationMaps');
-  if(mapsLink)mapsLink.hidden=!(active.mapsUrl&&navigator.onLine&&(value.state==='permission'||status.canRetry));
   setText('#navigationOffline',navigator.onLine?packageReady?'오프라인 준비됨':'출발 전 오프라인 저장':packageReady?'오프라인 길 안내':'오프라인 · 열린 경로 안내');
   const walking=active.plan.parts.every(p=>p.mode==='walk');setText('#navigationETA',actionable&&walking&&Number.isFinite(value.remainingM)?'도보 추정 도착 '+new Date(Date.now()+value.remainingM/1.2*1000).toLocaleTimeString('ko-KR',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit'})+' · 신호·휴식 미반영':active.source.arrivalAt?'계획 도착 '+new Date(active.source.arrivalAt).toLocaleTimeString('ko-KR',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit'}):'도착 예상 확인 필요');renderDirection();
  }
@@ -84,7 +86,7 @@
   RouteUI.userExplore();stopPlay();DetailView.close();ItineraryDrawer.close();routeAll=false;applyRouteFocus();
   ownsGPS=inheritedOwnership||!RouteLocation.isActive();active={day:c.day.n,variant:c.variant.id,index,plan,source:leg,mapsUrl:mapsNavigationUrl(c,index)};previous=null;generation++;packageReady=false;$('#navigationPause').textContent='일시정지';$('#navigationPause').setAttribute('aria-pressed','false');
   const mapsLink=$('#navigationMaps');
-  if(mapsLink){mapsLink.hidden=true;if(active.mapsUrl)mapsLink.href=active.mapsUrl;else mapsLink.removeAttribute('href');}
+  if(mapsLink){if(active.mapsUrl)mapsLink.href=active.mapsUrl;else mapsLink.removeAttribute('href');}
   document.querySelector('.map-panel').classList.add('navigation-active');$('#navigationCard').hidden=false;$('#navigationMore').open=false;
   setText('#navigationDestination',stopLabel(c.variant.stops[index]));$('#navigationProgress').max=plan.totalM;steps();save();
   // Keep permission requests in the original button activation, including iOS compass permission.
