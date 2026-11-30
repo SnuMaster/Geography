@@ -101,8 +101,9 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   }
   await page.locator('#ccDaySelect').selectOption('1');
   const dailyRows=page.locator('#stopList :is([data-itinerary-stop],[data-expense-leg])');
-  assert.equal(await dailyRows.count(),15);
-  assert.equal(await dailyRows.locator(':scope > .itinerary-expense input:visible').count(),15);
+  const expectedRows=await page.evaluate(()=>2*__routebook.getStops().length-1);
+  assert.equal(await dailyRows.count(),expectedRows);
+  assert.equal(await dailyRows.locator(':scope > .itinerary-expense input:visible').count(),expectedRows);
   const firstDayRail='[data-expense-leg="4"] > .itinerary-expense';
   assert.equal(await page.locator(firstDayRail).getAttribute('data-currency'),'JPY');
   assert.equal(await page.locator('[data-expense-leg="1"] > .itinerary-expense').getAttribute('data-currency'),'KRW');
@@ -265,7 +266,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261130-jan19-tocho-direct-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261130-day1-shibuya-pokemon-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -428,8 +429,9 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
      if(!choices.some(text=>text.includes('기본 12:15 → 13:00 · 대체 12:45 → 13:30')&&text.includes('신쿄와 도쇼구'))||!choices.some(text=>text.includes('기본 15:50 → 16:26 · 대체 16:30 → 17:06')))throw Error('Missing Nikko bus choices in the itinerary');
     }
     if(d.n===1){
-     if(!/18:55.*오모이데 요코초.*20:15.*MEGA 돈키호테 시부야 본점/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Shinjuku dinner before Shibuya shopping');
-     for(const [i,code] of [[5,'E01'],[6,'JY20'],[7,'E29']]){
+     if(!/18:55.*오모이데 요코초.*20:20.*포켓몬센터 시부야.*친구에게 줄 포켓몬 선물.*20:55.*MEGA 돈키호테 시부야 본점/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Pokémon gift stop before Don Quijote');
+     if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="포켓몬센터 시부야"]'))throw Error('Missing Pokémon Center map marker');
+     for(const [i,code] of [[5,'E01'],[6,'JY20'],[8,'E29']]){
       if(!document.querySelector('#stopList [data-itinerary-train-leg="'+i+'"] [aria-label^="역 번호 '+code+'"]'))throw Error('Missing first-day train sign '+code+' in leg '+i);
      }
     }
