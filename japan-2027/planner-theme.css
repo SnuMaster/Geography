@@ -65,6 +65,11 @@ body.command-center.travel-shell .map-action{background:#faf8f2;color:#10202e;bo
 #routeGoogleNavigation{display:inline-flex;align-items:center;justify-content:center;min-width:63px;min-height:44px;padding:8px;background:#10202e;color:#faf8f2;border-radius:4px;text-decoration:none;font:11px RouteSans,sans-serif;white-space:nowrap}
 #routeGoogleNavigation[hidden],#routeLocalNavigation[hidden],#routeNavigationStart[hidden]{display:none}
 .route-focus-buttons{flex-wrap:wrap}
+#transitUnfoldNotice{box-sizing:border-box;width:min(320px,calc(100vw - 32px));padding:20px;border:1px solid #c7b8a4;border-radius:10px;background:#faf8f2;color:#10202e}
+#transitUnfoldNotice h2{margin:0;font-size:18px;line-height:1.4}
+#transitUnfoldNotice p{margin:8px 0 16px;color:#53615d;font-size:13px;line-height:1.6}
+#transitUnfoldClose{width:100%;min-height:44px;border:0;border-radius:5px;background:#10202e;color:#fffdf8;font:inherit}
+#transitUnfoldNotice::backdrop{background:#10202e40;backdrop-filter:none}
 body.command-center.transit-split .app-layout,
 body.command-center.transit-split.cc-sidebar-closed .app-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
 body.command-center.transit-split .workspace,

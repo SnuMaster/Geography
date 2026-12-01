@@ -56,28 +56,43 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
    assert.ok(Math.hypot(current.x-expected.x,current.y-expected.y)<2,JSON.stringify({current,expected}));
   };
   const original=await mapState();
-  const routeButton=p.locator('#routeNavigationStart'),pane=p.locator('#navigationTransit');
+  const routeButton=p.locator('#routeNavigationStart'),pane=p.locator('#navigationTransit'),notice=p.locator('#transitUnfoldNotice');
   assert.equal(await routeButton.textContent(),'전철 경로');
   assert.equal(await routeButton.getAttribute('aria-expanded'),'false');
+  const unfoldedWidth=Math.max(width,816);
+  if(width<600){
+   assert.equal(await routeButton.getAttribute('aria-haspopup'),'dialog');
+   await routeButton.click();
+   await notice.waitFor();
+   assert.equal(await notice.locator('h2').textContent(),'화면을 펼쳐 주세요');
+   assert.equal(await pane.isVisible(),false);
+   assert.equal(await pane.locator('.leaflet-pane').count(),0);
+   assert.equal(await p.evaluate(()=>RouteLocation.isActive()),false);
+   await notice.getByRole('button',{name:'닫기'}).click();
+   await notice.waitFor({state:'hidden'});
+   await p.setViewportSize({width:unfoldedWidth,height});
+   await p.waitForFunction(()=>document.querySelector('#routeNavigationStart').getAttribute('aria-controls')==='navigationTransit');
+   assert.equal(await pane.isVisible(),false,'closing the notice cancels automatic opening');
+   await p.setViewportSize({width,height});
+   await p.waitForFunction(()=>document.querySelector('#routeNavigationStart').getAttribute('aria-controls')==='transitUnfoldNotice');
+  }
   await routeButton.click();
+  if(width<600){
+   await notice.waitFor();
+   await p.setViewportSize({width:unfoldedWidth,height});
+  }
   await pane.waitFor();
+  await notice.waitFor({state:'hidden'});
   assert.equal(await p.evaluate(()=>RouteLocation.isActive()),false,'opening the whole route must not request GPS');
   assert.equal(await p.locator('#navigationCard').isVisible(),false);
   assert.equal(await routeButton.getAttribute('aria-expanded'),'true');
   assert.equal(await p.locator('dialog:modal').count(),0);
   const bounds=await pane.boundingBox(),appBounds=await p.locator('.app-layout').boundingBox();
   const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1.5,JSON.stringify({actual,expected}));
-  if(width>=600){
-   near(bounds.x,appBounds.x+appBounds.width/2);
-   near(bounds.width,appBounds.width/2);
-   near(bounds.height,appBounds.height);
-   near(bounds.y,appBounds.y);
-  }else{
-   near(bounds.x,appBounds.x);
-   near(bounds.width,appBounds.width);
-   near(bounds.y,appBounds.y+appBounds.height/2);
-   near(bounds.height,appBounds.height/2);
-  }
+  near(bounds.x,appBounds.x+appBounds.width/2);
+  near(bounds.width,appBounds.width/2);
+  near(bounds.height,appBounds.height);
+  near(bounds.y,appBounds.y);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   const sidebarToggle=p.locator('#ccSidebarToggle');
   const sidebarWasOpen=await sidebarToggle.getAttribute('aria-expanded')==='true';
@@ -88,6 +103,16 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   const steps=await p.locator('#transitSteps').textContent();
   assert.match(steps,/도보.*오에도선.*쓰키시마.*환승.*유라쿠초선.*환승.*유리카모메선.*도보.*도요스 시장/s);
   for(const number of ['E29','E16','Y21','U14'])assert.ok(steps.includes(number),number);
+  if(width===816){
+   await p.setViewportSize({width:390,height});
+   await notice.waitFor();
+   assert.equal(await pane.isVisible(),false);
+   await p.setViewportSize({width,height});
+   await pane.waitFor();
+   await notice.waitFor({state:'hidden'});
+   assert.equal(await p.locator('#transitSteps').textContent(),steps);
+  }
+  await p.waitForFunction(()=>document.querySelector('#transitMap .transit-route-line')?.getAttribute('d'));
   const wholeRoute=await p.evaluate(()=>{
    const rect=document.querySelector('#transitMap').getBoundingClientRect();
    const paths=[...document.querySelectorAll('#transitMap .transit-route-line, #transitMap .transit-station-connector')];
@@ -132,6 +157,7 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   assert.equal(await p.locator('.transit-station-connector').count(),0);
  }
  if(width===390){
+  await p.setViewportSize({width,height});
   await c.addInitScript(()=>Object.defineProperty(navigator,'userAgent',{configurable:true,value:navigator.userAgent+' KisekiWalkingNavigation/1'}));
   await p.reload();
   await p.waitForSelector('#mapLoading',{state:'detached'});
