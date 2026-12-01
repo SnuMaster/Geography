@@ -271,14 +271,17 @@ function initMap(){
  map.on('moveend zoomend',()=>{if(state.view!=='overview'||overviewRendering||DetailView.isOpen()||window.FlightPlayback?.isActive())return;cancelAnimationFrame(overviewMoveFrame);overviewMoveFrame=requestAnimationFrame(()=>{if(state.view==='overview'&&!DetailView.isOpen())renderOverviewMap(false);});});
  window.addEventListener('offline',()=>setTiles('offline',{temporary:true}));window.addEventListener('online',()=>setTiles(state.view==='overview'||isIntercityDay()||state.day>=21?'world':'gsi',{force:true}));
 }
+function mapTileDefinition(provider){
+ const defs={gsi:{url:`https://cyberjapandata.gsi.go.jp/xyz/${document.body.dataset.mapStyle==='detailed'?'std':'pale'}/{z}/{x}/{y}.png`,options:{minNativeZoom:5,maxNativeZoom:18,attribution:'出典: <a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>'}},world:{url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',options:{maxNativeZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}},topo:{url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',options:{maxNativeZoom:17,subdomains:'abc',attribution:'© OpenStreetMap · SRTM · OpenTopoMap (CC-BY-SA)'}}};
+ return defs[provider]||defs.world;
+}
 function setTiles(provider,{temporary=false,force=false}={}){
  if(!temporary&&tilePreference!=='auto')provider=tilePreference;
  if(!navigator.onLine||provider==='offline'){tileProvider='offline';if(tiles){map.removeLayer(tiles);tiles=null;}OfflineMap.show(map);$('#tileError').classList.add('hidden');return;}
  OfflineMap.hide();
  if(tileProvider===provider&&tiles&&!force)return;tileProvider=provider;
  if(tiles)map.removeLayer(tiles);
- const defs={gsi:{url:`https://cyberjapandata.gsi.go.jp/xyz/${document.body.dataset.mapStyle==='detailed'?'std':'pale'}/{z}/{x}/{y}.png`,options:{minNativeZoom:5,maxNativeZoom:18,attribution:'出典: <a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>'}},world:{url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',options:{maxNativeZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}},topo:{url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',options:{maxNativeZoom:17,subdomains:'abc',attribution:'© OpenStreetMap · SRTM · OpenTopoMap (CC-BY-SA)'}}};
- const def=defs[provider]||defs.world;let errors=0,switched=false;
+ const def=mapTileDefinition(provider);let errors=0,switched=false;
  tiles=L.tileLayer(def.url,{maxZoom:19,...def.options}).addTo(map);
  tiles.on('tileload',()=>{if(!failedTileProviders.size)$('#tileError').classList.add('hidden');});
  tiles.on('tileerror',()=>{if(++errors<3||switched)return;switched=true;failedTileProviders.add(provider);$('#tileError').classList.remove('hidden');const next=['world','topo','gsi'].find(p=>p!==provider&&!failedTileProviders.has(p)&&(p!=='gsi'||(map.getCenter().lat>24&&map.getCenter().lng>122)));if(next){setTiles(next,{temporary:true});$('#tileError').firstChild.textContent='배경 요청 실패 · 다른 제공자로 전환했어요. 장소·일정은 계속 사용할 수 있어요. ';}else{setTiles('offline',{temporary:true});announce('연결이 불안정해 내장 간략 지도로 전환했어요.');}});

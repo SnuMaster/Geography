@@ -39,37 +39,69 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   await external.waitForURL(link.href);
   await external.close();
   await p.locator('#navigationStop').click();
+ }
 
   await p.evaluate(()=>{__routebook.setDay(7);__routebook.focusLeg(1);});
+  const mapState=()=>p.evaluate(()=>[
+   __routebook.map.getCenter().lat,__routebook.map.getCenter().lng,__routebook.map.getZoom(),
+   document.body.classList.contains('route-all'),__routebook.state.view,__routebook.state.day
+  ]);
+  const original=await mapState();
   assert.equal(await p.locator('#routeNavigationStart').textContent(),'전철 경로');
+  assert.equal(await p.locator('#routeNavigationStart').getAttribute('aria-haspopup'),'dialog');
   await p.locator('#routeNavigationStart').click();
-  await p.locator('#navigationTransit').waitFor();
+  const popup=p.locator('#navigationTransit');
+  await popup.waitFor();
   assert.equal(await p.evaluate(()=>RouteLocation.isActive()),false,'opening the whole route must not request GPS');
+  assert.equal(await p.locator('#navigationCard').isVisible(),false);
+  assert.equal(await popup.evaluate(el=>el.matches(':modal')),true);
+  const bounds=await popup.boundingBox();
+  assert.ok(bounds.y>10&&bounds.y+bounds.height<height-10&&bounds.height>=height*.5&&bounds.height<=height*.74,JSON.stringify(bounds));
+  if(width>=700)assert.ok(bounds.width>=width*.46&&bounds.width<=width*.56,JSON.stringify(bounds));
+  assert.ok(Math.abs(bounds.x+bounds.width/2-width/2)<2,JSON.stringify(bounds));
   const steps=await p.locator('#transitSteps').textContent();
   assert.match(steps,/도보.*오에도선.*쓰키시마.*환승.*유라쿠초선.*환승.*유리카모메선.*도보.*도요스 시장/s);
   for(const number of ['E29','E16','Y21','U14'])assert.ok(steps.includes(number),number);
   const wholeRoute=await p.evaluate(()=>{
-   const {map}=__routebook,rect=map.getContainer().getBoundingClientRect(),sheet=document.querySelector('#navigationCard').getBoundingClientRect();
-   const points=__routebook.getLeg(1).parts.flatMap(part=>part.coords).map(coord=>map.latLngToContainerPoint(coord));
-   return points.every(({x,y})=>x>0&&y>0&&x<rect.width&&y<rect.height&&
-     (x+rect.left<sheet.left||x+rect.left>sheet.right||y+rect.top<sheet.top));
+   const rect=document.querySelector('#transitMap').getBoundingClientRect();
+   const paths=[...document.querySelectorAll('#transitMap .transit-route-line, #transitMap .transit-station-connector')];
+   return paths.length===__routebook.getLeg(1).parts.filter(part=>part.coords.length>1).length&&paths.every(path=>{
+    const r=path.getBoundingClientRect();
+    return r.left>rect.left&&r.right<rect.right&&r.top>rect.top&&r.bottom<rect.bottom;
+   });
   });
-  assert.equal(wholeRoute,true,'the fit must keep the route above or beside the sheet');
-  assert.ok(await p.locator('.transit-station-connector').count()>0);
+  assert.equal(wholeRoute,true,'the whole route must fit in the popup map');
+  assert.equal(await p.locator('#map .transit-station-connector').count(),0);
+  assert.ok(await p.locator('#transitMap .transit-station-connector').count()>0);
+  assert.deepEqual(await mapState(),original);
+  await p.keyboard.press('Escape');
+  await popup.waitFor({state:'hidden'});
+  assert.deepEqual(await mapState(),original);
+  assert.equal(await p.locator('#routeNavigationStart').evaluate(el=>document.activeElement===el),true);
+  await p.locator('#routeNavigationStart').click();
+  await popup.waitFor();
+  await p.locator('#transitClose').click();
+  await popup.waitFor({state:'hidden'});
+  if(width===390||width===1440){
+  await p.locator('#routeNavigationStart').click();
+  await popup.waitFor();
   assert.equal(new URL(await p.locator('#transitGoogleMaps').getAttribute('href')).searchParams.get('travelmode'),'transit');
   await c.setOffline(true);
   await p.locator('#transitGoogleMaps').waitFor({state:'hidden'});
-  assert.equal(await p.locator('#navigationTransit').isVisible(),true);
+  assert.equal(await popup.isVisible(),true);
+  assert.ok(await p.locator('#transitMap .transit-route-line').count()>0);
   await c.setOffline(false);
   await p.locator('#transitGoogleMaps').waitFor();
+  const afterReconnect=await mapState();
   await p.locator('#transitTrack').click();
   await p.locator('#transitStatus').waitFor();
   await p.evaluate(()=>__denyNavigationLocation());
-  await p.waitForFunction(()=>document.querySelector('#navigationCard').dataset.state==='permission');
-  assert.equal(await p.locator('#navigationTransit').isVisible(),true);
+  await p.waitForFunction(()=>document.querySelector('#navigationTransit').dataset.state==='permission');
+  assert.equal(await popup.isVisible(),true);
   await p.locator('#transitFit').click();
+  assert.deepEqual(await mapState(),afterReconnect);
   await p.locator('#transitDay').click();
-  await p.locator('#navigationCard').waitFor({state:'hidden'});
+  await popup.waitFor({state:'hidden'});
   assert.equal(await p.locator('body').evaluate(body=>body.classList.contains('route-all')),true);
   assert.equal(await p.locator('.transit-station-connector').count(),0);
  }
