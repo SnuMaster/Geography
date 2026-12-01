@@ -3,6 +3,8 @@
  const KEY='routebook-navigation-v1',$=s=>document.querySelector(s),metres=n=>n>=1000?(n/1000).toFixed(1)+'km':Math.max(0,Math.round(n/5)*5)+'m';
  let ready=false,active=null,timer=null,previous=null,ownsGPS=false,packageReady=false,generation=0,rerouteLine=null;
  const symbols={left:'↰',right:'↱',uturn:'↶',straight:'↑',arrive:'⚑',rail:'⇄',transfer:'⇄',taxi:'↗',flight:'✈',ferry:'⚓',bus:'B'};
+ const isRail=part=>part.mode==='rail'||part.mode==='metro';
+ const isTransit=leg=>!!leg?.parts.some(part=>isRail(part)||part.mode==='bus')&&!leg.parts.some(part=>part.mode==='flight'||part.mode==='ferry');
  function record(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');return v?.version===1&&Number.isInteger(v.day)&&typeof v.variant==='string'&&Number.isInteger(v.index)&&v.index>0?v:null;}catch(_){return null;}}
  function save(){if(!active)return;try{localStorage.setItem(KEY,JSON.stringify({version:1,day:active.day,variant:active.variant,index:active.index}));}catch(_){}}
  function clear(){try{localStorage.removeItem(KEY);}catch(_){}}
@@ -32,11 +34,19 @@
   if(booking?.status==='confirmed'&&/T\d\d:\d\d$/.test(booking.arrival))params.set('reservation',booking.arrival.slice(-5));
   return `/japan-2027/android-walking-navigation?${params}`;
  }
+ function transitMapsUrl(context,index,leg){
+  if(leg.parts.some(isRail))return railGoogleDirections(leg);
+  if(leg.travel)return null;
+  const [from,to]=context.variant.stops.slice(index-1,index+1);
+  if([from,to].some(stop=>!stop||stop.kind==='home'||stop.privateLocation))return null;
+  return TravelAssistantCore.googleMapsOptions(from,to,leg,stopLabel)?.href||null;
+ }
  function refresh(){
   if(!ready)return;const c=focusedContext(),index=focusedIndex(c),saved=record();
   if(active&&(!c||c.day.n!==active.day||c.variant.id!==active.variant||index!==active.index||c.legs[index-1]!==active.source)){stop({clearSaved:false});return;}
-  const available=!!c&&!!c.legs[index-1]?.parts?.some(p=>p.coords?.length>1);$('#routeNavigationStart').disabled=!available;
-  $('#routeNavigationStart').textContent=navigator.onLine&&c&&railGoogleDirections(c.legs[index-1])?'Google 지도':saved&&c&&saved.day===c.day.n&&saved.variant===c.variant.id&&saved.index===index?'길 안내 계속':'길 안내';
+  const leg=c?.legs[index-1],available=!!leg?.parts.some(p=>p.coords?.length>1);
+  $('#routeNavigationStart').disabled=!available;
+  $('#routeNavigationStart').textContent=isTransit(leg)?leg.parts.some(isRail)?'전철 경로':'버스 경로':saved&&c&&saved.day===c.day.n&&saved.variant===c.variant.id&&saved.index===index?'길 안내 계속':'길 안내';
   const nativeLink=$('#routeGoogleNavigation');
   if(nativeLink){
    const nativeUrl=androidWalkingUrl(c,index);
@@ -67,8 +77,9 @@
  }
  function render(){
   if(!active)return;
-  const mapsLink=$('#navigationMaps');
+  const mapsLink=$(active.transit?'#transitGoogleMaps':'#navigationMaps');
   if(mapsLink)mapsLink.hidden=!active.mapsUrl||!navigator.onLine;
+  if(active.transit&&!active.tracking)return;
   if(active.paused){setText('#navigationInstruction','길 안내 일시정지 · 재개를 눌러 계속하세요.');return;}
   const fix=RouteLocation.getFix(),status=RouteLocation.getStatus(),value=TripNavigation.guide(active.plan,fix,previous);
   if(status.phase==='denied'||status.phase==='unsupported'){value.state='permission';value.text=$('#locationStatus').textContent;}
@@ -78,6 +89,12 @@
   if(value.match&&['guiding','near','transit','reference'].includes(value.state)&&value.match.distanceM<=80+fix.accuracy)previous=value.match;
   if(value.part?.to&&value.text)value.text=value.text.replace(value.part.to,stationLabel(value.part.to));
   const card=$('#navigationCard');card.dataset.state=value.state;
+  if(active.transit){
+   setText('#transitStatus',value.state==='transit'?`${value.part.line} · ${value.text}`:value.text);
+   $('#transitTrack').textContent=status.canRetry?'위치 다시 시도':status.following?'내 위치 따라가는 중':'내 위치로';
+   $('#transitTrack').setAttribute('aria-pressed',String(status.following));
+   return;
+  }
   setText('#navigationInstruction',value.text);
   const actionable=['guiding','near','transit'].includes(value.state);
   setText('#navigationDistance',actionable&&Number.isFinite(value.nextDistanceM)?value.nextDistanceM<12?'바로 앞':metres(value.nextDistanceM)+' 앞':value.state==='off'?metres(value.routeDistanceM)+' · 저장 경로까지':value.state==='reference'?'저장된 이동 정보':'GPS 확인 중');
@@ -101,26 +118,97 @@
    for(const cue of active.plan.cues.filter(c=>c.partIndex===p.index)){const item=document.createElement('li');item.textContent=metres(cue.atM-p.startM)+' 지점 · '+cue.text;item.className='navigation-step-turn';list.append(item);}
   }
  }
+ function transitSteps(leg){
+  const rows=[];
+  for(const part of leg.parts){
+   const walking=part.mode==='walk'||part.mode==='transfer';
+   const last=rows.at(-1);
+   const previous=last?.parts.at(-1);
+   if((walking&&last?.walking)||(isRail(part)&&previous?.mode===part.mode&&previous.line===part.line&&previous.to===part.from)){
+    last.parts.push(part);continue;
+   }
+   rows.push({walking,parts:[part]});
+  }
+  const list=$('#transitSteps');
+  list.replaceChildren(...rows.map(({walking,parts},index)=>{
+   const li=document.createElement('li'),first=parts[0],last=parts.at(-1);
+   const from=parts.find(part=>part.from)?.from,to=parts.findLast(part=>part.to)?.to;
+   const label=walking?(index>0&&index<rows.length-1?'환승':parts.some(part=>part.mode==='walk')?'도보':'역내 이동'):first.line;
+   li.className=walking?'transit-connection':'transit-boarding';
+   if(!walking){
+    const badge=document.createElement('span');badge.className='transit-badge';badge.innerHTML=railBadge(first);li.append(badge);
+   }
+   const details=document.createElement('span'),title=document.createElement('strong'),endpoints=document.createElement('span');
+   title.textContent=label;
+   const endpoint=(name,part,side)=>[stationLabel(name||''),isRail(part)?railStationNumber(part,side).code:null].filter(Boolean).join(' ');
+   const names=[endpoint(from,first,'from'),endpoint(to,last,'to')].filter(Boolean);
+   endpoints.textContent=[...new Set(names)].join(' → ');
+   details.append(title,endpoints);li.append(details);
+   return li;
+  }));
+ }
+ function fitTransit(){
+  if(!active?.transit)return;
+  RouteLocation.pauseFollow();map.stop();
+  const viewport=map.getContainer().getBoundingClientRect(),card=$('#navigationCard').getBoundingClientRect();
+  const top=Math.min(82,Math.round(viewport.height*.20));
+  const bottom=Math.max(12,Math.min(viewport.bottom-card.top+14,viewport.height-top-58));
+  const side=Math.min(52,Math.round(viewport.width*.13));
+  const rightDock=card.left>viewport.left+viewport.width*.5;
+  fitFocusedLeg({paddingTopLeft:[side,top],paddingBottomRight:rightDock?[viewport.right-card.left+18,30]:[side,bottom]});
+  render();
+ }
+ function showTransit(leg,day){
+  const fare=fareText(leg.fare,leg);
+  const connectors=leg.parts.filter(part=>!mapPartVisible(part)&&part.coords?.length>=2&&part.distanceM>=8);
+  const order=day.railOrders?.find(order=>order.leg===leg.legIndex);
+  const service=order?`${order.service} ${order.departure.time} → ${order.arrival.time}`:null;
+  setText('#transitSummary',['일정 기준',leg.durationLabel||leg.summary,fare,service,connectors.length?'점선은 역내 연결':null].filter(Boolean).join(' · '));
+  transitSteps(leg);
+  $('#transitStatus').hidden=true;
+  $('#transitTrack').textContent='내 위치';
+  $('#transitTrack').setAttribute('aria-pressed','false');
+  active.connectors=L.layerGroup(connectors.map(part=>L.polyline(part.coords,{
+   ...routeLineStyles(part).line,interactive:false,className:'transit-station-connector'
+  }))).addTo(map);
+  requestAnimationFrame(fitTransit);
+ }
+ function trackTransit(){
+  if(!active?.transit)return;
+  if(!active.tracking&&!RouteLocation.isActive())ownsGPS=true;
+  active.tracking=true;
+  $('#transitStatus').hidden=false;
+  if(!RouteLocation.isActive()||RouteLocation.getStatus().canRetry)RouteLocation.retry({remember:false});
+  if(!timer)timer=setInterval(render,1000);
+  RouteLocation.selectLeg(active.index-1);RouteLocation.follow();render();
+ }
  function start(){
   let c=focusedContext(),index=focusedIndex(c);if(!c||index===null)return;
-  const external=navigator.onLine&&railGoogleDirections(c.legs[index-1]);
-  if(external){window.open(external,'_blank','noopener,noreferrer');return;}
   const inheritedOwnership=!!active&&ownsGPS;if(active)stop({clearSaved:false,keepGPS:true});
   if(state.view==='overview'){const target={day:c.day.n,variant:c.variant.id,view:'daily'};navigateScreen(target);setFocusedLeg(index);c=focusedContext();}
-  const leg=c.legs[index-1],plan=TripNavigation.build(leg);if(!plan.segments.length){announce('이 구간의 저장 경로가 없어요.');return;}
+  const leg=c.legs[index-1],plan=TripNavigation.build(leg);if(leg?.private||CommandCore.privateLeg(leg,state.data.days)||!plan.segments.length){announce('이 구간의 저장 경로가 없어요.');return;}
   RouteUI.userExplore();stopPlay();DetailView.close();ItineraryDrawer.close();routeAll=false;applyRouteFocus();
-  ownsGPS=inheritedOwnership||!RouteLocation.isActive();active={day:c.day.n,variant:c.variant.id,index,plan,source:leg,mapsUrl:mapsNavigationUrl(c,index)};previous=null;generation++;packageReady=false;$('#navigationPause').textContent='일시정지';$('#navigationPause').setAttribute('aria-pressed','false');
-  const mapsLink=$('#navigationMaps');
+  const transit=isTransit(leg)&&!!$('#navigationTransit');
+  ownsGPS=inheritedOwnership||(!transit&&!RouteLocation.isActive());active={day:c.day.n,variant:c.variant.id,index,plan,source:leg,transit,mapsUrl:transit?transitMapsUrl(c,index,leg):mapsNavigationUrl(c,index)};previous=null;generation++;packageReady=false;$('#navigationPause').textContent='일시정지';$('#navigationPause').setAttribute('aria-pressed','false');
+  const mapsLink=$(transit?'#transitGoogleMaps':'#navigationMaps');
   if(mapsLink){if(active.mapsUrl)mapsLink.href=active.mapsUrl;else mapsLink.removeAttribute('href');}
-  document.querySelector('.map-panel').classList.add('navigation-active');$('#navigationCard').hidden=false;$('#navigationMore').open=false;
-  setText('#navigationDestination',stopLabel(c.variant.stops[index]));$('#navigationProgress').max=plan.totalM;steps();save();
+  document.querySelector('.map-panel').classList.add('navigation-active');
+  const card=$('#navigationCard');card.hidden=false;card.dataset.mode=transit?'transit':'guidance';
+  if($('#navigationTransit'))$('#navigationTransit').hidden=!transit;
+  if($('#navigationModeLabel'))setText('#navigationModeLabel',transit?'전체 경로':'길 안내');
+  $('#navigationMore').open=false;
+  setText('#navigationDestination',stopLabel(c.variant.stops[index]));save();
+  if(transit){
+   RouteLocation.pauseFollow();showTransit(leg,c.day);render();return;
+  }
+  $('#navigationProgress').max=plan.totalM;steps();
   // Keep permission requests in the original button activation, including iOS compass permission.
   RouteLocation.start({preserveDay:true,remember:false});RouteLocation.selectLeg(index-1);RouteLocation.follow();render();
   if(timer)clearInterval(timer);timer=setInterval(render,1000);
   const current=generation;OfflinePack.verifyStored().then(value=>{if(active&&generation===current){packageReady=value;render();}});
  }
  function stop({clearSaved=true,keepGPS=false}={}){
-  if(!active)return;active=null;previous=null;if(rerouteLine){map.removeLayer(rerouteLine);rerouteLine=null;}generation++;if(timer)clearInterval(timer);timer=null;
+  if(!active)return;active.connectors?.remove();active=null;previous=null;if(rerouteLine){map.removeLayer(rerouteLine);rerouteLine=null;}generation++;if(timer)clearInterval(timer);timer=null;
   $('#navigationCard').hidden=true;document.querySelector('.map-panel').classList.remove('navigation-active');
   if(clearSaved)clear();if(!keepGPS){if(ownsGPS)RouteLocation.stop();else if($('#locationCard').hidden)RouteLocation.pauseFollow();}ownsGPS=false;refresh();
  }
@@ -130,8 +218,19 @@
   $('#navigationRetry').addEventListener('click',()=>{RouteLocation.retry({remember:false});if(active)RouteLocation.selectLeg(active.index-1);render();});
   $('#navigationSave').addEventListener('click',()=>OfflinePack.show());
   $('#routeLocalNavigation')?.addEventListener('click',start);
+  $('#transitFit')?.addEventListener('click',fitTransit);
+  $('#transitTrack')?.addEventListener('click',trackTransit);
+  $('#transitDay')?.addEventListener('click',()=>{stop();$('#dailyView').click();});
+  map.on('resize',()=>{if(active?.transit&&!RouteLocation.getStatus().following)requestAnimationFrame(fitTransit);});
   $('#navigationArrived').addEventListener('click',()=>{const c=focusedContext(),next=active?.index+1;stop();if(c&&next<c.variant.stops.length)setFocusedLeg(next,{fit:true});announce('도착 확인 · 다음 이동은 길 안내를 눌러 시작하세요.');});
-  window.addEventListener('routebook:location',event=>{if(active&&event.detail===null){stop({clearSaved:false});return;}render();});window.addEventListener('routebook:heading',renderDirection);
+  window.addEventListener('routebook:location',event=>{
+   if(active&&event.detail===null){
+    if(!active.transit){stop({clearSaved:false});return;}
+    active.tracking=false;ownsGPS=false;$('#transitStatus').hidden=true;
+    $('#transitTrack').textContent='내 위치';$('#transitTrack').setAttribute('aria-pressed','false');
+   }
+   render();
+  });window.addEventListener('routebook:heading',renderDirection);
   for(const event of ['offline','online'])window.addEventListener(event,()=>{refresh();render();});window.addEventListener('routebook:offline-ready',()=>{if(active){packageReady=true;render();}});
   window.addEventListener('pagehide',event=>{if(!event.persisted)stop({clearSaved:false});});
   window.addEventListener('pageshow',render);document.addEventListener('visibilitychange',render);

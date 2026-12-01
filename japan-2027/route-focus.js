@@ -24,10 +24,10 @@ function routeVisual(layer,leg,index=leg?.legIndex,mode=null){
  routeVisuals.push({layer,day:leg?.dayNumber||state.day,variant:leg?.variant||state.variant,index,private:window.CommandCore?.privateLeg(leg,state.data.days)||false,modes:mode?[mode]:(leg?.parts||[]).map(p=>p.mode)});return layer;
 }
 function focusedMatch(leg,context,index){return !!context&&leg.dayNumber===context.day.n&&leg.variant===context.variant.id&&leg.legIndex===index;}
-function fitFocusedLeg(){
+function fitFocusedLeg(options={}){
  const c=focusedContext(),i=focusedIndex(c);if(!c||i===null)return;
  const leg=c.legs[i-1];if(window.CommandCore?.privateLeg(leg,state.data.days))return;const stops=c.variant.stops,coords=leg?.parts.flatMap(p=>p.coords)||[[stops[i-1].lat,stops[i-1].lng],[stops[i].lat,stops[i].lng]];
- if(coords.length)map.fitBounds(L.latLngBounds(coords),{paddingTopLeft:[50,105],paddingBottomRight:[50,165],maxZoom:16,animate:false});
+ if(coords.length)map.fitBounds(L.latLngBounds(coords),{paddingTopLeft:[50,105],paddingBottomRight:[50,165],maxZoom:16,animate:false,...options});
 }
 function setFocusedLeg(index,{fit=false}={}){
  const c=focusedContext();if(!c)return;

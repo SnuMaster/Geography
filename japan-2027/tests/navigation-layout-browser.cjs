@@ -39,6 +39,39 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   await external.waitForURL(link.href);
   await external.close();
   await p.locator('#navigationStop').click();
+
+  await p.evaluate(()=>{__routebook.setDay(7);__routebook.focusLeg(1);});
+  assert.equal(await p.locator('#routeNavigationStart').textContent(),'전철 경로');
+  await p.locator('#routeNavigationStart').click();
+  await p.locator('#navigationTransit').waitFor();
+  assert.equal(await p.evaluate(()=>RouteLocation.isActive()),false,'opening the whole route must not request GPS');
+  const steps=await p.locator('#transitSteps').textContent();
+  assert.match(steps,/도보.*오에도선.*쓰키시마.*환승.*유라쿠초선.*환승.*유리카모메선.*도보.*도요스 시장/s);
+  for(const number of ['E29','E16','Y21','U14'])assert.ok(steps.includes(number),number);
+  const wholeRoute=await p.evaluate(()=>{
+   const {map}=__routebook,rect=map.getContainer().getBoundingClientRect(),sheet=document.querySelector('#navigationCard').getBoundingClientRect();
+   const points=__routebook.getLeg(1).parts.flatMap(part=>part.coords).map(coord=>map.latLngToContainerPoint(coord));
+   return points.every(({x,y})=>x>0&&y>0&&x<rect.width&&y<rect.height&&
+     (x+rect.left<sheet.left||x+rect.left>sheet.right||y+rect.top<sheet.top));
+  });
+  assert.equal(wholeRoute,true,'the fit must keep the route above or beside the sheet');
+  assert.ok(await p.locator('.transit-station-connector').count()>0);
+  assert.equal(new URL(await p.locator('#transitGoogleMaps').getAttribute('href')).searchParams.get('travelmode'),'transit');
+  await c.setOffline(true);
+  await p.locator('#transitGoogleMaps').waitFor({state:'hidden'});
+  assert.equal(await p.locator('#navigationTransit').isVisible(),true);
+  await c.setOffline(false);
+  await p.locator('#transitGoogleMaps').waitFor();
+  await p.locator('#transitTrack').click();
+  await p.locator('#transitStatus').waitFor();
+  await p.evaluate(()=>__denyNavigationLocation());
+  await p.waitForFunction(()=>document.querySelector('#navigationCard').dataset.state==='permission');
+  assert.equal(await p.locator('#navigationTransit').isVisible(),true);
+  await p.locator('#transitFit').click();
+  await p.locator('#transitDay').click();
+  await p.locator('#navigationCard').waitFor({state:'hidden'});
+  assert.equal(await p.locator('body').evaluate(body=>body.classList.contains('route-all')),true);
+  assert.equal(await p.locator('.transit-station-connector').count(),0);
  }
  if(width===390){
   await c.addInitScript(()=>Object.defineProperty(navigator,'userAgent',{configurable:true,value:navigator.userAgent+' KisekiWalkingNavigation/1'}));
