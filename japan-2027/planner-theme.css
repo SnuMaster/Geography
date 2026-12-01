@@ -65,18 +65,38 @@ body.command-center.travel-shell .map-action{background:#faf8f2;color:#10202e;bo
 #routeGoogleNavigation{display:inline-flex;align-items:center;justify-content:center;min-width:63px;min-height:44px;padding:8px;background:#10202e;color:#faf8f2;border-radius:4px;text-decoration:none;font:11px RouteSans,sans-serif;white-space:nowrap}
 #routeGoogleNavigation[hidden],#routeLocalNavigation[hidden],#routeNavigationStart[hidden]{display:none}
 .route-focus-buttons{flex-wrap:wrap}
-#navigationTransit{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(54vw,720px);max-width:calc(100vw - 24px);height:min(62dvh,520px);max-height:calc(var(--visual-height,100dvh) - 20px);padding:0;border:1px solid #c7b8a4;border-radius:12px;background:#faf8f2;color:#253440;overflow:hidden;box-shadow:0 18px 60px #10202e45}
-#navigationTransit[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-#navigationTransit::backdrop{background:#10202e26;backdrop-filter:none}
+body.command-center.transit-split .app-layout,
+body.command-center.transit-split.cc-sidebar-closed .app-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+body.command-center.transit-split .workspace,
+body.command-center.transit-split #ccSidebar{grid-area:1/1}
+body.command-center.transit-split #ccSidebar{position:relative;inset:auto;width:auto;height:auto;max-height:none;transform:none;box-shadow:none}
+body.command-center.transit-split #assistantToggle{right:calc(50% + 14px)}
+#navigationTransit{grid-area:1/2;min-width:0;min-height:0;border-inline-start:1px solid #c7b8a4;background:#faf8f2;color:#253440;overflow:hidden}
+#navigationTransit:not([hidden]){display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+@media (max-width:1099px){
+ body.command-center.transit-split:not(.cc-sidebar-closed) .workspace{visibility:hidden}
+}
+@media (min-width:1100px){
+ body.command-center.transit-split .app-layout{grid-template-columns:min(var(--shell-side),19vw) minmax(0,1fr) minmax(0,50%)}
+ body.command-center.transit-split.cc-sidebar-closed .app-layout{grid-template-columns:0 minmax(0,1fr) minmax(0,50%)}
+ body.command-center.transit-split .workspace{grid-area:1/2}
+ #navigationTransit{grid-area:1/3}
+}
+@media (max-width:599px){
+ body.command-center.transit-split .app-layout,
+ body.command-center.transit-split.cc-sidebar-closed .app-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+ #navigationTransit{grid-area:2/1;border-inline-start:0;border-top:1px solid #c7b8a4}
+ body.command-center.transit-split #assistantToggle{right:10px;bottom:calc((100dvh - var(--shell-head) - var(--shell-status))/2 + var(--shell-dock) + 12px)}
+}
 .transit-header{min-width:0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:12px 14px 10px;border-bottom:1px solid #e3d9c9}
 #transitMode{display:block;color:#805334;font-size:11px;font-weight:650}
 #transitTitle{margin:2px 0 0;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
 #transitSummary,#transitStatus{margin:3px 0 0;font-size:11px;line-height:1.45;color:#53615d;overflow-wrap:anywhere}
 #transitClose{flex:none;width:44px;height:44px;padding:0;color:#10202e;background:#f3eee5;border:1px solid #d3c4b1;border-radius:6px;font:24px/1 sans-serif}
-.transit-body{min-height:0;display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr)}
+.transit-body{min-height:0;display:grid;grid-template-rows:minmax(0,52%) minmax(0,1fr)}
 #transitMap{min-width:0;min-height:0;isolation:isolate;background-color:#ecede4;background-image:linear-gradient(#81948622 1px,transparent 1px),linear-gradient(90deg,#81948622 1px,transparent 1px);background-size:24px 24px}
 #transitMap .leaflet-control-attribution{font-size:8px}
-#transitSteps{min-height:0;min-width:0;margin:0;padding:4px 12px;list-style:none;overflow:auto;overscroll-behavior:contain;border-inline-start:1px solid #e3d9c9;font-size:12px;line-height:1.4}
+#transitSteps{min-height:0;min-width:0;margin:0;padding:4px 12px;list-style:none;overflow:auto;overscroll-behavior:contain;border-top:1px solid #e3d9c9;font-size:12px;line-height:1.4}
 #transitSteps>li{display:flex;align-items:flex-start;gap:7px;padding:6px 0}
 #transitSteps>li+li{border-top:1px solid #e3d9c9}
 #transitSteps>li>span:last-child{min-width:0;overflow-wrap:anywhere}
@@ -85,23 +105,13 @@ body.command-center.travel-shell .map-action{background:#faf8f2;color:#10202e;bo
 #transitSteps .transit-badge{flex:none}
 #transitSteps .rail-symbol{min-width:23px;height:23px;padding:0 2px;font-size:9px;border-width:2px}
 #transitSteps :is(.operator-logo,.bus-company-logo){max-width:53px;max-height:22px;object-fit:contain}
-.transit-footer{padding:6px 8px 8px;border-top:1px solid #e3d9c9}
+.transit-footer{padding:6px 8px max(8px,env(safe-area-inset-bottom));border-top:1px solid #e3d9c9}
 #transitStatus{margin:0 4px 5px}
 .transit-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
 .transit-actions :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 3px;color:#223f59;font:11px/1.25 RouteSans,sans-serif;text-align:center;border-radius:5px;border:1px solid #d3c4b1;text-decoration:none;background:#f3eee5}
 .transit-actions :is(button:hover,a:hover){background:#ece3d5}
 .transit-actions a[hidden]{display:none}
 #navigationTransit :is(button,a,#transitSteps):focus-visible{outline:2px solid #946332;outline-offset:-2px}
-@media (max-width:699px){
- #navigationTransit{width:min(calc(100vw - 28px),460px);height:min(66dvh,520px)}
- .transit-body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(80px,45%) minmax(0,1fr)}
- #transitSteps{border-inline-start:0;border-top:1px solid #e3d9c9}
-}
-@media (max-height:500px) and (orientation:landscape){
- #navigationTransit{width:min(68vw,480px);height:72dvh}
- .transit-body{grid-template-columns:minmax(0,9fr) minmax(0,11fr);grid-template-rows:none}
- #transitSteps{border-top:0;border-inline-start:1px solid #e3d9c9}
-}
 body.command-center.travel-shell .cc-next>small{color:#805334}
 body.command-center.travel-shell :is(.route-focus-buttons button,.kiseki-external-links a,.navigation-controls button){background:#f3eee5;color:#253440;border-color:#d3c4b1;border-radius:4px}
 body.command-center.travel-shell :is(#routeNavigationStart,#kisekiRecordExpense){background:#10202e;color:#faf8f2;border-color:#10202e;border-radius:4px}

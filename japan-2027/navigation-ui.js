@@ -5,6 +5,7 @@
  const symbols={left:'↰',right:'↱',uturn:'↶',straight:'↑',arrive:'⚑',rail:'⇄',transfer:'⇄',taxi:'↗',flight:'✈',ferry:'⚓',bus:'B'};
  const isRail=part=>part.mode==='rail'||part.mode==='metro';
  const isTransit=leg=>!!leg?.parts.some(part=>isRail(part)||part.mode==='bus')&&!leg.parts.some(part=>part.mode==='flight'||part.mode==='ferry');
+ const transitPane=()=>$('.app-layout > #navigationTransit');
  function record(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');return v?.version===1&&Number.isInteger(v.day)&&typeof v.variant==='string'&&Number.isInteger(v.index)&&v.index>0?v:null;}catch(_){return null;}}
  function save(){if(!active)return;try{localStorage.setItem(KEY,JSON.stringify({version:1,day:active.day,variant:active.variant,index:active.index}));}catch(_){}}
  function clear(){try{localStorage.removeItem(KEY);}catch(_){}}
@@ -48,11 +49,11 @@
   const startButton=$('#routeNavigationStart'),transit=isTransit(leg);
   startButton.disabled=!available;
   startButton.textContent=transit?leg.parts.some(isRail)?'전철 경로':'버스 경로':saved&&c&&saved.day===c.day.n&&saved.variant===c.variant.id&&saved.index===index?'길 안내 계속':'길 안내';
-  if(transit&&$('#navigationTransit')?.tagName==='DIALOG'){
-   startButton.setAttribute('aria-haspopup','dialog');
+  if(transit&&transitPane()){
    startButton.setAttribute('aria-controls','navigationTransit');
+   startButton.setAttribute('aria-expanded',String(!!active?.transit));
   }else{
-   startButton.removeAttribute('aria-haspopup');startButton.removeAttribute('aria-controls');
+   startButton.removeAttribute('aria-controls');startButton.removeAttribute('aria-expanded');
   }
   const nativeLink=$('#routeGoogleNavigation');
   if(nativeLink){
@@ -175,7 +176,7 @@
   active.tiles=L.tileLayer(def.url,def.options).addTo(active.preview);
  }
  function showTransit(leg,{day,variant},index){
-  const dialog=$('#navigationTransit');
+  const pane=transitPane();
   const parts=leg.parts.filter(part=>part.coords?.length>1);
   const fare=fareText(leg.fare,leg);
   const order=day.railOrders?.find(order=>order.leg===leg.legIndex);
@@ -184,11 +185,12 @@
   setText('#transitTitle',stopLabel(variant.stops[index]));
   setText('#transitSummary',['일정 기준',leg.durationLabel||leg.summary,fare,service,parts.some(part=>!mapPartVisible(part))?'점선은 역내 연결':null].filter(Boolean).join(' · '));
   transitSteps(leg);
-  delete dialog.dataset.state;
+  delete pane.dataset.state;
   $('#transitStatus').hidden=true;
   $('#transitTrack').textContent='내 위치';
   $('#transitTrack').setAttribute('aria-pressed','false');
-  RouteUI.open(dialog,{close:()=>stop(),fallback:()=>$('#routeNavigationStart')});
+  document.body.classList.add('transit-split');
+  RouteUI.open(pane,{modal:false,close:()=>stop(),fallback:()=>$('#routeNavigationStart')});
   $('#transitSteps').scrollTop=0;
   const preview=L.map('transitMap',{zoomControl:false,scrollWheelZoom:false,zoomSnap:.25,minZoom:1,maxZoom:19});
   active.preview=preview;
@@ -230,7 +232,7 @@
   let c=focusedContext(),index=focusedIndex(c);if(!c||index===null)return;
   const inheritedOwnership=!!active&&ownsGPS;if(active)stop({clearSaved:false,keepGPS:true});
   const leg=c.legs[index-1],plan=TripNavigation.build(leg);if(leg?.private||CommandCore.privateLeg(leg,state.data.days)||!plan.segments.length){announce('이 구간의 저장 경로가 없어요.');return;}
-  const transit=isTransit(leg)&&$('#navigationTransit')?.tagName==='DIALOG';
+  const transit=isTransit(leg)&&!!transitPane();
   RouteUI.userExplore();stopPlay();
   if(!transit){
    if(state.view==='overview'){const target={day:c.day.n,variant:c.variant.id,view:'daily'};navigateScreen(target);setFocusedLeg(index);c=focusedContext();}
@@ -239,7 +241,7 @@
   ownsGPS=inheritedOwnership||(!transit&&!RouteLocation.isActive());active={day:c.day.n,variant:c.variant.id,index,plan,source:leg,transit,mapsUrl:transit?transitMapsUrl(c,index,leg):mapsNavigationUrl(c,index)};previous=null;generation++;packageReady=false;$('#navigationPause').textContent='일시정지';$('#navigationPause').setAttribute('aria-pressed','false');
   const mapsLink=$(transit?'#transitGoogleMaps':'#navigationMaps');
   if(mapsLink){if(active.mapsUrl)mapsLink.href=active.mapsUrl;else mapsLink.removeAttribute('href');}
-  if(transit){showTransit(leg,c,index);render();return;}
+  if(transit){showTransit(leg,c,index);refresh();render();return;}
   document.querySelector('.map-panel').classList.add('navigation-active');
   $('#navigationCard').hidden=false;
   $('#navigationMore').open=false;
@@ -254,7 +256,9 @@
   if(!active)return;const current=active;active=null;previous=null;if(rerouteLine){map.removeLayer(rerouteLine);rerouteLine=null;}generation++;if(timer)clearInterval(timer);timer=null;
   if(current.transit){
    current.resize?.disconnect();current.preview?.remove();
-   const dialog=$('#navigationTransit');dialog.close();RouteUI.release(dialog);
+   const pane=transitPane();pane.hidden=true;
+   document.body.classList.remove('transit-split');
+   RouteUI.release(pane);
   }else{
    $('#navigationCard').hidden=true;document.querySelector('.map-panel').classList.remove('navigation-active');
    if(clearSaved)clear();
@@ -262,7 +266,9 @@
   if(!keepGPS){if(ownsGPS)RouteLocation.stop();else if(!current.transit&&$('#locationCard').hidden)RouteLocation.pauseFollow();}ownsGPS=false;refresh();
  }
  function init(){
-  if(ready)return;ready=true;$('#navigationPause').onclick=()=>{if(!active)return;active.paused=!active.paused;$('#navigationPause').textContent=active.paused?'재개':'일시정지';$('#navigationPause').setAttribute('aria-pressed',String(active.paused));if(active.paused)RouteLocation.pauseFollow();render();};$('#routeNavigationStart').addEventListener('click',start);$('#navigationStop').addEventListener('click',()=>stop());
+  if(ready)return;ready=true;$('#navigationPause').onclick=()=>{if(!active)return;active.paused=!active.paused;$('#navigationPause').textContent=active.paused?'재개':'일시정지';$('#navigationPause').setAttribute('aria-pressed',String(active.paused));if(active.paused)RouteLocation.pauseFollow();render();};
+  $('#routeNavigationStart').addEventListener('click',()=>{if(active?.transit)stop();else start();});
+  $('#navigationStop').addEventListener('click',()=>stop());
   $('#navigationFollow').addEventListener('click',()=>{RouteLocation.follow();render();});$('#navigationCompass').addEventListener('click',()=>RouteLocation.requestHeading());
   $('#navigationRetry').addEventListener('click',()=>{RouteLocation.retry({remember:false});if(active)RouteLocation.selectLeg(active.index-1);render();});
   $('#navigationSave').addEventListener('click',()=>OfflinePack.show());
@@ -275,13 +281,6 @@
    $('#dailyView').click();
   });
   $('#transitClose')?.addEventListener('click',()=>stop());
-  const transitDialog=$('#navigationTransit');
-  transitDialog?.addEventListener('close',()=>{if(active?.transit&&!transitDialog.open)stop();});
-  transitDialog?.addEventListener('click',event=>{
-   if(event.target!==transitDialog)return;
-   const {left,top,right,bottom}=transitDialog.getBoundingClientRect();
-   if(event.clientX<left||event.clientX>right||event.clientY<top||event.clientY>bottom)stop();
-  });
   $('#navigationArrived').addEventListener('click',()=>{const c=focusedContext(),next=active?.index+1;stop();if(c&&next<c.variant.stops.length)setFocusedLeg(next,{fit:true});announce('도착 확인 · 다음 이동은 길 안내를 눌러 시작하세요.');});
   window.addEventListener('routebook:location',event=>{
    if(active&&event.detail===null){

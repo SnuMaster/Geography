@@ -42,23 +42,49 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
  }
 
   await p.evaluate(()=>{__routebook.setDay(7);__routebook.focusLeg(1);});
-  const mapState=()=>p.evaluate(()=>[
-   __routebook.map.getCenter().lat,__routebook.map.getCenter().lng,__routebook.map.getZoom(),
-   document.body.classList.contains('route-all'),__routebook.state.view,__routebook.state.day
-  ]);
+  const mapState=()=>p.evaluate(()=>{
+   const {map,state}=__routebook;
+   const {x,y}=map.project(map.getCenter());
+   return {x,y,view:[map.getZoom(),document.body.classList.contains('route-all'),state.view,state.day]};
+  });
+  const sameMapState=async expected=>{
+   await p.waitForFunction(()=>__routebook.map.getSize().equals([
+    __routebook.map.getContainer().clientWidth,__routebook.map.getContainer().clientHeight
+   ]));
+   const current=await mapState();
+   assert.deepEqual(current.view,expected.view);
+   assert.ok(Math.hypot(current.x-expected.x,current.y-expected.y)<2,JSON.stringify({current,expected}));
+  };
   const original=await mapState();
-  assert.equal(await p.locator('#routeNavigationStart').textContent(),'전철 경로');
-  assert.equal(await p.locator('#routeNavigationStart').getAttribute('aria-haspopup'),'dialog');
-  await p.locator('#routeNavigationStart').click();
-  const popup=p.locator('#navigationTransit');
-  await popup.waitFor();
+  const routeButton=p.locator('#routeNavigationStart'),pane=p.locator('#navigationTransit');
+  assert.equal(await routeButton.textContent(),'전철 경로');
+  assert.equal(await routeButton.getAttribute('aria-expanded'),'false');
+  await routeButton.click();
+  await pane.waitFor();
   assert.equal(await p.evaluate(()=>RouteLocation.isActive()),false,'opening the whole route must not request GPS');
   assert.equal(await p.locator('#navigationCard').isVisible(),false);
-  assert.equal(await popup.evaluate(el=>el.matches(':modal')),true);
-  const bounds=await popup.boundingBox();
-  assert.ok(bounds.y>10&&bounds.y+bounds.height<height-10&&bounds.height>=height*.5&&bounds.height<=height*.74,JSON.stringify(bounds));
-  if(width>=700)assert.ok(bounds.width>=width*.46&&bounds.width<=width*.56,JSON.stringify(bounds));
-  assert.ok(Math.abs(bounds.x+bounds.width/2-width/2)<2,JSON.stringify(bounds));
+  assert.equal(await routeButton.getAttribute('aria-expanded'),'true');
+  assert.equal(await p.locator('dialog:modal').count(),0);
+  const bounds=await pane.boundingBox(),appBounds=await p.locator('.app-layout').boundingBox();
+  const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1.5,JSON.stringify({actual,expected}));
+  if(width>=600){
+   near(bounds.x,appBounds.x+appBounds.width/2);
+   near(bounds.width,appBounds.width/2);
+   near(bounds.height,appBounds.height);
+   near(bounds.y,appBounds.y);
+  }else{
+   near(bounds.x,appBounds.x);
+   near(bounds.width,appBounds.width);
+   near(bounds.y,appBounds.y+appBounds.height/2);
+   near(bounds.height,appBounds.height/2);
+  }
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  const sidebarToggle=p.locator('#ccSidebarToggle');
+  const sidebarWasOpen=await sidebarToggle.getAttribute('aria-expanded')==='true';
+  if(!sidebarWasOpen)await sidebarToggle.click();
+  assert.equal(await p.locator('#ccDaySelect').isVisible(),true);
+  assert.ok((await clickable(p,'#ccDaySelect')).hit,'the itinerary half is interactive');
+  if(!sidebarWasOpen)await sidebarToggle.click();
   const steps=await p.locator('#transitSteps').textContent();
   assert.match(steps,/도보.*오에도선.*쓰키시마.*환승.*유라쿠초선.*환승.*유리카모메선.*도보.*도요스 시장/s);
   for(const number of ['E29','E16','Y21','U14'])assert.ok(steps.includes(number),number);
@@ -70,25 +96,25 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
     return r.left>rect.left&&r.right<rect.right&&r.top>rect.top&&r.bottom<rect.bottom;
    });
   });
-  assert.equal(wholeRoute,true,'the whole route must fit in the popup map');
+  assert.equal(wholeRoute,true,'the whole route must fit in the right-hand map');
   assert.equal(await p.locator('#map .transit-station-connector').count(),0);
   assert.ok(await p.locator('#transitMap .transit-station-connector').count()>0);
-  assert.deepEqual(await mapState(),original);
+  await sameMapState(original);
   await p.keyboard.press('Escape');
-  await popup.waitFor({state:'hidden'});
-  assert.deepEqual(await mapState(),original);
-  assert.equal(await p.locator('#routeNavigationStart').evaluate(el=>document.activeElement===el),true);
-  await p.locator('#routeNavigationStart').click();
-  await popup.waitFor();
+  await pane.waitFor({state:'hidden'});
+  await sameMapState(original);
+  assert.equal(await routeButton.evaluate(el=>document.activeElement===el),true);
+  await routeButton.click();
+  await pane.waitFor();
   await p.locator('#transitClose').click();
-  await popup.waitFor({state:'hidden'});
+  await pane.waitFor({state:'hidden'});
   if(width===390||width===1440){
-  await p.locator('#routeNavigationStart').click();
-  await popup.waitFor();
+  await routeButton.click();
+  await pane.waitFor();
   assert.equal(new URL(await p.locator('#transitGoogleMaps').getAttribute('href')).searchParams.get('travelmode'),'transit');
   await c.setOffline(true);
   await p.locator('#transitGoogleMaps').waitFor({state:'hidden'});
-  assert.equal(await popup.isVisible(),true);
+  assert.equal(await pane.isVisible(),true);
   assert.ok(await p.locator('#transitMap .transit-route-line').count()>0);
   await c.setOffline(false);
   await p.locator('#transitGoogleMaps').waitFor();
@@ -97,11 +123,11 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   await p.locator('#transitStatus').waitFor();
   await p.evaluate(()=>__denyNavigationLocation());
   await p.waitForFunction(()=>document.querySelector('#navigationTransit').dataset.state==='permission');
-  assert.equal(await popup.isVisible(),true);
+  assert.equal(await pane.isVisible(),true);
   await p.locator('#transitFit').click();
-  assert.deepEqual(await mapState(),afterReconnect);
+  await sameMapState(afterReconnect);
   await p.locator('#transitDay').click();
-  await popup.waitFor({state:'hidden'});
+  await pane.waitFor({state:'hidden'});
   assert.equal(await p.locator('body').evaluate(body=>body.classList.contains('route-all')),true);
   assert.equal(await p.locator('.transit-station-connector').count(),0);
  }
