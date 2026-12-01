@@ -7,20 +7,45 @@
  function save(){if(!active)return;try{localStorage.setItem(KEY,JSON.stringify({version:1,day:active.day,variant:active.variant,index:active.index}));}catch(_){}}
  function clear(){try{localStorage.removeItem(KEY);}catch(_){}}
  function setText(id,text){const node=$(id);if(node.textContent!==text)node.textContent=text;}
- function mapsNavigationUrl(context,index){
-  const leg=context.legs[index-1],destination=context.variant.stops[index];
-  if(leg.private||CommandCore.privateLeg(leg,state.data.days)||destination.privateLocation||destination.kind==='home')return null;
-  if(!Number.isFinite(destination.lat)||!Number.isFinite(destination.lng))return null;
+ function mapsDestination(context,index){
+  const leg=context?.legs[index-1],destination=context?.variant.stops[index];
+  if(!leg||!destination||leg.private||CommandCore.privateLeg(leg,state.data.days)||destination.privateLocation||destination.kind==='home')return null;
+  if(!Number.isFinite(destination.lat)||Math.abs(destination.lat)>90||!Number.isFinite(destination.lng)||Math.abs(destination.lng)>180)return null;
   const modes=new Set(leg.parts.map(part=>part.mode).filter(mode=>mode!=='transfer'));
   if(!modes.size||[...modes].some(mode=>mode!=='walk'&&mode!=='taxi'))return null;
-  const params=new URLSearchParams({api:'1',destination:`${destination.lat},${destination.lng}`,travelmode:modes.has('taxi')?'driving':'walking',dir_action:'navigate'});
+  return {destination,mode:modes.has('taxi')?'driving':'walking'};
+ }
+ function mapsNavigationUrl(context,index){
+  const target=mapsDestination(context,index);
+  if(!target)return null;
+  const {destination,mode}=target;
+  const params=new URLSearchParams({api:'1',destination:`${destination.lat},${destination.lng}`,travelmode:mode,dir_action:'navigate'});
   return `https://www.google.com/maps/dir/?${params}`;
+ }
+ function androidWalkingUrl(context,index){
+  if(!navigator.onLine||!/\bKisekiWalkingNavigation\/1\b/.test(navigator.userAgent))return null;
+  const target=mapsDestination(context,index);
+  if(target?.mode!=='walking')return null;
+  const stop=target.destination;
+  const params=new URLSearchParams({lat:stop.lat,lng:stop.lng,name:stopLabel(stop)});
+  const booking=stop.diningBooking;
+  if(booking?.status==='confirmed'&&/T\d\d:\d\d$/.test(booking.arrival))params.set('reservation',booking.arrival.slice(-5));
+  return `/japan-2027/android-walking-navigation?${params}`;
  }
  function refresh(){
   if(!ready)return;const c=focusedContext(),index=focusedIndex(c),saved=record();
   if(active&&(!c||c.day.n!==active.day||c.variant.id!==active.variant||index!==active.index||c.legs[index-1]!==active.source)){stop({clearSaved:false});return;}
   const available=!!c&&!!c.legs[index-1]?.parts?.some(p=>p.coords?.length>1);$('#routeNavigationStart').disabled=!available;
   $('#routeNavigationStart').textContent=navigator.onLine&&c&&railGoogleDirections(c.legs[index-1])?'Google 지도':saved&&c&&saved.day===c.day.n&&saved.variant===c.variant.id&&saved.index===index?'길 안내 계속':'길 안내';
+  const nativeLink=$('#routeGoogleNavigation');
+  if(nativeLink){
+   const nativeUrl=androidWalkingUrl(c,index);
+   if(nativeUrl)nativeLink.href=nativeUrl;
+   else nativeLink.removeAttribute('href');
+   nativeLink.hidden=!nativeUrl;
+   $('#routeNavigationStart').hidden=!!nativeUrl;
+   $('#routeLocalNavigation').hidden=!nativeUrl||!available;
+  }
  }
  function renderDirection(){if(!active)return;const heading=RouteLocation.getHeading();setText('#navigationDirection',heading?`${heading.source==='compass'?'휴대폰':'이동'} 방향 · ${RouteMatch.directionName(heading.degrees)} ${Math.round(heading.degrees)%360}°`:$('#locationDirection').textContent||'방향 확인 중');}
  async function tryReroute(fix){
@@ -104,6 +129,7 @@
   $('#navigationFollow').addEventListener('click',()=>{RouteLocation.follow();render();});$('#navigationCompass').addEventListener('click',()=>RouteLocation.requestHeading());
   $('#navigationRetry').addEventListener('click',()=>{RouteLocation.retry({remember:false});if(active)RouteLocation.selectLeg(active.index-1);render();});
   $('#navigationSave').addEventListener('click',()=>OfflinePack.show());
+  $('#routeLocalNavigation')?.addEventListener('click',start);
   $('#navigationArrived').addEventListener('click',()=>{const c=focusedContext(),next=active?.index+1;stop();if(c&&next<c.variant.stops.length)setFocusedLeg(next,{fit:true});announce('도착 확인 · 다음 이동은 길 안내를 눌러 시작하세요.');});
   window.addEventListener('routebook:location',event=>{if(active&&event.detail===null){stop({clearSaved:false});return;}render();});window.addEventListener('routebook:heading',renderDirection);
   for(const event of ['offline','online'])window.addEventListener(event,()=>{refresh();render();});window.addEventListener('routebook:offline-ready',()=>{if(active){packageReady=true;render();}});

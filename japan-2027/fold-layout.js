@@ -24,13 +24,13 @@
  }
  function sync(){
   if(!ready)return;const current=mode();
-  if(previous!==current){if(previous){panels.set(previous,!document.body.classList.contains('cc-sidebar-closed'));cards.set(previous,!document.body.classList.contains('cc-card-collapsed'));}document.body.dataset.viewport=current;sidebar(panels.has(current)?panels.get(current):current!=='cover');card(cards.has(current)?cards.get(current):false);$('.fold-card-bar').insertBefore($('#routeNavigationStart'),$('#foldCardToggle'));previous=current;}
+  if(previous!==current){if(previous){panels.set(previous,!document.body.classList.contains('cc-sidebar-closed'));cards.set(previous,!document.body.classList.contains('cc-card-collapsed'));}document.body.dataset.viewport=current;sidebar(panels.has(current)?panels.get(current):current!=='cover');card(cards.has(current)?cards.get(current):false);$('.fold-card-bar').insertBefore($('#routeNavigationActions')||$('#routeNavigationStart'),$('#foldCardToggle'));previous=current;}
   visual();refreshCard();
  }
  function refreshCard(){if(!ready)return;const c=window.__routebook?.focusedContext(),i=window.__routebook?.focusedIndex(c),stop=c?.variant.stops[i],next=$('#foldNext');next.disabled=!stop||stop.kind==='home';next.dataset.uid=stop?.uid||'';$('#foldNextName').textContent=stop?TripPersonal.stopName(stop):'목적지를 선택하세요';$('#foldNext small').textContent='선택 목적지 · '+(stop?.time||'');$('#routeNavigationStart').setAttribute('aria-label','선택한 이동 구간 길 안내');$('#routeNavigationStart').title=$('#routeFocusTitle').textContent;}
 
  function init(){
-  if(ready)return;ready=true;const target=$('#shellContextCard'),bar=document.createElement('div');bar.className='fold-card-bar';bar.innerHTML='<button id="foldNext" type="button"><small>다음 방문</small><strong id="foldNextName"></strong></button><button id="foldCardToggle" type="button" aria-controls="routeFocusPanel" aria-expanded="false" aria-label="이동 정보 펼치기">⌄</button>';target.prepend(bar);bar.insertBefore($('#routeNavigationStart'),$('#foldCardToggle'));
+  if(ready)return;ready=true;const target=$('#shellContextCard'),bar=document.createElement('div');bar.className='fold-card-bar';bar.innerHTML='<button id="foldNext" type="button"><small>다음 방문</small><strong id="foldNextName"></strong></button><button id="foldCardToggle" type="button" aria-controls="routeFocusPanel" aria-expanded="false" aria-label="이동 정보 펼치기">⌄</button>';target.prepend(bar);bar.insertBefore($('#routeNavigationActions')||$('#routeNavigationStart'),$('#foldCardToggle'));
   $('#foldNext').onclick=()=>{const api=window.__routebook,c=api.focusedContext(),i=api.focusedIndex(c),uid=c?.variant.stops[i]?.uid;if(!uid)return;api.setDay(c.day.n);api.setVariant(c.variant.id);api.selectStop(api.getStops().findIndex(s=>s.uid===uid),true);};$('#foldCardToggle').onclick=()=>{const expanded=$('#foldCardToggle').getAttribute('aria-expanded')!=='true';card(expanded);cards.set(mode(),expanded);try{localStorage.setItem(layoutKey,JSON.stringify(Object.fromEntries(cards)));}catch(_){}};
   // Request cancellation remains reachable while the keyboard hides voice controls.
   $('#assistantPanel header>div').prepend($('#assistantCancel'));

@@ -40,5 +40,29 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   await external.close();
   await p.locator('#navigationStop').click();
  }
+ if(width===390){
+  await c.addInitScript(()=>Object.defineProperty(navigator,'userAgent',{configurable:true,value:navigator.userAgent+' KisekiWalkingNavigation/1'}));
+  await p.reload();
+  await p.waitForSelector('#mapLoading',{state:'detached'});
+  await p.waitForFunction(()=>Boolean(window.__routebook?.state.data.days.length));
+  await p.evaluate(()=>{__routebook.setDay(10);__routebook.focusLeg(8);});
+  const native=p.locator('#routeGoogleNavigation');
+  await native.waitFor();
+  assert.ok((await clickable(p,'#routeGoogleNavigation')).hit);
+  const target=new URL(await native.getAttribute('href'),p.url());
+  assert.equal(target.pathname,'/japan-2027/android-walking-navigation');
+  assert.deepEqual(Object.fromEntries(target.searchParams),{
+   lat:'35.66156369',lng:'139.6976769',name:'BEBU-YA 시부야점',reservation:'18:45'
+  });
+  assert.equal(await p.locator('#routeNavigationStart').isVisible(),false);
+  await c.setOffline(true);
+  await native.waitFor({state:'hidden'});
+  await p.locator('#routeNavigationStart').waitFor();
+  await c.setOffline(false);
+  await native.waitFor();
+  await p.evaluate(()=>__routebook.focusLeg(6));
+  await native.waitFor({state:'hidden'});
+  assert.equal(await native.getAttribute('href'),null);
+ }
  assert.deepEqual(errors,[]);assert.deepEqual(paid,[]);await c.close();console.log(`${engine.name()} ${width}x${height}: pending/denied GPS, sidebar open/closed, expanded instructions, pause/resume, stop, containment and button hit targets passed`);
  }}finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
