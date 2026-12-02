@@ -103,6 +103,7 @@
   if(!active)return;
   const mapsLink=$(active.transit?'#transitGoogleMaps':'#navigationMaps');
   if(mapsLink)mapsLink.hidden=!active.mapsUrl||!navigator.onLine;
+  if(active.transit)renderGoogleTransit();
   if(active.transit&&(!active.tracking||transitPane().hidden||$('#transitSavedPanel')?.hidden))return;
   if(active.paused){setText('#navigationInstruction','길 안내 일시정지 · 재개를 눌러 계속하세요.');return;}
   const fix=RouteLocation.getFix(),status=RouteLocation.getStatus(),value=TripNavigation.guide(active.plan,fix,previous);
@@ -207,6 +208,34 @@
   active.embedUrl=transitEmbedUrl(variant,index);
   updateTransitLayout();
  }
+ function renderGoogleTransit(){
+  const frame=$('#transitGoogleFrame');
+  if(!frame||frame.hidden||transitPane().hidden||!navigator.onLine||document.hidden)return;
+  const url=new URL(active.embedUrl);
+  const button=$('#transitGoogleLocation'),message=$('#transitGoogleLocationStatus');
+  if(button){
+   button.setAttribute('aria-pressed',String(!!active.googleTracking));
+   message.hidden=!active.googleTracking;
+   if(active.googleTracking){
+    const fix=RouteLocation.getFix(),status=RouteLocation.getStatus(),now=Date.now(),last=active.googleFix;
+    const fresh=fix&&!status.pending&&!status.rejectedNotice&&now-fix.timestamp<=30000;
+    const denied=status.phase==='denied'||status.phase==='unsupported';
+    if(denied)active.googleFix=null;
+    // Updating an embed reloads it. Re-route only after meaningful movement.
+    if(fresh&&fix.accuracy<=100&&(!last||now-last.sentAt>=30000&&
+      RouteMatch.distance([last.lat,last.lng],[fix.lat,fix.lng])>=Math.max(75,last.accuracy,fix.accuracy))){
+     active.googleFix={...fix,sentAt:now};
+    }
+    const position=active.googleFix;
+    if(position)url.searchParams.set('saddr',`${position.lat.toFixed(6)},${position.lng.toFixed(6)}`);
+    setText('#transitGoogleLocationStatus',status.phase==='denied'?'기기 설정에서 위치 권한을 허용해 주세요.':
+     status.phase==='unsupported'?'이 기기에서 위치를 사용할 수 없어요.':
+     position?(fresh&&fix.accuracy<=100?'GPS 위치를 출발점으로 표시 중':'마지막으로 확인한 위치를 표시 중'):
+     fresh?'GPS 정확도가 좋아지면 표시해요.':status.pending||'현재 위치를 확인 중…');
+   }
+  }
+  if(frame.getAttribute('src')!==url.href)frame.src=url.href;
+ }
  function renderTransitView(){
   if(!active?.transit||transitPane().hidden)return;
   const frame=$('#transitGoogleFrame');
@@ -218,10 +247,13 @@
    $('#transitViewGoogle').setAttribute('aria-pressed',String(showGoogle));
    $('#transitViewSaved').setAttribute('aria-pressed',String(!showGoogle));
    $('#transitSavedPanel').hidden=showGoogle;
+   const panel=$('#transitGooglePanel'),locationButton=$('#transitGoogleLocation');
+   if(panel)panel.hidden=!showGoogle;
+   if(locationButton)locationButton.hidden=!showGoogle;
    frame.hidden=!showGoogle;
    if(!available)frame.removeAttribute('src');
    if(showGoogle){
-    if(frame.getAttribute('src')!==active.embedUrl)frame.src=active.embedUrl;
+    renderGoogleTransit();
     return;
    }
   }
@@ -276,18 +308,28 @@
    active.resize.observe(preview.getContainer());
   }
  }
- function trackTransit(){
-  if(!active?.transit)return;
-  active.tracking=true;
-  active.following=true;
-  $('#transitStatus').hidden=false;
+ function startTransitTracking(){
   if(!RouteLocation.isActive()){
    ownsGPS=true;
    RouteLocation.start({passive:true,remember:false});
   }
   else if(RouteLocation.getStatus().canRetry)RouteLocation.retry({remember:false});
   if(!timer)timer=setInterval(render,1000);
+ }
+ function trackTransit(){
+  if(!active?.transit)return;
+  active.tracking=true;
+  active.following=true;
+  $('#transitStatus').hidden=false;
+  startTransitTracking();
   render();
+ }
+ function resetGoogleTracking(){
+  active.googleTracking=false;
+  active.googleFix=null;
+  if(active.tracking)return;
+  if(timer)clearInterval(timer);timer=null;
+  if(ownsGPS){ownsGPS=false;RouteLocation.stop();}
  }
  function start(){
   let c=focusedContext(),index=focusedIndex(c);if(!c||index===null)return;
@@ -346,16 +388,26 @@
   });
   $('#transitClose')?.addEventListener('click',()=>stop());
   $('#transitUnfoldClose')?.addEventListener('click',()=>stop());
+  $('#transitGoogleLocation')?.addEventListener('click',()=>{
+   if(!active?.transit||$('#transitGoogleFrame').hidden||!navigator.onLine)return;
+   if(active.googleTracking)resetGoogleTracking();
+   else{active.googleTracking=true;startTransitTracking();}
+   render();
+  });
   for(const id of ['#transitViewGoogle','#transitViewSaved'])$(id)?.addEventListener('click',()=>{
    if(!active?.transit)return;
-   active.preferSaved=id==='#transitViewSaved';renderTransitView();render();
+   active.preferSaved=id==='#transitViewSaved';
+   if(active.preferSaved&&active.googleTracking){
+    resetGoogleTracking();$('#transitGoogleFrame').removeAttribute('src');
+   }
+   renderTransitView();render();
   });
   wideTransit.addEventListener('change',updateTransitLayout);
   $('#navigationArrived').addEventListener('click',()=>{const c=focusedContext(),next=active?.index+1;stop();if(c&&next<c.variant.stops.length)setFocusedLeg(next,{fit:true});announce('도착 확인 · 다음 이동은 길 안내를 눌러 시작하세요.');});
   window.addEventListener('routebook:location',event=>{
    if(active&&event.detail===null){
     if(!active.transit){stop({clearSaved:false});return;}
-    active.tracking=false;active.following=false;ownsGPS=false;active.position?.remove();active.position=null;$('#transitStatus').hidden=true;
+    active.tracking=false;active.following=false;active.googleTracking=false;active.googleFix=null;ownsGPS=false;active.position?.remove();active.position=null;$('#transitStatus').hidden=true;
     $('#transitTrack').textContent='내 위치';$('#transitTrack').setAttribute('aria-pressed','false');
    }
    render();

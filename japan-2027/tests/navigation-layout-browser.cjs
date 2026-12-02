@@ -6,7 +6,13 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://loc
 const geometry=async p=>p.locator('#navigationCard').evaluate(el=>{const a=el.getBoundingClientRect(),m=document.querySelector('.map-panel').getBoundingClientRect(),s=document.querySelector('#ccSidebar').getBoundingClientRect(),side=getComputedStyle(document.querySelector('#ccSidebar')).visibility!=='hidden'&&s.width>0;return {card:{x:a.x,y:a.y,right:a.right,bottom:a.bottom},map:{x:m.x,y:m.y,right:m.right,bottom:m.bottom},inside:a.x>=m.x-1&&a.y>=m.y-1&&a.right<=m.right+1&&a.bottom<=m.bottom+1,sidebarOverlap:side&&Math.min(a.right,s.right)-Math.max(a.left,s.left)>1&&Math.min(a.bottom,s.bottom)-Math.max(a.top,s.top)>1};});
 const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();return p.locator(id).evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {width:r.width,height:r.height,x:r.x,y:r.y,hit:el===hit||el.contains(hit),blocker:hit?.id||hit?.className,card:document.querySelector('#navigationCard').getBoundingClientRect().toJSON()};});};
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const engine=process.env.ASSISTANT_BROWSER==='webkit'?webkit:chromium,browser=await engine.launch({headless:true,channel:engine===chromium&&process.env.CI?'chrome':undefined});try{for(const [width,height]of [[1440,900],[1280,800],[816,616],[616,816],[390,844],[657,416]].filter(v=>!process.env.NAV_QA_WIDTH||v[0]===Number(process.env.NAV_QA_WIDTH))){
- const c=await browser.newContext({viewport:{width,height},serviceWorkers:'block'}),p=await c.newPage(),errors=[],paid=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/workers\.dev|api\.openai\.com|\/(?:chat|analyze)$/.test(r.url()))paid.push(r.url());});await c.addInitScript(()=>Object.defineProperty(navigator,'geolocation',{configurable:true,value:{watchPosition(success,error){window.__denyNavigationLocation=()=>error({code:1});return 1;},clearWatch(){},getCurrentPosition(){throw Error('Unexpected real sensor request');}}}));
+ const c=await browser.newContext({viewport:{width,height},serviceWorkers:'block'}),p=await c.newPage(),errors=[],paid=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/workers\.dev|api\.openai\.com|\/(?:chat|analyze)$/.test(r.url()))paid.push(r.url());});await c.addInitScript(()=>Object.defineProperty(navigator,'geolocation',{configurable:true,value:{
+  watchPosition(success,error){
+   window.__denyNavigationLocation=()=>error({code:1});
+   window.__fixNavigationLocation=(latitude,longitude,accuracy)=>success({coords:{latitude,longitude,accuracy},timestamp:Date.now()});
+   return 1;
+  },clearWatch(){},getCurrentPosition(){throw Error('Unexpected real sensor request');}
+ }}));
  await p.goto(`http://127.0.0.1:${server.address().port}/japan-2027/?day=1&variant=main`);await p.waitForSelector('#kisekiSelectedRoute');await p.waitForSelector('#mapLoading',{state:'detached'});await p.locator('#routeNavigationStart').click();await p.locator('#navigationCard').waitFor();let g=await geometry(p);assert.ok(g.inside&&!g.sidebarOverlap,`${engine.name()} ${width}: navigation under sidebar or outside map ${JSON.stringify(g)}`);
  for(const id of ['#navigationPause','#navigationStop']){const b=await clickable(p,id);assert.ok(b.hit&&b.width>=43.9&&b.height>=43.9,`${width} ${id}: ${JSON.stringify(b)}`);}await p.locator('#navigationPause').click();assert.equal(await p.locator('#navigationPause').textContent(),'재개');await p.locator('#navigationPause').click();assert.equal(await p.locator('#navigationPause').textContent(),'일시정지');
  await p.evaluate(()=>__denyNavigationLocation());await p.locator('#navigationRetry').waitFor();assert.ok((await clickable(p,'#navigationRetry')).hit);g=await geometry(p);assert.ok(g.inside&&!g.sidebarOverlap,JSON.stringify(g));await p.locator('#navigationMore>summary').click();g=await geometry(p);assert.ok(g.inside&&!g.sidebarOverlap,JSON.stringify(g));const stopTarget=await clickable(p,'#navigationStop');if(!stopTarget.hit)await p.screenshot({path:`qa-navigation-blocked-${engine.name()}-${width}.png`});assert.ok(stopTarget.hit,JSON.stringify(stopTarget));await p.locator('#navigationMore>summary').click();
@@ -95,6 +101,26 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   const endpoints=await p.evaluate(()=>__routebook.focusedContext().variant.stops.slice(0,2).map(s=>new URL(TripPersonal.placeMapUrl(s)).searchParams.get('query')));
   assert.equal(embed.origin,'https://www.google.com');
   assert.deepEqual(Object.fromEntries(embed.searchParams),{saddr:endpoints[0],daddr:endpoints[1],dirflg:'r',output:'embed',hl:'ko'});
+  const googleLocation=p.locator('#transitGoogleLocation');
+  assert.equal(await googleLocation.isVisible(),true);
+  if(width===816){
+   await googleLocation.click();
+   await p.evaluate(()=>__denyNavigationLocation());
+   await p.waitForFunction(()=>document.querySelector('#transitGoogleLocationStatus').textContent.includes('위치 권한'));
+   assert.equal(await googleFrame.getAttribute('src'),embed.href);
+   await googleLocation.click();
+   await googleLocation.click();
+   await p.evaluate(()=>__fixNavigationLocation(35.689,139.683,12));
+   const liveUrl=new URL(embed);
+   liveUrl.searchParams.set('saddr','35.689000,139.683000');
+   assert.equal(await googleFrame.getAttribute('src'),liveUrl.href);
+   assert.match(await p.locator('#transitGoogleLocationStatus').textContent(),/출발점으로 표시 중/);
+   await p.evaluate(()=>__fixNavigationLocation(35.68901,139.68301,12));
+   assert.equal(await googleFrame.getAttribute('src'),liveUrl.href,'GPS jitter must not reload Google Maps');
+   await googleLocation.click();
+   assert.equal(await googleFrame.getAttribute('src'),embed.href);
+   assert.equal(await p.evaluate(()=>RouteLocation.isActive()),false);
+  }
   if(width===1440){
    await c.setOffline(true);
    await googleFrame.waitFor({state:'hidden'});
