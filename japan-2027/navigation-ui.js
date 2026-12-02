@@ -44,6 +44,16 @@
   if([from,to].some(stop=>!stop||stop.kind==='home'||stop.privateLocation))return null;
   return TravelAssistantCore.googleMapsOptions(from,to,leg,stopLabel)?.href||null;
  }
+ function transitEmbedUrl(variant,index){
+  const stops=variant.stops.slice(index-1,index+1);
+  if(stops.length!==2||stops.some(s=>s.kind==='home'||s.privateLocation||!Number.isFinite(s.lat)||!Number.isFinite(s.lng)||Math.abs(s.lat)>90||Math.abs(s.lng)>180))return null;
+  const [saddr,daddr]=stops.map(s=>{
+   const url=mapUrl(s);
+   return url?new URL(url).searchParams.get('query'):`${s.lat},${s.lng}`;
+  });
+  // Google's share embed endpoint redirects to its embeddable transit directions.
+  return 'https://www.google.com/maps?'+new URLSearchParams({saddr,daddr,dirflg:'r',output:'embed',hl:'ko'});
+ }
  function refresh(){
   if(!ready)return;const c=focusedContext(),index=focusedIndex(c),saved=record();
   if(active&&(!c||c.day.n!==active.day||c.variant.id!==active.variant||index!==active.index||c.legs[index-1]!==active.source)){stop({clearSaved:false});return;}
@@ -93,7 +103,7 @@
   if(!active)return;
   const mapsLink=$(active.transit?'#transitGoogleMaps':'#navigationMaps');
   if(mapsLink)mapsLink.hidden=!active.mapsUrl||!navigator.onLine;
-  if(active.transit&&(!active.tracking||transitPane().hidden))return;
+  if(active.transit&&(!active.tracking||transitPane().hidden||$('#transitSavedPanel')?.hidden))return;
   if(active.paused){setText('#navigationInstruction','길 안내 일시정지 · 재개를 눌러 계속하세요.');return;}
   const fix=RouteLocation.getFix(),status=RouteLocation.getStatus(),value=TripNavigation.guide(active.plan,fix,previous);
   if(status.phase==='denied'||status.phase==='unsupported'){value.state='permission';value.text=$('#locationStatus').textContent;}
@@ -194,7 +204,32 @@
   $('#transitStatus').hidden=true;
   $('#transitTrack').textContent='내 위치';
   $('#transitTrack').setAttribute('aria-pressed','false');
+  active.embedUrl=transitEmbedUrl(variant,index);
   updateTransitLayout();
+ }
+ function renderTransitView(){
+  if(!active?.transit||transitPane().hidden)return;
+  const frame=$('#transitGoogleFrame');
+  if(frame){
+   const available=!!active.embedUrl&&navigator.onLine;
+   const showGoogle=available&&!active.preferSaved;
+   $('#transitViewControls').hidden=!active.embedUrl;
+   $('#transitViewGoogle').disabled=!available;
+   $('#transitViewGoogle').setAttribute('aria-pressed',String(showGoogle));
+   $('#transitViewSaved').setAttribute('aria-pressed',String(!showGoogle));
+   $('#transitSavedPanel').hidden=showGoogle;
+   frame.hidden=!showGoogle;
+   if(!available)frame.removeAttribute('src');
+   if(showGoogle){
+    if(frame.getAttribute('src')!==active.embedUrl)frame.src=active.embedUrl;
+    return;
+   }
+  }
+  if(!active.preview)initTransitPreview();
+  else{
+   active.preview.invalidateSize({pan:false,animate:false});
+   if(!active.following)fitTransit();
+  }
  }
  function updateTransitLayout(){
   if(active?.transit){
@@ -209,12 +244,7 @@
     if(notice?.open){notice.close();RouteUI.release(notice,{restore:false});}
     document.body.classList.add('transit-split');
     RouteUI.open(pane,{...options,modal:false});
-    if(!active.preview)initTransitPreview();
-    else{
-     active.preview.invalidateSize({pan:false,animate:false});
-     if(!active.following)fitTransit();
-     updateTransitTiles();
-    }
+    renderTransitView();
    }
    render();
   }
@@ -239,7 +269,7 @@
   fitTransit();updateTransitTiles();
   if(window.ResizeObserver){
    active.resize=new ResizeObserver(()=>{
-    if(active?.preview!==preview||transitPane().hidden)return;
+    if(active?.preview!==preview||!preview.getContainer().clientWidth)return;
     preview.invalidateSize({pan:false,animate:false});
     if(active.following)render();else fitTransit();
    });
@@ -287,6 +317,7 @@
   if(!active)return;const current=active;active=null;previous=null;if(rerouteLine){map.removeLayer(rerouteLine);rerouteLine=null;}generation++;if(timer)clearInterval(timer);timer=null;
   if(current.transit){
    current.resize?.disconnect();current.preview?.remove();
+   $('#transitGoogleFrame')?.removeAttribute('src');
    const pane=transitPane();pane.hidden=true;
    document.body.classList.remove('transit-split');
    RouteUI.release(pane);
@@ -315,6 +346,10 @@
   });
   $('#transitClose')?.addEventListener('click',()=>stop());
   $('#transitUnfoldClose')?.addEventListener('click',()=>stop());
+  for(const id of ['#transitViewGoogle','#transitViewSaved'])$(id)?.addEventListener('click',()=>{
+   if(!active?.transit)return;
+   active.preferSaved=id==='#transitViewSaved';renderTransitView();render();
+  });
   wideTransit.addEventListener('change',updateTransitLayout);
   $('#navigationArrived').addEventListener('click',()=>{const c=focusedContext(),next=active?.index+1;stop();if(c&&next<c.variant.stops.length)setFocusedLeg(next,{fit:true});announce('도착 확인 · 다음 이동은 길 안내를 눌러 시작하세요.');});
   window.addEventListener('routebook:location',event=>{
@@ -325,7 +360,7 @@
    }
    render();
   });window.addEventListener('routebook:heading',renderDirection);
-  for(const event of ['offline','online'])window.addEventListener(event,()=>{refresh();updateTransitTiles();render();});window.addEventListener('routebook:offline-ready',()=>{if(active){packageReady=true;render();}});
+  for(const event of ['offline','online'])window.addEventListener(event,()=>{refresh();updateTransitTiles();renderTransitView();render();});window.addEventListener('routebook:offline-ready',()=>{if(active){packageReady=true;render();}});
   window.addEventListener('pagehide',event=>{if(!event.persisted)stop({clearSaved:false});});
   window.addEventListener('pageshow',render);document.addEventListener('visibilitychange',render);
   const saved=record(),c=focusedContext();if(saved&&c&&saved.day===c.day.n&&saved.variant===c.variant.id&&saved.index<c.variant.stops.length)setFocusedLeg(saved.index,{fit:true});refresh();

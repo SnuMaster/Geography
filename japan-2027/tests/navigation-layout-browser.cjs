@@ -57,6 +57,7 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   };
   const original=await mapState();
   const routeButton=p.locator('#routeNavigationStart'),pane=p.locator('#navigationTransit'),notice=p.locator('#transitUnfoldNotice');
+  await c.route(/^https:\/\/www\.google\.com\/maps\?/,route=>route.fulfill({contentType:'text/html',body:'Google Maps transit'}));
   assert.equal(await routeButton.textContent(),'전철 경로');
   assert.equal(await routeButton.getAttribute('aria-expanded'),'false');
   const unfoldedWidth=Math.max(width,816);
@@ -87,6 +88,22 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   assert.equal(await p.locator('#navigationCard').isVisible(),false);
   assert.equal(await routeButton.getAttribute('aria-expanded'),'true');
   assert.equal(await p.locator('dialog:modal').count(),0);
+  const googleFrame=p.locator('#transitGoogleFrame'),googleButton=p.locator('#transitViewGoogle'),savedButton=p.locator('#transitViewSaved');
+  await googleFrame.waitFor();
+  assert.equal(await googleButton.getAttribute('aria-pressed'),'true');
+  const embed=new URL(await googleFrame.getAttribute('src'));
+  const endpoints=await p.evaluate(()=>__routebook.focusedContext().variant.stops.slice(0,2).map(s=>new URL(TripPersonal.placeMapUrl(s)).searchParams.get('query')));
+  assert.equal(embed.origin,'https://www.google.com');
+  assert.deepEqual(Object.fromEntries(embed.searchParams),{saddr:endpoints[0],daddr:endpoints[1],dirflg:'r',output:'embed',hl:'ko'});
+  if(width===1440){
+   await c.setOffline(true);
+   await googleFrame.waitFor({state:'hidden'});
+   assert.equal(await savedButton.getAttribute('aria-pressed'),'true');
+   await c.setOffline(false);
+   await googleFrame.waitFor();
+  }
+  await savedButton.click();
+  await googleFrame.waitFor({state:'hidden'});
   const bounds=await pane.boundingBox(),appBounds=await p.locator('.app-layout').boundingBox();
   const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1.5,JSON.stringify({actual,expected}));
   near(bounds.x,appBounds.x+appBounds.width/2);
@@ -136,6 +153,7 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   if(width===390||width===1440){
   await routeButton.click();
   await pane.waitFor();
+  await savedButton.click();
   assert.equal(new URL(await p.locator('#transitGoogleMaps').getAttribute('href')).searchParams.get('travelmode'),'transit');
   await c.setOffline(true);
   await p.locator('#transitGoogleMaps').waitFor({state:'hidden'});

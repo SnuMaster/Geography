@@ -78,6 +78,7 @@ body.command-center.transit-split #ccSidebar{position:relative;inset:auto;width:
 body.command-center.transit-split #assistantToggle{right:calc(50% + 14px)}
 #navigationTransit{grid-area:1/2;min-width:0;min-height:0;border-inline-start:1px solid #c7b8a4;background:#faf8f2;color:#253440;overflow:hidden}
 #navigationTransit:not([hidden]){display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#navigationTransit:has(>.transit-view):not([hidden]){grid-template-rows:auto auto minmax(0,1fr)}
 @media (max-width:1099px){
  body.command-center.transit-split:not(.cc-sidebar-closed) .workspace{visibility:hidden}
 }
@@ -98,6 +99,13 @@ body.command-center.transit-split #assistantToggle{right:calc(50% + 14px)}
 #transitTitle{margin:2px 0 0;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
 #transitSummary,#transitStatus{margin:3px 0 0;font-size:11px;line-height:1.45;color:#53615d;overflow-wrap:anywhere}
 #transitClose{flex:none;width:44px;height:44px;padding:0;color:#10202e;background:#f3eee5;border:1px solid #d3c4b1;border-radius:6px;font:24px/1 sans-serif}
+#transitViewControls{padding:4px 10px;display:flex;gap:5px;border-bottom:1px solid #e3d9c9}
+#transitViewControls button{min-height:44px;padding:4px 12px;border:1px solid #d3c4b1;border-radius:5px;background:#f3eee5;color:#253440;font:12px RouteSans,sans-serif}
+#transitViewControls button[aria-pressed=true]{background:#10202e;border-color:#10202e;color:#fffdf8}
+#transitViewControls button:disabled{opacity:.5}
+.transit-view{grid-row:3;min-height:0}
+#transitGoogleFrame{display:block;border:0;width:100%;height:100%;background:#e6e7e0}
+#transitSavedPanel{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100%}
 .transit-body{min-height:0;display:grid;grid-template-rows:minmax(0,52%) minmax(0,1fr)}
 #transitMap{min-width:0;min-height:0;isolation:isolate;background-color:#ecede4;background-image:linear-gradient(#81948622 1px,transparent 1px),linear-gradient(90deg,#81948622 1px,transparent 1px);background-size:24px 24px}
 #transitMap .leaflet-control-attribution{font-size:8px}
