@@ -115,6 +115,7 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
    liveUrl.searchParams.set('saddr','35.689000,139.683000');
    assert.equal(await googleFrame.getAttribute('src'),liveUrl.href);
    assert.match(await p.locator('#transitGoogleLocationStatus').textContent(),/출발점으로 표시 중/);
+   assert.equal(await p.locator('#map .gps-location-marker').count(),0,'right-side GPS stays off the left map');
    await p.evaluate(()=>__fixNavigationLocation(35.68901,139.68301,12));
    assert.equal(await googleFrame.getAttribute('src'),liveUrl.href,'GPS jitter must not reload Google Maps');
    await googleLocation.click();
@@ -168,6 +169,10 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   assert.equal(await p.locator('#map .transit-station-connector').count(),0);
   assert.ok(await p.locator('#transitMap .transit-station-connector').count()>0);
   await sameMapState(original);
+  await p.locator('#ccSidebarToggle').focus();
+  await p.keyboard.press('Escape');
+  assert.equal(await pane.isVisible(),true);
+  await p.locator('#transitClose').focus();
   await p.keyboard.press('Escape');
   await pane.waitFor({state:'hidden'});
   await sameMapState(original);
@@ -196,9 +201,46 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   await p.locator('#transitFit').click();
   await sameMapState(afterReconnect);
   await p.locator('#transitDay').click();
+  await p.waitForFunction(()=>document.querySelectorAll('#transitMap .transit-day-line').length>1);
+  assert.equal(await p.locator('#transitDay').getAttribute('aria-pressed'),'true');
+  await sameMapState(afterReconnect);
+  await p.locator('#transitFit').click();
+  assert.equal(await p.locator('.transit-day-line').count(),0);
+  await googleButton.click();
+  await googleFrame.waitFor();
+  if(width===1440){
+   const mapBody=p.frameLocator('#transitGoogleFrame').locator('body');
+   await mapBody.evaluate(body=>body.dataset.testIndependent='true');
+   await p.locator('#transitClose').focus();
+   await p.keyboard.press('Alt+Shift+ArrowRight');
+   assert.equal(await p.evaluate(()=>__routebook.state.day),7);
+   await p.locator('#ccSidebarToggle').focus();
+   await p.keyboard.press('Alt+Shift+ArrowRight');
+   assert.equal(await p.evaluate(()=>__routebook.state.day),8);
+   await p.evaluate(()=>{__routebook.setDay(12);__routebook.focusLeg(2);});
+   assert.equal(await pane.isVisible(),true);
+   assert.equal(await mapBody.getAttribute('data-test-independent'),'true','left date change must not reload Google Maps');
+   assert.match(await p.locator('#transitTitle').textContent(),/도요스 시장/);
+   await googleLocation.click();
+   await p.evaluate(()=>__fixNavigationLocation(35.689,139.683,12));
+   await p.waitForFunction(()=>document.querySelector('#transitGoogleFrame').src.includes('35.689000'));
+   const rightGpsUrl=await googleFrame.getAttribute('src');
+   await routeButton.click();
+   await p.locator('#navigationCard').waitFor();
+   assert.equal(await pane.isVisible(),true,'left walking navigation must not close the right pane');
+   await p.locator('#navigationStop').click();
+   assert.equal(await googleFrame.getAttribute('src'),rightGpsUrl);
+   assert.equal(await p.evaluate(()=>RouteLocation.isActive()),true,'right GPS keeps running when left walking stops');
+   assert.equal(await p.locator('#map .gps-location-marker').count(),0);
+   await googleLocation.click();
+   assert.equal(await googleFrame.getAttribute('src'),embed.href);
+   await p.evaluate(()=>{__routebook.setDay(4);__routebook.focusLeg(1);});
+   assert.equal(await routeButton.getAttribute('aria-expanded'),'false');
+   await routeButton.click();
+   assert.match(await p.locator('#transitTitle').textContent(),/도쿄 캐릭터스트리트/);
+  }
+  await p.locator('#transitClose').click();
   await pane.waitFor({state:'hidden'});
-  assert.equal(await p.locator('body').evaluate(body=>body.classList.contains('route-all')),true);
-  assert.equal(await p.locator('.transit-station-connector').count(),0);
  }
  if(width===390){
   await p.setViewportSize({width,height});

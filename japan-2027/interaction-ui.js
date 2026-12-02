@@ -10,16 +10,19 @@
  function top(){return stack.at(-1);}
  document.addEventListener('keydown',event=>{
   const entry=top();if(!entry)return;
-  if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();entry.close?.();return;}
+  if(event.key==='Escape'){
+   if(entry.el.id==='navigationTransit'&&!entry.el.contains(event.target))return;
+   event.preventDefault();event.stopImmediatePropagation();entry.close?.();return;
+  }
   if(event.key==='Tab'&&entry.modal){const list=focusables(entry.el),first=list[0],last=list.at(-1);if(!first){event.preventDefault();entry.el.focus();}else if(event.shiftKey&&(!entry.el.contains(document.activeElement)||document.activeElement===first)){event.preventDefault();last.focus();}else if(!event.shiftKey&&(!entry.el.contains(document.activeElement)||document.activeElement===last)){event.preventDefault();first.focus();}}
  },true);
  const resizeViewport=()=>document.documentElement.style.setProperty('--visual-height',(window.visualViewport?.height||window.innerHeight)+'px');
  window.visualViewport?.addEventListener('resize',resizeViewport);window.addEventListener('resize',resizeViewport);resizeViewport();
- window.RouteUI={open,release,ensureFocus,showDialog,userExplore,hasLayer:()=>stack.some(entry=>entry.el.id!=='itineraryPanel'),isTop:el=>top()?.el===el,mobile};
+ window.RouteUI={open,release,ensureFocus,showDialog,userExplore,hasLayer:()=>stack.some(({el})=>el.id!=='itineraryPanel'&&(el.id!=='navigationTransit'||el.contains(document.activeElement))),isTop:el=>top()?.el===el,mobile};
  document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('dialog').forEach(el=>{el.addEventListener('close',()=>{if(!el.open)release(el);});el.addEventListener('cancel',event=>{event.preventDefault();if(top()?.el===el)top().close?.();});});});
 
  let map,active=null,sheet,body,footer,closing=false,sidebarDock=null,playbackState={active:false,running:false};
- const sidebarMode=()=>document.body.classList.contains('command-center')&&matchMedia('(min-width:700px)').matches&&!!$('#ccSidebar');
+ const sidebarMode=()=>document.body.classList.contains('command-center')&&(matchMedia('(min-width:700px)').matches||document.body.classList.contains('transit-split'))&&!!$('#ccSidebar');
  const sheetMode=()=>mobile()||document.body.classList.contains('command-center');
  const sheetModal=()=>!sidebarMode()&&mobile()&&!window.RouteViewport?.isDual();
  function setSidebarOpen(open){document.body.classList.toggle('cc-sidebar-closed',!open);$('#ccSidebarToggle')?.setAttribute('aria-expanded',String(open));}
