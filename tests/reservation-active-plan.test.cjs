@@ -14,6 +14,11 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.match(by['hotel-apa-nishishinjuku'].note,/1,069,097원/);
  assert.match(by['art-aquarium-ginza'].date,/1\/16 · 16:00/);
  assert.equal(by['art-aquarium-ginza'].url,'https://ticket.artaquarium.jp/');
+ const show=by['shelter-start-here-again'];
+ assert.equal(show.day,3);
+ assert.equal(show.date,'1/10 · 18:00 입장 · 18:30 공연');
+ assert.equal(show.url,'https://livepocket.jp/e/r7wil');
+ assert.match(show.note,/시모키타자와 SHELTER.*3,500엔/);
  const sky=by['shibuya-sky'];
  assert.equal(sky.day,12);
  assert.match(sky.date,/1\/19 · 14:40/);

@@ -170,7 +170,7 @@ function selectLeg(i){setFocusedLeg(i);window.RouteLocation?.pauseFollow();hideR
 
 
 const modesIn=stops=>[...new Set(stops.slice(1).map(s=>s.modeFromPrevious))];
-const kindLabel=k=>({hotel:'숙소',sight:'관광',food:'식사',cafe:'카페',station:'역·환승',airport:'공항',port:'항구'}[k]||'방문');
+const kindLabel=k=>({hotel:'숙소',sight:'관광',food:'식사',cafe:'카페',event:'공연',station:'역·환승',airport:'공항',port:'항구'}[k]||'방문');
 function mapUrl(s){return window.TripPersonal?.placeMapUrl(s)||null;}
 function directionsUrl(a,b){let mode=b.modeFromPrevious==='walk'?'walking':b.modeFromPrevious==='taxi'?'driving':'transit';return `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lng}&destination=${b.lat},${b.lng}&travelmode=${mode}`;}
 function announce(t){const el=$('#toast');el.textContent=t;el.classList.add('visible');clearTimeout(announce.timer);announce.timer=setTimeout(()=>el.classList.remove('visible'),2500);}
@@ -213,7 +213,7 @@ function renderHeader(){
 function shortRoute(leg){const seen=new Set();return leg.parts.filter(p=>!['walk','transfer'].includes(p.mode)).filter(p=>{const info=railInfo(p),key=info?info.code+'|'+info.color:p.line;if(seen.has(key))return false;seen.add(key);return true;}).map(p=>p.line).join(' → ')||'도보';}
 const itineraryColumns='<div class="itinerary-columns" aria-hidden="true"><span>시간</span><span>일정</span></div>';
 function itineraryClock(value){
- const clock=/^(\d{1,2}:\d{2})(\s*[~–-]\s*\d{1,2}:\d{2})$/.exec(value);
+ const clock=/^(\d{1,2}:\d{2})(\s*[~–-]\s*(?:\d{1,2}:\d{2}|공연 종료|종료 시각 미확정))$/.exec(value);
  return clock?`<span>${esc(clock[1])}</span><span class="stop-time-end">${esc(clock[2])}</span>`:esc(value);
 }
 function itineraryTransport(s,prev,route,i){
@@ -250,7 +250,7 @@ function renderStops(){
      <div class="stop-name">${esc(stopLabel(s))}</div>
      ${s.reservationTiming?.applied||isNight(s)?`<div class="stop-status">${s.reservationTiming?.applied?'<span class="reservation-time-pill">사용자 확인 시각</span>':''}${isNight(s)?'<span class="night-pill">노을·야경</span>':''}</div>`:''}
      <div class="stop-desc">${esc(cleanDesc(s))}</div>${s.kind!=='hotel'?placeFacts(s,true):''}
-     <div class="stop-links">${mapUrl(s)?`<a href="${mapUrl(s)}" target="_blank" rel="noopener noreferrer" class="place-map">장소 보기 ${icon('arrowUpRight')}</a>`:''}${f?`<a href="${esc(f.url)}" target="_blank" rel="noopener">매장 안내 ${icon('arrowUpRight')}</a>`:''}</div>
+     <div class="stop-links">${mapUrl(s)?`<a href="${mapUrl(s)}" target="_blank" rel="noopener noreferrer" class="place-map">장소 보기 ${icon('arrowUpRight')}</a>`:''}${eventTicketLink(s)}${f?`<a href="${esc(f.url)}" target="_blank" rel="noopener">매장 안내 ${icon('arrowUpRight')}</a>`:''}</div>
      ${d.n===1&&s.planKey==='megaDonkiShibuya'?'<button type="button" class="shopping-memo-open" data-shopping-memo-open aria-haspopup="dialog" aria-controls="shoppingMemo">쇼핑 메모장</button>':''}
      ${s.kind==='food'?ReservationPhotos.button(s):''}
     </div>
@@ -286,7 +286,8 @@ function setTiles(provider,{temporary=false,force=false}={}){
  tiles.on('tileload',()=>{if(!failedTileProviders.size)$('#tileError').classList.add('hidden');});
  tiles.on('tileerror',()=>{if(++errors<3||switched)return;switched=true;failedTileProviders.add(provider);$('#tileError').classList.remove('hidden');const next=['world','topo','gsi'].find(p=>p!==provider&&!failedTileProviders.has(p)&&(p!=='gsi'||(map.getCenter().lat>24&&map.getCenter().lng>122)));if(next){setTiles(next,{temporary:true});$('#tileError').firstChild.textContent='배경 요청 실패 · 다른 제공자로 전환했어요. 장소·일정은 계속 사용할 수 있어요. ';}else{setTiles('offline',{temporary:true});announce('연결이 불안정해 내장 간략 지도로 전환했어요.');}});
 }
-function popupHtml(s,i){if(s.kind==='home')return '<div class="popup-title">비공개 출발·도착지</div><p>정확한 주소·위치의 화면 표시와 외부 길찾기 전송을 제한합니다.</p>';const f=state.data.food[s.foodKey];return `<div class="popup-time">${i+1}. ${esc(s.time)} · ${kindLabel(s.kind)}</div><div class="popup-title">${esc(stopLabel(s))}</div>${placeFacts(s)}<div class="popup-address">${esc(s.address||s.area)}</div>${s.details?detailHtml(s,true):`<div class="popup-desc">${esc(cleanDesc(s))}</div>`}<div class="popup-links"><a href="${mapUrl(s)}" target="_blank" rel="noopener noreferrer">장소 보기 ↗</a>${f?`<a href="${esc(f.url)}" target="_blank" rel="noopener">매장 안내 ↗</a>`:''}</div>`;}
+function eventTicketLink(stop){const url=stop.eventBooking?.ticketUrl;return /^https:\/\//.test(url||'')?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">LivePocket 예매 ${icon('arrowUpRight')}</a>`:'';}
+function popupHtml(s,i){if(s.kind==='home')return '<div class="popup-title">비공개 출발·도착지</div><p>정확한 주소·위치의 화면 표시와 외부 길찾기 전송을 제한합니다.</p>';const f=state.data.food[s.foodKey];return `<div class="popup-time">${i+1}. ${esc(s.time)} · ${kindLabel(s.kind)}</div><div class="popup-title">${esc(stopLabel(s))}</div>${placeFacts(s)}<div class="popup-address">${esc(s.address||s.area)}</div>${s.details?detailHtml(s,true):`<div class="popup-desc">${esc(cleanDesc(s))}</div>`}<div class="popup-links"><a href="${mapUrl(s)}" target="_blank" rel="noopener noreferrer">장소 보기 ↗</a>${eventTicketLink(s)}${f?`<a href="${esc(f.url)}" target="_blank" rel="noopener">매장 안내 ↗</a>`:''}</div>`;}
 
 function pathPoints(a,b){
  // These lines communicate visit order; they are intentionally not a navigation trace.

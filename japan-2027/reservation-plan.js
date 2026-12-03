@@ -185,6 +185,19 @@
    details:['공식 예매에서 일정에 표시된 날짜와 시간으로 입장권을 확인하세요.','긴자 미쓰코시 신관 9층에서 입장 접수. 마지막 입장은 18:00이에요.']
   },'artAquarium');
   push(aquarium);
+  const concert=find('shelterStartHereAgain');
+  if(concert?.stop.eventBooking){
+   const {title,venue,doors,starts,priceYen,ticketUrl,source}=concert.stop.eventBooking;
+   push({
+    key:'shelter-start-here-again',group:'visit',kind:'티켓 구매 확인',action:'reserve',
+    name:title+' 공연 예매',day:concert.day.n,variant:concert.variant.id,stop:concert.stop.name,
+    date:date(concert.day)+' · '+doors+' 입장 · '+starts+' 공연',
+    note:venue+' · 예매가 '+priceYen.toLocaleString('ko-KR')+'엔',
+    url:ticketUrl,source,
+    details:['ank (앙크) × FOUR GET ME A NOTS (포 겟 미 어 낫츠).',
+     'LivePocket에서 잔여표와 결제 총액을 확인하고, 티켓을 확보한 뒤 완료로 체크하세요.']
+   });
+  }
   push(anchor({
    key:'shibuya-sky',group:'visit',kind:'시간 지정권 예매 권장',action:'reserve',name:'시부야 스카이 입장권',
    note:'1/19 14:40 입장 목표 · 15:00 전 온라인 2,700엔, 현장 3,000엔',

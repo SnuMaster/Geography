@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261201-tokyo-evening-edits-1');
+ assert.equal(b.revision,'20261203-tokyo-shelter-concert-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -32,6 +32,25 @@ test('approved calendar with Jan 9 empty and three excursions',()=>{
  assert.deepEqual(parks.map(s=>s.name),['이노카시라공원','오이시공원','신주쿠교엔']);
  assert(!b.data.days.some(d=>/메이지신궁|메이지진구|아사쿠사/.test(JSON.stringify(d))));
  assert(!b.data.days.some(d=>/오사카|하코네|아타미|가와고에/.test(d.title)));
+});
+test('January 10 has enough time for dinner before the SHELTER show and a flexible return',()=>{
+ const day=b.data.days[2],stops=day.variants[0].stops;
+ const [dinner,show,hotel]=stops.slice(-3);
+ const [toShow,toHotel]=b.routes.days['3-main'].slice(-2);
+ assert.equal(dinner.planKey,'rakkan');
+ assert.equal(dinner.time,'17:05~17:40');
+ assert.equal(show.planKey,'shelterStartHereAgain');
+ assert.equal(show.eventBooking.doors,'18:00');
+ assert.equal(show.eventBooking.starts,'18:30');
+ assert.equal(show.eventBooking.priceYen,3500);
+ assert.equal(show.eventBooking.ticketUrl,'https://livepocket.jp/e/r7wil');
+ assert.ok(T.minutes(show.start)-T.minutes(dinner.end)>=toShow.durationMinutes);
+ assert.equal(toShow.toUid,show.uid);
+ assert.equal(T.interval(show).end,null);
+ assert.equal(hotel.time,'공연 종료 후');
+ assert.equal(toHotel.departureAt,null);
+ assert.equal(toHotel.arrivalAt,null);
+ assert.equal(toHotel.fromUid,show.uid);
 });
 test('the public itinerary begins at Daegu Airport and ends at Dongdaegu Station',()=>{
  const [airport]=b.data.days[0].variants[0].stops;
