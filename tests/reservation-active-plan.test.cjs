@@ -18,7 +18,11 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(show.day,3);
  assert.equal(show.date,'1/10 · 18:00 입장 · 18:30 공연');
  assert.equal(show.url,'https://livepocket.jp/e/r7wil');
- assert.match(show.note,/시모키타자와 SHELTER.*3,500엔/);
+ assert.equal(show.paymentStatus,'paid');
+ assert.equal(show.action,undefined);
+ assert.equal(show.myTicketsUrl,'https://livepocket.jp/mytickets');
+ assert.match(show.note,/시모키타자와 SHELTER.*3,840엔 결제 완료/);
+ assert.match(show.details.join(' '),/3,500엔.*175엔.*165엔.*음료비.*600엔.*미확인/);
  const sky=by['shibuya-sky'];
  assert.equal(sky.day,12);
  assert.match(sky.date,/1\/19 · 14:40/);
@@ -119,7 +123,7 @@ test('the arrival IC card and local buses are listed as on-site purchases for th
  assert.equal(dining.find(x=>x.name.includes('오모이데 요코초')).date,'1/8');
  assert(!dining.some(x=>/무기토로|요로이야|미즈마치/.test(x.name)));
  assert.equal(dining.find(x=>x.name.includes('왕푸징')).date,'1/18');
- assert.equal(dining.find(x=>x.name.includes('락칸')).date,'1/10');
+ assert.equal(dining.find(x=>x.name.includes('민테이')).date,'1/10');
  assert(dining.some(x=>x.name.includes('츠밋코')));
  assert.equal(dining.find(x=>x.name==='레스토랑 닛코').date,'1/15');
  assert(!dining.some(x=>/무테키야|가야시마|포니피리카|호토 후도 가와구치코 북본점/.test(x.name)));

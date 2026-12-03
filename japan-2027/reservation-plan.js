@@ -187,15 +187,20 @@
   push(aquarium);
   const concert=find('shelterStartHereAgain');
   if(concert?.stop.eventBooking){
-   const {title,venue,doors,starts,priceYen,ticketUrl,source}=concert.stop.eventBooking;
+   const {title,venue,doors,starts,priceYen,ticketUrl,source,payment,myTicketsUrl,drinkNote}=concert.stop.eventBooking;
    push({
-    key:'shelter-start-here-again',group:'visit',kind:'티켓 구매 확인',action:'reserve',
-    name:title+' 공연 예매',day:concert.day.n,variant:concert.variant.id,stop:concert.stop.name,
+    key:'shelter-start-here-again',group:'visit',kind:payment?'결제 완료':'티켓 구매 확인',
+    ...(payment?{paymentStatus:'paid',myTicketsUrl}:{action:'reserve'}),
+    name:title+' 공연 티켓',day:concert.day.n,variant:concert.variant.id,stop:concert.stop.name,
     date:date(concert.day)+' · '+doors+' 입장 · '+starts+' 공연',
-    note:venue+' · 예매가 '+priceYen.toLocaleString('ko-KR')+'엔',
+    note:venue+(payment?' · '+payment.amountYen.toLocaleString('ko-KR')+'엔 결제 완료':' · 예매가 '+priceYen.toLocaleString('ko-KR')+'엔'),
     url:ticketUrl,source,
     details:['ank (앙크) × FOUR GET ME A NOTS (포 겟 미 어 낫츠).',
-     'LivePocket에서 잔여표와 결제 총액을 확인하고, 티켓을 확보한 뒤 완료로 체크하세요.']
+     ...(payment?[
+      payment.paidOn+' LivePocket 결제 · 스탠딩 1매 '+priceYen.toLocaleString('ko-KR')+'엔 + 구매 수수료 '+payment.purchaseFeeYen+'엔 + 시스템 이용료 '+payment.systemFeeYen+'엔.',
+      '17:50 도착 목표. 마이티켓 QR을 열고 입장 순번이 표시되면 현장 안내에 따르세요.',
+      drinkNote
+     ]:['LivePocket에서 잔여표와 결제 총액을 확인하고, 티켓을 확보한 뒤 완료로 체크하세요.'])]
    });
   }
   push(anchor({
@@ -302,6 +307,7 @@
   dining('coco','코코이찌방야 선샤인시티점','알파 지하 1층에서 현장 주문해요.','https://sunshinecity.jp/restaurant/restaurant_list/entry-549.html');
   dining('mutekiya','멘소보 무테키야','이케부쿠로 남동쪽 라멘점에서 현장 주문해요.','https://www.mutekiya.com/en/about/index.html');
   dining('rakkan','락칸 시모키타자와점','미칸 시모키타 D202. 소금라멘은 메뉴에서 시오(塩) 또는 신주(真珠)를 확인하세요.','https://mikanshimokita.jp/areaguide/detail/?cd=000100');
+  dining('mintei','민테이 시모키타자와','17:00 현장 저녁. 17:10까지 착석이 어려우면 역 근처에서 간단히 먹고 공연장으로 이동하세요.','https://shimokitazawa-east.com/archives/properties/%E7%8F%89%E4%BA%AD');
   dining('oyama','니쿠노오야마 우에노점','멘치카츠는 매장 앞에서 주문해요.','https://tabelog.com/tokyo/A1311/A131101/13016728/');
   dining('kukuru','쿠쿠루 오다이바점','덱스 도쿄 비치 4층에서 타코야키를 현장 주문해요.','https://dotonbori-kukuru.com/shop/');
   dining('restaurantNikko','레스토랑 닛코','유바 소바 점심은 현장 방문. 휴점 시 주젠지 관광센터에서 유바 요리를 먹을 수 있어요.','https://www.nikko-kankou.org/product/1445');

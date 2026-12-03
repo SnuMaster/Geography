@@ -209,9 +209,9 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    const item=document.querySelector('[data-booking-item="fuji-excursion"]'),date=item?.querySelector('.booking-date')?.textContent||'';
    if(!date.includes('1/12'))throw Error('Wrong visible Fuji date '+date);
    const next=[...document.querySelectorAll('#bookingNextActions [data-booking-item]')].map(el=>el.dataset.bookingItem);
-   if(next.join(',')!=='fuji-excursion,nikko-express,shibuya-sky,narita-express-outbound,hotel-apa-nishishinjuku,shelter-start-here-again,matsumotoro,kurofunetei,nikko-maas-chuzenji-kegon,ginzakashiwa,art-aquarium-ginza')throw Error('Booking actions out of order: '+next);
+   if(next.join(',')!=='fuji-excursion,nikko-express,shibuya-sky,narita-express-outbound,hotel-apa-nishishinjuku,matsumotoro,kurofunetei,nikko-maas-chuzenji-kegon,ginzakashiwa,art-aquarium-ginza')throw Error('Booking actions out of order: '+next);
    const show=document.querySelector('[data-booking-item="shelter-start-here-again"]');
-   if(!show?.textContent.includes('18:00 입장 · 18:30 공연')||!show.querySelector('a[href="https://livepocket.jp/e/r7wil"]')||show.querySelector('[data-booking-complete]').checked)throw Error('Missing pending SHELTER concert ticket');
+   if(!show?.textContent.includes('18:00 입장 · 18:30 공연')||!/3,840(?:엔|\s*JP¥) 결제 완료/.test(show.textContent)||!show.querySelector('a[href="https://livepocket.jp/mytickets"]')||!show.querySelector('[data-booking-complete]').checked)throw Error('Missing paid SHELTER concert ticket');
    const originalNow=Date.now;
    try{Date.now=()=>Date.parse('2026-12-12T10:01:00+09:00');ReservationUI.renderChecklist();
     if(!document.querySelector('[data-booking-item="fuji-excursion"] .booking-kind').textContent.includes('발권 확인 필요'))throw Error('Opening did not promote the Fuji request to ticket check');
@@ -268,7 +268,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261203-tokyo-shelter-concert-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261203-tokyo-shelter-concert-2')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -475,7 +475,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.evaluate(()=>{window.__routebook.map.closePopup();document.getElementById('shellBudget').click();});
   await page.locator('#expenseAllTab').click();
   const costs=(await page.locator('#expenseOverviewBody').innerText()).replace(/\s*JP¥/g,'엔');
-  for(const value of ['28,730엔','471,436원','28,230엔','359,000원','39,016원','23,900원','23,200원','26,320원','발권 전 참고 경비','45,200원']){
+  for(const value of ['32,570엔','471,436원','28,230엔','3,840엔','359,000원','39,016원','23,900원','23,200원','26,320원','발권 전 참고 경비','45,200원']){
    assert(costs.includes(value),'Missing trip cost '+value);
   }
   await page.locator('#expenseClose').click();

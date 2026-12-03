@@ -20,7 +20,11 @@
  function dayExpenses(items,day){return items.filter(x=>{const a=stayRange(x);return a?day>=a.startDay&&day<a.endDay:x.day===day;}).map(x=>({...x,amount:expenseOnDay(x,day),...(stayRange(x)?{paymentAmount:x.amount}:{} )}));}
  function tripExpenses(data,routes,recorded,selectedVariant){
   const paid=(data.prepaidCosts||[]).filter(item=>!recorded.some(saved=>{
-   if(saved.category!==item.category||saved.currency!==item.currency)return false;
+   if(saved.currency!==item.currency)return false;
+   if(item.itinerary&&saved.itinerary&&saved.day===item.day&&saved.amount===item.amount
+    &&saved.itinerary.type===item.itinerary.type&&saved.itinerary.variant===item.itinerary.variant
+    &&saved.itinerary.uid===item.itinerary.uid)return true;
+   if(saved.category!==item.category)return false;
    const range=stayRange(item),savedRange=stayRange(saved);
    if(range)return savedRange?.startDay===range.startDay&&savedRange.endDay===range.endDay&&saved.amount===item.amount;
    return saved.day===item.day&&saved.amount===item.amount&&saved.memo===item.memo;
