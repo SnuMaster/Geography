@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),P=require('../japan-2027/reservation-plan'),bundle=require('../japan-2027/trip-update.json');
 const legacy=[{key:'ibuki',group:'food',name:'긴자 이부키',details:[]},{key:'flight-tokyo',day:1},{key:'hotel-tokyo',day:1},{key:'zutomayo',details:[]},{key:'skytree',group:'visit',details:[]}];
-const context=()=>({days:structuredClone(bundle.data.days),metadata:bundle.data.metadata,lodgingBooking:bundle.data.lodgingBooking});
+const context=()=>({days:structuredClone(bundle.data.days),metadata:bundle.data.metadata,lodgingBooking:bundle.data.lodgingBooking,priceDisplay:bundle.data.priceDisplay,prepaidCosts:bundle.data.prepaidCosts});
 test('booking checklist follows the actual itinerary dates and removes retired trips',()=>{
  const rows=P.build(context(),legacy),by=Object.fromEntries(rows.map(r=>[r.key,r]));
  const insurance=by['travel-insurance'],sim=by['japan-travel-sim'],nex=by['narita-express-outbound'];
@@ -9,9 +9,11 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(sim.group,'prep');assert.match(sim.details.join(' '),/eSIM.*유심.*나리타 공항/);
  assert.equal(nex.day,1);assert.equal(nex.leg,3);assert.equal(nex.group,'rail');
  assert.match(nex.date,/15:18 → 16:41/);assert.match(nex.details.join(' '),/1번 승강장.*5번 승강장/);
+ assert.match(nex.details.join(' '),/29,767원/);
  assert.equal(by['narita-skyliner-outbound'],undefined);
  assert.equal(by['hotel-tokyo'],undefined);
- assert.match(by['hotel-apa-nishishinjuku'].note,/1,069,097원/);
+ assert.match(by['hotel-apa-nishishinjuku'].note,/약 129,723엔/);
+ assert.match(insurance.details.join(' '),/약 3,194엔/);
  assert.match(by['art-aquarium-ginza'].date,/1\/16 · 16:00/);
  assert.equal(by['art-aquarium-ginza'].url,'https://ticket.artaquarium.jp/');
  const show=by['shelter-start-here-again'];
@@ -40,7 +42,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.match(bus.details.at(-1),/경북고속.*06:50 공개 배차/);
  assert.equal(by['fuji-excursion'].day,5);assert.match(by['fuji-excursion'].date,/1\/12/);assert.match(by['fuji-excursion'].milestones[0][0],/^2026-12-12T10:00/);
  assert.equal(by['fuji-excursion'].group,'rail');assert.match(by['fuji-excursion'].details.join(' '),/11호.*09:30.*11:28.*48호.*17:41.*19:48/);
- assert.equal(by['fuji-excursion'].kind,'공식 판매 대기 중');assert.doesNotMatch(by['fuji-excursion'].note,/78,032원|NaN/);assert.match(by['fuji-excursion'].details.at(2),/39,016원.*도착 승강장 9번/);
+ assert.equal(by['fuji-excursion'].kind,'공식 판매 대기 중');assert.match(by['fuji-excursion'].note,/왕복 결제액 38,295원/);assert.match(by['fuji-excursion'].details.at(2),/도착 승강장 9번/);
  assert.equal(by['nikko-express'].day,8);assert.match(by['nikko-express'].date,/1\/15/);assert.match(by['nikko-express'].details.join(' '),/5호.*10:12.*11:49.*콕핏 라운지.*12호.*17:44.*19:21.*프리미엄/);
  assert.equal(by['nikko-express'].kind,'공식 판매 대기 중');assert.match(by['nikko-express'].note,/47,100원/);
  assert.equal(by['nikko-express'].group,'rail');assert.equal(by['nikko-express'].milestones[0][0],'2026-12-15T09:00:00+09:00');

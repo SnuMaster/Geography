@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261204-tokyo-haneda-checkin-1');
+ assert.equal(b.revision,'20261204-kiseki-google-routes-yen-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -222,7 +222,8 @@ test('Narita Express and airport movements retain the correct local dates and fa
  const [flightOut]=b.routes.days['1-main'];
  assert(!b.routes.days["1-main"].some(l=>l.parts.some(p=>p.mode==="bus")));
  assert.equal(flightOut.fare.min,359000);
- assert.equal(nex.fare.purchase,undefined);
+ assert.equal(nex.fare.purchase.amount,29767);
+ assert.equal(nex.fare.purchase.keepWon,true);
  assert.match(flightOut.summary,/TW251/);
  assert.equal(flightOut.departureAt,Date.parse("2027-01-08T11:10:00+09:00"));assert.equal(flightOut.arrivalAt,Date.parse("2027-01-08T13:20:00+09:00"));
  const [flightBack,busBack,walkToTaxi]=b.routes.days['13-main'];
@@ -361,18 +362,25 @@ test('mapped geometry has actual intermediate vertices and no airport route is i
 
 test('active routes retain continuous public endpoints and explicit reference-only timing',()=>{
  const G=require('../japan-2027/location-core'),C=require('../japan-2027/command-core');
- let compared=0;
+ let compared=0,googleRoutes=0;
  for(const d of b.data.days)for(const v of d.variants){
   const legs=b.routes.days[d.n+'-'+v.id];
   assert.deepEqual(C.warnings(v.stops,legs).filter(w=>['overlap','travel'].includes(w.type)),[],d.n+' travel window');
   for(const [i,l]of legs.entries()){
    if(l.private||!l.parts.length)continue;
+   const modes=l.parts.map(part=>part.mode);
+   if(!modes.includes('flight')&&!modes.includes('ferry')){
+    const mode=modes.some(mode=>['rail','metro','bus'].includes(mode))?'transit':modes.includes('taxi')?'driving':'walking';
+    assert.equal(l.routePreference,'google-maps-live-'+mode);
+    googleRoutes++;
+   }else assert(!l.routePreference?.startsWith('google-maps-live-'));
    assert(G.distance([v.stops[i].lat,v.stops[i].lng],l.parts[0].coords[0])<=70,d.n+' start');
    assert(G.distance([v.stops[i+1].lat,v.stops[i+1].lng],l.parts.at(-1).coords.at(-1))<=70,d.n+' finish');
    for(let j=1;j<l.parts.length;j++)assert(G.distance(l.parts[j-1].coords.at(-1),l.parts[j].coords[0])<=70,d.n+' join');
    if(l.timeComparison){compared++;assert.equal(l.timeComparison.live,false);assert.equal(l.timeComparison.travelDateVerified,false);assert.equal(l.timeComparison.departureDate,'2027-'+d.date.replace('/','-'));assert.equal(l.timeComparison.totalMinutes,l.durationMinutes);}
   }
  }
+ assert.equal(googleRoutes,101);
  assert.equal(b.data.days[4].variants[0].stops[1].end,"09:30");
  const fuji=b.data.days[4],returnOrder=fuji.railOrders.find(order=>order.departure.time==='17:41');
  assert(!fuji.variants[0].stops.some(s=>s.planKey==='ropeway'));
@@ -393,12 +401,16 @@ test('active routes retain continuous public endpoints and explicit reference-on
 });
 
 test('recorded payments and the reference bus fare use separate totals',()=>{
- const Core=require('../japan-2027/assistant-core'),Fare=require('../japan-2027/fare-core');
+ const Core=require('../japan-2027/assistant-core'),Fare=require('../japan-2027/fare-core'),Currency=require('../japan-2027/currency-display');
  const {items,estimates}=Core.tripExpenses(b.data,b.routes,[],()=> 'main');
- assert.deepEqual(Core.expenses(items,1).total,{KRW:471436,JPY:32070});
+ assert.deepEqual(Core.expenses(items,1).total,{KRW:500482,JPY:32070});
+ const display=items.map(entry=>Currency.expense(entry,b.data.priceDisplay));
+ assert.deepEqual(display.filter(entry=>entry.currency==='KRW').map(entry=>entry.amount),[29767,38295,23200,23900]);
+ assert.deepEqual(Core.expenses(display,1).total,{KRW:115162,JPY:78825});
  assert.equal(estimates.length,1);
  assert.equal(estimates[0].amount,45200);
  assert.equal(estimates[0].currency,'KRW');
+ assert.equal(Currency.expense(estimates[0],b.data.priceDisplay).amount,5485);
  assert.equal(items.filter(row=>row.category==='숙박비').length,0);
  assert.equal(b.data.days.reduce((total,day)=>total+Core.dayExpenses(items,day.n).filter(item=>item.category==='숙박비').reduce((sum,item)=>sum+item.amount,0),0),0);
  const saved=Core.itineraryExpense([],{day:1,variant:'main',type:'leg',uid:'d1-main-leg-1'},'KRW',359000,'항공료');
@@ -409,4 +421,8 @@ test('recorded payments and the reference bus fare use separate totals',()=>{
  assert.deepEqual(Core.expenses(Core.tripExpenses(b.data,b.routes,express,()=> 'main').items,1).total,Core.expenses(items,1).total);
  assert.equal(Fare.summarize([out],{scope:'japan-rail'}).ic,1989);
  assert.equal(Fare.format(out.fare,out),'특급권 결제 · 23,200원');
+ const fuji=b.routes.days['5-main'];
+ assert.equal(Fare.format(fuji[1].fare,fuji[1]),'왕복 결제액 · 38,295원');
+ assert.equal(Fare.format(fuji[6].fare,fuji[6]),'왕복 결제에 포함');
+ assert.deepEqual(Fare.summarize([fuji[1],fuji[6]]).prepaid,{KRW:38295,JPY:0});
 });

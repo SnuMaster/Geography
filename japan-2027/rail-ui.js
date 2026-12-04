@@ -354,9 +354,9 @@ function railOrderDetails(leg){
  const day=state.data?.days.find(d=>d.n===leg.dayNumber);
  const booking=day?.railOrders?.find(row=>row.date===day.date&&row.leg===leg.legIndex);
  if(!booking)return '';
- const {service,departure,arrival,seat,shownKrw,source}=booking;
+ const {service,departure,arrival,seat,shownKrw,roundTripPayment,includedInRoundTrip,source}=booking;
  const details=[seat,departure.platform&&`출발 승강장 ${departure.platform}번`,arrival.platform&&`도착 승강장 ${arrival.platform}번`,
-  Number.isFinite(shownKrw)&&`결제 화면 ${shownKrw.toLocaleString('ko-KR')}원`].filter(Boolean).join(' · ');
+  includedInRoundTrip?'왕복 결제에 포함':Number.isFinite(shownKrw)&&`${roundTripPayment?'왕복 결제액':'결제액'} ${shownKrw.toLocaleString('ko-KR')}원`].filter(Boolean).join(' · ');
  return `<aside class="departure-route-choice" data-rail-order><b>신청한 열차 · ${esc(service)}</b><p>${esc(departure.station)} ${esc(departure.time)} → ${esc(arrival.station)} ${esc(arrival.time)}</p><small>${esc(details)}</small><a href="${esc(source)}" target="_blank" rel="noopener noreferrer">공식 시간표 ↗</a></aside>`;
 }
 

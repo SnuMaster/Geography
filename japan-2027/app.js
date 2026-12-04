@@ -44,7 +44,7 @@ const getStops=()=>getVariant().stops;
 const getLeg=i=>state.routeData?.days?.[`${state.day}-${getVariant().id}`]?.[i-1]||null;
 const hasDetailedRoutes=()=>!!state.routeData?.days?.[`${state.day}-${getVariant().id}`];
 const distanceText=m=>m>=1000?`${(m/1000).toFixed(1)} km`:`${Math.round(m)} m`;
-const fareOptions=(enabled=state.passEnabled)=>({pass:{...state.pass,enabled},day:state.day});
+const fareOptions=(enabled=state.passEnabled)=>({pass:{...state.pass,enabled},day:state.day,priceDisplay:state.data?.priceDisplay});
 const fareText=(f,leg)=>FareCore.format(f,leg,fareOptions());
 function dailyCost(n=state.day,id=null,pass=state.passEnabled){return FareCore.summarize(state.routeData?.days?.[`${n}-${id||JourneyState.chosen(state.data.days.find(d=>d.n===n),state.selectedVariantByDay)}`]||[],{...fareOptions(pass),day:n});}
 function dailyRailCost(n=state.day,id=null,pass=state.passEnabled){return FareCore.summarize(state.routeData?.days?.[`${n}-${id||JourneyState.chosen(state.data.days.find(d=>d.n===n),state.selectedVariantByDay)}`]||[],{...fareOptions(pass),day:n,scope:'japan-rail'});}
@@ -579,7 +579,7 @@ function bindEvents(){
  });
  bindTripPlan();
  bindRouteFocus();
- ReservationUI.initChecklist?.({context:()=>({days:state.data.days,preferences:state.selectedVariantByDay,metadata:state.data.metadata,prepaidCosts:state.data.prepaidCosts,lodgingBooking:state.data.lodgingBooking,routeData:state.routeData})});
+ ReservationUI.initChecklist?.({context:()=>({days:state.data.days,preferences:state.selectedVariantByDay,metadata:state.data.metadata,prepaidCosts:state.data.prepaidCosts,lodgingBooking:state.data.lodgingBooking,priceDisplay:state.data.priceDisplay,routeData:state.routeData})});
  window.addEventListener('routebook:booking-jump',event=>{
   const target=event.detail;DetailView.close();navigateScreen({day:target.day,variant:target.variant,view:'daily'});window.ItineraryDrawer?.open();
   if(Number.isInteger(target.leg)){window.dispatchEvent(new CustomEvent('routebook:detail-jump',{detail:{itinerary:true,kind:'leg',index:target.leg,day:target.day,variant:target.variant}}));return;}

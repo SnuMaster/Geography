@@ -212,11 +212,11 @@ const RailDepartures = (() => {
   }
   if(leg.fare?.displayBlank){for(const key of Object.keys(byProfile))byProfile[key]={...byProfile[key],displayBlank:true,fare:''};metrics={...metrics,displayBlank:true,fare:''};}
   const purchase=leg.fare?.purchase;
-  if(purchase){
-   const fare=FareCore.format(leg.fare,leg);
+  if(purchase||leg.fare?.coveredByRoundTrip){
+   const fare=metrics.fare||FareCore.format(leg.fare,leg);
    const paidMetrics={fare,displayBlank:false,
-    fareLabel:purchase.scope==='express'?'특급권 결제 · 기본 운임 별도':'결제액'};
-   for(const key of keys)if(purchase.scope!=='express'||profileByKey[key]?.lineId.startsWith('Tobu.'))byProfile[key]={...byProfile[key],...paidMetrics};
+    fareLabel:purchase?.scope==='express'?'특급권 결제 · 기본 운임 별도':'결제액'};
+   for(const key of keys)if(purchase?.scope!=='express'||profileByKey[key]?.lineId.startsWith('Tobu.'))byProfile[key]={...byProfile[key],...paidMetrics};
    metrics={...metrics,...paidMetrics};
   }
   metrics={...metrics,byProfile,planFare:(purchase||Number.isFinite(leg.fare?.min)&&!leg.fare?.displayBlank)?metrics.fare:null,planFareLabel:purchase?.scope==='express'?'특급권 결제액 · 기본 운임 별도':null,planDistance:formatDistance(leg.distanceM)};

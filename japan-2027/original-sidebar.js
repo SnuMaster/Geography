@@ -5,19 +5,21 @@
  const costName=stop=>stop.privateLocation?'비공개 출발·도착지':api.name(stop);
  const localCurrency=stop=>stop.lng<130&&stop.lat>34?'KRW':'JPY';
  function expenseTarget(c,row){
+  const policy=api.app.state.data.priceDisplay;
   if(row.hasAttribute('data-itinerary-stop')){
    const stop=c.stops[Number(row.dataset.itineraryStop)];
    if(!stop)return null;
    const category=stop.kind==='hotel'?'숙박비':stop.kind==='food'||stop.foodKey?'식비':stop.kind==='sight'?'입장료':'기타';
-   return {type:'stop',uid:stop.uid,name:costName(stop),currency:localCurrency(stop),category};
+   return {type:'stop',uid:stop.uid,name:costName(stop),currency:policy?'JPY':localCurrency(stop),category};
   }
   const index=Number(row.dataset.expenseLeg),from=c.stops[index-1],to=c.stops[index];
   if(!from||!to)return null;
   const leg=c.legs[index-1],modes=leg?.parts.map(part=>part.mode)||[to.modeFromPrevious];
-  const currency=leg?.fare?.purchase?.currency||
+  const keepWon=leg?.fare?.purchase?.keepWon===true;
+  const currency=policy?(keepWon?'KRW':'JPY'):leg?.fare?.purchase?.currency||
    (leg?.fare?.currency==='KRW'||(localCurrency(from)==='KRW'&&localCurrency(to)==='KRW')?'KRW':'JPY');
   const category=modes.includes('flight')?'항공료':modes.includes('ferry')?'선박료':'교통비';
-  return {type:'leg',uid:leg?.expenseUid||leg?.legId||'d'+c.day.n+'-'+c.variant.id+'-leg-'+index,name:costName(from)+' → '+costName(to),currency,category};
+  return {type:'leg',uid:leg?.expenseUid||leg?.legId||'d'+c.day.n+'-'+c.variant.id+'-leg-'+index,name:costName(from)+' → '+costName(to),currency,keepWon,category};
  }
  function itineraryContext(group){
   if(!group)return api.context();
@@ -37,7 +39,7 @@
   const draft=drafts.get(key);let form=host.querySelector(':scope > .itinerary-expense');
   if(!form){form=document.createElement('form');form.className='itinerary-expense';form.dataset.expenseType=type;form.dataset.expenseUid=uid;form.dataset.itineraryDay=c.day.n;form.dataset.expenseVariant=c.variant.id;form.setAttribute('aria-label',target.name+' 실제 비용');form.innerHTML='<div class="itinerary-expense-saved" hidden><span></span><button type="button" data-expense-edit>수정</button></div><label><span>실제 비용</span><input name="amount" type="number" min="0" max="100000000" step="1" inputmode="numeric" aria-label="'+h(target.name)+' 실제 비용 금액"></label><span class="itinerary-currency"></span><button type="submit">저장</button><button type="button" data-expense-cancel hidden>취소</button><p role="status" aria-live="polite"></p>';host.append(form);}
   if(document.activeElement?.closest('.itinerary-expense')!==form){form.elements.amount.value=draft?.amount??saved?.amount??'';}form.dataset.currency=draft?.currency??saved?.currency??target.currency;form.querySelector('.itinerary-currency').textContent=form.dataset.currency==='JPY'?'JP¥':form.dataset.currency;
-  const compact=!!saved&&!draft&&!editing.has(key);form.classList.toggle('is-saved',compact);for(const node of form.querySelectorAll(':scope>label,:scope>.itinerary-currency,:scope>button[type=submit]'))node.hidden=compact;form.querySelector('.itinerary-expense-saved').hidden=!compact;form.querySelector('.itinerary-expense-saved>span').textContent=saved?Number(saved.amount).toLocaleString('ko-KR')+' '+(saved.currency==='JPY'?'JP¥':saved.currency):'';form.querySelector('[data-expense-cancel]').hidden=compact||!saved;form.querySelector('p').textContent=draft?'입력 중 · 저장해 주세요.':editing.has(key)?'빈칸으로 저장하면 이 비용을 지워요.':'';
+  const compact=!!saved&&!draft&&!editing.has(key);form.classList.toggle('is-saved',compact);for(const node of form.querySelectorAll(':scope>label,:scope>.itinerary-currency,:scope>button[type=submit]'))node.hidden=compact;form.querySelector('.itinerary-expense-saved').hidden=!compact;form.querySelector('.itinerary-expense-saved>span').textContent=saved?CurrencyDisplay.money(saved.amount,saved.currency,api.app.state.data.priceDisplay,target.keepWon):'';form.querySelector('[data-expense-cancel]').hidden=compact||!saved;form.querySelector('p').textContent=draft?'입력 중 · 저장해 주세요.':editing.has(key)?'빈칸으로 저장하면 이 비용을 지워요.':'';
  }
  function stationFare(host,c,stop){if(stop.kind!=='station')return;let row=host.querySelector(':scope>.itinerary-station-fare');if(!row){row=document.createElement('div');row.className='itinerary-station-fare';host.append(row);}const rail=l=>l?.parts.some(p=>['rail','metro'].includes(p.mode))&&!l.parts.some(p=>['flight','ferry','bus','taxi'].includes(p.mode))&&!CommandCore.privateLeg(l,api.app.state.data.days),out=c.legs.find(l=>l?.fromUid===stop.uid&&rail(l)),leg=out||c.legs.find(l=>l?.toUid===stop.uid&&rail(l));if(!leg){row.innerHTML='<small>철도 요금은 열차 구간에 자동 표시</small>';return;}if(leg.fare?.displayBlank===true){row.replaceChildren();return;}const items=FareCore.railItems([leg]),japan=leg.fare?.currency==='JPY',known=japan?items.length&&items.every(r=>Number.isFinite(r.icYen)):Number.isFinite(leg.fare?.min),amount=known?(japan?items.reduce((n,r)=>n+r.icYen,0):leg.fare.min):null;row.innerHTML='<span>'+(out?'출발':'도착')+' 구간 '+(japan?(items.some(r=>r.ticketRequired)?'IC·별도 티켓':'IC 기준'):'철도')+' 운임</span><strong>'+(amount===null?'확인 필요':amount.toLocaleString('ko-KR')+(japan?' JP¥':' KRW'))+'</strong><small>저장된 계획 · 자동 표시'+(items.some(r=>r.reservedSurchargeYen>0)?' · 특급·지정석 추가요금 포함':'')+'</small>';}
  function refreshExpenses(c,p){

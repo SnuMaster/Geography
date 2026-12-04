@@ -1,7 +1,7 @@
 'use strict';
 // Derive booking dates from the active itinerary instead of maintaining a
 // second independent calendar. User completion records keep their stable keys.
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ReservationPlan=api;})(globalThis,function(){
+(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./currency-display'):root.CurrencyDisplay);if(typeof module==='object'&&module.exports)module.exports=api;else root.ReservationPlan=api;})(globalThis,function(Currency){
  const date=day=>day.date.split('/').map(Number).join('/');
  function saleOpening(day,start,hour){
   const [startYear,startMonth]=start.split('-').map(Number);
@@ -20,14 +20,15 @@
   const orders=(day.railOrders||[]).filter(o=>o.date===day.date);
   if(!orders.length)return null;
   const prices=orders.map(order=>order.shownKrw).filter(Number.isFinite);
-  const payment=prices.length===orders.length?' · 결제 화면 합계 '+krw(prices.reduce((sum,price)=>sum+price,0)):'';
+  const roundTrip=orders.find(order=>order.roundTripPayment);
+  const payment=roundTrip?' · 왕복 결제액 '+krw(roundTrip.shownKrw):prices.length===orders.length?' · 결제 화면 합계 '+krw(prices.reduce((sum,price)=>sum+price,0)):'';
   return {
    kind:'공식 판매 대기 중',url:orders[0].source,
    orderSelection:JSON.stringify(orders.map(({date,service,departure,arrival,seat})=>[date,service,departure.time,arrival.time,seat])),
    note:`왕복 ${orders.length}편 신청${payment} · 발권 확인`,
    trips:orders.map(({service,departure,arrival,seat,shownKrw},index)=>
     `${index===0?'가는 편':'돌아오는 편'} · ${service} · ${departure.station} ${departure.time} → ${arrival.station} ${arrival.time} · ${seat}.`+
-    (Number.isFinite(shownKrw)?` 결제 화면 ${krw(shownKrw)}.`:'')+
+    (!roundTrip&&Number.isFinite(shownKrw)?` 결제 화면 ${krw(shownKrw)}.`:'')+
     (departure.platform?` 출발 승강장 ${departure.platform}번.`:'')+
     (arrival.platform?` 도착 승강장 ${arrival.platform}번.`:'')),
    instructions:['판매가 열리면 신청처의 발권 완료 메일과 좌석 정보를 확인하세요. 왕복 두 편 모두 발권을 확인한 뒤 완료로 체크하세요.',recommendation]
@@ -35,6 +36,7 @@
  }
 
  function build(context,legacy){
+  const money=entry=>Currency.money(entry.amount,entry.currency,context.priceDisplay,entry.keepWon);
   const days=context.days||[],find=key=>{for(const day of days)for(const variant of day.variants||[])for(const stop of variant.stops||[])if(stop.planKey===key)return {day,variant,stop};return null;};
   const copy=key=>{const r=legacy.find(i=>i.key===key);return r?structuredClone(r):null;};
   const items=[],push=x=>{if(x)items.push(x);};
@@ -48,7 +50,7 @@
     date:'출국 전'+coverageDates,note:'출국 전에 가입하고 한국 귀국까지 보장되는지 확인',
     url:'https://e-insmarket.or.kr/',
     source:'https://www.0404.go.kr/bbs/bbsPst/MST0000000000026/ATC0000000047498/detail',
-    details:[...(context.prepaidCosts||[]).filter(item=>item.id==='trip-paid-insurance').map(item=>'보험료 결제액 '+krw(item.amount)), '보험 시작·종료 시각을 실제 출발과 귀국 일정에 맞추고, 해외 의료비 보장 한도와 제외 항목을 확인하세요.','가입증명서와 긴급지원 연락처를 휴대폰에 저장하세요.']
+    details:[...(context.prepaidCosts||[]).filter(item=>item.id==='trip-paid-insurance').map(item=>'보험료 결제액 '+money(item)), '보험 시작·종료 시각을 실제 출발과 귀국 일정에 맞추고, 해외 의료비 보장 한도와 제외 항목을 확인하세요.','가입증명서와 긴급지원 연락처를 휴대폰에 저장하세요.']
    },{
     key:'japan-travel-sim',group:'prep',kind:'구매·설치 확인',name:'일본 유심·eSIM',day:departure.n,
     date:date(departure)+' 일본 도착 전 준비',note:'기기 호환 여부와 여행 기간에 맞는 데이터 용량·유효기간 확인',
@@ -64,6 +66,7 @@
     note:airportTrain.departure.station+' → '+airportTrain.arrival.station+' · 직통',
     url:airportTrain.source,source:'https://www.jreast.co.jp/multi/en/nex/',
     details:[
+     ...(Number.isFinite(airportTrain.shownKrw)?['승차권 결제액 '+krw(airportTrain.shownKrw)]:[]),
      '나리타 T2 지하 1층 JR 개찰구 · 출발 1번 승강장, 신주쿠 도착 5번 승강장.',
      '신청처에서 발권을 확인한 뒤 승차권·지정석권과 탑승 차량을 확인하세요.',
      'TOURIST PASMO 구입처는 나리타 T2 지하 1층 게이세이 안내센터예요.'
@@ -80,7 +83,7 @@
      date:date(departure)+' · 나리타 T2 → 게이세이우에노',note:'전 좌석 지정석 · 공항 도착 후 나리타 제2터미널 지하 1층에서 구매 가능',
      url:'https://www.keisei.co.jp/keisei/tetudou/skyliner/us/skyliner/purchase.php',
      source:backup?.source||'https://www.keisei.co.jp/keisei/tetudou/skyliner/us/findus/skyliner.php',
-     details:[...(purchase?['스카이라이너 결제액 '+krw(purchase.amount)]:[]),'입국 수속과 수하물 수령을 마치고 지하 1층 스카이라이너 매표소 또는 게이세이 안내센터에서 게이세이우에노행 좌석을 선택하세요.','온라인으로 먼저 구매했다면 구매 경로의 교환·좌석 지정 안내를 확인하세요. 승차권과 지정석이 준비되면 완료로 체크하세요.',...(backup?[backup.text]:[])]
+     details:[...(purchase?['스카이라이너 결제액 '+money(purchase)]:[]),'입국 수속과 수하물 수령을 마치고 지하 1층 스카이라이너 매표소 또는 게이세이 안내센터에서 게이세이우에노행 좌석을 선택하세요.','온라인으로 먼저 구매했다면 구매 경로의 교환·좌석 지정 안내를 확인하세요. 승차권과 지정석이 준비되면 완료로 체크하세요.',...(backup?[backup.text]:[])]
     });
     break;
    }
@@ -89,7 +92,7 @@
   const lodging=context.lodgingBooking;
   const hotel=lodging?{
    ...lodging,stop:lodging.name,group:'travel',kind:'숙소 예약 확인',action:'confirm',url:lodging.source,
-   note:'11박 · Agoda 조회 금액 '+krw(lodging.quote.amount)+' · 예약·결제 상태 확인',
+   note:'11박 · Agoda 조회 금액 '+money(lodging.quote)+' · 예약·결제 상태 확인',
    details:[...lodging.details,'Agoda 화면에 표시된 금액이에요. 예약 확인서에서 실제 결제액과 취소 조건을 확인하세요.']
   }:copy('hotel-tokyo');
   const stay=(context.prepaidCosts||[]).find(item=>item.id==='trip-paid-hotel');

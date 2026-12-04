@@ -9,7 +9,7 @@
  function label(d){return MapPlan.label(d,variant(d)).city;}
  function money(values,empty='0엔'){return currencies.filter(c=>values[c]).map(c=>number(values[c])+unit(c)).join(' · ')||empty;}
  function actualFor(items){return TravelAssistantCore.expenses(items,dayNumber,api.personal().budget);}
- function accumulated(p){return TravelAssistantCore.tripExpenses(api.app.state.data,api.app.state.routeData,p.expenses,d=>variant(d).id);}
+ function accumulated(p){const {data,routeData}=api.app.state,{items,estimates}=TravelAssistantCore.tripExpenses(data,routeData,p.expenses,d=>variant(d).id);const display=entry=>CurrencyDisplay.expense(entry,data.priceDisplay);return {items:items.map(display),estimates:estimates.map(display)};}
  function remaining(p,items){const left=actualFor(items).remaining;return currencies.filter(c=>p.budget[c]>0).map(c=>number(left[c])+unit(c)).join(' · ')||'예산 미설정';}
  function cards(p,items,allItems){
   return `<div class="expense-cards"><article class="expense-actual-card"><small>실제 쓴 돈</small><strong data-expense-actual>${h(money(actualFor(items).total))}</strong><span>${scope==='all'?days().length+'일 전체':'선택한 날짜'} · 결제액과 입력한 지출 합계</span></article><article><small>지출 기록</small><strong>${items.length}<em>건</em></strong><span>${items.length?'기기 저장 · 로그인 시 계정 동기화':'위에서 쓴 돈을 기록해 보세요'}</span></article>${scope==='all'?`<article><small>전체 예산 잔액</small><strong>${h(remaining(p,allItems))}</strong><span>직접 설정한 예산에서 실제 지출을 뺀 금액</span></article>`:''}</div>`;
@@ -22,9 +22,9 @@
   const bars=all?`<div class="expense-chart-scroll" tabindex="0" role="region" aria-label="${days().length}일 날짜별 ${u} 지출 그래프 · 좌우로 스크롤"><div class="expense-day-chart">${rows.map(r=>`<button type="button" data-expense-day="${r.day}" data-chart-value="${r.value}" aria-label="${h(r.name+' · '+r.city+' · '+(r.value?number(r.value)+u:'지출 기록 없음')+' · 날짜 열기')}" title="${h(r.name+' · '+r.city)}"><span class="expense-column-amount">${r.value?h(number(r.value)):'—'}</span><span class="expense-column-track" aria-hidden="true"><span style="height:${percent(r.value)}%"></span></span><span class="expense-column-date">${h(r.name.slice(3))}</span></button>`).join('')}</div></div>`:`<ul class="expense-bars">${rows.map(r=>`<li data-chart-category="${h(r.name)}" data-chart-value="${r.value}"><div class="expense-bar-label"><span><i class="expense-color expense-color-${r.index}" aria-hidden="true"></i>${h(r.name)}</span><strong>${h(number(r.value)+u)}</strong></div><div class="expense-bar-track" aria-hidden="true"><span class="expense-color-${r.index}" style="width:${percent(r.value)}%"></span></div></li>`).join('')}</ul>`;
   return `<section class="expense-section expense-chart" aria-labelledby="expenseChartTitle">${controls}<div class="expense-chart-meta"><span>${h(c==='JPY'?'JP¥':'KRW')} 기준</span><span>${largest?'최대 '+h(number(largest)+u):'아직 기록된 지출이 없어요'}</span></div>${bars}<p class="expense-footnote">${all?'막대를 누르면 해당 날짜의 지출을 볼 수 있어요. 좌우로 넘겨 모든 날짜를 확인하세요.':'기록한 실제 지출만 표시해요.'} 엔화·원화는 각 통화 버튼으로 따로 확인하세요.</p></section>`;
  }
- function entries(items){return `<section class="expense-section"><h3>${scope==='all'?'전체 지출 내역':'이 날짜의 지출 내역'} <span>${items.length}건</span></h3>${items.length?'<ul class="expense-entry-list">'+items.slice().reverse().map(e=>`<li><span><strong>${h(e.category)}</strong>${typeof e.memo==='string'&&e.memo.trim()?`<small class="expense-entry-memo">${h(e.memo.slice(0,200))}</small>`:''}<small>${e.allocation?h(TripData.date(e.allocation.startDay)+' → '+TripData.date(e.allocation.endDay)+' · '+(e.allocation.endDay-e.allocation.startDay)+'박 · 총 '+number(e.paymentAmount??e.amount)+unit(e.currency)+(scope==='all'?'':' 중 오늘 배분액')):h(TripData.date(e.day))}</small></span><b>${h(number(e.amount)+unit(e.currency))}</b>${e.tripPayment?'<small>사전 결제</small>':`<button type="button" data-edit-expense="${h(e.id)}" aria-label="${h((e.memo||e.category)+' 지출 수정')}">수정</button>`}</li>`).join('')+'</ul>':'<div class="expense-empty">아직 기록한 지출이 없어요.<br>위에서 이 날짜에 쓴 돈을 추가해 보세요.</div>'}</section>`;}
+ function entries(items){return `<section class="expense-section"><h3>${scope==='all'?'전체 지출 내역':'이 날짜의 지출 내역'} <span>${items.length}건</span></h3>${items.length?'<ul class="expense-entry-list">'+items.slice().reverse().map(e=>`<li><span><strong>${h(e.category)}</strong>${typeof e.memo==='string'&&e.memo.trim()?`<small class="expense-entry-memo">${h(e.memo.slice(0,200))}</small>`:''}<small>${e.allocation?h(TripData.date(e.allocation.startDay)+' → '+TripData.date(e.allocation.endDay)+' · '+(e.allocation.endDay-e.allocation.startDay)+'박 · 총 '+number(e.paymentAmount??e.amount)+unit(e.currency)+(scope==='all'?'':' 중 오늘 배분액')):h(TripData.date(e.day))}</small></span><b>${h((e.approximate?'약 ':'')+number(e.amount)+unit(e.currency))}</b>${e.tripPayment?'<small>사전 결제</small>':`<button type="button" data-edit-expense="${h(e.id)}" aria-label="${h((e.memo||e.category)+' 지출 수정')}">수정</button>`}</li>`).join('')+'</ul>':'<div class="expense-empty">아직 기록한 지출이 없어요.<br>위에서 이 날짜에 쓴 돈을 추가해 보세요.</div>'}</section>`;}
  function estimates(rows){
-  return rows.length?`<section class="expense-section"><h3>발권 전 참고 경비</h3><ul class="expense-entry-list">${rows.map(row=>`<li><span><strong>${h(row.memo)}</strong><small>${h(TripData.date(row.day))} · 예매 시 최종 운임 확인</small></span><b>${h(number(row.amount)+unit(row.currency))}</b></li>`).join('')}</ul></section>`:'';
+  return rows.length?`<section class="expense-section"><h3>발권 전 참고 경비</h3><ul class="expense-entry-list">${rows.map(row=>`<li><span><strong>${h(row.memo)}</strong><small>${h(TripData.date(row.day))} · 예매 시 최종 운임 확인</small></span><b>${h((row.approximate?'약 ':'')+number(row.amount)+unit(row.currency))}</b></li>`).join('')}</ul></section>`:'';
  }
  function stayFields(reset=false){
   const entry=editingId&&api.personal().expenses.find(item=>item.id===editingId);
@@ -48,7 +48,9 @@
   $('#expenseDailyBody').hidden=all;$('#expenseOverviewBody').hidden=!all;
   // Clear the inactive panel too: chart controls/labels keep unique IDs when switching tabs.
   $('#expenseDailyBody').replaceChildren();$('#expenseOverviewBody').replaceChildren();
-  $(all?'#expenseOverviewBody':'#expenseDailyBody').innerHTML=cards(p,items,allItems)+chart(items)+entries(items)+estimates(reference.filter(row=>all||row.day===d.n));$('#expenseEntryDate').textContent=d.date+' · '+label(d);$('#expenseEntryDay').value=String(d.n);$('#expenseBudgetBox').hidden=!all;stayFields();
+  const exchange=api.app.state.data.priceDisplay;
+  const basis=exchange?`<p class="expense-footnote">엔화 환산 기준 ${h(exchange.date)} ECB · 100엔 = ${h((exchange.krwPerJpy*100).toFixed(2))}원</p>`:'';
+  $(all?'#expenseOverviewBody':'#expenseDailyBody').innerHTML=cards(p,items,allItems)+chart(items)+entries(items)+estimates(reference.filter(row=>all||row.day===d.n))+basis;$('#expenseEntryDate').textContent=d.date+' · '+label(d);$('#expenseEntryDay').value=String(d.n);$('#expenseBudgetBox').hidden=!all;stayFields();
  }
  function open(){dayNumber=api.context().day.n;scope='day';resetEditor();const items=TravelAssistantCore.dayExpenses(accumulated(api.personal()).items,dayNumber);chartCurrency=items.some(e=>e.currency==='JPY')||!items.some(e=>e.currency==='KRW')?'JPY':'KRW';$('#expenseStatus').textContent='';$('#expenseBudgetJPY').value=api.personal().budget.JPY||0;$('#expenseBudgetKRW').value=api.personal().budget.KRW||0;render();RouteUI.showDialog($('#kisekiCostsDialog'));}
  function init(value){if(api)return;api=value;
@@ -80,12 +82,13 @@
      if(old){entry.id=old.id;if(old.itinerary)entry.itinerary=old.itinerary;p.expenses[index]=entry;}
      else p.expenses.push(entry);
     });
-    chartCurrency=entry.currency;dayNumber=entry.day;
+    const displayed=accumulated(api.personal()).items.find(item=>item.id===entry.id)||entry;
+    chartCurrency=displayed.currency;dayNumber=entry.day;
     if(saved!==false)resetEditor();
     else{editingId=entry.id;$('#expenseEditorTitle').textContent='지출 수정';$('#kisekiRecordExpense').textContent='수정 저장';$('#expenseEditCancel').hidden=false;}
     render();
     const range=entry.allocation,label=range?TripData.date(range.startDay)+' → '+TripData.date(range.endDay)+' 숙박 총액':day().date+'에';
-    $('#expenseStatus').textContent=saved===false?'기기 저장에 실패했어요. 현재 화면에만 반영됐으니 새로고침 전에 저장 공간을 확인하세요.':label+' '+number(entry.amount)+unit(entry.currency)+' 기록했어요.';
+    $('#expenseStatus').textContent=saved===false?'기기 저장에 실패했어요. 현재 화면에만 반영됐으니 새로고침 전에 저장 공간을 확인하세요.':label+' '+(displayed.approximate?'약 ':'')+number(displayed.amount)+unit(displayed.currency)+' 기록했어요.';
    }catch(error){$('#expenseStatus').textContent=error.message;}
   };
   $('#expenseBudgetForm').onsubmit=e=>{e.preventDefault();const values=[$('#expenseBudgetJPY').value,$('#expenseBudgetKRW').value].map(Number);if(!values.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=100000000))return;const saved=TravelAssistant.updatePersonal(p=>p.budget={JPY:values[0],KRW:values[1]});render();$('#expenseStatus').textContent=saved===false?'기기 저장 실패 · 새로고침 전에 저장 공간을 확인하세요.':'전체 여행 예산을 저장했어요.';};

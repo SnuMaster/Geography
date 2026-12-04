@@ -1,5 +1,5 @@
 'use strict';
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.FareCore=api;})(globalThis,function(){
+(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./currency-display'):root.CurrencyDisplay);if(typeof module==='object'&&module.exports)module.exports=api;else root.FareCore=api;})(globalThis,function(Currency){
  const finite=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
  const PASS_PRICE=2000;
  function passWindow(pass={}){const startAt=Number.isFinite(pass.startAt)&&Math.abs(pass.startAt)<8.64e15-72*3600000?pass.startAt:null;return {startAt,expiresAt:startAt===null?null:startAt+72*3600000,price:PASS_PRICE,simulation:!!pass.enabled&&startAt===null};}
@@ -18,21 +18,24 @@
   const status=amount===null?'unknown':prepaid?'prepaid':variable?'range':baseAmount===0?'free':applied&&amount===0?'pass-zero':applied?'pass-partial':'priced';
   return {currency,baseAmount,amount,maxAmount:finite(f.max)?f.max:amount,variable,simulation:applied&&simulation,passEligible:eligible,passUncertain:eligible&&!!pass.enabled&&boundaryUncertain,passApplied:applied,paymentStatus:prepaid?'prepaid':'unconfirmed',status};
  }
- function format(fare,leg,options){
+ function format(fare,leg,options={}){
   const purchase=fare?.purchase;
-  if(purchase)return `${purchase.scope==='express'?'특급권 결제':'결제액'} · ${purchase.amount.toLocaleString('ko-KR')}${purchase.currency==='KRW'?'원':'엔'}`;
+  if(purchase)return `${farePartLabel(purchase)} · ${Currency.money(purchase.amount,purchase.currency,options.priceDisplay,purchase.keepWon)}`;
+  if(fare?.coveredByRoundTrip)return '왕복 결제에 포함';
   if(fare?.displayBlank===true)return '';
   const q=quote(fare,leg,options),unit=q.currency==='KRW'?'원':q.currency==='JPY'?'엔':q.currency?` ${q.currency}`:'';
   if(q.status==='unknown')return '요금 미확인';
-  const amount=q.amount.toLocaleString('ko-KR')+unit,prefix=q.simulation?'가상 비교 · ':'';
+  const converted=q.currency==='KRW'&&!!options.priceDisplay;
+  const amount=converted?Currency.money(q.amount,q.currency,options.priceDisplay):q.amount.toLocaleString('ko-KR')+unit,prefix=q.simulation?'가상 비교 · ':'';
   if(q.status==='free')return '무료';
   if(q.status==='prepaid')return `선결제 · ${q.baseAmount.toLocaleString('ko-KR')}${unit}`;
   if(q.status==='range')return `${q.amount.toLocaleString('ko-KR')}~${q.maxAmount.toLocaleString('ko-KR')}${unit} 예상`;
   if(q.status==='pass-zero')return prefix+'패스 적용으로 추가부담 0엔';
   if(q.status==='pass-partial')return prefix+`패스 외 ${amount}`;
   if(fare?.status==='publishedTariff')return '공개 운임 · '+amount;
-  return (q.passUncertain?'패스 경계 · 승차 시각 확인 필요 · ':'')+(fare?.label||amount);
+  return (q.passUncertain?'패스 경계 · 승차 시각 확인 필요 · ':'')+(converted?amount:fare?.label||amount);
  }
+ function farePartLabel(purchase){return purchase.scope==='express'?'특급권 결제':purchase.roundTrip?'왕복 결제액':'결제액';}
  function summarize(legs,options={}){
   const sum={ic:0,paper:0,krw:0,unknown:0,extras:[],prepaid:{JPY:0,KRW:0},variableJPY:{min:0,max:0},variableKRW:{min:0,max:0},passCost:0};
   for(const l of legs){if(!l)continue;const f=l.fare,parts=l.parts||[];
@@ -40,7 +43,7 @@
    if(options.scope==='japan-rail'&&!japanRail(l))continue;
    const purchase=f?.purchase;
    if(purchase)sum.prepaid[purchase.currency]+=purchase.amount;
-   if(purchase?.scope==='full')continue;
+   if(purchase?.scope==='full'||f?.coveredByRoundTrip)continue;
    // A purchased express ticket leaves the base operator fare and local rail payable.
    const remaining=purchase?.scope==='express'?f.breakdown.reduce((total,row)=>total+(row.baseIcYen??row.icYen),0):null;
    const difference=remaining===null?0:f.min-remaining;

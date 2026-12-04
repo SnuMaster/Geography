@@ -13,14 +13,16 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
    return 1;
   },clearWatch(){},getCurrentPosition(){throw Error('Unexpected real sensor request');}
  }}));
- await p.goto(`http://127.0.0.1:${server.address().port}/japan-2027/?day=1&variant=main`);await p.waitForSelector('#kisekiSelectedRoute');await p.waitForSelector('#mapLoading',{state:'detached'});await p.locator('#routeNavigationStart').click();await p.locator('#navigationCard').waitFor();let g=await geometry(p);assert.ok(g.inside&&!g.sidebarOverlap,`${engine.name()} ${width}: navigation under sidebar or outside map ${JSON.stringify(g)}`);
+ await p.goto(`http://127.0.0.1:${server.address().port}/japan-2027/?day=12&variant=main`);await p.waitForSelector('#kisekiSelectedRoute');await p.waitForSelector('#mapLoading',{state:'detached'});await p.evaluate(()=>__routebook.focusLeg(2));
+ const startSaved=async()=>{const toggle=p.locator('#foldCardToggle');if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click();await p.locator('#routeLocalNavigation').click();};
+ await startSaved();await p.locator('#navigationCard').waitFor();let g=await geometry(p);assert.ok(g.inside&&!g.sidebarOverlap,`${engine.name()} ${width}: navigation under sidebar or outside map ${JSON.stringify(g)}`);
  for(const id of ['#navigationPause','#navigationStop']){const b=await clickable(p,id);assert.ok(b.hit&&b.width>=43.9&&b.height>=43.9,`${width} ${id}: ${JSON.stringify(b)}`);}await p.locator('#navigationPause').click();assert.equal(await p.locator('#navigationPause').textContent(),'재개');await p.locator('#navigationPause').click();assert.equal(await p.locator('#navigationPause').textContent(),'일시정지');
  await p.evaluate(()=>__denyNavigationLocation());await p.locator('#navigationRetry').waitFor();assert.ok((await clickable(p,'#navigationRetry')).hit);g=await geometry(p);assert.ok(g.inside&&!g.sidebarOverlap,JSON.stringify(g));await p.locator('#navigationMore>summary').click();g=await geometry(p);assert.ok(g.inside&&!g.sidebarOverlap,JSON.stringify(g));const stopTarget=await clickable(p,'#navigationStop');if(!stopTarget.hit)await p.screenshot({path:`qa-navigation-blocked-${engine.name()}-${width}.png`});assert.ok(stopTarget.hit,JSON.stringify(stopTarget));await p.locator('#navigationMore>summary').click();
  if(width>=700){await p.locator('#ccSidebarToggle').click();g=await geometry(p);assert.ok(g.inside&&!g.sidebarOverlap,JSON.stringify(g));await p.locator('#ccSidebarToggle').click();g=await geometry(p);assert.ok(g.inside&&!g.sidebarOverlap,JSON.stringify(g));}
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await p.screenshot({path:`qa-navigation-layout-${engine.name()}-${width}.png`});await p.locator('#navigationStop').click();assert.equal(await p.locator('#navigationCard').isVisible(),false);assert.equal(await p.locator('#routeNavigationStart').isVisible(),true);
  if(width===390||width===1440){
   await p.evaluate(()=>{__routebook.setDay(12);__routebook.focusLeg(2);});
-  await p.locator('#routeNavigationStart').click();
+  await startSaved();
   const maps=p.locator('#navigationMaps');
   await maps.waitFor();
   assert.ok((await clickable(p,'#navigationMaps')).hit,'the Google Maps link works while waiting for GPS');
@@ -64,7 +66,7 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   const original=await mapState();
   const routeButton=p.locator('#routeNavigationStart'),pane=p.locator('#navigationTransit'),notice=p.locator('#transitUnfoldNotice');
   await c.route(/^https:\/\/www\.google\.com\/maps\?/,route=>route.fulfill({contentType:'text/html',body:'Google Maps transit'}));
-  assert.equal(await routeButton.textContent(),'전철 경로');
+  assert.equal(await routeButton.textContent(),'Google 추천 경로');
   assert.equal(await routeButton.getAttribute('aria-expanded'),'false');
   const unfoldedWidth=Math.max(width,816);
   if(width<600){
@@ -98,7 +100,7 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   await googleFrame.waitFor();
   assert.equal(await googleButton.getAttribute('aria-pressed'),'true');
   const embed=new URL(await googleFrame.getAttribute('src'));
-  const endpoints=await p.evaluate(()=>__routebook.focusedContext().variant.stops.slice(0,2).map(s=>new URL(TripPersonal.placeMapUrl(s)).searchParams.get('query')));
+  const endpoints=await p.evaluate(()=>__routebook.focusedContext().variant.stops.slice(0,2).map(s=>s.lat+','+s.lng));
   assert.equal(embed.origin,'https://www.google.com');
   assert.deepEqual(Object.fromEntries(embed.searchParams),{saddr:endpoints[0],daddr:endpoints[1],dirflg:'r',output:'embed',hl:'ko'});
   const googleLocation=p.locator('#transitGoogleLocation');
@@ -225,7 +227,7 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
    await p.evaluate(()=>__fixNavigationLocation(35.689,139.683,12));
    await p.waitForFunction(()=>document.querySelector('#transitGoogleFrame').src.includes('35.689000'));
    const rightGpsUrl=await googleFrame.getAttribute('src');
-   await routeButton.click();
+   await startSaved();
    await p.locator('#navigationCard').waitFor();
    assert.equal(await pane.isVisible(),true,'left walking navigation must not close the right pane');
    await p.locator('#navigationStop').click();
