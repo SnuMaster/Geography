@@ -42,7 +42,9 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.match(bus.details.at(-1),/경북고속.*06:50 공개 배차/);
  assert.equal(by['fuji-excursion'].day,5);assert.match(by['fuji-excursion'].date,/1\/12/);assert.match(by['fuji-excursion'].milestones[0][0],/^2026-12-12T10:00/);
  assert.equal(by['fuji-excursion'].group,'rail');assert.match(by['fuji-excursion'].details.join(' '),/11호.*09:30.*11:28.*48호.*17:41.*19:48/);
- assert.equal(by['fuji-excursion'].kind,'공식 판매 대기 중');assert.match(by['fuji-excursion'].note,/왕복 결제액 38,295원/);assert.match(by['fuji-excursion'].details.at(2),/도착 승강장 9번/);
+ assert.equal(by['fuji-excursion'].kind,'공식 판매 대기 중');assert.match(by['fuji-excursion'].note,/결제 화면 합계 76,590원/);
+ assert.match(by['fuji-excursion'].details.at(1),/가는 편.*38,295원/);
+ assert.match(by['fuji-excursion'].details.at(2),/돌아오는 편.*38,295원.*도착 승강장 9번/);
  assert.equal(by['nikko-express'].day,8);assert.match(by['nikko-express'].date,/1\/15/);assert.match(by['nikko-express'].details.join(' '),/5호.*10:12.*11:49.*콕핏 라운지.*12호.*17:44.*19:21.*프리미엄/);
  assert.equal(by['nikko-express'].kind,'공식 판매 대기 중');assert.match(by['nikko-express'].note,/47,100원/);
  assert.equal(by['nikko-express'].group,'rail');assert.equal(by['nikko-express'].milestones[0][0],'2026-12-15T09:00:00+09:00');

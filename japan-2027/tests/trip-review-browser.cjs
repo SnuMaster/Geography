@@ -220,7 +220,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
 
    const fuji=document.querySelector('[data-booking-item="fuji-excursion"]'),railGroup=fuji.closest('.booking-group'),nikko=railGroup.querySelector('[data-booking-item="nikko-express"]');
    if(!fuji.textContent.includes('12/12 10:00')||!nikko?.textContent.includes('12/15 09:00'))throw Error('Missing rail sale openings');
-   if(!fuji.textContent.includes('공식 판매 대기 중')||!nikko.textContent.includes('공식 판매 대기 중')||!fuji.textContent.includes('왕복 결제액 38,295원')||!nikko.textContent.includes('47,100원'))throw Error('Pending rail orders are missing');
+   if(!fuji.textContent.includes('공식 판매 대기 중')||!nikko.textContent.includes('공식 판매 대기 중')||!fuji.textContent.includes('결제 화면 합계 76,590원')||(fuji.textContent.match(/38,295원/g)||[]).length!==2||!nikko.textContent.includes('47,100원'))throw Error('Pending rail orders are missing');
    if(fuji.querySelector('input').checked||nikko.querySelector('input').checked)throw Error('Pending rail ticket was marked confirmed');
    if(fuji.querySelector('[data-booking-memo]').value!=='열차표 메모')throw Error('Existing railway booking memo disappeared');
    const pass=document.querySelector('[data-booking-item="nikko-maas-chuzenji-kegon"]');
@@ -268,7 +268,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261204-kiseki-google-routes-yen-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261204-kiseki-fuji-one-way-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -475,7 +475,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.evaluate(()=>{window.__routebook.map.closePopup();document.getElementById('shellBudget').click();});
   await page.locator('#expenseAllTab').click();
   const costs=(await page.locator('#expenseOverviewBody').innerText()).replace(/\s*JP¥/g,'엔');
-  for(const value of ['79,325엔','115,162원','28,230엔','3,840엔','43,561엔','29,767원','38,295원','23,900원','23,200원','3,194엔','발권 전 참고 경비','5,485엔']){
+  for(const value of ['79,325엔','153,457원','28,230엔','3,840엔','43,561엔','29,767원','38,295원','23,900원','23,200원','3,194엔','발권 전 참고 경비','5,485엔']){
    assert(costs.includes(value),'Missing trip cost '+value);
   }
   assert.doesNotMatch(costs,/359,000원|39,016원|26,320원|45,200원/);

@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261204-kiseki-google-routes-yen-1');
+ assert.equal(b.revision,'20261204-kiseki-fuji-one-way-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -403,10 +403,10 @@ test('active routes retain continuous public endpoints and explicit reference-on
 test('recorded payments and the reference bus fare use separate totals',()=>{
  const Core=require('../japan-2027/assistant-core'),Fare=require('../japan-2027/fare-core'),Currency=require('../japan-2027/currency-display');
  const {items,estimates}=Core.tripExpenses(b.data,b.routes,[],()=> 'main');
- assert.deepEqual(Core.expenses(items,1).total,{KRW:500482,JPY:32070});
+ assert.deepEqual(Core.expenses(items,1).total,{KRW:538777,JPY:32070});
  const display=items.map(entry=>Currency.expense(entry,b.data.priceDisplay));
- assert.deepEqual(display.filter(entry=>entry.currency==='KRW').map(entry=>entry.amount),[29767,38295,23200,23900]);
- assert.deepEqual(Core.expenses(display,1).total,{KRW:115162,JPY:78825});
+ assert.deepEqual(display.filter(entry=>entry.currency==='KRW').map(entry=>entry.amount),[29767,38295,38295,23200,23900]);
+ assert.deepEqual(Core.expenses(display,1).total,{KRW:153457,JPY:78825});
  assert.equal(estimates.length,1);
  assert.equal(estimates[0].amount,45200);
  assert.equal(estimates[0].currency,'KRW');
@@ -422,7 +422,7 @@ test('recorded payments and the reference bus fare use separate totals',()=>{
  assert.equal(Fare.summarize([out],{scope:'japan-rail'}).ic,1989);
  assert.equal(Fare.format(out.fare,out),'특급권 결제 · 23,200원');
  const fuji=b.routes.days['5-main'];
- assert.equal(Fare.format(fuji[1].fare,fuji[1]),'왕복 결제액 · 38,295원');
- assert.equal(Fare.format(fuji[6].fare,fuji[6]),'왕복 결제에 포함');
- assert.deepEqual(Fare.summarize([fuji[1],fuji[6]]).prepaid,{KRW:38295,JPY:0});
+ assert.equal(Fare.format(fuji[1].fare,fuji[1]),'결제액 · 38,295원');
+ assert.equal(Fare.format(fuji[6].fare,fuji[6]),'결제액 · 38,295원');
+ assert.deepEqual(Fare.summarize([fuji[1],fuji[6]]).prepaid,{KRW:76590,JPY:0});
 });
