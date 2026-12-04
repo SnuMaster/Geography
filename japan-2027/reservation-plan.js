@@ -116,7 +116,8 @@
    ['ginzakashiwa','https://restaurant.ikyu.com/109864','토·일·공휴일 점심 한정 토리마부시.'],
    ['sushiden','https://restaurant.ikyu.com/123384','GIRAC GINZA 11층 · 저녁 오마카세.'],
    ['bebuya','https://tabelog.com/tokyo/A1303/A130301/13249575/','HULIC & New SHIBUYA 5층 · 친구 포함 3인 와규 무한리필.'],
-   ['okkon','https://restaurant.ikyu.com/124794','요코하마 베이쿼터 5층 · 와규 스키야키 정식.']
+   ['okkon','https://restaurant.ikyu.com/124794','요코하마 베이쿼터 5층 · 와규 스키야키 정식.'],
+   ['bistrotAbientot','https://www.tablecheck.com/ko/shops/shibuya-e-tokyuhotels-abientot/reserve','시부야 엑셀 호텔 도큐 25층 · 프렌치 비스트로.']
   ];
   for(const [key,url,note] of diningBookings){
    const match=find(key);
@@ -139,6 +140,7 @@
     if(booking.status==='confirmed'){item.kind='예약 완료';item.action=undefined;}
     if(booking.status==='requested'){item.kind='예약 요청 · 승인 대기';item.action='confirm';}
     if(booking.status==='opening')item.kind='예약 개시 대기';
+    if(booking.status==='planned')item.kind='예약 확인 전';
     item.details.push(stop.details.reservationNote);
     if(booking.confirmation){
      const {plan,seat,conditions=[]}=booking.confirmation;

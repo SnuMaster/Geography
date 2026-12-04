@@ -82,7 +82,13 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(by.matsumotoro.kind,'예약 개시 대기');
  assert.match(by.matsumotoro.note,/12\/11부터/);
  assert.equal(by.goku,undefined);
- assert.deepEqual(rows.filter(x=>x.group==='food').map(x=>x.key),['luvfish','matsumotoro','kurofunetei','ikinoya','fugetsu','sushiden','bebuya-shibuya','okkon','ginzakashiwa']);
+ assert.deepEqual(rows.filter(x=>x.group==='food').map(x=>x.key),['luvfish','matsumotoro','kurofunetei','ikinoya','fugetsu','sushiden','bebuya-shibuya','okkon','bistrotAbientot','ginzakashiwa']);
+ const bistrot=by.bistrotAbientot;
+ assert.equal(bistrot.date,'1/19 · 17:30 · 1인 · TableCheck');
+ assert.equal(bistrot.diningStatus,'planned');
+ assert.equal(bistrot.kind,'예약 확인 전');
+ assert.equal(bistrot.action,'reserve');
+ assert.match(bistrot.url,/tablecheck\.com\/ko\/shops\/shibuya-e-tokyuhotels-abientot\/reserve$/);
  const bebuya=by['bebuya-shibuya'];
  assert.equal(bebuya.day,10);assert.equal(bebuya.stop,'BEBU-YA 시부야점');
  assert.equal(bebuya.url,'https://tabelog.com/tokyo/A1303/A130301/13249575/');

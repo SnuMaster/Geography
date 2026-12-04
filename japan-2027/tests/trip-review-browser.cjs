@@ -209,7 +209,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    const item=document.querySelector('[data-booking-item="fuji-excursion"]'),date=item?.querySelector('.booking-date')?.textContent||'';
    if(!date.includes('1/12'))throw Error('Wrong visible Fuji date '+date);
    const next=[...document.querySelectorAll('#bookingNextActions [data-booking-item]')].map(el=>el.dataset.bookingItem);
-   if(next.join(',')!=='fuji-excursion,nikko-express,shibuya-sky,narita-express-outbound,hotel-apa-nishishinjuku,matsumotoro,kurofunetei,nikko-maas-chuzenji-kegon,ginzakashiwa,art-aquarium-ginza')throw Error('Booking actions out of order: '+next);
+   if(next.join(',')!=='fuji-excursion,nikko-express,shibuya-sky,narita-express-outbound,hotel-apa-nishishinjuku,matsumotoro,kurofunetei,nikko-maas-chuzenji-kegon,ginzakashiwa,art-aquarium-ginza,bistrotAbientot')throw Error('Booking actions out of order: '+next);
    const show=document.querySelector('[data-booking-item="shelter-start-here-again"]');
    if(!show?.textContent.includes('18:00 입장 · 18:30 공연')||!/3,840(?:엔|\s*JP¥) 결제 완료/.test(show.textContent)||!show.querySelector('a[href="https://livepocket.jp/mytickets"]')||!show.querySelector('[data-booking-complete]').checked)throw Error('Missing paid SHELTER concert ticket');
    const originalNow=Date.now;
@@ -268,7 +268,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261203-tokyo-shelter-concert-2')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261204-tokyo-bistrot-dinner-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -284,7 +284,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    document.querySelector('[data-booking-filter="food"]').click();
    const diningTable=document.getElementById('bookingDiningTable'),cancellations=document.getElementById('bookingDiningCancellation');
    const lastDinner=[...diningTable.querySelectorAll('tbody tr')].find(row=>row.cells[0].textContent==='01/19'&&row.cells[1].textContent==='저녁');
-   if(lastDinner?.cells[2].textContent!=='미정'||!cancellations.textContent.includes('1/13 13:00 이전'))throw Error('Missing dining overview or cancellation terms');
+   if(lastDinner?.cells[2].textContent!=='Bistrot À bientôt'||!lastDinner.cells[4].textContent.includes('예약 확인 전')||!cancellations.textContent.includes('1/13 13:00 이전'))throw Error('Missing dining overview or cancellation terms');
    if(diningTable.querySelectorAll('[data-dining-state="confirmed"]').length!==6)throw Error('Dining overview did not count the confirmed bookings');
    const ginzaLunch=[...diningTable.tBodies[0].rows].find(row=>row.cells[2].textContent.includes('오코메토 오카즈'));
    if(!ginzaLunch||!ginzaLunch.cells[3].textContent.includes('치킨 난반')||ginzaLunch.cells[4].textContent!=='현장 방문'||diningTable.textContent.includes('긴자 카시와'))throw Error('Old Ginza lunch remained on the active dining plan');
@@ -348,10 +348,10 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(lunchRide?.lineId!=='JR-East.Yamanote'||lunchRide.fromCode!=='JY04'||lunchRide.toCode!=='JY03')throw Error('Wrong direct train from Ueno lunch');
    r.setDay(12);
    const lastDay=document.querySelector('#stopList')?.textContent||'';
-   if(!/아트레 우에노.*11:25.*시타마치 뮤지엄.*12:15.*노보리테이.*시부야 스트림.*14:40.*시부야 스카이.*16:40.*신주쿠 미나미루미.*18:05.*도쿄도청 북쪽 전망대.*19:25부터 호텔 프런트.*22:15.*하네다/s.test(lastDay)||/SOMPO 미술관|보관함/.test(lastDay))throw Error('Wrong last city day or baggage arrangement');
+   if(!/아트레 우에노.*11:25.*시타마치 뮤지엄.*12:15.*노보리테이.*시부야 스트림.*14:40.*시부야 스카이.*17:30.*Bistrot À bientôt.*19:30.*신주쿠 미나미루미.*20:00.*도쿄도청 북쪽 전망대.*20:45부터 호텔 프런트.*22:15.*하네다/s.test(lastDay)||/SOMPO 미술관|보관함/.test(lastDay))throw Error('Wrong last city day or baggage arrangement');
    if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="시타마치 뮤지엄"]'))throw Error('Missing Shitamachi Museum map marker');
    if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="도쿄도청 북쪽 전망대"]'))throw Error('Missing government observatory map marker');
-   if(r.map.getContainer().querySelector('.leaflet-marker-icon[title*="SOMPO"]')||r.getLeg(7)?.summary!=='도보')throw Error('SOMPO remains or direct walk is missing');
+   if(r.map.getContainer().querySelector('.leaflet-marker-icon[title*="SOMPO"]')||r.getLeg(8)?.summary!=='도보')throw Error('SOMPO remains or direct walk is missing');
    const airportLeg=r.getStops().length-1;
    if(r.getStops().at(-1).uid!=='t27-12-hanedaT3'||r.getLeg(airportLeg)?.toUid!=='t27-12-hanedaT3'||r.getLeg(airportLeg+1))throw Error('January 19 did not end at Haneda');
    document.querySelector('#nextDay').click();
