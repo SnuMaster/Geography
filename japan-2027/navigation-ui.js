@@ -15,10 +15,11 @@
  function save(){if(!active)return;try{localStorage.setItem(KEY,JSON.stringify({version:1,day:active.day,variant:active.variant,index:active.index}));}catch(_){}}
  function clear(){try{localStorage.removeItem(KEY);}catch(_){}}
  function setText(id,text){const node=$(id);if(node.textContent!==text)node.textContent=text;}
+ const publicMapPoint=stop=>stop&&stop.kind!=='home'&&!stop.privateLocation&&
+  Number.isFinite(stop.lat)&&Math.abs(stop.lat)<=90&&Number.isFinite(stop.lng)&&Math.abs(stop.lng)<=180;
  function mapsDestination(context,index,{allowTransit=false}={}){
   const leg=context?.legs[index-1],destination=context?.variant.stops[index];
-  if(!leg||!destination||leg.private||CommandCore.privateLeg(leg,state.data.days)||destination.privateLocation||destination.kind==='home')return null;
-  if(!Number.isFinite(destination.lat)||Math.abs(destination.lat)>90||!Number.isFinite(destination.lng)||Math.abs(destination.lng)>180)return null;
+  if(!leg||!publicMapPoint(destination)||leg.private||CommandCore.privateLeg(leg,state.data.days))return null;
   if(allowTransit&&isTransit(leg))return {destination,mode:'transit'};
   const modes=new Set(leg.parts.map(part=>part.mode).filter(mode=>mode!=='transfer'));
   if(!modes.size||[...modes].some(mode=>mode!=='walk'&&mode!=='taxi'))return null;
@@ -43,12 +44,13 @@
  }
  function androidGoogleMapsUrl(context,index){
   const target=mapsDestination(context,index,{allowTransit:true});
-  if(!target)return null;
-  const {destination,mode}=target;
-  const params=new URLSearchParams({lat:destination.lat,lng:destination.lng,mode});
-  return `/japan-2027/android-google-maps?${params}`;
+  const origin=context?.variant.stops[index-1];
+  if(!target||!publicMapPoint(origin))return null;
+  // The Android shell opens this directions URL in the installed Google Maps app.
+  return directionsUrl(origin,target.destination,target.mode);
  }
  function transitMapsUrl(context,index,leg){
+  if(nativeMapsApp)return androidGoogleMapsUrl(context,index);
   if(leg.parts.some(isRail))return railGoogleDirections(leg);
   if(leg.travel)return null;
   const [from,to]=context.variant.stops.slice(index-1,index+1);
@@ -88,6 +90,10 @@
    nativeLink.textContent=nativeMapsApp?'Google 지도 앱':'구글 도보';
    if(nativeUrl)nativeLink.href=nativeUrl;
    else nativeLink.removeAttribute('href');
+   if(nativeMapsApp&&nativeUrl){
+    const [from,to]=c.variant.stops.slice(index-1,index+1);
+    nativeLink.setAttribute('aria-label',`Google 지도 앱에서 ${stopLabel(from)} → ${stopLabel(to)} 길찾기`);
+   }else nativeLink.removeAttribute('aria-label');
    nativeLink.hidden=!nativeUrl;
    $('#routeNavigationStart').hidden=!!nativeUrl;
    $('#routeLocalNavigation').hidden=!nativeUrl||!available;
@@ -383,7 +389,8 @@
   RouteUI.userExplore();stopPlay();
   if(state.view==='overview'){navigateScreen({day:c.day.n,variant:c.variant.id,view:'daily'});setFocusedLeg(index);c=focusedContext();}
   DetailView.close();ItineraryDrawer.close();routeAll=false;applyRouteFocus();
-  const mapsUrl=mapsNavigationUrl(c,index),hadMapLocation=RouteLocation.showsOnMap();
+  const mapsUrl=nativeMapsApp?androidGoogleMapsUrl(c,index):mapsNavigationUrl(c,index);
+  const hadMapLocation=RouteLocation.showsOnMap();
   ownsGPS||=!RouteLocation.isActive();
   active={...session,mapsUrl,hadMapLocation};generation++;packageReady=false;
   $('#navigationPause').textContent='일시정지';$('#navigationPause').setAttribute('aria-pressed','false');
