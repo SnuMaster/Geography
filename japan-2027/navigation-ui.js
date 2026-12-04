@@ -7,6 +7,7 @@
  const isTransit=leg=>!!leg?.parts.some(part=>isRail(part)||part.mode==='bus')&&!leg.parts.some(part=>part.mode==='flight'||part.mode==='ferry');
  const transitPane=()=>$('.app-layout > #navigationTransit');
  const wideTransit=matchMedia('(min-width:600px)');
+ const nativeMapsApp=/\bKisekiMapsSplit\/1\b/.test(navigator.userAgent);
  const unfoldNotice=()=>$('#transitUnfoldNotice');
  const transitUsesGPS=()=>!!(transit?.tracking||transit?.googleTracking);
  const matchesSelection=(session,context,index)=>context&&session.day===context.day.n&&session.variant===context.variant.id&&session.index===index;
@@ -14,10 +15,11 @@
  function save(){if(!active)return;try{localStorage.setItem(KEY,JSON.stringify({version:1,day:active.day,variant:active.variant,index:active.index}));}catch(_){}}
  function clear(){try{localStorage.removeItem(KEY);}catch(_){}}
  function setText(id,text){const node=$(id);if(node.textContent!==text)node.textContent=text;}
- function mapsDestination(context,index){
+ function mapsDestination(context,index,{allowTransit=false}={}){
   const leg=context?.legs[index-1],destination=context?.variant.stops[index];
   if(!leg||!destination||leg.private||CommandCore.privateLeg(leg,state.data.days)||destination.privateLocation||destination.kind==='home')return null;
   if(!Number.isFinite(destination.lat)||Math.abs(destination.lat)>90||!Number.isFinite(destination.lng)||Math.abs(destination.lng)>180)return null;
+  if(allowTransit&&isTransit(leg))return {destination,mode:'transit'};
   const modes=new Set(leg.parts.map(part=>part.mode).filter(mode=>mode!=='transfer'));
   if(!modes.size||[...modes].some(mode=>mode!=='walk'&&mode!=='taxi'))return null;
   return {destination,mode:modes.has('taxi')?'driving':'walking'};
@@ -38,6 +40,13 @@
   const booking=stop.diningBooking;
   if(booking?.status==='confirmed'&&/T\d\d:\d\d$/.test(booking.arrival))params.set('reservation',booking.arrival.slice(-5));
   return `/japan-2027/android-walking-navigation?${params}`;
+ }
+ function androidGoogleMapsUrl(context,index){
+  const target=mapsDestination(context,index,{allowTransit:true});
+  if(!target)return null;
+  const {destination,mode}=target;
+  const params=new URLSearchParams({lat:destination.lat,lng:destination.lng,mode});
+  return `/japan-2027/android-google-maps?${params}`;
  }
  function transitMapsUrl(context,index,leg){
   if(leg.parts.some(isRail))return railGoogleDirections(leg);
@@ -66,7 +75,7 @@
   startButton.removeAttribute('aria-haspopup');
   if(transit&&transitPane()){
    const notice=unfoldNotice();
-   const showNotice=notice&&!wideTransit.matches;
+   const showNotice=notice&&!nativeMapsApp&&!wideTransit.matches;
    startButton.setAttribute('aria-controls',showNotice?notice.id:'navigationTransit');
    if(showNotice)startButton.setAttribute('aria-haspopup','dialog');
    startButton.setAttribute('aria-expanded',String(!!transitSessionMatches(c,index)));
@@ -75,7 +84,8 @@
   }
   const nativeLink=$('#routeGoogleNavigation');
   if(nativeLink){
-   const nativeUrl=androidWalkingUrl(c,index);
+   const nativeUrl=nativeMapsApp?androidGoogleMapsUrl(c,index):androidWalkingUrl(c,index);
+   nativeLink.textContent=nativeMapsApp?'Google 지도 앱':'구글 도보';
    if(nativeUrl)nativeLink.href=nativeUrl;
    else nativeLink.removeAttribute('href');
    nativeLink.hidden=!nativeUrl;
@@ -235,7 +245,7 @@
   $('#transitTrack').textContent='내 위치';
   $('#transitTrack').setAttribute('aria-pressed','false');
   $('#transitDay').setAttribute('aria-pressed','false');
-  transit.embedUrl=transitEmbedUrl(variant,index);
+  transit.embedUrl=nativeMapsApp?null:transitEmbedUrl(variant,index);
   updateTransitLayout();
  }
  function renderGoogleTransit(){
@@ -297,7 +307,7 @@
   if(transit){
    const pane=transitPane(),notice=unfoldNotice();
    const options={opener:transit.opener,close:()=>stopTransit(),fallback:()=>$('#routeNavigationStart')};
-   if(notice&&!wideTransit.matches){
+   if(notice&&!nativeMapsApp&&!wideTransit.matches){
     pane.hidden=true;
     document.body.classList.remove('transit-split');
     RouteUI.release(pane,{restore:false});
