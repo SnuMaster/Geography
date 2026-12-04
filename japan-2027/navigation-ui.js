@@ -88,7 +88,7 @@
   }
   const nativeLink=$('#routeGoogleNavigation');
   if(nativeLink){
-   const nativeUrl=nativeMapsApp?(navigator.onLine?selectedGoogleDirections(c,index):null):googleUrl?null:androidWalkingUrl(c,index);
+   const nativeUrl=nativeMapsApp?(navigator.onLine?selectedGoogleDirections(c,index):null):androidWalkingUrl(c,index);
    nativeLink.textContent=nativeMapsApp?(googleUrl?'Google 추천 경로':'Google 지도 앱'):'구글 도보';
    if(nativeUrl)nativeLink.href=nativeUrl;
    else nativeLink.removeAttribute('href');
