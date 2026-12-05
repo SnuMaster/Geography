@@ -61,10 +61,16 @@
   return `<section class="reservation-info" data-reservation="${key}"><h3>${d.name}</h3><label>내 예약 상태 (사용자 기록)<select id="${id}-status" data-reservation-status="${key}">${d.states.map(s=>`<option${r.status===s?' selected':''}>${s}</option>`).join('')}</select></label><label>확정 방문·입장 시각 (일본 현지 시각)<input id="${id}-time" type="datetime-local" data-reservation-time="${key}" value="${h(r.time||'')}" aria-invalid="${!!timing.error}"></label><small>입력한 시각은 방문 카드·이동 계산에 반영됩니다. 날짜가 다르거나 예약 불가 상태면 반영을 보류합니다.</small><p data-reservation-note="${key}" role="status">${h(note)}${storageAvailable?'':' · 이 화면에만 반영됨 · 브라우저 저장 실패'}</p>${timing.applied?`<p class="reservation-plan-note">기존 계획 ${h(timing.baseTime)} · 예약 상태 ${h(timing.status)}</p>`:''}${(timing.messages||[]).map(message=>`<p class="reservation-conflict" role="status">${h(message)}</p>`).join('')}<details><summary>공식 신청 일정·조건 (모두 일본 시각)</summary><ul>${d.facts.map(f=>`<li>${h(f)}</li>`).join('')}</ul><a href="${d.source}" target="_blank" rel="noopener">공식 발표 ↗</a>${d.links.map(([label,url])=>`<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join('')}</details><button type="button" data-reservation-alt="${key}">${d.alt}</button></section>`;
  }
  function save(){try{localStorage.setItem(STORE,JSON.stringify(records));storageAvailable=true;}catch(_){storageAvailable=false;}}
+ function ticketComplete(item,ticket){
+  const record=records[item.key];
+  if(record?.railCompleted)return record.railCompleted[ticket.slot]===ticket.selection;
+  return record?.complete===true&&record.orderSelection===item.orderSelection;
+ }
  function isComplete(item){
   if(item.paymentStatus==='paid')return true;
   const r=records[item.key]||{};
   if(definitions[item.key])return r.status===(item.key==='zutomayo'?'티켓 확보':'예약완료');
+  if(item.roundTrip&&item.railTickets?.length)return item.railTickets.length===2&&item.railTickets.every(ticket=>ticketComplete(item,ticket));
   if(r.orderSelection===item.orderSelection&&(!item.confirmDate||r.confirmDate===item.confirmDate)&&typeof r.complete==='boolean')return r.complete;
   return item.diningStatus==='confirmed';
  }
@@ -84,12 +90,35 @@
  }
  function checklistItem(key){const m=checklistModel();return [...m.active,...m.alternatives].find(item=>item.key===key);}
  function numberSlots(item){
-  if(!item.orderSelection)return [[item.key,'예약번호']];
-  return [[item.key+':outbound','가는 편 주문번호'],[item.key+':return','돌아오는 편 주문번호'],[item.key,'왕복 예약번호']];
+  const tickets=item.railTickets;
+  if(!item.roundTrip)return [{key:item.key,label:'예약번호',scheduleKey:tickets?tickets[0]?.selection??null:undefined,scheduleLabel:tickets?.[0]?.scheduleLabel}];
+  const slotFor=(slot,label)=>{
+   const ticket=tickets.find(part=>part.slot===slot);
+   return {key:item.key+':'+slot,label,scheduleKey:ticket?.selection??null,scheduleLabel:ticket?.scheduleLabel};
+  };
+  return [
+   slotFor('outbound','가는 편 주문번호'),
+   slotFor('return','돌아오는 편 주문번호'),
+   {key:item.key,label:'왕복 예약번호',scheduleKey:tickets.length===2?JSON.stringify(tickets.map(ticket=>ticket.selection)):null,scheduleLabel:tickets.map(ticket=>ticket.scheduleLabel).join(' / ')}
+  ];
  }
- function bookingNumberOptions(){return checklistModel().active.flatMap(item=>numberSlots(item).map(([key,label])=>({key,name:item.orderSelection?`${item.name} · ${label}`:item.name})));}
- function numberButton(key,label,name){
-  const number=window.CommandCenter?.bookingNumber?.(key);
+ function namedNumberSlots(item){
+  return numberSlots(item).map(slot=>({...slot,name:item.roundTrip?`${item.name} · ${slot.label}`:item.name}));
+ }
+ function bookingNumberOptions(){
+  return checklistModel().active.flatMap(namedNumberSlots);
+ }
+ function bookingNumberSlot(key){
+  if(!key)return undefined;
+  const model=checklistModel();
+  for(const item of [...model.active,...model.alternatives]){
+   const slot=namedNumberSlots(item).find(slot=>slot.key===key);
+   if(slot)return slot;
+  }
+  return undefined;
+ }
+ function numberButton({key,label,scheduleKey},name){
+  const number=window.CommandCenter?.bookingNumber?.(key,scheduleKey);
   return number?`<button type="button" class="booking-number" data-booking-number="${h(key)}" aria-label="${h(name)} ${label} 복사"><span>${label}</span> <b>${h(number)}</b> <span aria-hidden="true">복사</span></button>`:'';
  }
  function itemTiming(item,context){const day=context.days.find(d=>d.n===item.day),variant=day?.variants.find(v=>v.id===itemVariant(item,context));return variant?.stops.find(s=>s.reservationKey===item.key)?.reservationTiming||{};}
@@ -106,6 +135,10 @@
    if(item.diningStatus==='confirmed')return '예약 확인 필요';
    if(item.diningOpensOn&&Date.now()>=Date.parse(item.diningOpensOn+'T00:00:00+09:00'))return '예약 가능 여부 확인';
    return item.kind;
+  }
+  if(item.roundTrip&&item.railTickets.length){
+   const checked=item.railTickets.filter(ticket=>ticketComplete(item,ticket)).length;
+   if(checked)return '발권 '+checked+'/2 확인';
   }
   if(!item.orderSelection)return item.kind;
   return Date.now()>=Date.parse(item.milestones?.[0]?.[0])?'발권 확인 필요':item.kind;
@@ -135,6 +168,7 @@
    <div><strong>${h(ticket.direction?ticket.direction+' · '+ticket.service:ticket.service)}</strong>${ticket.price?`<b>${h(ticket.price)}</b>`:''}</div>
    <div class="booking-train-route">${station(ticket.departure)}<span aria-label="에서">→</span>${station(ticket.arrival)}</div>
    <small>${h(ticket.seat)}</small>
+   ${item.roundTrip?`<label class="booking-ticket-check"><input type="checkbox" id="booking-ticket-${item.key}-${ticket.slot}" data-booking-ticket="${ticket.slot}" data-booking-ticket-item="${item.key}" data-booking-ticket-schedule="${h(ticket.selection)}" aria-label="${h(ticket.direction+' '+ticket.service)} 발권 확인" ${ticketComplete(item,ticket)?'checked':''}>발권 확인</label>`:''}
   </li>`).join('')}</ul>`;
  }
  function checklistRow(item,context,alternative=false){
@@ -144,19 +178,25 @@
   const jumpLink=item.day===null||replaced?'':`<button type="button" data-booking-jump="${item.key}">${alternative?'대체안 선택·보기':'일정에서 보기'}</button>`;
   const paid=item.paymentStatus==='paid';
   const completeLabel=paid?'결제 완료':replaced?'취소 확인 완료':item.group==='prep'?'준비 완료':item.railTickets?.length?'발권 확인 완료':'예약 완료';
+  const split=!!(item.roundTrip&&item.railTickets.length),title=h(item.name);
   const photo=replaced?{uid:replaced,name:item.name}:diningStop(item,context)||(item.group!=='food'&&item.group!=='prep'?{uid:'booking:'+item.key,name:item.name}:null);
-  const numbers=numberSlots(item).map(([key,label])=>numberButton(key,label,item.name)).join('');
+  const slots=numberSlots(item);
+  const numbers=slots.map(slot=>numberButton(slot,item.name)).join('');
+  const review=slots.find(slot=>window.CommandCenter?.bookingNumberNeedsReview?.(slot.key,slot.scheduleKey));
+  const note=timing.error?'입력한 예약 시각을 확인해 주세요'
+   :done&&!paid&&item.diningStatus!=='confirmed'?(item.confirmedNote||(replaced?'기존 예약의 취소를 확인했어요.':kind+'로 저장했어요.')):item.note;
   const detailRows=item.details.filter(text=>!item.railTickets?.some(ticket=>ticket.detail===text||text==='승차권 결제액 '+ticket.price));
   const link=(url,label,style='')=>url?`<a class="${style}" href="${h(url)}" target="_blank" rel="noopener noreferrer">${h(label)} ↗</a>`:'';
-  return `<li class="booking-item${done?' is-complete':''}" data-booking-item="${item.key}">
-   <div class="booking-row">
-    <label class="booking-check"><input id="booking-complete-${item.key}" type="checkbox" data-booking-complete="${item.key}" aria-label="${h(item.name)} ${completeLabel}" ${done?'checked':''} ${paid?'disabled':''}></label>
+  return `<li id="booking-item-${item.key}" class="booking-item${done?' is-complete':''}" data-booking-item="${item.key}">
+   <div class="booking-row${split?' booking-row-train':''}">
+    ${split?'':`<label class="booking-check"><input id="booking-complete-${item.key}" type="checkbox" data-booking-complete="${item.key}" aria-label="${title} ${completeLabel}" ${done?'checked':''} ${paid?'disabled':''}></label>`}
     <div class="booking-content">
      <div class="booking-date">${h(date)} <span class="booking-kind">${alternative?'대체안 · ':''}${h(kind)}</span></div>
-     <label class="booking-item-title" for="booking-complete-${item.key}">${h(item.name)}</label>
-     <p>${h(timing.error?'입력한 예약 시각을 확인해 주세요':item.note)}</p>
+     ${split?`<strong class="booking-item-title">${title}</strong>`:`<label class="booking-item-title" for="booking-complete-${item.key}">${title}</label>`}
+     <p>${h(note)}</p>
      ${railTickets(item)}
      ${photo?ReservationPhotos.button(photo):''}${numbers?`<div class="booking-numbers">${numbers}</div>`:''}
+     ${review?`<button type="button" class="booking-number-review" data-booking-number-review="${h(review.key)}">기존 예약번호 확인</button>`:''}
      ${next?`<p class="booking-next-date">${item.orderSelection?'발권 확인 예정 · ':''}${h(next)}</p>`:''}
      <details data-booking-details="${item.key}">
       <summary>예약 링크·상세${definitions[item.key]?' · '+h(r.status||'미신청'):''}</summary>
@@ -188,7 +228,7 @@
    </details>`;
  }
  function diningOverview(context,items){
-  const counts={'예약 완료':0,'승인 대기':0,'예약 개시 대기':0,'현장 방문':0};
+  const counts={'예약 완료':0,'승인 대기':0,'예약 개시 대기':0,'예약 확인 필요':0,'현장 방문':0};
   const bookings=new Map(items.map(item=>[diningStop(item,context)?.uid,item]));
   const rows=context.days.flatMap(day=>{
    const variant=day.variants.find(v=>v.id===JourneyState.chosen(day,context.preferences));
@@ -196,7 +236,7 @@
     const item=bookings.get(stop.uid);
     const kind=item?bookingKind(item):'현장 방문';
     const status=kind==='예약 요청 · 승인 대기'?'승인 대기':kind;
-    if(Object.hasOwn(counts,status))counts[status]++;
+    counts[Object.hasOwn(counts,status)?status:'예약 확인 필요']++;
     return {slot:stop.details?.mealSlot,name:stop.name,menu:stop.details?.menu,status,booking:stop.diningBooking,item};
    });
    const notes=day.mealNotes||[];
@@ -207,7 +247,7 @@
    const state=status==='예약 완료'?'confirmed':status?.includes('대기')?'waiting':'';
    const metadata=item?.diningArrival&&booking?`${item.diningArrival.slice(11)} · ${booking.partySize}인 · ${booking.provider}`:'';
    const details=(item?.diningDetails||[]).map(line=>`<small class="dining-confirmation">${h(line)}</small>`).join('');
-   return `<tr><td>${h(date)}</td><td>${h(slot||'—')}</td><th scope="row">${h(name)}</th><td>${h(menu||'—')}</td><td class="dining-reservation" data-dining-state="${state}">${h(status||'—')}${metadata?`<small>${h(metadata)}</small>`:''}${item?.diningOpensOn?`<small>${h(item.diningOpensOn.slice(5).replace('-','/'))}부터 조회</small>`:''}${details}${item?numberButton(item.key,'예약번호',name):''}</td></tr>`;
+   return `<tr><td>${h(date)}</td><td>${h(slot||'—')}</td><th scope="row">${h(name)}</th><td>${h(menu||'—')}</td><td class="dining-reservation" data-dining-state="${state}">${h(status||'—')}${metadata?`<small>${h(metadata)}</small>`:''}${item?.diningOpensOn?`<small>${h(item.diningOpensOn.slice(5).replace('-','/'))}부터 조회</small>`:''}${details}${item?numberButton(numberSlots(item)[0],name):''}</td></tr>`;
   }).join('');
   const cancellations=items.filter(item=>item.cancellation).map(item=>`<tr><th scope="row">${h(item.name)}</th><td>${h(item.cancellation.deadline)}</td><td>${h(item.cancellation.fee)}</td></tr>`).join('');
   return `<section class="booking-group dining-overview"><h3>전체 식당 일정</h3><dl class="dining-status-summary">${Object.entries(counts).map(([label,count])=>`<div><dt>${label}</dt><dd>${count}곳</dd></div>`).join('')}</dl>${table('bookingDiningTable','전체 식당 일정',['날짜','구분','식당','메뉴','예약 현황'],visits)}${cancellations?`<h3>취소 조건</h3>${table('bookingDiningCancellation','식당 취소 조건',['식당','취소 권장 기한','수수료 안내'],cancellations)}`:''}</section>`;
@@ -231,7 +271,7 @@
   document.getElementById('bookingStorageNote').textContent=storageAvailable?'이 브라우저에 자동 저장 · 실제 예약은 공식 링크에서':'현재 화면에만 반영됨 · 브라우저 저장 실패';
   dialog.querySelectorAll('[data-booking-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.bookingFilter===checklistFilter)));
   document.getElementById('bookingStatusFilter').value=statusFilter;
-  const nextItems=checklistFilter==='all'?active.filter(item=>!isComplete(item)&&(item.orderSelection||['reserve','purchase','confirm'].includes(item.action))):[];
+  const nextItems=checklistFilter==='all'?active.filter(item=>!isComplete(item)):[];
   const actionDate=item=>Date.parse(item.milestones?.[0]?.[0]||(item.diningOpensOn?item.diningOpensOn+'T00:00:00+09:00':''))||Infinity;
   const actionLabel=item=>milestone(item)||(item.diningOpensOn?item.diningOpensOn.slice(5).replace('-','/')+'부터 예약 확인':item.date);
   nextItems.sort((a,b)=>actionDate(a)-actionDate(b));
@@ -256,7 +296,7 @@
   if(!/^[A-Za-z0-9_-]{1,3072}$/.test(encoded))return null;
   let pairs;
   try{pairs=JSON.parse(atob(encoded.replace(/-/g,'+').replace(/_/g,'/')));}catch(_){return null;}
-  const allowed=new Set(bookingNumberOptions().map(({key})=>key));
+  const allowed=new Set(bookingNumberOptions().filter(slot=>slot.scheduleKey!==null).map(({key})=>key));
   if(!Array.isArray(pairs)||!pairs.length||pairs.length>40||!pairs.every(pair=>Array.isArray(pair)&&pair.length===2&&allowed.has(pair[0])&&typeof pair[1]==='string'&&/^[A-Z0-9-]{1,40}$/i.test(pair[1])))return null;
   return new Set(pairs.map(([key])=>key)).size===pairs.length?pairs:null;
  }
@@ -298,9 +338,11 @@
     return;
    }
    const filter=event.target.closest('[data-booking-filter]');if(filter){checklistFilter=filter.dataset.bookingFilter;applyFilters();return;}
+   const numberReview=event.target.closest('[data-booking-number-review]');
+   if(numberReview){closeChecklist();window.CommandCenter?.openBookingRecord?.(numberReview.dataset.bookingNumberReview);return;}
    const review=event.target.closest('[data-booking-review]');
    if(review){
-    const card=document.getElementById('booking-complete-'+review.dataset.bookingReview)?.closest('.booking-item');
+    const card=document.getElementById('booking-item-'+review.dataset.bookingReview);
     const details=card?.querySelector('[data-booking-details]');
     if(details){details.open=true;details.querySelector('summary').focus({preventScroll:true});card.scrollIntoView({block:'start',behavior:'instant'});}
     return;
@@ -310,6 +352,7 @@
   });
   window.addEventListener('routebook:reservation-change',()=>{if(dialog.open)queueMicrotask(renderChecklist);});
   window.addEventListener('routebook:booking-numbers-change',()=>{if(dialog.open)renderChecklist();});
+  window.addEventListener('routebook:state',()=>{if(dialog.open)queueMicrotask(renderChecklist);});
   dialog.addEventListener('close',()=>{
    numberInput.value='';importer.open=false;
    if(location.hash==='#booking-numbers')history.replaceState(history.state,'',location.pathname+location.search);
@@ -323,15 +366,29 @@
   const note=document.getElementById('bookingStorageNote');if(note)note.textContent=storageAvailable?'이 브라우저에 자동 저장 · 실제 예약은 공식 링크에서':'현재 화면에만 반영됨 · 브라우저 저장 실패';
  });
  document.addEventListener('change',event=>{
+  const ticketKey=event.target.dataset.bookingTicketItem;
+  const ticketItem=ticketKey?checklistItem(ticketKey):null;
+  const ticket=ticketItem?.railTickets?.find(part=>part.slot===event.target.dataset.bookingTicket);
+  if(ticket){
+   if(ticket.selection!==event.target.dataset.bookingTicketSchedule){renderChecklist();return;}
+   const record=records[ticketItem.key]??={};
+   record.railCompleted??=Object.fromEntries(ticketItem.railTickets.filter(part=>ticketComplete(ticketItem,part)).map(part=>[part.slot,part.selection]));
+   if(event.target.checked)record.railCompleted[ticket.slot]=ticket.selection;
+   else delete record.railCompleted[ticket.slot];
+   record.orderSelection=ticketItem.orderSelection;
+   record.complete=isComplete(ticketItem);
+   record.updatedAt=Date.now();save();renderChecklist();return;
+  }
   const item=checklistItem(event.target.dataset.bookingComplete);
   if(item){
-   if(item.paymentStatus==='paid')return;
+   if(item.paymentStatus==='paid'||item.roundTrip&&item.railTickets.length)return;
    const r=records[item.key]??={},checked=event.target.checked;
    if(definitions[item.key]){const done=item.key==='zutomayo'?'티켓 확보':'예약완료';if(checked){if(r.status!==done)r.checklistPreviousStatus=r.status||'미신청';r.status=done;}else r.status=definitions[item.key].states.includes(r.checklistPreviousStatus)&&r.checklistPreviousStatus!==done?r.checklistPreviousStatus:'미신청';}
    else {
     r.complete=checked;
     if(item.orderSelection)r.orderSelection=item.orderSelection;
     else delete r.orderSelection;
+    delete r.railCompleted;
     if(item.confirmDate)r.confirmDate=item.confirmDate;
    }
    r.updatedAt=Date.now();save();
@@ -374,5 +431,5 @@
     confirmed:done&&!item.replacedDiningUid};
   });
  }
- window.ReservationUI={html,photoOwners,bookingPhoto,bookingNumberOptions,reloadRecords:()=>{try{records=JSON.parse(localStorage.getItem(STORE)||'{}');}catch(_){records={};}renderChecklist();window.dispatchEvent(new CustomEvent('routebook:reservation-change',{detail:{field:'sync'}}));},getRecords,getAssistantBookings:assistantBookings,initChecklist,closeChecklist,renderChecklist,confirmTime,confirmFields,definitions:Object.freeze(Object.fromEntries(Object.entries(definitions).map(([key,d])=>[key,{day:d.day}]))),checklistSummary:()=>{const m=checklistModel();return {total:m.active.length,done:m.done,alternatives:m.alternatives.length};}};
+ window.ReservationUI={html,photoOwners,bookingPhoto,bookingNumberOptions,bookingNumberSlot,reloadRecords:()=>{try{records=JSON.parse(localStorage.getItem(STORE)||'{}');}catch(_){records={};}renderChecklist();window.dispatchEvent(new CustomEvent('routebook:reservation-change',{detail:{field:'sync'}}));},getRecords,getAssistantBookings:assistantBookings,initChecklist,closeChecklist,renderChecklist,confirmTime,confirmFields,definitions:Object.freeze(Object.fromEntries(Object.entries(definitions).map(([key,d])=>[key,{day:d.day}]))),checklistSummary:()=>{const m=checklistModel();return {total:m.active.length,done:m.done,alternatives:m.alternatives.length};}};
 })();

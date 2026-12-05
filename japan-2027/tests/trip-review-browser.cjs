@@ -29,7 +29,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'DEMO-DINNER-1');
   await page.locator('[data-booking-filter="all"]').click();
   assert.deepEqual(await page.locator('[data-booking-item="fuji-excursion"] .booking-number b').allTextContents(),['DEMO-RAIL-1','DEMO-RAIL-2']);
-  assert.equal(await page.locator('[data-booking-complete="fuji-excursion"]').isChecked(),false);
+  assert.equal(await page.locator('#booking-ticket-fuji-excursion-outbound').isChecked(),false);
   const railFilter=page.locator('[data-booking-filter="rail"]'),statusFilter=page.locator('#bookingStatusFilter');
   await railFilter.click();
   assert.deepEqual(await page.locator('[data-booking-group]').evaluateAll(groups=>groups.map(group=>group.dataset.bookingGroup)),['rail']);
@@ -37,10 +37,49 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   assert.equal(await trains.count(),2);
   assert.deepEqual(await trains.locator('time').allTextContents(),['09:30','11:28','17:41','19:48']);
   assert.deepEqual(await trains.locator('b').allTextContents(),['38,295원','38,295원']);
+  const outbound=page.locator('#booking-ticket-fuji-excursion-outbound'),inbound=page.locator('#booking-ticket-fuji-excursion-return');
+  const fujiCard=page.locator('#booking-item-fuji-excursion');
+  await outbound.check();
+  assert.equal(await inbound.isChecked(),false);
+  assert.equal(await fujiCard.locator('.booking-kind').innerText(),'발권 1/2 확인');
+  await inbound.check();
+  assert.equal(await fujiCard.locator('.booking-kind').innerText(),'발권 확인 완료');
+  await page.evaluate(()=>{
+   __routebook.state.data.days.find(day=>day.date==='01/12').railOrders[0].departure.time='09:31';
+   window.dispatchEvent(new Event('routebook:state'));
+  });
+  assert.equal(await outbound.isChecked(),false);
+  assert.equal(await inbound.isChecked(),true);
+  assert.deepEqual(await fujiCard.locator('.booking-number b').allTextContents(),['DEMO-RAIL-2']);
+  assert.equal(await page.evaluate(()=>CommandCenter.storeBookingNumbers([['fuji-excursion:outbound','DEMO-RAIL-1']])),true);
+  assert.equal(await page.evaluate(()=>CommandCenter.bookingNumber('fuji-excursion:outbound')),undefined);
+  await fujiCard.getByRole('button',{name:'기존 예약번호 확인'}).click();
+  assert.equal(await page.locator('#ccBookingNumber').inputValue(),'DEMO-RAIL-1');
+  assert.match(await page.locator('#ccBookingSchedule').innerText(),/09:31.*기존 예약번호/);
+  await page.evaluate(()=>{
+   __routebook.state.data.days.find(day=>day.date==='01/12').railOrders[0].departure.time='09:30';
+  });
+  await page.locator('#ccSaveBooking').click();
+  assert.match(await page.locator('#ccBookingSchedule').innerText(),/승차 일정이 바뀌었어요/);
+  await page.locator('[data-cc-close="ccRecordsDialog"]').click();
+  await page.locator('#bookingChecklistBtn').click();
+  assert.equal(await outbound.isChecked(),true);
+  await outbound.uncheck();
+  await inbound.uncheck();
   await statusFilter.selectOption('done');
   assert.equal(await page.locator('[data-booking-item]').count(),0);
   await statusFilter.selectOption('pending');
   assert.equal(await page.locator('[data-booking-item]').count(),4);
+  await page.evaluate(()=>{
+   const storage=AccountRecords.storage,key='routebook-reservations-v1';
+   const previous=storage.getItem(key);
+   const prior=JSON.parse(previous);
+   const trips=__routebook.state.data.days.find(day=>day.date==='01/15').railOrders;
+   prior['nikko-express']={complete:true,orderSelection:JSON.stringify(trips.map(({date,service,departure,arrival,seat})=>[date,service,departure.time,arrival.time,seat]))};
+   storage.setItem(key,JSON.stringify(prior));ReservationUI.reloadRecords();
+   if(!ReservationUI.getAssistantBookings().find(item=>item.key==='nikko-express').confirmed)throw Error('Legacy round-trip completion was lost');
+   storage.setItem(key,previous);ReservationUI.reloadRecords();
+  });
   const ticketPhoto=page.locator('[data-reservation-photos="booking:fuji-excursion"]');
   await ticketPhoto.click();
   await page.locator('#reservationPhotoTitle').filter({hasText:'후지회유 왕복 지정석'}).waitFor();
@@ -241,6 +280,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(!date.includes('1/12'))throw Error('Wrong visible Fuji date '+date);
    const next=[...document.querySelectorAll('#bookingNextActions [data-booking-review]')].map(el=>el.dataset.bookingReview);
    if(next.slice(0,4).join(',')!=='matsumotoro,fuji-excursion,nikko-express,shibuya-sky')throw Error('Dated booking actions out of order: '+next);
+   if(next.length!==16||['flight-tw251-20270108','flight-mm809-20270120','airport-bus-back-0650','travel-insurance','japan-travel-sim'].some(key=>!next.includes(key)))throw Error('Incomplete booking missing from next actions: '+next);
    if(document.querySelectorAll('[data-booking-item="fuji-excursion"]').length!==1)throw Error('Fuji booking is duplicated');
    const show=document.querySelector('[data-booking-item="shelter-start-here-again"]');
    if(!show?.textContent.includes('18:00 입장 · 18:30 공연')||!/3,840(?:엔|\s*JP¥) 결제 완료/.test(show.textContent)||!show.querySelector('a[href="https://livepocket.jp/mytickets"]')||!show.querySelector('[data-booking-complete]').checked)throw Error('Missing paid SHELTER concert ticket');
@@ -290,11 +330,14 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    bebuya.querySelector('[data-booking-complete]').click();
    if(ReservationUI.getAssistantBookings().find(x=>x.key==='bebuya-shibuya')?.confirmed)throw Error('BEBU-YA checklist override did not save');
    document.querySelector('[data-booking-item="bebuya-shibuya"] [data-booking-complete]').click();
-   document.querySelector('[data-booking-item="fuji-excursion"] [data-booking-complete]').click();
+   document.getElementById('booking-ticket-fuji-excursion-outbound').click();
+   if(ReservationUI.getAssistantBookings().find(x=>x.key==='fuji-excursion')?.confirmed)throw Error('One ticket incorrectly completed the round trip');
+   document.getElementById('booking-ticket-fuji-excursion-return').click();
    if(!document.querySelector('#bookingOnSite').open)throw Error('On-site guide closed after checking a booking');
    if(!document.querySelector('#bookingWalkInDining').open)throw Error('Dining guide closed after checking a booking');
    if(!ReservationUI.getAssistantBookings().find(x=>x.key==='fuji-excursion')?.confirmed)throw Error('New booking completion did not save');
-   document.querySelector('[data-booking-item="fuji-excursion"] [data-booking-complete]').click();
+   document.getElementById('booking-ticket-fuji-excursion-outbound').click();
+   document.getElementById('booking-ticket-fuji-excursion-return').click();
    let jump=null;const fn=e=>jump=e.detail;window.addEventListener('routebook:booking-jump',fn);
    document.querySelector('[data-booking-jump="fuji-excursion"]').click();window.removeEventListener('routebook:booking-jump',fn);
    return jump;
@@ -316,6 +359,14 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    }
    if(by.kurofunetei?.confirmed||by.kurofunetei?.status!=='예약 요청 · 승인 대기'||by.kurofunetei?.time!=='2027-01-13T11:30')throw Error('Dining request state is wrong');
    document.querySelector('[data-booking-filter="food"]').click();
+   const checkDiningCount=expected=>{
+    const label=[...document.querySelectorAll('.dining-status-summary dt')].find(dt=>dt.textContent==='예약 확인 필요');
+    if(label?.nextElementSibling?.textContent!==expected+'곳')throw Error('Unconfirmed dining reservations were omitted');
+   };
+   checkDiningCount(1);
+   const now=Date.now;
+   try{Date.now=()=>Date.parse('2026-12-11T12:00:00+09:00');ReservationUI.renderChecklist();checkDiningCount(2);}
+   finally{Date.now=now;ReservationUI.renderChecklist();}
    const diningTable=document.getElementById('bookingDiningTable'),cancellations=document.getElementById('bookingDiningCancellation');
    const lastDinner=[...diningTable.querySelectorAll('tbody tr')].find(row=>row.cells[0].textContent==='01/19'&&row.cells[1].textContent==='저녁');
    if(lastDinner?.cells[2].textContent!=='Bistrot À bientôt'||!lastDinner.cells[4].textContent.includes('예약 확인 전')||!cancellations.textContent.includes('1/13 13:00 이전'))throw Error('Missing dining overview or cancellation terms');
@@ -327,6 +378,10 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(arrivalDinner.previousElementSibling?.cells[1].textContent!=='점심')throw Error('Arrival-day meals out of order');
    const previous=document.querySelector('[data-booking-item="ginzakashiwa"]');
    if(by.ginzakashiwa.confirmed||by.ginzakashiwa.status!=='기존 예약 · 취소 확인'||!previous.textContent.includes('1/13까지 권장')||!previous.textContent.includes('샐러드 + 차완무시'))throw Error('Previous Ginza reservation still needs a cancellation follow-up');
+   const cancellation=()=>document.querySelector('[data-booking-item="ginzakashiwa"]');
+   cancellation().querySelector('[data-booking-complete]').click();
+   if(cancellation().querySelector('.booking-kind').textContent!=='취소 확인 완료'||!cancellation().querySelector('.booking-content>p').textContent.includes('취소를 확인했어요'))throw Error('Cancellation status and instructions contradict each other');
+   cancellation().querySelector('[data-booking-complete]').click();
    const oldPhoto=previous.querySelector('[data-reservation-photos]');
    if(!oldPhoto||!ReservationUI.photoOwners(oldPhoto.dataset.reservationPhotos).includes('booking:ginzakashiwa'))throw Error('Previous reservation photos were disconnected');
    const confirmedDetails=[

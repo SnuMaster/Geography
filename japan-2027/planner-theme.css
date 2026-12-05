@@ -175,6 +175,11 @@ body.command-center.travel-shell .booking-item.is-complete .booking-item-title{c
 .booking-train-route time{font-weight:700;white-space:nowrap}
 .booking-train-list small{color:#5d574d}
 .booking-train-route small{display:block}
+#bookingChecklistDialog .booking-row-train{grid-template-columns:minmax(0,1fr);padding-inline:.4rem}
+.booking-row-train strong.booking-item-title{cursor:default}
+.booking-ticket-check{display:flex;align-items:center;gap:.45rem;min-height:44px;width:max-content;max-width:100%;margin-top:.1rem;cursor:pointer}
+.booking-ticket-check input{width:18px;height:18px;margin:0;accent-color:#315b45}
+.booking-number-review{min-height:44px;margin:.3rem 0;padding:.3rem .5rem;border:1px solid #d8cbbb;border-radius:4px;color:#805221;font-size:.8rem}
 @media(max-width:560px){
  .booking-filter-row{display:grid;grid-template-columns:minmax(0,1fr) auto}
  .booking-filter-row .booking-filters button{padding-inline:7px;font-size:11px}
@@ -182,7 +187,7 @@ body.command-center.travel-shell .booking-item.is-complete .booking-item-title{c
  .booking-train-list li{padding-inline:.4rem}
 }
 .dining-overview h3{margin-block:1rem .65rem}
-.dining-status-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;margin:0 0 .8rem}
+.dining-status-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem;margin:0 0 .8rem}
 .dining-status-summary div{min-width:0;padding:.6rem;border:1px solid #d8d1c5;border-radius:.45rem;background:#fcfaf5}
 .dining-status-summary dt{font-size:.875rem;overflow-wrap:break-word}
 .dining-status-summary dd{margin:.25rem 0 0;font-size:1.15rem;font-weight:700}

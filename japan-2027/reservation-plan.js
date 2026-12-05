@@ -18,34 +18,40 @@
  const krw=value=>value.toLocaleString('ko-KR')+'원';
  const jrBooking='https://www.eki-net.com/en/jreast-train-reservation/Top/Index';
  const tobuBooking='https://tobu-japantrip-tickets.com/';
- function railTicket({service,departure,arrival,seat,shownKrw},showPrice=true){
-  return {service,departure,arrival,seat,price:showPrice&&Number.isFinite(shownKrw)?krw(shownKrw):null};
+ function railTicket({date,service,departure,arrival,seat,shownKrw},tripStart,showPrice=true){
+  const [startYear,startMonth]=tripStart.split('-').map(Number);
+  const rideDate=(startYear+Number(Number(date.split('/')[0])<startMonth))+'-'+date.replace('/','-');
+  const selection=JSON.stringify([rideDate,service,departure.station,departure.time,arrival.station,arrival.time,seat]);
+  const scheduleLabel=`${date} · ${service} ${departure.time} → ${arrival.time}`;
+  return {service,departure,arrival,seat,selection,scheduleLabel,price:showPrice&&Number.isFinite(shownKrw)?krw(shownKrw):null};
  }
- function orderDetails(day,recommendation){
+ function orderDetails(day,tripStart,recommendation){
   const orders=(day.railOrders||[]).filter(o=>o.date===day.date);
   if(!orders.length)return null;
   const prices=orders.map(order=>order.shownKrw).filter(Number.isFinite);
   const roundTrip=orders.find(order=>order.roundTripPayment);
   const payment=roundTrip?' · 왕복 결제액 '+krw(roundTrip.shownKrw):prices.length===orders.length?' · 결제 화면 합계 '+krw(prices.reduce((sum,price)=>sum+price,0)):'';
   const tickets=orders.map((order,index)=>{
-   const ticket=railTicket(order,!roundTrip),{service,departure,arrival,seat,price}=ticket;
+   const ticket=railTicket(order,tripStart,!roundTrip),{service,departure,arrival,seat,price}=ticket;
    const direction=index===0?'가는 편':'돌아오는 편';
    const detail=`${direction} · ${service} · ${departure.station} ${departure.time} → ${arrival.station} ${arrival.time} · ${seat}.`
     +(price?` 결제 화면 ${price}.`:'')
     +(departure.platform?` 출발 승강장 ${departure.platform}번.`:'')
     +(arrival.platform?` 도착 승강장 ${arrival.platform}번.`:'');
-   return {...ticket,direction,detail};
+   return {...ticket,slot:index===0?'outbound':'return',direction,detail};
   });
   return {
    kind:'공식 판매 대기 중',url:orders[0].source,
    orderSelection:JSON.stringify(orders.map(({date,service,departure,arrival,seat})=>[date,service,departure.time,arrival.time,seat])),
    note:`왕복 ${orders.length}편 신청${payment} · 발권 확인`,
+   confirmedNote:'왕복 발권 확인 완료'+payment,
    tickets,
-   instructions:['판매가 열리면 신청처의 발권 완료 메일과 좌석 정보를 확인하세요. 왕복 두 편 모두 발권을 확인한 뒤 완료로 체크하세요.',recommendation]
+   instructions:['판매가 열리면 신청처의 발권 완료 메일과 좌석 정보를 확인하세요. 가는 편과 돌아오는 편을 각각 확인한 뒤 체크하세요.',recommendation]
   };
  }
 
  function build(context,legacy){
+  const start=context.metadata?.start||'2027-01-08';
   const money=entry=>Currency.money(entry.amount,entry.currency,context.priceDisplay,entry.keepWon);
   const days=context.days||[],find=key=>{for(const day of days)for(const variant of day.variants||[])for(const stop of variant.stops||[])if(stop.planKey===key)return {day,variant,stop};return null;};
   const copy=key=>{const r=legacy.find(i=>i.key===key);return r?structuredClone(r):null;};
@@ -75,7 +81,7 @@
     date:date(departure)+' · '+airportTrain.departure.time+' → '+airportTrain.arrival.time,
     note:airportTrain.departure.station+' → '+airportTrain.arrival.station+' · 직통',
     url:airportTrain.source,source:'https://www.jreast.co.jp/multi/en/nex/',
-    bookingUrl:jrBooking,bookingLabel:'JR 동일본 예약',railTickets:[railTicket(airportTrain)],
+    bookingUrl:jrBooking,bookingLabel:'JR 동일본 예약',railTickets:[railTicket(airportTrain,start)],
     details:[
      ...(Number.isFinite(airportTrain.shownKrw)?['승차권 결제액 '+krw(airportTrain.shownKrw)]:[]),
      '나리타 T2 지하 1층 JR 개찰구 · 출발 1번 승강장, 신주쿠 도착 5번 승강장.',
@@ -233,17 +239,16 @@
   items.push(...days.filter(day=>day.n!==1).flatMap(day=>day.travelBookings||[]));
   const last=days.find(d=>d.pendingReturn&&!d.travelBookings?.length);if(last)push({key:'flight-return-tokyo',group:'travel',kind:'필수',name:date(last)+' 저녁 한국 귀국 항공권 · 미정',day:last.n,date:date(last)+' 저녁 예정 · 편명·공항 미정',note:'출발 공항·편명·시각·수하물 확정 필요',details:['하네다·나리타 중 실제 예약한 공항과 터미널을 확인하세요.','현재 비행편·출발·도착 시각은 미정입니다. 예약 완료로 자동 처리하지 않습니다.']});
   const snowTrip=context.metadata?.id==='tokyo-20270108-19';
-  const start=context.metadata?.start||'2027-01-08';
   const fuji=find('fujiStation');
   if(fuji){
    const opening=saleOpening(fuji.day,start,10);
-   const pending=orderDetails(fuji.day,'창가 좌석은 희망 사항이에요. 발권 메일에서 배정 좌석과 표 수령·탑승 방법을 확인하세요.');
+   const pending=orderDetails(fuji.day,start,'창가 좌석은 희망 사항이에요. 발권 메일에서 배정 좌석과 표 수령·탑승 방법을 확인하세요.');
    push({
     key:'fuji-excursion',group:'rail',kind:pending?.kind||'사전 예매 권장',name:'후지회유 왕복 지정석',
     day:fuji.day.n,variant:fuji.variant.id,stop:fuji.stop.name,date:date(fuji.day)+' · 신주쿠 ↔ 가와구치코',
-    orderSelection:pending?.orderSelection,
+    orderSelection:pending?.orderSelection,roundTrip:true,confirmedNote:pending?.confirmedNote,
     note:pending?.note||'전 좌석 지정석 · JR 동일본 에키넷에서 왕복 2편 예매',
-    url:pending?.url||jrBooking,bookingUrl:jrBooking,bookingLabel:'JR 동일본 예약',railTickets:pending?.tickets,
+    url:pending?.url||jrBooking,bookingUrl:jrBooking,bookingLabel:'JR 동일본 예약',railTickets:pending?.tickets||[],
     source:'https://www.jreast.co.jp/kippu/02.html',
     details:[opening[1],...(pending?.tickets.map(ticket=>ticket.detail)||[]),...(pending?.instructions||
      ['왕복 각각 신주쿠–가와구치코 전 구간의 승차권과 특급권을 확인하세요.'])],
@@ -254,7 +259,7 @@
   if(nikko){
    const opening=saleOpening(nikko.day,start,9);
    const visitsKegon=nikko.variant.stops.some(stop=>stop.planKey==='kegon');
-   const pending=orderDetails(nikko.day,visitsKegon
+   const pending=orderDetails(nikko.day,start,visitsKegon
     ?'기본 운임은 아래 주젠지·게곤폭포 프리패스로 충당하세요. 이미 신청한 특급권 왕복은 발권 메일만 확인하면 돼요.'
     :'특급권과 별도로 도부철도 기본 승차권이 필요해요.');
    const trips=pending?.tickets.map(ticket=>ticket.detail)||(snowTrip?[]:['가는 편 · 기타센주 → 도부닛코 리버티 게곤.','돌아오는 편 · 도부닛코 → 시모이마이치 일반열차, 시모이마이치 → 기타센주 스페이시아 X.']);
@@ -262,9 +267,9 @@
     key:'nikko-express',group:'rail',kind:pending?.kind||'사전 예매 권장',name:'닛코 특급 왕복 지정석',
     day:nikko.day.n,variant:nikko.variant.id,stop:nikko.stop.name,
     date:date(nikko.day)+' · 기타센주 ↔ 도부닛코',
-    orderSelection:pending?.orderSelection,
+    orderSelection:pending?.orderSelection,roundTrip:true,confirmedNote:pending?.confirmedNote,
     note:pending?.note||(snowTrip?'도부 철도에서 스페이시아 X 왕복 지정석 예매':'도부 철도에서 리버티·스페이시아 X 지정석 예매'),
-    url:pending?.url||tobuBooking,bookingUrl:tobuBooking,bookingLabel:'도부 특급권 예약',railTickets:pending?.tickets,
+    url:pending?.url||tobuBooking,bookingUrl:tobuBooking,bookingLabel:'도부 특급권 예약',railTickets:pending?.tickets||[],
     source:'https://www.tobu.co.jp/en/express_info/purchase/?version=en',
     details:[opening[1],...trips,...(pending?.instructions||['기본 승차권과 특급권을 확인하고 좌석 종류를 선택하세요.'])],
     milestones:[opening]
