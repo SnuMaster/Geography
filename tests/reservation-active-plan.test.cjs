@@ -37,6 +37,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert(!P.onSite(context()).some(item=>item.name==='SOMPO 미술관'));
  assert(P.onSite(context()).some(item=>item.name==='도쿄도청 북쪽 전망대'&&item.date==='1/19'&&item.note.includes('무료 현장 입장')));
  const bus=by['airport-bus-back-0650'];
+ assert(by['flight-tw251-20270108'].details.includes('항공권 결제액 359,000원'));
  assert.equal(bus.date,'1/20 06:50 → 10:56');
  assert.match(bus.details.join(' '),/10B-3.*직통 07:20편 또는 08:00편/);
  assert.match(bus.details.at(-1),/경북고속.*06:50 공개 배차/);

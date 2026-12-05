@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261204-kiseki-fuji-one-way-1');
+ assert.equal(b.revision,'20261205-kiseki-tway-won-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -222,6 +222,7 @@ test('Narita Express and airport movements retain the correct local dates and fa
  const [flightOut]=b.routes.days['1-main'];
  assert(!b.routes.days["1-main"].some(l=>l.parts.some(p=>p.mode==="bus")));
  assert.equal(flightOut.fare.min,359000);
+ assert.equal(flightOut.fare.purchase.keepWon,true);
  assert.equal(nex.fare.purchase.amount,29767);
  assert.equal(nex.fare.purchase.keepWon,true);
  assert.match(flightOut.summary,/TW251/);
@@ -405,8 +406,8 @@ test('recorded payments and the reference bus fare use separate totals',()=>{
  const {items,estimates}=Core.tripExpenses(b.data,b.routes,[],()=> 'main');
  assert.deepEqual(Core.expenses(items,1).total,{KRW:538777,JPY:32070});
  const display=items.map(entry=>Currency.expense(entry,b.data.priceDisplay));
- assert.deepEqual(display.filter(entry=>entry.currency==='KRW').map(entry=>entry.amount),[29767,38295,38295,23200,23900]);
- assert.deepEqual(Core.expenses(display,1).total,{KRW:153457,JPY:78825});
+ assert.deepEqual(display.filter(entry=>entry.currency==='KRW').map(entry=>entry.amount),[359000,29767,38295,38295,23200,23900]);
+ assert.deepEqual(Core.expenses(display,1).total,{KRW:512457,JPY:35264});
  assert.equal(estimates.length,1);
  assert.equal(estimates[0].amount,45200);
  assert.equal(estimates[0].currency,'KRW');

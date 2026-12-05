@@ -106,7 +106,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   assert.equal(await dailyRows.locator(':scope > .itinerary-expense input:visible').count(),expectedRows);
   const firstDayRail='[data-expense-leg="4"] > .itinerary-expense';
   assert.equal(await page.locator(firstDayRail).getAttribute('data-currency'),'JPY');
-  assert.equal(await page.locator('[data-expense-leg="1"] > .itinerary-expense').getAttribute('data-currency'),'JPY');
+  assert.equal(await page.locator('[data-expense-leg="1"] > .itinerary-expense').getAttribute('data-currency'),'KRW');
   assert.equal(await page.locator('[data-expense-leg="3"] > .itinerary-expense').getAttribute('data-currency'),'KRW');
   const hotelCost=page.locator('#stop-4 > .itinerary-expense');
   await hotelCost.locator('input').fill('980');
@@ -268,7 +268,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261204-kiseki-fuji-one-way-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261205-kiseki-tway-won-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -475,10 +475,10 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.evaluate(()=>{window.__routebook.map.closePopup();document.getElementById('shellBudget').click();});
   await page.locator('#expenseAllTab').click();
   const costs=(await page.locator('#expenseOverviewBody').innerText()).replace(/\s*JP¥/g,'엔');
-  for(const value of ['79,325엔','153,457원','28,230엔','3,840엔','43,561엔','29,767원','38,295원','23,900원','23,200원','3,194엔','발권 전 참고 경비','5,485엔']){
+  for(const value of ['35,764엔','512,457원','28,230엔','3,840엔','359,000원','29,767원','38,295원','23,900원','23,200원','3,194엔','발권 전 참고 경비','5,485엔']){
    assert(costs.includes(value),'Missing trip cost '+value);
   }
-  assert.doesNotMatch(costs,/359,000원|39,016원|26,320원|45,200원/);
+  assert.doesNotMatch(costs,/43,561엔|39,016원|26,320원|45,200원/);
   await page.locator('#expenseClose').click();
   await page.evaluate(async()=>{
    window.__routebook.setDay(8);
