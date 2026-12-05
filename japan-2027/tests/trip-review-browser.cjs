@@ -268,7 +268,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261205-kiseki-tway-won-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261205-kiseki-shinjuku-shopping-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -432,8 +432,9 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
     }
     if(d.n===1){
      const firstDay=document.querySelector('#stopList').textContent;
-     if(!/18:55.*오모이데 요코초.*20:15.*MEGA 돈키호테 시부야 본점.*21:45/s.test(firstDay)||firstDay.includes('포켓몬센터'))throw Error('Wrong first-day Shibuya schedule');
-     for(const [i,code] of [[5,'E01'],[6,'JY20'],[7,'E29']]){
+     if(!/18:55.*오모이데 요코초.*19:50.*빅카메라 신주쿠 동쪽 출구 앞점.*20:20.*아인즈앤토르페 신주쿠 동쪽 출구점.*20:50.*돈키호테 신주쿠 동남쪽 출구점.*21:55/s.test(firstDay)||/포켓몬센터|시부야 본점/.test(firstDay))throw Error('Wrong first-day Shinjuku shopping schedule');
+     if(!document.querySelector('#stop-8 [data-shopping-memo-open]'))throw Error('Missing shopping memo at the new Don Quijote');
+     for(const [i,code] of [[5,'E01'],[9,'E27'],[9,'E29']]){
       if(!document.querySelector('#stopList [data-itinerary-train-leg="'+i+'"] [aria-label^="역 번호 '+code+'"]'))throw Error('Missing first-day train sign '+code+' in leg '+i);
      }
     }

@@ -253,7 +253,7 @@ function renderStops(){
      ${s.reservationTiming?.applied||isNight(s)?`<div class="stop-status">${s.reservationTiming?.applied?'<span class="reservation-time-pill">사용자 확인 시각</span>':''}${isNight(s)?'<span class="night-pill">노을·야경</span>':''}</div>`:''}
      <div class="stop-desc">${esc(cleanDesc(s))}</div>${s.kind!=='hotel'?placeFacts(s,true):''}
      <div class="stop-links">${mapUrl(s)?`<a href="${mapUrl(s)}" target="_blank" rel="noopener noreferrer" class="place-map">장소 보기 ${icon('arrowUpRight')}</a>`:''}${eventTicketLink(s)}${f?`<a href="${esc(f.url)}" target="_blank" rel="noopener">매장 안내 ${icon('arrowUpRight')}</a>`:''}</div>
-     ${d.n===1&&s.planKey==='megaDonkiShibuya'?'<button type="button" class="shopping-memo-open" data-shopping-memo-open aria-haspopup="dialog" aria-controls="shoppingMemo">쇼핑 메모장</button>':''}
+     ${d.n===1&&['donkiShinjukuSoutheast','megaDonkiShibuya'].includes(s.planKey)?'<button type="button" class="shopping-memo-open" data-shopping-memo-open aria-haspopup="dialog" aria-controls="shoppingMemo">쇼핑 메모장</button>':''}
      ${s.kind==='food'?ReservationPhotos.button(s):''}
     </div>
    </div>
