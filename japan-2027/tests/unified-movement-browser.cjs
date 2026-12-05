@@ -39,7 +39,7 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+deco
    r.map.closePopup();
    return report;
   });
-  assert.equal(result.length,12);assert.deepEqual(errors,[]);
+  assert.equal(result.length,13);assert.deepEqual(errors,[]);
   await page.screenshot({path:'qa-unified-movement-'+width+'.png',fullPage:false});
   console.log(JSON.stringify({width,days:result}));await page.close();
  }

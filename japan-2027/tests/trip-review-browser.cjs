@@ -454,6 +454,9 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    r.selectLeg(ferryIndex+1);
    const seaBassPopup=r.map._popup?.getElement();
    if(!seaBassPopup?.querySelector('.travel-clock')?.textContent.includes('17:15')||!seaBassPopup.textContent.includes('1,300엔')||!seaBassPopup.querySelector('.connection-backup a'))throw Error('Missing Sea Bass sailing details in map popup');
+   r.selectLeg(ferryIndex+2);
+   const indoorWalk=r.map._popup?.getElement()?.querySelector('a[href*="travelmode=walking"]');
+   if(!indoorWalk||!indoorWalk.closest('.leaflet-popup-content').textContent.includes('웃콘'))throw Error('Indoor walk from the ferry pier opened the wrong travel mode');
    const transit=document.querySelector('#stopList a[href*="travelmode=transit"]');
    const link=new URL(transit.href);
    if(link.hostname!=='www.google.com'||!link.searchParams.get('origin')||!link.searchParams.get('destination'))throw Error('Missing Google Maps transit handoff');
@@ -562,6 +565,17 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   assert.equal(stored,13);
   await page.waitForFunction(()=>document.querySelector('#map').classList.contains('offline-map-active')&&window.__routebook.map.getPane('offlineRoads')?.querySelector('canvas'));
   await page.waitForFunction(()=>{const img=document.querySelector('#kisekiHeroPhoto');return img?.src.endsWith('/nikko.jpg')&&img.naturalWidth>0;});
+  await page.evaluate(()=>{
+   const r=window.__routebook,get=OfflineRoads.get;
+   window.overviewRoadLoads=[];
+   OfflineRoads.get=(day,routes)=>{overviewRoadLoads.push(day.n);return get(day,routes);};
+   r.showOverview();r.map.setView([35.4512,139.6445],15,{animate:false});
+  });
+  await page.waitForFunction(()=>__routebook.focusedContext()?.day.n===11&&overviewRoadLoads.at(-1)===11&&
+   Object.values(__routebook.map._layers).some(layer=>layer instanceof L.Polyline&&layer.options.pane==='offlineRoads'));
+  assert.equal(await page.evaluate(()=>__routebook.state.day),8,'offline roads follow the overview region without changing the itinerary date');
+  await page.evaluate(()=>__routebook.map.setView([40.75,-73.98],15,{animate:false}));
+  await page.waitForFunction(()=>!__routebook.focusedContext()&&!Object.values(__routebook.map._layers).some(layer=>layer instanceof L.Polyline&&layer.options.pane==='offlineRoads'));
   console.log(JSON.stringify({width,days:result,offlineMaps:stored}));await page.close();
  }
  }finally{await browser.close();server.close();}

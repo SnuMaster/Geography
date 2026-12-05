@@ -39,8 +39,13 @@
   catch(_){if(!basemap)installBasemap(await readBasemap('offline-land.json'),false);}
  }
  async function refresh(){
-  if(!owner||!roads||!owner.hasLayer(layer))return;const trip=window.__routebook?.state,day=trip?.data?.days.find(d=>d.n===trip.day);if(!day||day===loadedDay)return;
-  const serial=++request;loadedDay=day;roads.clearLayers();const data=await window.OfflineRoads?.get(day,trip.routeData);if(serial!==request||!data)return;
+  if(!owner||!roads||!owner.hasLayer(layer))return;
+  const app=window.__routebook,trip=app?.state;
+  const day=(trip?.view==='overview'?app.focusedContext()?.day:trip?.data?.days.find(d=>d.n===trip.day))??null;
+  if(day===loadedDay)return;
+  const serial=++request;loadedDay=day;roads.clearLayers();
+  if(!day)return;
+  const data=await window.OfflineRoads?.get(day,trip.routeData);if(serial!==request||!data)return;
   const renderer=roadRenderer||(roadRenderer=L.canvas({padding:.3,pane:'offlineRoads'}));let labelCount=0,labels=[];
   for(const item of data.elements||[]){const tags=item.tags||{};
    if(item.type==='way'&&item.geometry?.length>1){const pts=item.geometry.map(p=>[p.lat,p.lon]).filter(p=>p.every(Number.isFinite));if(pts.length<2)continue;
