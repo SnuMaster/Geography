@@ -49,6 +49,13 @@
   if(!target||!publicMapPoint(origin))return null;
   return directionsUrl(origin,target.destination,target.mode);
  }
+ function showSelectedGoogleRoute(){
+  if(!ready||!googleFirst()||!navigator.onLine)return;
+  const context=focusedContext(),index=focusedIndex(context);
+  if(index===null||transitSessionMatches(context,index)||!selectedGoogleDirections(context,index))return;
+  if(nativeMapsApp&&navigator.userActivation&&!navigator.userActivation.isActive)return;
+  start({automatic:true});
+ }
  function transitMapsUrl(context,index,leg){
   if(nativeMapsApp||googleFirst())return selectedGoogleDirections(context,index);
   if(leg.parts.some(isRail))return railGoogleDirections(leg);
@@ -361,7 +368,7 @@
    }else{
     if(notice?.open){notice.close();RouteUI.release(notice,{restore:false});}
     document.body.classList.add('transit-split');
-    RouteUI.open(pane,{...options,modal:false});
+    RouteUI.open(pane,{...options,modal:false,focus:!transit.automatic});
     renderTransitView();
    }
    render();
@@ -418,7 +425,7 @@
   transit.googleFix=null;
   releaseTransitGPS();
  }
- function start({saved=false}={}){
+ function start({saved=false,automatic=false}={}){
   let c=focusedContext(),index=focusedIndex(c);if(!c||index===null)return;
   const leg=c.legs[index-1],plan=TripNavigation.build(leg);
   const googleUrl=!saved&&googleFirst()&&navigator.onLine?selectedGoogleDirections(c,index):null;
@@ -426,8 +433,12 @@
   if(googleUrl&&nativeMapsApp){$('#routeGoogleNavigation').click();return;}
   const session={day:c.day.n,variant:c.variant.id,index,plan,source:leg};
   if((isTransit(leg)||googleUrl)&&transitPane()){
-   if(transit)stopTransit({restoreFocus:false});
-   transit={...session,legs:c.legs,mapDay:c.day,mapRoutes:state.routeData,opener:document.activeElement,mapsUrl:transitMapsUrl(c,index,leg),preferSaved:saved};
+   if(transit&&automatic){
+    disposeTransit(transit);
+    transit=null;
+    releaseTransitGPS();
+   }else if(transit)stopTransit({restoreFocus:false});
+   transit={...session,legs:c.legs,mapDay:c.day,mapRoutes:state.routeData,opener:document.activeElement,mapsUrl:transitMapsUrl(c,index,leg),preferSaved:saved,automatic};
    if(transit.mapsUrl)$('#transitGoogleMaps').href=transit.mapsUrl;else $('#transitGoogleMaps').removeAttribute('href');
    showTransit(leg,c,index);return;
   }
@@ -458,11 +469,14 @@
   ownsGPS=false;
   if(stopGPS)RouteLocation.stop();
  }
+ function disposeTransit(session){
+  cancelGoogleLoad(session);
+  session.resize?.disconnect();session.offlineMap?.hide();session.preview?.remove();
+ }
  function stopTransit({restoreFocus=true}={}){
   if(!transit)return;
   const current=transit;transit=null;
-  cancelGoogleLoad(current);
-  current.resize?.disconnect();current.offlineMap?.hide();current.preview?.remove();
+  disposeTransit(current);
   $('#transitGoogleFrame')?.removeAttribute('src');
   const pane=transitPane();pane.hidden=true;
   document.body.classList.remove('transit-split');
@@ -536,5 +550,5 @@
   window.addEventListener('pageshow',render);document.addEventListener('visibilitychange',render);
   const saved=record(),c=focusedContext();if(saved&&c&&saved.day===c.day.n&&saved.variant===c.variant.id&&saved.index<c.variant.stops.length)setFocusedLeg(saved.index,{fit:true});refresh();
  }
- window.RouteNavigation={init,start,stop,refresh,stopWalking,isActive:()=>!!(active||transit),isWalkingActive:()=>!!active,transitUsesGPS};
+ window.RouteNavigation={init,start,stop,refresh,showSelectedGoogleRoute,stopWalking,isActive:()=>!!(active||transit),isWalkingActive:()=>!!active,transitUsesGPS};
 })();

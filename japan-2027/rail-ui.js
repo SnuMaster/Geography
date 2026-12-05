@@ -334,8 +334,20 @@ function drawMapMovement(leg,{overview=false,local=false,symbols=true,index=leg.
  hit.on('mouseover',e=>{highlightMapMovement(leg,true);showRailHover(e,leg,plan.hover);});
  hit.on('mousemove',positionRailHover);
  hit.on('mouseout',()=>{hideRailHover();highlightMapMovement(leg,false);});
- hit.on('click',()=>{hideRailHover();if(state.view==='overview'){overviewFocus=leg.dayNumber;focusedLegs.set(leg.dayNumber+'-'+leg.variant,index);renderOverviewPreview({day:state.data.days.find(d=>d.n===leg.dayNumber),variant:state.data.days.find(d=>d.n===leg.dayNumber).variants.find(v=>v.id===leg.variant)});applyRouteFocus();}else setFocusedLeg(index);});
+ hit.on('click',()=>{hideRailHover();selectMapMovement(leg,index);});
  return lines;
+}
+function selectMapMovement(leg,index=leg.legIndex){
+ if(state.view==='overview'){
+  const day=state.data.days.find(item=>item.n===leg.dayNumber);
+  const variant=day?.variants.find(item=>item.id===leg.variant);
+  if(!variant)return;
+  overviewFocus=day.n;
+  focusedLegs.set(day.n+'-'+variant.id,index);
+  renderOverviewPreview({day,variant});
+  applyRouteFocus();
+ }else setFocusedLeg(index);
+ window.RouteNavigation?.showSelectedGoogleRoute();
 }
 
 
@@ -399,7 +411,7 @@ function dailyRailFareHtml(total){
 }
 function initRailHover(){
  railHoverCard=document.createElement('div');railHoverCard.id='railHoverCard';railHoverCard.className='rail-hover-card';railHoverCard.setAttribute('role','tooltip');railHoverCard.hidden=true;map.getContainer().appendChild(railHoverCard);
- map.on('movestart zoomstart click',hideRailHover);document.addEventListener('click',event=>{const b=event.target.closest('[data-route-direction]');if(!b)return;const group=railSymbolGroups.get(b.dataset.routeGroup),entry=group?.entries[Number(b.dataset.routeDirection)];if(!entry)return;map.closePopup();L.popup(symbolOptions(entry.leg)).setLatLng(group.point).setContent(directionHtml(group,entry)).openOn(map);});
+ map.on('movestart zoomstart click',hideRailHover);document.addEventListener('click',event=>{const b=event.target.closest('[data-route-direction]');if(!b)return;const group=railSymbolGroups.get(b.dataset.routeGroup),entry=group?.entries[Number(b.dataset.routeDirection)];if(!entry)return;selectMapMovement(entry.leg);map.closePopup();L.popup(symbolOptions(entry.leg)).setLatLng(group.point).setContent(directionHtml(group,entry)).openOn(map);});
 }
 let hoveredMapMovement=null;
 function hideRailHover(){if(hoveredMapMovement){highlightMapMovement(hoveredMapMovement,false);hoveredMapMovement=null;}if(railHoverCard)railHoverCard.hidden=true;}

@@ -170,7 +170,17 @@ function applyFlightRouteReferences(routes,payload){
  }
  return routes;
 }
-function selectLeg(i){setFocusedLeg(i);window.RouteLocation?.pauseFollow();hideRailHover();const leg=getLeg(i);if(!leg)return;if(window.CommandCore?.privateLeg(leg,state.data.days)){announce('비공개 출발·도착 구간은 지도 표시를 제한합니다.');return;}pausePlay();window.FlightPlayback?.pause();map.stop();const coords=leg.parts.flatMap(p=>p.coords);map.fitBounds(L.latLngBounds(coords),{padding:[50,80],maxZoom:16,animate:false});highlightDirection(leg);const middle=coords[Math.floor(coords.length/2)];L.popup(DetailView.options('route-info-popup',{routeLegIndex:i,routeDay:leg.dayNumber,routeVariant:leg.variant,interactionSource:'user'})).setLatLng(middle).setContent(legHtml(leg)).openOn(map);}
+function selectLeg(i,{showGoogle=false}={}){
+ setFocusedLeg(i);window.RouteLocation?.pauseFollow();hideRailHover();
+ const leg=getLeg(i);if(!leg)return;
+ if(window.CommandCore?.privateLeg(leg,state.data.days)){announce('비공개 출발·도착 구간은 지도 표시를 제한합니다.');return;}
+ pausePlay();window.FlightPlayback?.pause();map.stop();
+ const coords=leg.parts.flatMap(p=>p.coords);
+ map.fitBounds(L.latLngBounds(coords),{padding:[50,80],maxZoom:16,animate:false});highlightDirection(leg);
+ const middle=coords[Math.floor(coords.length/2)];
+ L.popup(DetailView.options('route-info-popup',{routeLegIndex:i,routeDay:leg.dayNumber,routeVariant:leg.variant,interactionSource:'user'})).setLatLng(middle).setContent(legHtml(leg)).openOn(map);
+ if(showGoogle)window.RouteNavigation?.showSelectedGoogleRoute();
+}
 
 
 const modesIn=stops=>[...new Set(stops.slice(1).map(s=>s.modeFromPrevious))];
@@ -265,7 +275,7 @@ function renderStops(){
   </div>`;
  }).join('');
  $$('#stopList [data-stop]').forEach(el=>{el.addEventListener('click',e=>{if(e.target.closest('a,button,details'))return;selectStop(Number(el.dataset.stop),true,false);});el.addEventListener('keydown',e=>{if(e.target.closest('a,button,details'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();selectStop(Number(el.dataset.stop),true,false);}});});
- $$('#stopList [data-leg]').forEach(b=>b.addEventListener('click',()=>selectLeg(Number(b.dataset.leg))));
+ $$('#stopList [data-leg]').forEach(b=>b.addEventListener('click',()=>selectLeg(Number(b.dataset.leg),{showGoogle:true})));
  $('#routeDetails').innerHTML=`<details><summary>이동 메모·시간표 전체</summary><h3>${icon('rail')} 오늘의 이동 메모</h3>${(v.routes||d.routes).map(s=>`<p>${esc(s)}</p>`).join('')}<p>${esc(v.note||d.note)}</p><details class="full-schedule"><summary>시간표 전체 보기</summary>${v.stops.map(s=>[s.time,stopLabel(s),cleanDesc(s)]).map(r=>`<div class="schedule-row"><b>${esc(r[0])}</b><div><strong>${esc(r[1])}</strong><br>${esc(r[2])}</div></div>`).join('')}</details></details>`;
 }
 

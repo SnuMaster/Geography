@@ -296,7 +296,7 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   await p.reload();
   await p.waitForSelector('#mapLoading',{state:'detached'});
   await p.waitForFunction(()=>Boolean(window.__routebook?.state.data.days.length));
-  await p.evaluate(()=>{__routebook.setDay(10);__routebook.focusLeg(8);});
+  await p.evaluate(()=>{__routebook.setDay(10);__routebook.focusLeg(__routebook.getStops().findIndex(stop=>stop.planKey==='bebuya'));});
   const native=p.locator('#routeGoogleNavigation');
   await native.waitFor();
   assert.ok((await clickable(p,'#routeGoogleNavigation')).hit);
@@ -311,9 +311,42 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   await p.locator('#routeNavigationStart').waitFor();
   await c.setOffline(false);
   await native.waitFor();
-  await p.evaluate(()=>__routebook.focusLeg(6));
+  await p.evaluate(()=>{__routebook.setDay(7);__routebook.focusLeg(1);});
   await native.waitFor({state:'hidden'});
   assert.equal(await native.getAttribute('href'),null);
+ }
+ if(width===816){
+  await p.evaluate(()=>{
+   __routebook.setDay(6);
+   const target=__routebook.getStops().findIndex(stop=>stop.planKey==='pokemonMegaTokyo');
+   __routebook.focusLeg(target-1);
+  });
+  const foldCard=p.locator('#foldCardToggle');
+  if(await foldCard.getAttribute('aria-expanded')==='false')await foldCard.click();
+  const next=p.locator('#routeLegNext');
+  await next.click();
+  await pane.waitFor();
+  const frame=p.locator('#transitGoogleFrame');
+  await frame.waitFor();
+  const expected=async mode=>p.evaluate(mode=>{
+   const context=__routebook.focusedContext(),index=__routebook.focusedIndex(context);
+   const [from,to]=context.variant.stops.slice(index-1,index+1);
+   return {saddr:`${from.lat},${from.lng}`,daddr:`${to.lat},${to.lng}`,dirflg:mode,output:'embed',hl:'ko'};
+  },mode);
+  assert.match(await pane.locator('#transitTitle').textContent(),/포켓몬센터 메가 도쿄/);
+  assert.deepEqual(Object.fromEntries(new URL(await frame.getAttribute('src')).searchParams),await expected('r'));
+  assert.equal(await next.evaluate(el=>document.activeElement===el),true);
+  await next.click();
+  await frame.waitFor();
+  assert.match(await pane.locator('#transitTitle').textContent(),/카무덴/);
+  assert.deepEqual(Object.fromEntries(new URL(await frame.getAttribute('src')).searchParams),await expected('w'));
+  assert.equal(await p.evaluate(()=>RouteLocation.isActive()),false);
+  await pane.locator('#transitClose').click();
+  await pane.waitFor({state:'hidden'});
+  await c.setOffline(true);
+  await p.locator('#routeLegPrevious').click();
+  assert.equal(await pane.isVisible(),false);
+  await c.setOffline(false);
  }
  assert.deepEqual(errors,[]);assert.deepEqual(paid,[]);await c.close();console.log(`${engine.name()} ${width}x${height}: pending/denied GPS, sidebar open/closed, expanded instructions, pause/resume, stop, containment and button hit targets passed`);
  }}finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});

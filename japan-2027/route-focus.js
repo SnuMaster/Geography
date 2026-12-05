@@ -71,7 +71,13 @@ function applyRouteFocus(){
  window.dispatchEvent(new CustomEvent('routebook:route-focus'));
 }
 function bindRouteFocus(){
- const move=delta=>{RouteUI.userExplore();DetailView.close();const i=(focusedIndex()||1)+delta;setFocusedLeg(i,{fit:true});if(state.view==='daily'&&getStops()[i]?.kind!=='home')selectStop(i,false,false);};
+ const move=delta=>{
+  RouteUI.userExplore();DetailView.close();
+  const i=(focusedIndex()||1)+delta;
+  setFocusedLeg(i,{fit:true});
+  if(state.view==='daily'&&getStops()[i]?.kind!=='home')selectStop(i,false,false);
+  window.RouteNavigation?.showSelectedGoogleRoute();
+ };
  $('#routeLegPrevious').addEventListener('click',()=>move(-1));$('#routeLegNext').addEventListener('click',()=>move(1));
  $('#routeAllToggle').addEventListener('click',()=>{
   RouteUI.userExplore();DetailView.close();
