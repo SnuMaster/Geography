@@ -12,6 +12,13 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.goto('http://127.0.0.1:'+server.address().port+'/japan-2027/?day=1&variant=main#booking-numbers');
   await page.waitForFunction(()=>window.__routebook,null,{timeout:15000}).catch(async err=>{throw Error((await page.locator('#mapLoading').textContent().catch(()=>''))+' '+errors.join(' / '),{cause:err});});
   await page.waitForFunction(()=>window.__routebook.state.routeData.days['13-main'][0].parts[0].flightTrack?.flightNumber==='MM809');
+  for(const [day,total,paid] of [[3,'0원 + 1,417 JP¥',[]],[5,'76,590원 + 356 JP¥',['38,295원','38,295원']],[8,'47,100원 + 3,978 JP¥',['23,200원 + 1,393 JP¥','23,900원 + 1,393 JP¥']]]){
+   await page.evaluate(n=>__routebook.setDay(n),day);
+   assert.equal(await page.locator('.day-glance strong').textContent(),total);
+   assert.equal(await page.locator('.daily-rail-total strong').textContent(),total);
+   assert.deepEqual((await page.locator('.daily-rail-fares li>b').allTextContents()).filter(value=>value.includes('원')),paid);
+  }
+  await page.evaluate(()=>__routebook.setDay(1));
   const saveNumbers=page.locator('#saveBookingNumberImport');
   await saveNumbers.waitFor();
   assert.equal(await page.evaluate(()=>CommandCenter.bookingNumber('fugetsu')),undefined);
@@ -574,6 +581,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.screenshot({path:'qa-trip-review-'+width+'.png',fullPage:false});
   await page.evaluate(()=>{window.__routebook.map.closePopup();document.getElementById('shellBudget').click();});
   await page.locator('#expenseAllTab').click();
+  assert.equal(await page.locator('#expenseOverviewBody [data-expense-actual]').textContent(),'512,457원 + 35,764 JP¥');
   const costs=(await page.locator('#expenseOverviewBody').innerText()).replace(/\s*JP¥/g,'엔');
   for(const value of ['35,764엔','512,457원','28,230엔','3,840엔','359,000원','29,767원','38,295원','23,900원','23,200원','3,194엔','발권 전 참고 경비','5,485엔']){
    assert(costs.includes(value),'Missing trip cost '+value);

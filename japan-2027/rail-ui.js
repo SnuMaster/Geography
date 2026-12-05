@@ -370,11 +370,32 @@ function dailyRailFareLogos(row,legs){
  const seen=new Set(),services=railParts({...leg,parts:leg.parts.filter(p=>['rail','metro'].includes(p.mode)&&(row.lineIds.length?row.lineIds.includes(p.lineId):row.lines.includes(p.line)))}).filter(p=>{const key=skylinerLogo(p)?'service:skyliner':fujiExcursionLogo(p)?'service:fuji-excursion':spaciaXLogo(p)?'service:spacia-x':revatyLogo(p)?'service:revaty':p.lineId||p.line;if(seen.has(key))return false;seen.add(key);return true;});
  return '<span class="daily-rail-logos">'+services.map(p=>railBadge(p)).join('')+'</span>';
 }
-function dailyRailFareHtml(){
- const legs=state.routeData?.days?.[`${state.day}-${getVariant().id}`]||[],items=FareCore.railItems(legs.map(l=>l&&window.CommandCore?.privateLeg(l,state.data.days)?null:l));
+function dailyRailFareHtml(total){
+ const legs=dailyRailLegs(state.day,getVariant().id),items=FareCore.railItems(legs);
  if(!items.length)return '<p class="daily-rail-empty">이 날짜에 예정된 일본 철도 구간이 없습니다.</p>';
- const amount=n=>n===null?'IC 요금 확인 필요':n.toLocaleString('ko-KR')+' JP¥',total=items.reduce((sum,r)=>sum+(r.icYen??0),0),unknown=items.filter(r=>r.icYen===null).length;
- return `<section class="daily-rail-fares" aria-label="오늘 탑승 열차와 IC 요금"><p>성인 1인 · IC 운임 + 명시한 별도 티켓 · 패스 할인 미적용</p><ol>${items.map(r=>`<li data-rail-fare-leg="${r.legIndex}"><div><strong class="daily-rail-line">${dailyRailFareLogos(r,legs)}<span class="daily-rail-name">${esc(r.lines.join(' → ')||'철도')}</span></strong><span>${esc(TripPersonal.station(r.from,r.fromJa))} → ${esc(TripPersonal.station(r.to,r.toJa))}</span>${r.combined?'<small>환승 포함 · 중복 합산 없음</small>':''}${r.reservedSurchargeYen!=null?`<small>${r.baseTicketYen!=null?'승차권':'IC 기본'} ${esc(amount(r.baseTicketYen??r.baseIcYen))} + ${r.baseTicketYen!=null?'자유석 특급권':'특급·지정석권'} ${esc(amount(r.reservedSurchargeYen))}</small>`:''}${r.ticketRequired?`<small>${esc(r.ticketLabel||'별도 티켓 필요')}${r.baseIcYen!=null||r.baseTicketYen!=null?' · IC 잔액만으로 승차 불가':''}</small>`:''}<small>확인 ${esc(r.checkedAt||'필요')}</small>${r.sources.length?`<details class="daily-rail-evidence"><summary>요금 기준</summary>${r.fareBasis?`<small>${esc(r.fareBasis)}</small>`:''}${r.sources.map((s,i)=>`<a href="${esc(s)}" target="_blank" rel="noopener noreferrer">근거 ${i+1} ↗</a>`).join(' · ')}</details>`:''}</div><b>${r.displayBlank?'':esc(amount(r.icYen))}</b></li>`).join('')}</ol><div class="daily-rail-total"><span>철도 합계 · 별도 티켓 포함${unknown?' · 미확인 '+unknown+'구간':''}</span><strong>${esc(amount(total))}</strong></div><p class="daily-rail-note">저장된 계획 운임 · 2027 여행 전 재확인</p></section>${state.day<=11?`<details class="daily-rail-pass"><summary>패스 비교 설정</summary>${passEditor()}</details>`:''}`;
+ const amount=n=>n===null?'IC 요금 확인 필요':CurrencyDisplay.money(n,'JPY');
+ const displayedPayments=new Set();
+ const rows=items.map(row=>{
+  const fare=legs[row.legIndex-1].fare,purchase=fare.purchase;
+  let charge=row.displayBlank?'':amount(row.icYen);
+  let breakdown=row.reservedSurchargeYen==null?'':`${row.baseTicketYen!=null?'승차권':'IC 기본'} ${amount(row.baseTicketYen??row.baseIcYen)} + ${row.baseTicketYen!=null?'자유석 특급권':'특급·지정석권'} ${amount(row.reservedSurchargeYen)}`;
+  let ticketNote=row.ticketRequired?(row.ticketLabel||'별도 티켓 필요')+(row.baseIcYen!=null||row.baseTicketYen!=null?' · IC 잔액만으로 승차 불가':''):'';
+  if(fare.coveredByRoundTrip||purchase?.scope==='full'){
+   const included=fare.coveredByRoundTrip||displayedPayments.has(row.legIndex);
+   charge=included?'결제액에 포함':CurrencyDisplay.money(purchase.amount,purchase.currency);
+   breakdown='';
+   ticketNote=included?'':purchase.label||'승차권 결제액';
+   displayedPayments.add(row.legIndex);
+  }else if(purchase?.scope==='express'&&row.reservedSurchargeYen!=null&&!displayedPayments.has(row.legIndex)){
+   const basic=row.baseIcYen??row.baseTicketYen;
+   const paid=CurrencyDisplay.money(purchase.amount,purchase.currency);
+   charge=purchase.currency==='KRW'?CurrencyDisplay.total({KRW:purchase.amount,JPY:basic}):amount(basic+purchase.amount);
+   breakdown=`IC 기본 ${amount(basic)} + 특급권 결제액 ${paid}`;
+   displayedPayments.add(row.legIndex);
+  }
+  return `<li data-rail-fare-leg="${row.legIndex}"><div><strong class="daily-rail-line">${dailyRailFareLogos(row,legs)}<span class="daily-rail-name">${esc(row.lines.join(' → ')||'철도')}</span></strong><span>${esc(TripPersonal.station(row.from,row.fromJa))} → ${esc(TripPersonal.station(row.to,row.toJa))}</span>${row.combined?'<small>환승 포함 · 중복 합산 없음</small>':''}${breakdown?`<small>${esc(breakdown)}</small>`:''}${ticketNote?`<small>${esc(ticketNote)}</small>`:''}<small>확인 ${esc(row.checkedAt||'필요')}</small>${row.sources.length?`<details class="daily-rail-evidence"><summary>요금 기준</summary>${row.fareBasis?`<small>${esc(row.fareBasis)}</small>`:''}${row.sources.map((s,i)=>`<a href="${esc(s)}" target="_blank" rel="noopener noreferrer">근거 ${i+1} ↗</a>`).join(' · ')}</details>`:''}</div><b>${esc(charge)}</b></li>`;
+ });
+ return `<section class="daily-rail-fares" aria-label="오늘 탑승 열차와 요금"><p>성인 1인 · 결제액과 추가 예상 운임 · 패스 할인 미적용</p><ol>${rows.join('')}</ol><div class="daily-rail-total"><span>철도 합계</span><strong>${esc(total)}</strong></div><p class="daily-rail-note">여행 전 운임 재확인</p></section>${state.day<=11?`<details class="daily-rail-pass"><summary>패스 비교 설정</summary>${passEditor()}</details>`:''}`;
 }
 function initRailHover(){
  railHoverCard=document.createElement('div');railHoverCard.id='railHoverCard';railHoverCard.className='rail-hover-card';railHoverCard.setAttribute('role','tooltip');railHoverCard.hidden=true;map.getContainer().appendChild(railHoverCard);

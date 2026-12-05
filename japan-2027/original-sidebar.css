@@ -17,9 +17,9 @@
 .command-center.original-sidebar #dayHeader .day-glance>div{background:#f1ede3d9;padding:9px}
 .command-center.original-sidebar #dayHeader .day-tools{font-size:11px}
 .daily-rail-fares{margin-top:8px;padding:10px;background:#fffdf9ed;border:1px solid #ddd2c2;border-radius:5px;min-width:0}
-.daily-rail-fares ol{list-style:none;padding:0;margin:0}.daily-rail-fares li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:11px 0;border-bottom:1px solid #e7dfd3;align-items:start}
-.daily-rail-fares li div{min-width:0;display:grid;gap:4px}.daily-rail-fares li strong{font-size:12px;line-height:1.5;color:#10202e;overflow-wrap:anywhere}.daily-rail-fares li span{font-size:11px;line-height:1.6;overflow-wrap:anywhere}.daily-rail-fares li small{font-size:10px;color:#766858}.daily-rail-fares li>b{font:600 12px/1.6 RouteSans,sans-serif;color:#10202e;white-space:nowrap}
-.daily-rail-total{display:flex;justify-content:space-between;gap:10px;padding:12px 0 3px;color:#10202e;font-size:12px}.daily-rail-total strong{white-space:nowrap}.daily-rail-pass{margin-top:9px}.daily-rail-pass>summary{cursor:pointer;padding:8px 0;color:#766858}
+.daily-rail-fares ol{list-style:none;padding:0;margin:0}.daily-rail-fares li{display:grid;grid-template-columns:minmax(0,1fr) fit-content(47%);gap:10px;padding:11px 0;border-bottom:1px solid #e7dfd3;align-items:start}
+.daily-rail-fares li>div{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}.daily-rail-fares li strong{font-size:12px;line-height:1.5;color:#10202e;overflow-wrap:anywhere}.daily-rail-fares li span{font-size:11px;line-height:1.6;overflow-wrap:anywhere}.daily-rail-fares li small{font-size:10px;color:#766858;overflow-wrap:anywhere}.daily-rail-fares li>b{font:600 12px/1.6 RouteSans,sans-serif;color:#10202e;text-align:right;overflow-wrap:anywhere}
+.daily-rail-total{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:12px 0 3px;color:#10202e;font-size:12px}.daily-rail-total strong{margin-inline-start:auto;text-align:right;overflow-wrap:anywhere}.daily-rail-pass{margin-top:9px}.daily-rail-pass>summary{cursor:pointer;padding:8px 0;color:#766858}
 .command-center.original-sidebar #stopList{--schedule-time:52px;--schedule-gap:10px;--schedule-rule:#e2d9cb;color:#253440}
 .command-center.original-sidebar #stopList :is(.itinerary-columns,.stop-card,.itinerary-leg-row){display:grid;grid-template-columns:var(--schedule-time) minmax(0,1fr);column-gap:var(--schedule-gap)}
 .itinerary-columns{padding:5px 0 7px;border-bottom:1px solid var(--schedule-rule);color:#655f55;font-size:12px;font-weight:600}
@@ -131,7 +131,7 @@ body.command-center.travel-shell .topbar>#ccAlertsToggle[data-alerts-enabled=tru
 
 .itinerary-train-card .compact-line>.operator-logo{width:64px;height:27px;object-fit:contain;flex-shrink:0}
 
-.daily-rail-fares li .daily-rail-line{display:flex;align-items:flex-start;gap:6px}.daily-rail-fares li .daily-rail-logos{display:flex;gap:3px;flex-shrink:0;padding-top:1px}.daily-rail-fares li .daily-rail-name{font-size:12px;line-height:1.5}.daily-rail-fares .daily-rail-logos .rail-symbol{width:23px;height:23px;flex:0 0 23px;font-size:9px;line-height:1;border-width:2px;box-sizing:border-box}.daily-rail-logos>.icon{width:23px;height:23px}
+.daily-rail-fares li .daily-rail-line{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}.daily-rail-fares li .daily-rail-logos{display:flex;flex-wrap:wrap;gap:3px;max-width:100%;padding-top:1px}.daily-rail-fares li .daily-rail-name{font-size:12px;line-height:1.5}.daily-rail-fares .daily-rail-logos .rail-symbol{width:23px;height:23px;flex:0 0 23px;font-size:9px;line-height:1;border-width:2px;box-sizing:border-box}.daily-rail-logos>.icon{width:23px;height:23px}
 
 /* Saved actual costs occupy one quiet line until explicitly edited. */
 .command-center.original-sidebar .itinerary-expense>[hidden]{display:none!important}

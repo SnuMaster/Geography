@@ -60,6 +60,13 @@
   if(options.includePass&&options.pass?.purchased)sum.passCost=PASS_PRICE;
   return sum;
  }
+ function totalLabel(summary){
+  const won=summary.krw+summary.prepaid.KRW,yen=summary.ic+summary.prepaid.JPY;
+  const minimums={KRW:won+summary.variableKRW.min,JPY:yen+summary.variableJPY.min};
+  const maximums={KRW:won+summary.variableKRW.max,JPY:yen+summary.variableJPY.max};
+  const unknown=summary.unknown?' · 미확인 '+summary.unknown+'구간':'';
+  return Currency.total(minimums,maximums)+unknown;
+ }
  function japanRail(leg){return leg?.fare?.currency==='JPY'&&leg.parts?.some(p=>['rail','metro'].includes(p.mode))&&leg.parts.every(p=>['rail','metro','walk','transfer'].includes(p.mode)&&(!p.country||p.country==='JP')&&!/^KORAIL[.]/i.test(p.lineId||''));}
  // Keep operator OD fares together: changing trains does not always mean paying a second fare.
  function groupParts(g,parts){const from=g.from||g.from_,candidates=[];for(let a=0;a<parts.length;a++)if(parts[a].from===from)for(let b=a;b<parts.length;b++)if(parts[b].to===g.to){const range=parts.slice(a,b+1);if(!g.lineIds||g.lineIds.length&&g.lineIds.every(id=>range.some(p=>p.lineId===id))&&range.every(p=>g.lineIds.includes(p.lineId)))candidates.push(range);}return candidates.length===1?candidates[0]:null;}
@@ -74,5 +81,5 @@
  });}
  // Match the station board to actual itinerary parts; reverse boards do not inherit a forward fare.
  function boardingFare(leg,profile){const parts=(leg?.parts||[]).filter(p=>['rail','metro'].includes(p.mode)),matches=profile.throughParts||profile.matches||[profile.match||profile],selected=parts.filter(p=>matches.some(m=>m.lineId===p.lineId&&m.from===p.from&&m.to===p.to));if(!selected.length)return null;const rows=railItems([leg]),groups=rows.map(r=>({row:r,parts:groupParts(r,parts)})).filter(g=>g.parts?.some(p=>selected.includes(p)));if(!groups.length||!selected.every(p=>groups.some(g=>g.parts.includes(p)))||groups.some(g=>!finite(g.row.icYen)))return null;const joined=groups.some(g=>g.parts.some(p=>!selected.includes(p)));return {amount:groups.reduce((sum,g)=>sum+g.row.icYen,0),joined,rows:groups.map(g=>g.row),distanceM:selected.every(p=>finite(p.distanceM))?selected.reduce((sum,p)=>sum+p.distanceM,0):null};}
- return Object.freeze({quote,format,summarize,passWindow,PASS_PRICE,railItems,boardingFare});
+ return Object.freeze({quote,format,summarize,totalLabel,passWindow,PASS_PRICE,railItems,boardingFare});
 });
