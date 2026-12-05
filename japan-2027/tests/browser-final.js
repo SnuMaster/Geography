@@ -219,7 +219,8 @@
    check(dialog.querySelector('.booking-alternatives [data-booking-item="ishikawa-tour"]')&&dialog.querySelector('.booking-alternatives [data-booking-item="tsurutontan"]'),'대체 예약 분리 누락');
    const rect=dialog.getBoundingClientRect();check(rect.left>=0&&rect.right<=width+1&&rect.top>=0&&rect.bottom<=900,'예약창 화면 넘침 '+width);
    click(w,'[data-booking-complete="wasake"]');check(w.ReservationUI.checklistSummary().done===1,'완료 수 미반영');
-   click(w,'[data-booking-filter="pending"]');check(!dialog.querySelector('[data-booking-item="wasake"]'),'미완료 필터 오류');click(w,'[data-booking-filter="done"]');check(dialog.querySelector('[data-booking-item="wasake"]')&&!dialog.querySelector('[data-booking-item="flight-tokyo"]'),'완료 필터 오류');click(w,'[data-booking-filter="all"]');
+   const statusFilter=dialog.querySelector('#bookingStatusFilter'),filterBookings=status=>{statusFilter.value=status;statusFilter.dispatchEvent(new w.Event('change',{bubbles:true}));};
+   filterBookings('pending');check(!dialog.querySelector('[data-booking-item="wasake"]'),'미완료 필터 오류');filterBookings('done');check(dialog.querySelector('[data-booking-item="wasake"]')&&!dialog.querySelector('[data-booking-item="flight-tokyo"]'),'완료 필터 오류');filterBookings('all');
    dialog.querySelector('[data-booking-details="flight-tokyo"]').open=true;input(w,'#booking-memo-flight-tokyo','발권 확인 메모');click(w,'#closeBookingChecklist');
    w=await load(14,{reset:false});d=w.document;b=w.__routebook;click(w,'#bookingChecklistBtn');dialog=d.querySelector('#bookingChecklistDialog');
    check(dialog.querySelector('[data-booking-complete="wasake"]').checked&&dialog.querySelector('#booking-memo-flight-tokyo').value==='발권 확인 메모','예약 체크·메모 새로고침 복원 실패');

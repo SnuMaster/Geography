@@ -8,6 +8,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(insurance.group,'prep');assert.equal(insurance.date,'출국 전 · 1/8~1/20');
  assert.equal(sim.group,'prep');assert.match(sim.details.join(' '),/eSIM.*유심.*나리타 공항/);
  assert.equal(nex.day,1);assert.equal(nex.leg,3);assert.equal(nex.group,'rail');
+ assert.equal(nex.railTickets[0].price,'29,767원');assert.match(nex.bookingUrl,/eki-net\.com/);
  assert.match(nex.date,/15:18 → 16:41/);assert.match(nex.details.join(' '),/1번 승강장.*5번 승강장/);
  assert.match(nex.details.join(' '),/29,767원/);
  assert.equal(by['narita-skyliner-outbound'],undefined);
@@ -49,6 +50,8 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(by['nikko-express'].day,8);assert.match(by['nikko-express'].date,/1\/15/);assert.match(by['nikko-express'].details.join(' '),/5호.*10:12.*11:49.*콕핏 라운지.*12호.*17:44.*19:21.*프리미엄/);
  assert.equal(by['nikko-express'].kind,'공식 판매 대기 중');assert.match(by['nikko-express'].note,/47,100원/);
  assert.equal(by['nikko-express'].group,'rail');assert.equal(by['nikko-express'].milestones[0][0],'2026-12-15T09:00:00+09:00');
+ assert.deepEqual(by['nikko-express'].railTickets.map(ticket=>[ticket.direction,ticket.price]),[['가는 편','23,200원'],['돌아오는 편','23,900원']]);
+ assert.equal(by['nikko-express'].bookingUrl,'https://tobu-japantrip-tickets.com/');
  const pass=by['nikko-maas-chuzenji-kegon'];
  assert.equal(pass.day,by['nikko-express'].day);assert.equal(pass.stop,by['nikko-express'].stop);
  assert.equal(pass.kind,'추가 구매');assert.match(pass.note,/기타센주.*4,350엔.*4일권/);

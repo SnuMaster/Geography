@@ -59,29 +59,37 @@
    if(view.selected&&!photos.some(f=>f.id===view.selected))showGallery(view,{focus:true});
   }catch(_){if(active===view&&ticket===view.read)status('저장된 사진을 불러오지 못했어요.');}
  }
- function open(opener){
-  const uid=opener.dataset.reservationPhotos;
+ function photoContext(uid){
+  if(uid.startsWith('booking:')){
+   const booking=ReservationUI.bookingPhoto(uid.slice('booking:'.length));
+   return booking?{owner:uid,owners:[uid],name:booking.name,visit:booking.date}:null;
+  }
   for(const day of window.__routebook.state.data.days){
    const stop=day.variants.flatMap(v=>v.stops).find(s=>s.uid===uid&&s.kind==='food')
     ||day.replacedDiningBookings?.find(s=>s.uid===uid);
    if(!stop)continue;
    const owner='place:'+uid;
-   const view={owner,owners:[owner,...ReservationUI.photoOwners(uid)],scope:AccountRecords.scope(),read:0,selected:null};
-   active=view;
-   $('reservationPhotoTitle').textContent=stop.name;
-   $('reservationPhotoVisit').textContent=day.date+(stop.time?' · '+stop.time:'');
-   $('reservationPhotoItems').replaceChildren();
-   $('reservationPhotoEmpty').hidden=true;
-   $('reservationPhotoChoose').disabled=false;
-   $('reservationPhotoDelete').disabled=false;
-   $('reservationPhotoFile').value='';
-   status('');
-   showGallery(view);
-   RouteUI.userExplore();
-   RouteUI.open($('reservationPhotoDialog'),{opener,close,fallback:()=>$('bookingChecklistBtn')});
-   refresh(view);
-   return;
+   return {owner,owners:[owner,...ReservationUI.photoOwners(uid)],name:stop.name,visit:day.date+(stop.time?' · '+stop.time:'')};
   }
+  return null;
+ }
+ function open(opener){
+  const context=photoContext(opener.dataset.reservationPhotos);
+  if(!context)return;
+  const view={...context,scope:AccountRecords.scope(),read:0,selected:null};
+  active=view;
+  $('reservationPhotoTitle').textContent=context.name;
+  $('reservationPhotoVisit').textContent=context.visit;
+  $('reservationPhotoItems').replaceChildren();
+  $('reservationPhotoEmpty').hidden=true;
+  $('reservationPhotoChoose').disabled=false;
+  $('reservationPhotoDelete').disabled=false;
+  $('reservationPhotoFile').value='';
+  status('');
+  showGallery(view);
+  RouteUI.userExplore();
+  RouteUI.open($('reservationPhotoDialog'),{opener,close,fallback:()=>$('bookingChecklistBtn')});
+  refresh(view);
  }
  async function add(file,view){
   if(!file||!view)return;

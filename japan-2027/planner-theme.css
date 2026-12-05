@@ -156,6 +156,31 @@ body.command-center.travel-shell :is(.cc-dialog-body,#bookingChecklistDialog,#ac
 body.command-center.travel-shell :is(.cc-dialog-body .cc-primary,#accountDialog button[type=submit],#accountLogout){background:#10202e;color:#faf8f2;border-color:#10202e;border-radius:4px}
 body.command-center.travel-shell :is(.booking-summary,.booking-item,.account-tabs){background:#f3eee5;border-color:#d8cbbb;border-radius:5px}
 body.command-center.travel-shell :is(.booking-filters button[aria-pressed=true],.variant-tabs button.active,.account-tabs button[aria-selected=true]){background:#10202e;color:#faf8f2;border-color:#10202e}
+.booking-filter-row{display:flex;align-items:flex-start;gap:8px;margin:.35rem 0 .55rem}
+.booking-filter-row .booking-filters{flex:1;flex-wrap:wrap;gap:5px;margin:0}
+.booking-filter-row .booking-filters button{padding-inline:10px;color:#253440;border-color:#d3c4b1;white-space:nowrap}
+#bookingStatusFilter{flex:none;min-height:44px;padding:6px;border:1px solid #d3c4b1;font:12px RouteSans,sans-serif}
+.booking-group>.booking-list{display:grid;gap:7px;margin-top:.5rem}
+.booking-group>.booking-list>.booking-item{padding-inline:7px}
+#bookingNextActions{margin-top:.75rem;border-color:#d3c4b1}
+.booking-action-list{list-style:none;padding:0;margin:0 0 .45rem}
+.booking-action-list button{width:100%;min-height:44px;padding:.4rem .25rem;text-align:start;color:#253440;border-bottom:1px solid #e3d9c9}
+.booking-action-list small{display:block;color:#6a5846}
+body.command-center.travel-shell .booking-item.is-complete .booking-item-title{color:#253440;text-decoration:none}
+.booking-train-list{display:grid;gap:5px;list-style:none;padding:0;margin:.4rem 0}
+.booking-train-list li{min-width:0;padding:.45rem .6rem;background:#faf8f2;border:1px solid #e1d8c9;border-radius:4px;font-size:.79rem;color:#253440;font-variant-numeric:tabular-nums}
+.booking-train-list li>div:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.1rem .6rem}
+.booking-train-list li b{white-space:nowrap;color:#235747}
+.booking-train-route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.45rem;margin:.15rem 0}
+.booking-train-route time{font-weight:700;white-space:nowrap}
+.booking-train-list small{color:#5d574d}
+.booking-train-route small{display:block}
+@media(max-width:560px){
+ .booking-filter-row{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .booking-filter-row .booking-filters button{padding-inline:7px;font-size:11px}
+ .booking-group>.booking-list>.booking-item{padding-inline:3px}
+ .booking-train-list li{padding-inline:.4rem}
+}
 .dining-overview h3{margin-block:1rem .65rem}
 .dining-status-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;margin:0 0 .8rem}
 .dining-status-summary div{min-width:0;padding:.6rem;border:1px solid #d8d1c5;border-radius:.45rem;background:#fcfaf5}
