@@ -141,7 +141,16 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   assert.equal(await page.locator('#itineraryScroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
   await cruiseTrain.locator('summary.itinerary-train-summary').click();
   assert.equal(await cruiseStation.isVisible(),false);
-  await page.evaluate(()=>__routebook.showOverview());
+  const overviewButton=page.locator('#overviewView');
+  await overviewButton.evaluate(button=>button.click());
+  const routeLines=page.locator('#map [data-route-day]');
+  const allLines=await routeLines.count();
+  assert.ok(allLines>100);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.__routebook?.state.view==='overview'&&document.querySelector('#kisekiSelectedRoute'));
+  assert.equal(await overviewButton.getAttribute('aria-pressed'),'true');
+  assert.equal(await routeLines.count(),allLines);
+  if(await sidebar.getAttribute('aria-expanded')==='false')await sidebar.click();
   const overview=page.locator('#overviewTimetable');
   const dates=overview.locator('[data-overview-timetable-day]');
   assert.equal(await dates.count(),13);

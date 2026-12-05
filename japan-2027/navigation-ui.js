@@ -233,9 +233,13 @@
  }
  function updateTransitTiles(){
   if(!transit?.preview)return;
+  const provider=navigator.onLine?tileProvider:'offline';
+  if(provider===transit.tileProvider)return;
+  transit.tileProvider=provider;
   transit.tiles?.remove();transit.tiles=null;
-  if(!navigator.onLine||tileProvider==='offline')return;
-  const def=mapTileDefinition(tileProvider);
+  if(provider==='offline'){transit.offlineMap.show();return;}
+  transit.offlineMap.hide();
+  const def=mapTileDefinition(provider);
   transit.tiles=L.tileLayer(def.url,def.options).addTo(transit.preview);
  }
  function showTransit(leg,{day,variant},index){
@@ -262,7 +266,7 @@
  }
  function renderGoogleTransit(){
   const frame=$('#transitGoogleFrame');
-  if(!frame||frame.hidden||transitPane().hidden||!navigator.onLine||document.hidden)return;
+  if(!frame||frame.hidden||transit.googleFailed||transitPane().hidden||!navigator.onLine||document.hidden)return;
   const url=new URL(transit.embedUrl);
   const button=$('#transitGoogleLocation'),message=$('#transitGoogleLocationStatus');
   if(button){
@@ -286,35 +290,64 @@
      fresh?'GPS 정확도가 좋아지면 표시해요.':status.pending||'현재 위치를 확인 중…');
    }
   }
-  if(frame.getAttribute('src')!==url.href)frame.src=url.href;
+  if(frame.getAttribute('src')!==url.href)loadGoogleTransit(frame,url.href);
+ }
+ function cancelGoogleLoad(session){
+  const attempt=session.googleLoad;
+  if(!attempt)return;
+  session.googleLoad=null;
+  clearTimeout(attempt.timer);
+  attempt.controller.abort();
+ }
+ function loadGoogleTransit(frame,href){
+  const session=transit;
+  cancelGoogleLoad(session);
+  const controller=new AbortController(),{signal}=controller;
+  const attempt=session.googleLoad={controller,loaded:false,reachable:false};
+  const complete=()=>{
+   if(attempt.loaded&&attempt.reachable)cancelGoogleLoad(session);
+  };
+  const fail=()=>{
+   if(session!==transit||session.googleLoad!==attempt)return;
+   cancelGoogleLoad(session);
+   session.googleFailed=true;
+   if(session.googleTracking)resetGoogleTracking();
+   renderTransitView();
+  };
+  frame.addEventListener('load',()=>{attempt.loaded=true;complete();},{signal,once:true});
+  frame.addEventListener('error',fail,{signal,once:true});
+  attempt.timer=setTimeout(fail,15000);
+  frame.src=href;
+  // Cross-origin iframes can emit load even on a connection error.
+  // Check reachability using only the original itinerary endpoints.
+  fetch(session.embedUrl,{method:'HEAD',mode:'no-cors',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal})
+   .then(()=>{attempt.reachable=true;complete();},()=>{if(!signal.aborted)fail();});
  }
  function renderTransitView(){
   if(!transit||transitPane().hidden)return;
   const frame=$('#transitGoogleFrame');
   if(frame){
    const available=!!transit.embedUrl&&navigator.onLine;
-   const showGoogle=available&&!transit.preferSaved;
+   const showGoogle=available&&!transit.preferSaved&&!transit.googleFailed;
    setText('#transitSummary',showGoogle&&googleFirst()?transit.googleSummary:transit.savedSummary);
    $('#transitViewControls').hidden=!transit.embedUrl;
    $('#transitViewGoogle').disabled=!available;
    $('#transitViewGoogle').setAttribute('aria-pressed',String(showGoogle));
    $('#transitViewSaved').setAttribute('aria-pressed',String(!showGoogle));
    $('#transitSavedPanel').hidden=showGoogle;
+   $('#transitGoogleFallback').hidden=!transit.googleFailed||!available;
    const panel=$('#transitGooglePanel'),locationButton=$('#transitGoogleLocation');
    if(panel)panel.hidden=!showGoogle;
    if(locationButton)locationButton.hidden=!showGoogle;
    frame.hidden=!showGoogle;
-   if(!available)frame.removeAttribute('src');
    if(showGoogle){
     renderGoogleTransit();
     return;
    }
+   cancelGoogleLoad(transit);
+   if(frame.hasAttribute('src'))frame.removeAttribute('src');
   }
   if(!transit.preview)initTransitPreview();
-  else{
-   transit.preview.invalidateSize({pan:false,animate:false});
-   if(!transit.following)fitTransit();
-  }
  }
  function updateTransitLayout(){
   if(transit){
@@ -338,8 +371,10 @@
  function initTransitPreview(){
   $('#transitSteps').scrollTop=0;
   const parts=transit.source.parts.filter(part=>part.coords?.length>1);
-  const preview=L.map('transitMap',{zoomControl:false,scrollWheelZoom:false,zoomSnap:.25,minZoom:1,maxZoom:19});
+  const preview=L.map('transitMap',{zoomControl:false,scrollWheelZoom:false,trackResize:false,zoomSnap:.25,minZoom:1,maxZoom:19});
   transit.preview=preview;
+  const {mapDay,mapRoutes}=transit;
+  transit.offlineMap=OfflineMap.attach(preview,{context:()=>({day:mapDay,routes:mapRoutes})});
   transit.bounds=L.latLngBounds(parts.flatMap(part=>part.coords));
   const strokes=parts.map(part=>({part,...routeLineStyles(part)}));
   for(const {part,casing} of strokes)L.polyline(part.coords,casing).addTo(preview);
@@ -354,9 +389,10 @@
   fitTransit();updateTransitTiles();
   if(window.ResizeObserver){
    transit.resize=new ResizeObserver(()=>{
-    if(transit?.preview!==preview||!preview.getContainer().clientWidth)return;
-    preview.invalidateSize({pan:false,animate:false});
-    if(transit.following)render();else fitTransit();
+    const container=preview.getContainer();
+    if(transit?.preview!==preview||!container.clientWidth||!container.clientHeight)return;
+    preview.invalidateSize({animate:false});
+    if(transit.following)render();
    });
    transit.resize.observe(preview.getContainer());
   }
@@ -391,7 +427,7 @@
   const session={day:c.day.n,variant:c.variant.id,index,plan,source:leg};
   if((isTransit(leg)||googleUrl)&&transitPane()){
    if(transit)stopTransit({restoreFocus:false});
-   transit={...session,legs:c.legs,opener:document.activeElement,mapsUrl:transitMapsUrl(c,index,leg),preferSaved:saved};
+   transit={...session,legs:c.legs,mapDay:c.day,mapRoutes:state.routeData,opener:document.activeElement,mapsUrl:transitMapsUrl(c,index,leg),preferSaved:saved};
    if(transit.mapsUrl)$('#transitGoogleMaps').href=transit.mapsUrl;else $('#transitGoogleMaps').removeAttribute('href');
    showTransit(leg,c,index);return;
   }
@@ -425,7 +461,8 @@
  function stopTransit({restoreFocus=true}={}){
   if(!transit)return;
   const current=transit;transit=null;
-  current.resize?.disconnect();current.preview?.remove();
+  cancelGoogleLoad(current);
+  current.resize?.disconnect();current.offlineMap?.hide();current.preview?.remove();
   $('#transitGoogleFrame')?.removeAttribute('src');
   const pane=transitPane();pane.hidden=true;
   document.body.classList.remove('transit-split');
@@ -474,9 +511,8 @@
   for(const id of ['#transitViewGoogle','#transitViewSaved'])$(id)?.addEventListener('click',()=>{
    if(!transit)return;
    transit.preferSaved=id==='#transitViewSaved';
-   if(transit.preferSaved&&transit.googleTracking){
-    resetGoogleTracking();$('#transitGoogleFrame').removeAttribute('src');
-   }
+   transit.googleFailed=false;
+   if(transit.preferSaved&&transit.googleTracking)resetGoogleTracking();
    renderTransitView();render();
   });
   wideTransit.addEventListener('change',updateTransitLayout);
@@ -494,6 +530,7 @@
    }
    render();
   });window.addEventListener('routebook:heading',renderDirection);
+  window.addEventListener('routebook:map-provider',updateTransitTiles);
   for(const event of ['offline','online'])window.addEventListener(event,()=>{refresh();updateTransitTiles();renderTransitView();render();});window.addEventListener('routebook:offline-ready',()=>{if(active){packageReady=true;render();}});
   window.addEventListener('pagehide',event=>{if(!event.persisted)stop({clearSaved:false});});
   window.addEventListener('pageshow',render);document.addEventListener('visibilitychange',render);

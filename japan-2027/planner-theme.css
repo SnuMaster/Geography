@@ -112,6 +112,8 @@ body.command-center.transit-split #assistantToggle{right:calc(50% + 14px)}
 .transit-body{min-height:0;display:grid;grid-template-rows:minmax(0,52%) minmax(0,1fr)}
 #transitMap{min-width:0;min-height:0;isolation:isolate;background-color:#ecede4;background-image:linear-gradient(#81948622 1px,transparent 1px),linear-gradient(90deg,#81948622 1px,transparent 1px);background-size:24px 24px}
 #transitMap .leaflet-control-attribution{font-size:8px}
+#transitMap.offline-map-active{background:#e3edf0}
+#transitMap.offline-map-active:after{bottom:18px}
 #transitSteps{min-height:0;min-width:0;margin:0;padding:4px 12px;list-style:none;overflow:auto;overscroll-behavior:contain;border-top:1px solid #e3d9c9;font-size:12px;line-height:1.4}
 #transitSteps>li{display:flex;align-items:flex-start;gap:7px;padding:6px 0}
 #transitSteps>li+li{border-top:1px solid #e3d9c9}
@@ -122,7 +124,8 @@ body.command-center.transit-split #assistantToggle{right:calc(50% + 14px)}
 #transitSteps .rail-symbol{min-width:23px;height:23px;padding:0 2px;font-size:9px;border-width:2px}
 #transitSteps :is(.operator-logo,.bus-company-logo){max-width:53px;max-height:22px;object-fit:contain}
 .transit-footer{padding:6px 8px max(8px,env(safe-area-inset-bottom));border-top:1px solid #e3d9c9}
-#transitStatus{margin:0 4px 5px}
+#transitStatus,#transitGoogleFallback{margin:0 4px 5px}
+#transitGoogleFallback{color:#53615d;font-size:11px;line-height:1.45}
 .transit-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
 .transit-actions :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 3px;color:#223f59;font:11px/1.25 RouteSans,sans-serif;text-align:center;border-radius:5px;border:1px solid #d3c4b1;text-decoration:none;background:#f3eee5}
 .transit-actions :is(button:hover,a:hover){background:#ece3d5}

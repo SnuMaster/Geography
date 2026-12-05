@@ -279,7 +279,8 @@ function mapTileDefinition(provider){
 }
 function setTiles(provider,{temporary=false,force=false}={}){
  if(!temporary&&tilePreference!=='auto')provider=tilePreference;
- if(!navigator.onLine||provider==='offline'){tileProvider='offline';if(tiles){map.removeLayer(tiles);tiles=null;}OfflineMap.show(map);$('#tileError').classList.add('hidden');return;}
+ const previousProvider=tileProvider;
+ if(!navigator.onLine||provider==='offline'){tileProvider='offline';if(tiles){map.removeLayer(tiles);tiles=null;}OfflineMap.show(map);$('#tileError').classList.add('hidden');if(previousProvider!==tileProvider)window.dispatchEvent(new Event('routebook:map-provider'));return;}
  OfflineMap.hide();
  if(tileProvider===provider&&tiles&&!force)return;tileProvider=provider;
  if(tiles)map.removeLayer(tiles);
@@ -287,6 +288,7 @@ function setTiles(provider,{temporary=false,force=false}={}){
  tiles=L.tileLayer(def.url,{maxZoom:19,...def.options}).addTo(map);
  tiles.on('tileload',()=>{if(!failedTileProviders.size)$('#tileError').classList.add('hidden');});
  tiles.on('tileerror',()=>{if(++errors<3||switched)return;switched=true;failedTileProviders.add(provider);$('#tileError').classList.remove('hidden');const next=['world','topo','gsi'].find(p=>p!==provider&&!failedTileProviders.has(p)&&(p!=='gsi'||(map.getCenter().lat>24&&map.getCenter().lng>122)));if(next){setTiles(next,{temporary:true});$('#tileError').firstChild.textContent='배경 요청 실패 · 다른 제공자로 전환했어요. 장소·일정은 계속 사용할 수 있어요. ';}else{setTiles('offline',{temporary:true});announce('연결이 불안정해 내장 간략 지도로 전환했어요.');}});
+ if(previousProvider!==tileProvider)window.dispatchEvent(new Event('routebook:map-provider'));
 }
 function eventTicketLink(stop){const ticket=stop.eventBooking,url=ticket?.myTicketsUrl||ticket?.ticketUrl;return /^https:\/\//.test(url||'')?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">LivePocket ${ticket.myTicketsUrl?'마이티켓':'예매'} ${icon('arrowUpRight')}</a>`:'';}
 function popupHtml(s,i){if(s.kind==='home')return '<div class="popup-title">비공개 출발·도착지</div><p>정확한 주소·위치의 화면 표시와 외부 길찾기 전송을 제한합니다.</p>';const f=state.data.food[s.foodKey];return `<div class="popup-time">${i+1}. ${esc(s.time)} · ${kindLabel(s.kind)}</div><div class="popup-title">${esc(stopLabel(s))}</div>${placeFacts(s)}<div class="popup-address">${esc(s.address||s.area)}</div>${s.details?detailHtml(s,true):`<div class="popup-desc">${esc(cleanDesc(s))}</div>`}<div class="popup-links"><a href="${mapUrl(s)}" target="_blank" rel="noopener noreferrer">장소 보기 ↗</a>${eventTicketLink(s)}${f?`<a href="${esc(f.url)}" target="_blank" rel="noopener">매장 안내 ↗</a>`:''}</div>`;}
@@ -388,7 +390,7 @@ function startPlay(){
  };run.tick();renderPlayback();
 }
 function selectedPlaceId(){const i=state.selected;return i>=0?JourneyState.placeId(getDay(),getVariant(),getStops()[i],i):null;}
-function screenSnapshot(){return {routebook:2,day:state.day,variant:state.variant,view:state.view,placeId:state.view==='daily'?selectedPlaceId():null,night:state.night,passEnabled:state.passEnabled,itineraryOpen:!!window.ItineraryDrawer?.isOpen(),scroll:{itinerary:$('#itineraryScroll').scrollTop,days:$('#dayList').scrollTop,x:window.scrollX,y:window.scrollY}};}
+function screenSnapshot(){return {routebook:2,day:state.day,variant:state.variant,view:state.view,routeAll,placeId:state.view==='daily'?selectedPlaceId():null,night:state.night,passEnabled:state.passEnabled,itineraryOpen:!!window.ItineraryDrawer?.isOpen(),scroll:{itinerary:$('#itineraryScroll').scrollTop,days:$('#dayList').scrollTop,x:window.scrollX,y:window.scrollY}};}
 function updateUrl(mode='replace'){
  const snapshot=screenSnapshot(),url=JourneyState.url(location.href,snapshot,state.data.days);
  if(mode==='push'&&url!==location.href)history.pushState(snapshot,'',url);else history.replaceState(snapshot,'',url);
@@ -406,6 +408,8 @@ function navigateScreen(target,options={}){
  state.selectedVariantByDay[d.n]=variant;JourneyState.save(state.selectedVariantByDay,journeyStorage);
  window.RouteLocation?.pauseFollow();stopPlay();map.stop();
  state.day=d.n;state.variant=variant;state.view=target.view==='overview'?'overview':'daily';state.selected=-1;
+ if(typeof options.snapshot?.routeAll==='boolean')routeAll=options.snapshot.routeAll;
+ else if(state.view==='overview')routeAll=true;
  if(options.snapshot)state.night=!!options.snapshot.night;state.passEnabled=!!state.pass.enabled;
  $('#itineraryScroll').scrollTop=0;
  if(state.view==='overview')renderOverview({fit:!options.preserveMapView});else{renderDays();renderHeader();renderStops();renderMap(!options.preserveMapView);}renderPlayback();

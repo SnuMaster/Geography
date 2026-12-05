@@ -49,7 +49,16 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   await p.locator('#navigationStop').click();
  }
 
-  await p.evaluate(()=>{__routebook.setDay(7);__routebook.focusLeg(1);});
+  await p.evaluate(()=>{
+   __routebook.setDay(7);
+   __routebook.focusLeg(1);
+   const createMap=L.map;
+   L.map=(container,options)=>{
+    const instance=createMap(container,options);
+    if(container==='transitMap')window.testTransitMap=instance;
+    return instance;
+   };
+  });
   const mapState=()=>p.evaluate(()=>{
    const {map,state}=__routebook;
    const {x,y}=map.project(map.getCenter());
@@ -125,9 +134,16 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
    assert.equal(await p.evaluate(()=>RouteLocation.isActive()),false);
   }
   if(width===1440){
+   await p.evaluate(async()=>{
+    await TravelStore.readJson('assets/maps/offline-world.json?v='+TravelStore.VERSION,{preferCache:true});
+    const {day}=__routebook.focusedContext();
+    await OfflineRoads.save(day,__routebook.state.routeData);
+   });
    await c.setOffline(true);
    await googleFrame.waitFor({state:'hidden'});
    assert.equal(await savedButton.getAttribute('aria-pressed'),'true');
+   await p.waitForFunction(()=>document.querySelector('#transitMap.offline-world-active .leaflet-offlineRoads-pane canvas'));
+   assert.ok(await p.locator('#transitMap .transit-route-line').count());
    await c.setOffline(false);
    await googleFrame.waitFor();
   }
@@ -171,6 +187,21 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   assert.equal(await p.locator('#map .transit-station-connector').count(),0);
   assert.ok(await p.locator('#transitMap .transit-station-connector').count()>0);
   await sameMapState(original);
+  if(width===816){
+   const rightView=()=>p.evaluate(()=>{
+    const {x,y}=testTransitMap.project(testTransitMap.getCenter());
+    return {x,y,zoom:testTransitMap.getZoom(),width:testTransitMap.getSize().x};
+   });
+   await p.evaluate(()=>testTransitMap.setView([35.69,139.71],16,{animate:false}));
+   const before=await rightView();
+   await p.setViewportSize({width:1090,height});
+   await p.waitForFunction(width=>testTransitMap.getSize().x!==width,before.width);
+   const after=await rightView();
+   assert.equal(after.zoom,before.zoom);
+   assert.ok(Math.hypot(after.x-before.x,after.y-before.y)<2,JSON.stringify({before,after}));
+   await p.setViewportSize({width,height});
+   await p.locator('#transitFit').click();
+  }
   await p.locator('#ccSidebarToggle').focus();
   await p.keyboard.press('Escape');
   assert.equal(await pane.isVisible(),true);
@@ -184,6 +215,21 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   await p.locator('#transitClose').click();
   await pane.waitFor({state:'hidden'});
   if(width===390||width===1440){
+  if(width===1440){
+   const googleEmbed=/^https:\/\/www\.google\.com\/maps\?/;
+   await c.route(googleEmbed,route=>route.abort('connectionfailed'));
+   await routeButton.click();
+   await p.locator('#transitGoogleFallback').waitFor();
+   assert.equal(await p.evaluate(()=>navigator.onLine),true);
+   assert.equal(await googleFrame.isVisible(),false);
+   assert.equal(await savedButton.getAttribute('aria-pressed'),'true');
+   assert.ok(await p.locator('#transitMap .transit-route-line').count());
+   await c.unroute(googleEmbed);
+   await c.route(googleEmbed,route=>route.fulfill({contentType:'text/html',body:'Google Maps transit'}));
+   await googleButton.click();
+   await p.frameLocator('#transitGoogleFrame').getByText('Google Maps transit').waitFor();
+   await p.locator('#transitClose').click();
+  }
   await routeButton.click();
   await pane.waitFor();
   await savedButton.click();

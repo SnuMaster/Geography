@@ -1,6 +1,6 @@
 'use strict';
 (function(){
- const REVISION='20261205-kiseki-map-audit-1',RECORD='routebook-offline-pack-v1';
+ const REVISION='20261205-kiseki-map-recovery-1',RECORD='routebook-offline-pack-v1';
  let manifest=null,running=null,finalize=null,streetRunning=null;
  const $=s=>document.querySelector(s),format=n=>(n/1048576).toFixed(1)+' MB';
  const streetDate=map=>map.generatedAt?Date.parse(map.generatedAt):Number(map.savedAt);
@@ -71,7 +71,7 @@
   if(controller.signal.aborted)$('#offlineStreetStatus').textContent=`상세 지도 저장 중단 · ${ok}/${days.length}일 저장됨. 다시 누르면 이어서 저장해요.`;
   else if(fail.length)$('#offlineStreetStatus').textContent=`${ok}/${days.length}일 저장 · ${fail[0].date}에서 중단 · ${fail[0].message}. 다시 누르면 저장한 구역 다음부터 진행해요.`;
   else $('#offlineStreetStatus').textContent=`상세 지도 ${ok}/${days.length}일 저장 완료 · 일정 주변 도로와 철도를 오프라인에서 볼 수 있어요.${oldest?' 지도 자료 준비일: '+new Date(oldest).toLocaleDateString('ko-KR')+'.':''}`;
-  window.OfflineMap?.invalidate();window.dispatchEvent(new Event('routebook:offline-roads-ready'));
+  window.dispatchEvent(new Event('routebook:offline-roads-ready'));
   }finally{streetRunning=null;$('#offlineStreetStart').disabled=false;$('#offlineStreetCancel').hidden=true;}
  }
  async function show(){RouteUI.showDialog($('#offlinePackDialog'));render();try{const list=await getManifest();$('#offlinePackSize').textContent='약 '+format(list.totalBytes)+' · 전체 '+list.files.length+'개 자료';}catch(e){$('#offlinePackSize').textContent=e.message;}
