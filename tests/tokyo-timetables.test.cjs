@@ -20,6 +20,11 @@ test('every active rail part has a timetable profile, booked service or official
    assert.match(ctx.api.html(leg.dayNumber,leg,part,{},true),/고양이 전차 운행표/);
    continue;
   }
+  if(part.lineId==='JR-East.Yamanote'&&part.departureInfo?.kind==='official-lookup'){
+   assert.match(part.departureInfo.source,/^https:\/\/timetables\.jreast\.co\.jp\/en\//);
+   assert.match(ctx.api.html(leg.dayNumber,leg,part,{},true),/JR 야마노테선 공식 시간표/);
+   continue;
+  }
   remaining.push(part.lineId);
  }
  assert.ok(total>20);assert.deepEqual(remaining,[]);

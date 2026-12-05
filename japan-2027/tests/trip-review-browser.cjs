@@ -345,7 +345,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261206-kiseki-jan13-shopping-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261206-kiseki-ikebukuro-fender-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -370,6 +370,8 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    const diningTable=document.getElementById('bookingDiningTable'),cancellations=document.getElementById('bookingDiningCancellation');
    const jan13Lunches=[...diningTable.tBodies[0].rows].filter(row=>row.cells[0].textContent==='01/13'&&row.cells[1].textContent==='점심');
    if(jan13Lunches.length!==1||jan13Lunches[0].cells[2].textContent!=='쿠로후네테이')throw Error('Jan 13 should only show Kurofunetei for lunch');
+   const jan13Evening=[...diningTable.tBodies[0].rows].filter(row=>row.cells[0].textContent==='01/13'&&['저녁','술 한잔'].includes(row.cells[1].textContent));
+   if(jan13Evening.length!==2||!jan13Evening[0].cells[2].textContent.includes('규카츠 아오나')||!jan13Evening[1].cells[2].textContent.includes('카무덴'))throw Error('Jan 13 dinner and pub visit are wrong');
    const lastDinner=[...diningTable.querySelectorAll('tbody tr')].find(row=>row.cells[0].textContent==='01/19'&&row.cells[1].textContent==='저녁');
    if(lastDinner?.cells[2].textContent!=='Bistrot À bientôt'||!lastDinner.cells[4].textContent.includes('예약 확인 전')||!cancellations.textContent.includes('1/13 13:00 이전'))throw Error('Missing dining overview or cancellation terms');
    if(diningTable.querySelectorAll('[data-dining-state="confirmed"]').length!==6)throw Error('Dining overview did not count the confirmed bookings');
@@ -437,6 +439,9 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(museumPin('도쿄국립박물관 본관')||museumPin('에도도쿄박물관'))throw Error('Obsolete museum map marker');
    const lunchRide=r.getLeg(3).parts.find(p=>p.mode==='rail');
    if(lunchRide?.lineId!=='JR-East.Yamanote'||lunchRide.fromCode!=='JY04'||lunchRide.toCode!=='JY03')throw Error('Wrong direct train from Ueno lunch');
+   if(!/18:40.*19:30.*포켓몬센터 메가 도쿄.*20:05.*비어 펍 카무덴/s.test(uenoDay)||!museumPin('비어 펍 카무덴'))throw Error('Ikebukuro evening is missing from the itinerary or map');
+   r.setDay(10);
+   if(!/13:15.*오모테산도 힐스.*14:00.*펜더 플래그십 도쿄.*14:50.*캣스트리트.*18:45.*BEBU-YA/s.test(document.querySelector('#stopList').textContent)||!museumPin('펜더 플래그십 도쿄'))throw Error('Fender visit is missing from the itinerary or map');
    r.setDay(12);
    const lastDay=document.querySelector('#stopList')?.textContent||'';
    if(!/아트레 우에노.*11:25.*시타마치 뮤지엄.*12:15.*노보리테이.*시부야 스트림.*14:40.*시부야 스카이.*17:30.*Bistrot À bientôt.*19:35.*신주쿠 미나미루미.*20:15.*도쿄도청 북쪽 전망대.*21:50부터 호텔 프런트.*22:15.*23:20.*하네다.*23:25/s.test(lastDay)||/SOMPO 미술관|보관함/.test(lastDay))throw Error('Wrong last city day or airport timing');
