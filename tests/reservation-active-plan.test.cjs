@@ -31,7 +31,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.match(sky.date,/1\/19 · 14:40/);
  assert.match(sky.milestones[0][1],/1\/5부터/);
  assert.match(sky.url,/shibuya-scramble-square\.com\/sky\/ticket/);
- assert(P.onSite(context()).some(item=>item.name==='도쿄국립박물관 본관'&&item.date==='1/13'&&item.note.includes('1,000엔')));
+ assert(!P.onSite(context()).some(item=>item.name==='도쿄국립박물관 본관'));
  assert(!P.onSite(context()).some(item=>item.name==='에도도쿄박물관'));
  assert(P.onSite(context()).some(item=>item.name==='시타마치 뮤지엄'&&item.date==='1/19'&&item.note.includes('300엔')));
  assert(!P.onSite(context()).some(item=>item.name==='아카렌가 야외 아이스스케이트'));

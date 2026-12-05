@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261205-kiseki-shinjuku-shopping-1');
+ assert.equal(b.revision,'20261206-kiseki-jan13-shopping-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -101,29 +101,25 @@ test('the two days swap while the 1/11 holiday stays on the calendar',()=>{
  require('../japan-2027/rail-departure-profiles');
  assert(globalThis.RailDepartureProfiles.holidays.includes(T.date(day.n)));
 });
-test('the museum is open in the Ueno morning itinerary without moving the lunch request',()=>{
+test('Jan 13 visits Ameyoko and Akihabara for shopping, with one lunch',()=>{
  const day=b.data.days[5],stops=day.variants[0].stops,legs=b.routes.days['6-main'];
- const [hotel,museum,market,lunch]=stops;
+ const [hotel,market,lunch,radio,shops]=stops;
  assert.equal(day.date,'01/13');
- assert.equal(hotel.end,'08:30');
- assert.equal(museum.planKey,'tokyoNationalMuseum');
- assert.equal(museum.time,'09:30~10:40');
- assert.equal(museum.details.costMax,1000);
- assert(museum.details.sources.some(url=>url.includes('date=2027-01-13')));
- assert.equal(market.time,'11:00~11:20');
+ assert.equal(hotel.end,'09:50');
+ assert.equal(market.time,'10:40~11:20');
+ assert.equal(market.details.costKind,'shopping');
+ assert.doesNotMatch(JSON.stringify(market),/점심|런치|소바·정식/);
+ assert.deepEqual(stops.filter(stop=>stop.details?.mealSlot==='점심').map(stop=>stop.planKey),['kurofunetei']);
  assert.equal(lunch.diningBooking.arrival,'2027-01-13T11:30');
  assert.equal(lunch.diningBooking.status,'requested');
- assert(legs[0].parts.some(p=>p.mode==='transfer'&&p.line.includes('우에노역 공원 개찰구')));
- assert(legs[0].durationMinutes>=legs[0].parts.reduce((total,p)=>total+p.durationMinutes,0));
- const point=[museum.lat,museum.lng];
- assert.deepEqual(legs[0].parts.at(-1).coords.at(-1),point);
- assert.deepEqual(legs[1].parts[0].coords[0],point);
- assert.doesNotMatch(JSON.stringify(day),/에도도쿄박물관|edoTokyoMuseum/);
- const [radio,shops]=stops.slice(4,6);
+ assert.deepEqual([legs[0].fromUid,legs[0].toUid],[hotel.uid,market.uid]);
+ assert.deepEqual(legs[0].parts.at(-1).coords.at(-1),[market.lat,market.lng]);
+ assert.ok(legs[0].durationMinutes<=T.minutes(market.start)-T.minutes(hotel.end));
+ assert.doesNotMatch(JSON.stringify({day,legs}),/도쿄국립박물관|tokyoNationalMuseum|에도도쿄박물관|edoTokyoMuseum/);
  assert.equal(radio.planKey,'radio');
  assert.equal(radio.time,'13:00~13:35');
  assert.equal(shops.time,'13:45~16:25');
- const direct=legs[3];
+ const direct=legs[2];
  assert.deepEqual([direct.fromUid,direct.toUid],[lunch.uid,radio.uid]);
  assert.deepEqual(direct.parts.filter(p=>['rail','metro'].includes(p.mode)).map(p=>[p.lineId,p.fromCode,p.toCode]),[['JR-East.Yamanote','JY04','JY03']]);
  assert.equal(direct.fare.icYen,155);
@@ -384,7 +380,7 @@ test('active routes retain continuous public endpoints and explicit reference-on
    if(l.timeComparison){compared++;assert.equal(l.timeComparison.live,false);assert.equal(l.timeComparison.travelDateVerified,false);assert.equal(l.timeComparison.departureDate,'2027-'+d.date.replace('/','-'));assert.equal(l.timeComparison.totalMinutes,l.durationMinutes);}
   }
  }
- assert.equal(googleRoutes,103);
+ assert.equal(googleRoutes,102);
  assert.equal(b.data.days[4].variants[0].stops[1].end,"09:30");
  const fuji=b.data.days[4],returnOrder=fuji.railOrders.find(order=>order.departure.time==='17:41');
  assert(!fuji.variants[0].stops.some(s=>s.planKey==='ropeway'));
