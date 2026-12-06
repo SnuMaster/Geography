@@ -1,6 +1,7 @@
 'use strict';
 (function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./data-model'):root.TripData);if(typeof module==='object'&&module.exports)module.exports=api;else root.TravelAssistantCore=api;})(globalThis,function(T){
  const STORE='routebook-assistant-v1',categories=['식비','교통비','입장료','쇼핑','기타','항공료','숙박비','선박료'];
+ const preparationCategory='여행 준비용품';
  const packing=['여권','교통권','충전기','보조배터리','예약 확인','필수 서류','Visit Japan Web 입국 절차 확인','eSIM·로밍 개통 확인','결제 카드·현금 확인','여행 보험','상비약','겨울 외투'];
  function dayBudget(day,values){if(!Number.isInteger(day)||day<1||day>22||!values||typeof values!=='object'||Array.isArray(values))throw Error('예산 날짜·금액을 확인하세요.');const result={};for(const currency of ['JPY','KRW']){const value=values[currency];if(value===undefined||value===null||typeof value==='string'&&!value.trim())continue;if(!['number','string'].includes(typeof value))throw Error('예산은 0~100,000,000 사이의 정수로 입력하세요.');const amount=Number(value);if(!Number.isSafeInteger(amount)||amount<0||amount>100000000)throw Error('예산은 0~100,000,000 사이의 정수로 입력하세요.');result[currency]=amount;}return result;}
  function cleanDayBudgets(value){const result={};if(!value||typeof value!=='object'||Array.isArray(value))return result;for(const [key,budget]of Object.entries(value)){const day=Number(key);if(String(day)!==key)continue;try{const clean=dayBudget(day,budget);if(Object.keys(clean).length)result[key]=clean;}catch(_){}}return result;}
@@ -45,7 +46,15 @@
  }
  function expenses(items,day,budget={}){const sums={JPY:0,KRW:0},daily={JPY:0,KRW:0};for(const x of items)if(['JPY','KRW'].includes(x.currency)&&Number.isFinite(x.amount)&&x.amount>=0){sums[x.currency]+=x.amount;daily[x.currency]+=expenseOnDay(x,day);}return {total:sums,daily,remaining:{JPY:(budget.JPY||0)-sums.JPY,KRW:(budget.KRW||0)-sums.KRW}};}
  function lodgingExpense(startDay,endDay,currency,amount,memo=''){if(!Number.isInteger(endDay)||endDay>23||endDay<=startDay)throw Error('체크아웃은 체크인 다음 날짜부터 선택하세요.');const entry=expense(startDay,currency,amount,'숙박비',memo);entry.allocation={startDay,endDay};return entry;}
- function expense(day,currency,amount,category,memo=''){amount=Number(amount);if(!Number.isInteger(day)||day<1||day>22||!['JPY','KRW'].includes(currency)||!Number.isSafeInteger(amount)||amount<=0||amount>100000000||!categories.includes(category))throw Error('날짜·통화·정수 금액·분류를 확인하세요.');if(typeof memo!=='string'||memo.trim().length>200)throw Error('지출 메모는 200자 이하로 입력하세요.');memo=memo.trim();return {id:globalThis.crypto.randomUUID(),day,currency,amount,category,...(memo?{memo}:{})};}
+ function expense(day,currency,amount,category,memo=''){
+  const preparation=day===0;
+  const validDay=preparation?category===preparationCategory:Number.isInteger(day)&&day>=1&&day<=22&&categories.includes(category);
+  amount=Number(amount);
+  if(!validDay||!['JPY','KRW'].includes(currency)||!Number.isSafeInteger(amount)||amount<=0||amount>100000000)throw Error('날짜·통화·정수 금액·분류를 확인하세요.');
+  if(typeof memo!=='string'||memo.trim().length>200)throw Error('지출 메모는 200자 이하로 입력하세요.');
+  memo=memo.trim();
+  return {id:globalThis.crypto.randomUUID(),day,currency,amount,category,...(preparation?{keepWon:true}:{}),...(memo?{memo}:{})};
+ }
  // One editable actual payment per itinerary item; replacement never duplicates totals.
  function itineraryExpense(items,ref,currency,value,category,memo=''){
   if(!ref||!Number.isInteger(ref.day)||ref.day<1||ref.day>22||!['stop','leg'].includes(ref.type)||![ref.variant,ref.uid].every(v=>typeof v==='string'&&v.length>0&&v.length<=160))throw Error('일정 항목을 확인하세요.');
@@ -83,5 +92,5 @@
   return {href:u.href,label:special==='flight'?'도착 공항 지도':special==='ferry'?'도착 항구 지도':directions?'Google Maps 길찾기':'목적지 지도',directions,special};
  }
  function validAction(action,days){return action?.type==='open_place_on_map'&&days.some(d=>d.n===action.day&&d.variants.some(v=>v.id===action.variant&&v.stops.some(s=>s.uid===action.placeId)));}
- return {STORE,categories,packing,load,save,dayBudget,visitKey,progress,next,publicStop,route,context,expenses,tripExpenses,expense,expenseOnDay,dayExpenses,stayRange,lodgingExpense,itineraryExpense,adjustments,rest,uber,uberOptions,googleMapsOptions,validAction};
+ return {STORE,categories,preparationCategory,packing,load,save,dayBudget,visitKey,progress,next,publicStop,route,context,expenses,tripExpenses,expense,expenseOnDay,dayExpenses,stayRange,lodgingExpense,itineraryExpense,adjustments,rest,uber,uberOptions,googleMapsOptions,validAction};
 });
