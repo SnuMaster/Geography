@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261206-kiseki-ginza-rooftop-1');
+ assert.equal(b.revision,'20261206-kiseki-ginza-indoor-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -329,7 +329,7 @@ test('the Gundam shop and revised restaurant pins have connected routes',()=>{
  assert.equal(matsumotoro.time,'18:15~19:10');
  assert(b.routes.days['4-main'].find(leg=>leg.fromUid===matsumotoro.uid).parts.some(part=>part.mode==='metro'&&part.from==='가스미가세키'&&part.geometryAccuracy==='mapped'));
 });
-test('Ginza shopping and a free rooftop stop fit before the confirmed sushi dinner',()=>{
+test('Ginza has rooftop and indoor choices at a single stop before the confirmed sushi dinner',()=>{
  const day=b.data.days[8],stops=day.variants[0].stops,index=stops.findIndex(s=>s.planKey==='ginzaSixGarden');
  const [muji,drug,garden,sushi]=stops.slice(index-2,index+2);
  assert.equal(day.date,'01/16');
@@ -339,7 +339,8 @@ test('Ginza shopping and a free rooftop stop fit before the confirmed sushi dinn
  assert.equal(drug.time,'15:35~15:50');
  assert.match(drug.name,/선택/);
  assert.equal(garden.time,'16:00~16:55');
- assert.match(garden.name,/선택/);
+ assert.match(garden.name,/옥상정원 또는 긴자 츠타야 서점/);
+ assert.match(garden.description,/RF 옥상정원이나 6층 긴자 츠타야 서점 중 한 곳/);
  assert.match(garden.address,/銀座6丁目10-1/);
  assert.deepEqual([garden.details.costMin,garden.details.costMax],[0,0]);
  assert.equal(sushi.start,'18:00');
@@ -347,6 +348,7 @@ test('Ginza shopping and a free rooftop stop fit before the confirmed sushi dinn
  for(const [offset,from] of [muji,drug,garden].entries()){
   const to=stops[index-1+offset],leg=b.routes.days['9-main'][index-2+offset];
   assert.deepEqual([leg.fromUid,leg.toUid],[from.uid,to.uid]);
+  assert.deepEqual([leg.from,leg.to],[from.name,to.name]);
   assert(leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped'));
   assert(leg.durationMinutes<=T.minutes(to.start)-T.minutes(from.end));
  }

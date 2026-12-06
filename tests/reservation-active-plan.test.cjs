@@ -16,7 +16,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.match(by['hotel-apa-nishishinjuku'].note,/약 129,723엔/);
  assert.match(insurance.details.join(' '),/약 3,194엔/);
  assert.equal(by['art-aquarium-ginza'],undefined);
- assert(!rows.some(item=>item.stop==='GINZA SIX 옥상정원 (선택)'));
+ assert(!rows.some(item=>/GINZA SIX 옥상정원|긴자 츠타야 서점/.test(item.stop??item.name)));
  const show=by['shelter-start-here-again'];
  assert.equal(show.day,3);
  assert.equal(show.date,'1/10 · 18:00 입장 · 18:30 공연');
