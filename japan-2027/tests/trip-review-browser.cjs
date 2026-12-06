@@ -346,7 +346,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261206-kiseki-vintage-separate-days-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261206-kiseki-yokohama-waterfront-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -551,7 +551,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    }
    r.setDay(11);
    const yokohama=document.querySelector('#stopList')?.textContent||'';
-   if(!/산톤 2호점.*왕푸징.*에도세이.*오산바시.*15:00.*조노하나 항구 전망 산책로.*나베고야 전골 축제.*17:15.*시바스.*17:50.*베이쿼터.*18:30.*웃콘/s.test(yokohama)||/기샤미치|스케이트|선샤인 수족관|아사쿠사/.test(yokohama))throw Error('Wrong Jan 18 route');
+   if(!/산톤 2호점.*차이나타운 산책.*왕푸징.*에도세이.*하나만.*오산바시.*15:00.*조노하나 항구 전망 산책로.*마린 앤 워크 요코하마.*17:15.*시바스.*17:50.*베이쿼터.*18:30.*웃콘/s.test(yokohama)||/나베고야|기샤미치|스케이트|선샤인 수족관|아사쿠사/.test(yokohama))throw Error('Wrong Jan 18 route');
    const ferryIndex=b.routeData.days['11-main'].findIndex(leg=>leg.parts.some(part=>part.mode==='ferry'));
    const ferryBackup=document.querySelector('#stopList .connection-backup a');
    if(!ferryBackup?.textContent.includes('대체 전철 Google 지도')||new URL(ferryBackup.href).searchParams.get('travelmode')!=='transit')throw Error('Missing Sea Bass rail fallback');
