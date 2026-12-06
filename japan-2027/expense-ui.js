@@ -4,12 +4,14 @@
  const $=s=>document.querySelector(s),h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const currencies=['JPY','KRW'],unit=c=>c==='JPY'?'엔':'원',number=n=>Number(n||0).toLocaleString('ko-KR');
  const expenseDate=day=>day===0?'출국 전':TripData.date(day);
- let api,dayNumber=1,scope='day',chartCurrency='JPY',editingId=null;
+ let api,dayNumber=1,scope='day',chartCurrency='JPY',editingEntry=null,entryDayNumber=null;
  const days=()=>api.app.state.data.days,day=()=>days().find(d=>d.n===dayNumber)||days()[0];
+ const preparing=()=>editingEntry?editingEntry.day===0:scope==='prep';
  function variant(d){return d.variants.find(v=>v.id===JourneyState.chosen(d,api.app.state.selectedVariantByDay))||d.variants[0];}
  function label(d){return MapPlan.label(d,variant(d)).city;}
  function actualFor(items){return TravelAssistantCore.expenses(items,dayNumber,api.personal().budget);}
- function accumulated(p){const {data,routeData}=api.app.state,{items,estimates}=TravelAssistantCore.tripExpenses(data,routeData,p.expenses,d=>variant(d).id);const display=entry=>CurrencyDisplay.expense(entry,data.priceDisplay);return {items:items.map(display),estimates:estimates.map(display)};}
+ function tripCosts(expenses){const {data,routeData}=api.app.state;return TravelAssistantCore.tripExpenses(data,routeData,expenses,d=>variant(d).id);}
+ function accumulated(p){const {items,estimates}=tripCosts(p.expenses);const display=entry=>CurrencyDisplay.expense(entry,api.app.state.data.priceDisplay);return {items:items.map(display),estimates:estimates.map(display)};}
  function remaining(p,items){const left=actualFor(items).remaining;return currencies.filter(c=>p.budget[c]>0).map(c=>number(left[c])+unit(c)).join(' · ')||'예산 미설정';}
  function cards(p,items,allItems){
   const period=scope==='all'?days().length+'일 여행'+(items.some(e=>e.day===0)?' · 출국 전 지출 포함':''):scope==='prep'?'출국 전 준비용품':'선택한 날짜';
@@ -26,28 +28,30 @@
  }
  function entries(items){
   const title=scope==='all'?'전체 지출 내역':scope==='prep'?'준비용품 지출 내역':'이 날짜의 지출 내역';
-  return `<section class="expense-section"><h3>${title} <span>${items.length}건</span></h3>${items.length?'<ul class="expense-entry-list">'+items.slice().reverse().map(e=>`<li><span><strong>${h(e.category)}</strong>${typeof e.memo==='string'&&e.memo.trim()?`<small class="expense-entry-memo">${h(e.memo.slice(0,200))}</small>`:''}<small>${e.allocation?h(TripData.date(e.allocation.startDay)+' → '+TripData.date(e.allocation.endDay)+' · '+(e.allocation.endDay-e.allocation.startDay)+'박 · 총 '+number(e.paymentAmount??e.amount)+unit(e.currency)+(scope==='all'?'':' 중 오늘 배분액')):h(expenseDate(e.day))}</small></span><b>${h((e.approximate?'약 ':'')+number(e.amount)+unit(e.currency))}</b>${e.tripPayment?'<small>사전 결제</small>':`<button type="button" data-edit-expense="${h(e.id)}" aria-label="${h((e.memo||e.category)+' 지출 수정')}">수정</button>`}</li>`).join('')+'</ul>':'<div class="expense-empty">아직 기록한 지출이 없어요.</div>'}</section>`;
+  return `<section class="expense-section"><h3>${title} <span>${items.length}건</span></h3>${items.length?'<ul class="expense-entry-list">'+items.slice().reverse().map(e=>{
+   const date=e.allocation?TripData.date(e.allocation.startDay)+' → '+TripData.date(e.allocation.endDay)+' · '+(e.allocation.endDay-e.allocation.startDay)+'박 · 총 '+number(e.paymentAmount??e.amount)+unit(e.currency)+(scope==='all'?'':' 중 오늘 배분액'):expenseDate(e.day);
+   return `<li><span><strong>${h(e.category)}</strong>${typeof e.memo==='string'&&e.memo.trim()?`<small class="expense-entry-memo">${h(e.memo.slice(0,200))}</small>`:''}<small>${h(date)}${e.tripPayment?' · 사전 결제':''}</small></span><b>${h((e.approximate?'약 ':'')+number(e.amount)+unit(e.currency))}</b><button type="button" data-edit-expense="${h(e.id)}" aria-label="${h((e.memo||e.category)+' 지출 수정')}">수정</button></li>`;
+  }).join('')+'</ul>':'<div class="expense-empty">아직 기록한 지출이 없어요.</div>'}</section>`;
  }
  function estimates(rows){
   return rows.length?`<section class="expense-section"><h3>발권 전 참고 경비</h3><ul class="expense-entry-list">${rows.map(row=>`<li><span><strong>${h(row.memo)}</strong><small>${h(TripData.date(row.day))} · 예매 시 최종 운임 확인</small></span><b>${h((row.approximate?'약 ':'')+number(row.amount)+unit(row.currency))}</b></li>`).join('')}</ul></section>`:'';
  }
  function stayFields(reset=false){
-  const entry=editingId&&api.personal().expenses.find(item=>item.id===editingId);
-  const linked=entry?.itinerary&&!entry.allocation;
-  const prep=scope==='prep',enabled=!prep&&$('#expenseCategory').value==='숙박비'&&!linked;
-  $('#expenseAmount').min=linked?'0':'1';$('#expenseStayRange').hidden=!enabled;
+  const linked=editingEntry?.itinerary&&!editingEntry.allocation;
+  const prep=preparing(),enabled=!prep&&$('#expenseCategory').value==='숙박비'&&!linked;
+  $('#expenseAmount').min=!enabled&&(linked||editingEntry?.prepaidSourceId)?'0':'1';$('#expenseStayRange').hidden=!enabled;
   for(const id of ['expenseStayStart','expenseStayEnd'])$('#'+id).disabled=!enabled;
-  if(reset){$('#expenseStayStart').value=String(dayNumber);$('#expenseStayEnd').value=String(dayNumber+1);}
+  if(reset){const n=entryDayNumber??dayNumber;$('#expenseStayStart').value=String(n);$('#expenseStayEnd').value=String(n+1);}
   $('#expenseEntryDayField').hidden=prep||enabled||!!linked;
   $('#expenseCategoryField').hidden=prep;
   const nights=Number($('#expenseStayEnd').value)-Number($('#expenseStayStart').value);
   $('#expenseStayHint').textContent=nights>0?nights+'박 · 결제는 한 건으로 기록하고 여행 날짜별로 나눠 표시해요.':'체크인 다음 날짜부터 체크아웃을 선택하세요.';
  }
- function resetEditor(){editingId=null;$('#expenseAmount').value='';$('#expenseMemo').value='';$('#expenseEditorTitle').textContent='지출 추가';$('#kisekiRecordExpense').textContent=scope==='prep'?'준비용품 지출 기록':'이 날짜에 기록';$('#expenseEditCancel').hidden=true;stayFields(true);}
+ function resetEditor(){editingEntry=null;entryDayNumber=null;$('#expenseAmount').value='';$('#expenseMemo').value='';stayFields(true);}
  function changeScope(next){
   const previous=scope;
   scope=next;
-  if((previous==='prep')!==(next==='prep')){
+  if(previous!==next&&(editingEntry||(previous==='prep')!==(next==='prep'))){
    $('#expenseCurrency').value=next==='prep'?'KRW':'JPY';
    resetEditor();
    $('#expenseStatus').textContent='';
@@ -56,17 +60,15 @@
   $('#kisekiCostsDialog .cc-dialog-body').scrollTop=0;
  }
  function editEntry(id){
-  const e=api.personal().expenses.find(x=>x.id===id);
+  const e=tripCosts(api.personal().expenses).items.find(x=>x.id===id);
   if(!e)return;
-  if(e.day===0)scope='prep';
-  else dayNumber=e.day;
-  editingId=id;
+  editingEntry=e;
+  entryDayNumber=e.day||null;
   $('#expenseAmount').value=String(e.amount);$('#expenseCurrency').value=e.currency;
   if(e.day!==0)$('#expenseCategory').value=e.category;
-  $('#expenseMemo').value=e.memo||'';$('#expenseEditorTitle').textContent='지출 수정';$('#kisekiRecordExpense').textContent='수정 저장';$('#expenseEditCancel').hidden=false;
-  render();
+  $('#expenseMemo').value=e.memo||'';
   if(e.day!==0){$('#expenseStayStart').value=String(e.allocation?.startDay||e.day);$('#expenseStayEnd').value=String(e.allocation?.endDay||e.day+1);}
-  stayFields();$('#expenseStatus').textContent='';$('#expenseAmount').focus();
+  render();$('#expenseStatus').textContent='';$('#expenseAmount').focus();
  }
  function render(){
   if(!api)return;
@@ -78,8 +80,12 @@
   $('#expenseViewTitle').textContent=all?'전체 경비':prep?'출국 전 준비용품':`${d.date} · ${label(d)} 경비`;
   $('#expenseVariant').textContent=scope==='day'?variant(d).label||variant(d).title||'선택한 일정':'';
   $('#expenseEditorShortcut').hidden=!all;
-  $('#expenseEntryHelp').textContent=prep?'여행 전에 산 준비용품을 결제한 통화로 기록해요.':'항공료·숙박비·선박료는 실제 이용하는 여행 날짜에 기록해요.';
-  $('#expenseMemo').placeholder=prep?'예: eSIM, 멀티 어댑터':'예: 항공권, 호텔 잔금';
+  const prepEditor=preparing(),entryDay=days().find(date=>date.n===entryDayNumber)||d;
+  $('#expenseEditorTitle').textContent=editingEntry?'지출 수정':'지출 추가';
+  $('#kisekiRecordExpense').textContent=editingEntry?'수정 저장':prepEditor?'준비용품 지출 기록':'이 날짜에 기록';
+  $('#expenseEditCancel').hidden=!editingEntry;
+  $('#expenseEntryHelp').textContent=prepEditor?'여행 전에 산 준비용품을 결제한 통화로 기록해요.':'항공료·숙박비·선박료는 실제 이용하는 여행 날짜에 기록해요.';
+  $('#expenseMemo').placeholder=prepEditor?'예: eSIM, 멀티 어댑터':'예: 항공권, 호텔 잔금';
   const editor=$('#expenseEditor'),summary=$('#kisekiCostSummary');
   if(all&&editor.nextElementSibling===summary)summary.after(editor);
   if(!all&&summary.nextElementSibling===editor)summary.before(editor);
@@ -89,7 +95,7 @@
   const exchange=api.app.state.data.priceDisplay;
   const basis=exchange&&!prep?`<p class="expense-footnote">엔화 환산 기준 ${h(exchange.date)} ECB · 100엔 = ${h((exchange.krwPerJpy*100).toFixed(2))}원</p>`:'';
   panels[scope].innerHTML=cards(p,items,allItems)+(prep?'':chart(items))+entries(items)+(prep?'':estimates(reference.filter(row=>all||row.day===d.n)))+basis;
-  $('#expenseEntryDate').textContent=prep?'출국 전':d.date+' · '+label(d);$('#expenseEntryDay').value=String(d.n);$('#expenseBudgetBox').hidden=!all;stayFields();
+  $('#expenseEntryDate').textContent=prepEditor?'출국 전':entryDay.date+' · '+label(entryDay);$('#expenseEntryDay').value=String(entryDay.n);$('#expenseBudgetBox').hidden=!all;stayFields();
  }
  function open(){dayNumber=api.context().day.n;if(scope==='prep')$('#expenseCurrency').value='JPY';scope='day';resetEditor();const items=TravelAssistantCore.dayExpenses(accumulated(api.personal()).items,dayNumber);chartCurrency=items.some(e=>e.currency==='JPY')||!items.some(e=>e.currency==='KRW')?'JPY':'KRW';$('#expenseStatus').textContent='';$('#expenseBudgetJPY').value=api.personal().budget.JPY||0;$('#expenseBudgetKRW').value=api.personal().budget.KRW||0;render();RouteUI.showDialog($('#kisekiCostsDialog'));$('#kisekiCostsDialog .cc-dialog-body').scrollTop=0;}
  function init(value){if(api)return;api=value;
@@ -146,9 +152,9 @@
     </div>
    </dialog>`);
   $('#expenseClose').onclick=()=>{$('#kisekiCostsDialog').close();RouteUI.release($('#kisekiCostsDialog'));};
-  $('#expenseEditorShortcut').onclick=()=>{$('#expenseEditor').scrollIntoView({block:'start'});$('#expenseAmount').focus({preventScroll:true});};
-  $('#expenseCategory').onchange=()=>stayFields(true);$('#expenseStayStart').onchange=()=>{if(Number($('#expenseStayEnd').value)<=Number($('#expenseStayStart').value))$('#expenseStayEnd').value=String(Number($('#expenseStayStart').value)+1);stayFields();};$('#expenseStayEnd').onchange=()=>stayFields();$('#expenseEditCancel').onclick=()=>{resetEditor();$('#expenseStatus').textContent='';};
-  $('#expenseEntryDay').onchange=e=>{dayNumber=Number(e.target.value);resetEditor();$('#expenseStatus').textContent='';render();};
+  $('#expenseEditorShortcut').onclick=()=>{if(editingEntry){resetEditor();$('#expenseStatus').textContent='';render();}$('#expenseEditor').scrollIntoView({block:'start'});$('#expenseAmount').focus({preventScroll:true});};
+  $('#expenseCategory').onchange=()=>stayFields(true);$('#expenseStayStart').onchange=()=>{if(Number($('#expenseStayEnd').value)<=Number($('#expenseStayStart').value))$('#expenseStayEnd').value=String(Number($('#expenseStayStart').value)+1);stayFields();};$('#expenseStayEnd').onchange=()=>stayFields();$('#expenseEditCancel').onclick=()=>{resetEditor();$('#expenseStatus').textContent='';render();};
+  $('#expenseEntryDay').onchange=e=>{entryDayNumber=Number(e.target.value);$('#expenseStatus').textContent='';render();};
   $('#expenseDate').onchange=e=>{dayNumber=Number(e.target.value);resetEditor();$('#expenseStatus').textContent='';render();};for(const[id,delta]of [['expensePrev',-1],['expenseNext',1]])$('#'+id).onclick=()=>{dayNumber+=delta;resetEditor();$('#expenseStatus').textContent='';render();};
   $('#kisekiCostsDialog').addEventListener('click',e=>{
    const edit=e.target.closest('[data-edit-expense]');if(edit){editEntry(edit.dataset.editExpense);return;}
@@ -174,29 +180,32 @@
    e.preventDefault();
    try{
     const currency=$('#expenseCurrency').value,amount=$('#expenseAmount').value;
-    const prep=scope==='prep';
+    const prep=preparing();
     const category=prep?TravelAssistantCore.preparationCategory:$('#expenseCategory').value,memo=$('#expenseMemo').value;
     let entry;
     const saved=TravelAssistant.updatePersonal(p=>{
-     const index=editingId?p.expenses.findIndex(item=>item.id===editingId):-1,old=p.expenses[index];
-     if(editingId&&!old)throw Error('이 지출은 다른 곳에서 삭제됐어요. 새로 열어 확인하세요.');
-     if(old?.itinerary&&!old.allocation){
+     const old=editingEntry&&tripCosts(p.expenses).items.find(item=>item.id===editingEntry.id);
+     if(editingEntry&&!old)throw Error('이 지출은 다른 곳에서 변경됐어요. 다시 열어 확인하세요.');
+     if(old?.itinerary&&!old.allocation&&!old.prepaidSourceId){
       p.expenses=TravelAssistantCore.itineraryExpense(p.expenses,{day:old.day,...old.itinerary},currency,amount,category,memo);
       entry=p.expenses.at(-1);
       return;
      }
-     entry=category==='숙박비'
+     const index=old?p.expenses.findIndex(item=>item.id===old.id):-1;
+     entry=category==='숙박비'&&(!old?.itinerary||old.allocation)
       ?TravelAssistantCore.lodgingExpense(Number($('#expenseStayStart').value),Number($('#expenseStayEnd').value),currency,amount,memo)
-      :TravelAssistantCore.expense(prep?0:dayNumber,currency,amount,category,memo);
-     if(old){entry.id=old.id;if(old.itinerary)entry.itinerary=old.itinerary;p.expenses[index]=entry;}
+      :TravelAssistantCore.expense(prep?0:(entryDayNumber??dayNumber),currency,amount,category,memo,!!old?.prepaidSourceId);
+     if(old){entry.id=old.prepaidSourceId||old.id;if(old.itinerary)entry.itinerary=old.itinerary;}
+     if(index>=0)p.expenses[index]=entry;
      else p.expenses.push(entry);
     });
     const displayed=accumulated(api.personal()).items.find(item=>item.id===entry.id)||entry;
-    chartCurrency=displayed.currency;if(!prep)dayNumber=entry.day;
+    chartCurrency=displayed.currency;
+    if(scope==='day'&&!prep&&!TravelAssistantCore.dayExpenses([entry],dayNumber).length)dayNumber=entry.day;
     if(saved!==false)resetEditor();
-    else{editingId=entry.id;$('#expenseEditorTitle').textContent='지출 수정';$('#kisekiRecordExpense').textContent='수정 저장';$('#expenseEditCancel').hidden=false;}
+    else editingEntry=displayed;
     render();
-    const range=entry.allocation,label=range?TripData.date(range.startDay)+' → '+TripData.date(range.endDay)+' 숙박 총액':prep?'출국 전 준비용품':day().date+'에';
+    const range=entry.allocation,label=range?TripData.date(range.startDay)+' → '+TripData.date(range.endDay)+' 숙박 총액':prep?'출국 전 준비용품':expenseDate(entry.day)+'에';
     $('#expenseStatus').textContent=saved===false?'기기 저장에 실패했어요. 현재 화면에만 반영됐으니 새로고침 전에 저장 공간을 확인하세요.':label+' '+(displayed.approximate?'약 ':'')+number(displayed.amount)+unit(displayed.currency)+' 기록했어요.';
    }catch(error){$('#expenseStatus').textContent=error.message;}
   };

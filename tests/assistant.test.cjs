@@ -22,6 +22,24 @@ test('predeparture supplies retain paid currency and count once in the trip but 
  assert.throws(()=>C.expense(0,'KRW',12900,'식비'));
  assert.throws(()=>C.expense(1,'KRW',12900,C.preparationCategory));
 });
+test('editing prepaid items replaces each original payment without counting it twice',()=>{
+ const fixed={id:'paid-insurance',day:1,currency:'KRW',amount:26320,category:'기타',memo:'여행 보험'};
+ const purchase={currency:'KRW',amount:29767,category:'교통비',label:'나리타 익스프레스',keepWon:true};
+ const routes={days:{'1-main':[{legId:'first-train',expenseUid:'stable-train',fare:{purchase}}]}};
+ const rows=recorded=>C.tripExpenses({days:[{n:1},{n:2}],prepaidCosts:[fixed]},routes,recorded,()=> 'main').items;
+ const legacy={...fixed,id:'old-manual-insurance'};
+ assert.equal(rows([legacy]).find(row=>row.id===legacy.id).prepaidSourceId,fixed.id);
+ const tripLeg=rows([]).find(row=>row.id==='trip-paid-first-train');
+ assert.deepEqual(tripLeg.itinerary,{variant:'main',type:'leg',uid:'stable-train'});
+ const fixedEdit={...C.expense(2,'JPY',0,'기타','보험 환불',true),id:fixed.id};
+ const edited=C.itineraryExpense([fixedEdit],{day:tripLeg.day,...tripLeg.itinerary},'KRW',30000,'교통비','왕복권 중 편도');
+ const result=rows(edited);
+ assert.equal(result.length,2);
+ assert.deepEqual(C.expenses(result,1).total,{JPY:0,KRW:30000});
+ assert.deepEqual(C.dayExpenses(result,2).map(row=>[row.id,row.currency,row.amount]),[[fixed.id,'JPY',0]]);
+ assert.equal(result.find(row=>row.id===edited[1].id).keepWon,true);
+ assert(result.every(row=>row.tripPayment));
+});
 test('map actions reject invented place IDs / dates / variants',()=>{const {data}=load(),s=data.days[1].variants[0].stops[0],action={type:'open_place_on_map',day:2,variant:'main',placeId:s.uid};assert.equal(C.validAction(action,data.days),true);assert.equal(C.validAction({...action,placeId:'fake'},data.days),false);assert.equal(C.validAction({...action,day:3},data.days),false);assert.equal(C.validAction({...action,type:'change_booking'},data.days),false);});
 test('Uber is an explicit official link, omits pickup GPS and requires a registered client ID',()=>{const s={name:'도쿄역',lat:35.681,lng:139.767};assert.equal(C.uber(s,''),null);const u=new URL(C.uber(s,'public-client'));assert.equal(u.origin,'https://m.uber.com');assert.equal(JSON.parse(u.searchParams.get('drop[0]')).latitude,s.lat);assert.equal(u.searchParams.has('pickup'),false);assert.equal(C.uber({...s,kind:'home'},'public-client'),null);});
 test('Uber app links always use the installed app scheme without web fallback, GPS or home data',()=>{const s={name:'도쿄역(東京)',kind:'station',lat:35.681,lng:139.767},links=C.uberOptions(s),u=new URL(links.app);assert.equal(u.protocol,'uber:');assert.equal(u.searchParams.get('dropoff[nickname]'),s.name);assert.equal(u.searchParams.get('dropoff[latitude]'),String(s.lat));assert.equal(u.searchParams.get('pickup'),'my_location');assert.equal(u.searchParams.has('pickup[latitude]'),false);assert.deepEqual(Object.keys(links),['app']);assert.equal(C.uberOptions({...s,kind:'home'}),null);assert.equal(C.uberOptions({...s,lat:91}),null);assert.equal(new URL(C.uberOptions(s,'client').app).protocol,'uber:');assert.equal(u.searchParams.has('client_secret'),false);assert.equal(C.uberOptions({...s,lng:181}),null);});

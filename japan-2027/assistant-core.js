@@ -20,16 +20,22 @@
  function expenseOnDay(x,day){const a=stayRange(x);if(!a)return x.day===day?x.amount:0;if(day<a.startDay||day>=a.endDay)return 0;const nights=a.endDay-a.startDay;return Math.floor(x.amount/nights)+(day-a.startDay<x.amount%nights?1:0);}
  function dayExpenses(items,day){return items.filter(x=>{const a=stayRange(x);return a?day>=a.startDay&&day<a.endDay:x.day===day;}).map(x=>({...x,amount:expenseOnDay(x,day),...(stayRange(x)?{paymentAmount:x.amount}:{} )}));}
  function tripExpenses(data,routes,recorded,selectedVariant){
-  const paid=(data.prepaidCosts||[]).filter(item=>!recorded.some(saved=>{
-   if(saved.currency!==item.currency)return false;
-   if(item.itinerary&&saved.itinerary&&saved.day===item.day&&saved.amount===item.amount
-    &&saved.itinerary.type===item.itinerary.type&&saved.itinerary.variant===item.itinerary.variant
-    &&saved.itinerary.uid===item.itinerary.uid)return true;
-   if(saved.category!==item.category)return false;
-   const range=stayRange(item),savedRange=stayRange(saved);
-   if(range)return savedRange?.startDay===range.startDay&&savedRange.endDay===range.endDay&&saved.amount===item.amount;
-   return saved.day===item.day&&saved.amount===item.amount&&saved.memo===item.memo;
-  })).map(item=>({...item,tripPayment:true})),estimates=[],wonPayments=new Set();
+  const paid=[],estimates=[],paymentRecords=new Map();
+  for(const item of data.prepaidCosts||[]){
+   // An explicit correction keeps the prepaid ID even if its date, currency or amount changes.
+   const replacement=recorded.find(saved=>saved.id===item.id)||recorded.find(saved=>{
+    if(saved.currency!==item.currency||saved.amount!==item.amount)return false;
+    if(item.itinerary&&saved.itinerary&&saved.day===item.day
+     &&saved.itinerary.type===item.itinerary.type&&saved.itinerary.variant===item.itinerary.variant
+     &&saved.itinerary.uid===item.itinerary.uid)return true;
+    if(saved.category!==item.category)return false;
+    const range=stayRange(item),savedRange=stayRange(saved);
+    if(range)return savedRange?.startDay===range.startDay&&savedRange.endDay===range.endDay;
+    return saved.day===item.day&&saved.memo===item.memo;
+   });
+   if(replacement)paymentRecords.set(replacement.id,{prepaidSourceId:item.id,keepWon:item.keepWon});
+   else paid.push({...item,tripPayment:true,prepaidSourceId:item.id});
+  }
   const findRecord=(day,variant,uid)=>recorded.find(item=>item.day===day&&item.itinerary?.variant===variant&&item.itinerary.type==='leg'&&item.itinerary.uid===uid);
   for(const day of data.days){
    const variant=selectedVariant(day);
@@ -37,20 +43,24 @@
     if(!leg)continue;
     const fare=leg.fare,purchase=fare?.purchase;
     const record=findRecord(day.n,variant,leg.expenseUid||leg.legId)||findRecord(day.n,variant,leg.legId);
-    if(record){if(purchase?.keepWon)wonPayments.add(record.id);continue;}
-    if(purchase)paid.push({id:'trip-paid-'+leg.legId,day:day.n,amount:purchase.amount,currency:purchase.currency,category:purchase.category,memo:purchase.label,tripPayment:true,...(purchase.keepWon?{keepWon:true}:{})});
+    if(record){if(purchase&&!paymentRecords.has(record.id))paymentRecords.set(record.id,{keepWon:purchase.keepWon});continue;}
+    if(purchase)paid.push({id:'trip-paid-'+leg.legId,day:day.n,amount:purchase.amount,currency:purchase.currency,category:purchase.category,memo:purchase.label,tripPayment:true,itinerary:{variant,type:'leg',uid:leg.expenseUid||leg.legId},...(purchase.keepWon?{keepWon:true}:{})});
     else if(fare?.status==='publishedTariff'&&leg.parts.some(part=>part.mode==='bus'))estimates.push({day:day.n,memo:leg.summary,amount:fare.min,currency:fare.currency});
    }
   }
-  return {items:[...paid,...recorded.map(item=>wonPayments.has(item.id)?{...item,keepWon:true}:item)],estimates};
+  return {items:[...paid,...recorded.map(item=>{
+   const payment=paymentRecords.get(item.id);
+   if(!payment)return item;
+   return {...item,tripPayment:true,...(payment.prepaidSourceId?{prepaidSourceId:payment.prepaidSourceId}:{}),...(payment.keepWon?{keepWon:true}:{})};
+  })],estimates};
  }
  function expenses(items,day,budget={}){const sums={JPY:0,KRW:0},daily={JPY:0,KRW:0};for(const x of items)if(['JPY','KRW'].includes(x.currency)&&Number.isFinite(x.amount)&&x.amount>=0){sums[x.currency]+=x.amount;daily[x.currency]+=expenseOnDay(x,day);}return {total:sums,daily,remaining:{JPY:(budget.JPY||0)-sums.JPY,KRW:(budget.KRW||0)-sums.KRW}};}
  function lodgingExpense(startDay,endDay,currency,amount,memo=''){if(!Number.isInteger(endDay)||endDay>23||endDay<=startDay)throw Error('체크아웃은 체크인 다음 날짜부터 선택하세요.');const entry=expense(startDay,currency,amount,'숙박비',memo);entry.allocation={startDay,endDay};return entry;}
- function expense(day,currency,amount,category,memo=''){
+ function expense(day,currency,amount,category,memo='',allowZero=false){
   const preparation=day===0;
   const validDay=preparation?category===preparationCategory:Number.isInteger(day)&&day>=1&&day<=22&&categories.includes(category);
   amount=Number(amount);
-  if(!validDay||!['JPY','KRW'].includes(currency)||!Number.isSafeInteger(amount)||amount<=0||amount>100000000)throw Error('날짜·통화·정수 금액·분류를 확인하세요.');
+  if(!validDay||!['JPY','KRW'].includes(currency)||!Number.isSafeInteger(amount)||amount<(allowZero?0:1)||amount>100000000)throw Error('날짜·통화·정수 금액·분류를 확인하세요.');
   if(typeof memo!=='string'||memo.trim().length>200)throw Error('지출 메모는 200자 이하로 입력하세요.');
   memo=memo.trim();
   return {id:globalThis.crypto.randomUUID(),day,currency,amount,category,...(preparation?{keepWon:true}:{}),...(memo?{memo}:{})};
@@ -61,7 +71,7 @@
   const matches=e=>e.day===ref.day&&e.itinerary?.variant===ref.variant&&e.itinerary.type===ref.type&&e.itinerary.uid===ref.uid,old=items.find(matches),others=items.filter(e=>!matches(e));
   if(typeof value==='string'&&!value.trim())return others;
   if(!['number','string'].includes(typeof value)||!Number.isSafeInteger(Number(value))||Number(value)<0)throw Error('실제 비용은 0~100,000,000 사이의 정수로 입력하세요.');
-  const amount=Number(value),entry=expense(ref.day,currency,amount===0?1:amount,category,memo);entry.amount=amount;entry.itinerary={variant:ref.variant,type:ref.type,uid:ref.uid};if(old)entry.id=old.id;return [...others,entry];
+  const entry=expense(ref.day,currency,value,category,memo,true);entry.itinerary={variant:ref.variant,type:ref.type,uid:ref.uid};if(old)entry.id=old.id;return [...others,entry];
  }
  function adjustments(stops,legs,minutes,records,start=0){
   if(!Number.isInteger(minutes)||minutes<1||minutes>720)throw Error('지연은 1~720분으로 입력하세요.');
