@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261206-kiseki-human-made-tokyo-1');
+ assert.equal(b.revision,'20261206-kiseki-shimokitazawa-vintage-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -36,7 +36,17 @@ test('approved calendar with Jan 9 empty and three excursions',()=>{
 test('January 10 has enough time for dinner before the SHELTER show and a flexible return',()=>{
  const day=b.data.days[2],stops=day.variants[0].stops;
  const [bonus,locker,dinner,show,hotel]=stops.slice(-5);
- const [toLocker,toDinner,toShow,toHotel]=b.routes.days['3-main'].slice(-4);
+ const legs=b.routes.days['3-main'];
+ const [toLocker,toDinner,toShow,toHotel]=legs.slice(-4);
+ const shops=stops.slice(-7,-5);
+ assert.deepEqual(shops.map(stop=>[stop.planKey,stop.time]),[
+  ['shimokitazawaVintageJam','15:30~15:45'],['shimokitazawaTrefacEast','15:49~16:05']
+ ]);
+ for(const [offset,leg] of legs.slice(-7,-4).entries()){
+  const [from,to]=stops.slice(stops.length-8+offset,stops.length-6+offset);
+  assert.deepEqual([leg.fromUid,leg.toUid],[from.uid,to.uid]);
+  assert.ok(leg.durationMinutes<=T.minutes(to.start)-T.minutes(from.end));
+ }
  assert.equal(bonus.end,'16:35');
  assert.equal(locker.planKey,'shimokitazawaLocker');
  assert.equal(locker.time,'16:45~16:50');
@@ -402,7 +412,7 @@ test('active routes retain continuous public endpoints and explicit reference-on
    if(l.timeComparison){compared++;assert.equal(l.timeComparison.live,false);assert.equal(l.timeComparison.travelDateVerified,false);assert.equal(l.timeComparison.departureDate,'2027-'+d.date.replace('/','-'));assert.equal(l.timeComparison.totalMinutes,l.durationMinutes);}
   }
  }
- assert.equal(googleRoutes,106);
+ assert.equal(googleRoutes,108);
  assert.equal(b.data.days[4].variants[0].stops[1].end,"09:30");
  const fuji=b.data.days[4],returnOrder=fuji.railOrders.find(order=>order.departure.time==='17:41');
  assert(!fuji.variants[0].stops.some(s=>s.planKey==='ropeway'));

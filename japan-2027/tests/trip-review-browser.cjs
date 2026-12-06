@@ -352,7 +352,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261206-kiseki-human-made-tokyo-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261206-kiseki-shimokitazawa-vintage-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -523,7 +523,12 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
     const photo={4:'day-10',7:'odaiba',8:'nikko',10:'day-6',11:'yokohama'}[d.n];
     if(photo&&!document.querySelector('#kisekiHeroPhoto').src.endsWith('/'+photo+'.jpg'))throw Error('Wrong itinerary photo '+d.n);
     if(d.n===5&&!ss.some(s=>s.planKey==='mentsudan'))throw Error('Missing Shinjuku dinner');
-    if(d.n===3&&!/14:00.*고토쿠지.*14:35.*세타가야선 고양이 전차.*시모키타자와 북쪽/s.test(document.querySelector('#stopList').textContent))throw Error('Wrong Gotokuji or Setagaya itinerary');
+    if(d.n===3){
+     if(!/14:00.*고토쿠지.*14:35.*세타가야선 고양이 전차.*15:30.*빈티지 JAM.*15:49.*트레팩스타일.*16:20.*BONUS TRACK/s.test(document.querySelector('#stopList').textContent))throw Error('Wrong Gotokuji or Shimokitazawa shopping itinerary');
+     for(const shop of ['빈티지 JAM','트레팩스타일']){
+      if(!r.map.getContainer().querySelector(`.leaflet-marker-icon[title*="${shop}"]`))throw Error('Missing shop pin '+shop);
+     }
+    }
     if(d.n===4&&!/12:45.*Luv.Fish\?.*14:05.*JR 도쿄역 종이 스탬프.*교코도리/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Tokyo Station stamp after lunch');
     if(d.n===5&&(ss.some(s=>s.planKey==='ropeway')||!document.querySelector('#dayNote')?.textContent.includes('15:50 레드라인 → 가와구치코역 16:09')))throw Error('Wrong Kawaguchiko return itinerary');
     if(d.n===7&&!/12:20.*도요스 8층 바다 전망 족욕 정원.*13:00.*이키노야.*16:00.*오다이바 덱스 해변 전망 데크.*17:25.*오다이바 레인보우브리지 야경.*18:00.*츠루하시 후게츠/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Toyosu and Odaiba waterfront stops');
