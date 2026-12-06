@@ -12,8 +12,16 @@
  const unfoldNotice=()=>$('#transitUnfoldNotice');
  const transitUsesGPS=()=>!!(transit?.tracking||transit?.googleTracking);
  const matchesSelection=(session,context,index)=>context&&session.day===context.day.n&&session.variant===context.variant.id&&session.index===index;
- function record(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');return v?.version===1&&Number.isInteger(v.day)&&typeof v.variant==='string'&&Number.isInteger(v.index)&&v.index>0?v:null;}catch(_){return null;}}
- function save(){if(!active)return;try{localStorage.setItem(KEY,JSON.stringify({version:1,day:active.day,variant:active.variant,index:active.index}));}catch(_){}}
+ function savedIndex(context){
+  if(!context)return null;
+  try{
+   const saved=JSON.parse(localStorage.getItem(KEY)||'null');
+   if(saved?.version!==2||saved.day!==context.day.n||saved.variant!==context.variant.id||!saved.destinationUid)return null;
+   const index=context.variant.stops.findIndex(stop=>stop.uid===saved.destinationUid);
+   return index>0&&context.legs[index-1]?.toUid===saved.destinationUid?index:null;
+  }catch(_){return null;}
+ }
+ function save(){if(!active?.destinationUid)return;try{const {day,variant,destinationUid}=active;localStorage.setItem(KEY,JSON.stringify({version:2,day,variant,destinationUid}));}catch(_){}}
  function clear(){try{localStorage.removeItem(KEY);}catch(_){}}
  function setText(id,text){const node=$(id);if(node.textContent!==text)node.textContent=text;}
  const publicMapPoint=stop=>stop&&stop.kind!=='home'&&!stop.privateLocation&&
@@ -76,13 +84,13 @@
   return 'https://www.google.com/maps?'+new URLSearchParams({saddr,daddr,dirflg,output:'embed',hl:'ko'});
  }
  function refresh(){
-  if(!ready)return;const c=focusedContext(),index=focusedIndex(c),saved=record();
+  if(!ready)return;const c=focusedContext(),index=focusedIndex(c);
   if(active&&(!matchesSelection(active,c,index)||c.legs[index-1]!==active.source)){stopWalking({clearSaved:false});return;}
   const leg=c?.legs[index-1],available=!!leg?.parts.some(p=>p.coords?.length>1);
   const startButton=$('#routeNavigationStart'),transit=isTransit(leg);
   const googleUrl=googleFirst()&&navigator.onLine?selectedGoogleDirections(c,index):null;
   startButton.disabled=!available&&!googleUrl;
-  startButton.textContent=googleUrl?'Google 추천 경로':transit?leg.parts.some(isRail)?'전철 경로':'버스 경로':saved&&c&&saved.day===c.day.n&&saved.variant===c.variant.id&&saved.index===index?'길 안내 계속':'길 안내';
+  startButton.textContent=googleUrl?'Google 추천 경로':transit?leg.parts.some(isRail)?'전철 경로':'버스 경로':index!==null&&savedIndex(c)===index?'길 안내 계속':'길 안내';
   startButton.removeAttribute('aria-haspopup');
   if((transit||googleUrl)&&transitPane()){
    const notice=unfoldNotice();
@@ -449,7 +457,7 @@
   const mapsUrl=nativeMapsApp?selectedGoogleDirections(c,index):mapsNavigationUrl(c,index);
   const hadMapLocation=RouteLocation.showsOnMap();
   ownsGPS||=!RouteLocation.isActive();
-  active={...session,mapsUrl,hadMapLocation};generation++;packageReady=false;
+  active={...session,destinationUid:c.variant.stops[index].uid,mapsUrl,hadMapLocation};generation++;packageReady=false;
   $('#navigationPause').textContent='일시정지';$('#navigationPause').setAttribute('aria-pressed','false');
   if(mapsUrl)$('#navigationMaps').href=mapsUrl;else $('#navigationMaps').removeAttribute('href');
   document.querySelector('.map-panel').classList.add('navigation-active');
@@ -548,7 +556,7 @@
   for(const event of ['offline','online'])window.addEventListener(event,()=>{refresh();updateTransitTiles();renderTransitView();render();});window.addEventListener('routebook:offline-ready',()=>{if(active){packageReady=true;render();}});
   window.addEventListener('pagehide',event=>{if(!event.persisted)stop({clearSaved:false});});
   window.addEventListener('pageshow',render);document.addEventListener('visibilitychange',render);
-  const saved=record(),c=focusedContext();if(saved&&c&&saved.day===c.day.n&&saved.variant===c.variant.id&&saved.index<c.variant.stops.length)setFocusedLeg(saved.index,{fit:true});refresh();
+  const index=savedIndex(focusedContext());if(index!==null)setFocusedLeg(index,{fit:true});refresh();
  }
  window.RouteNavigation={init,start,stop,refresh,showSelectedGoogleRoute,stopWalking,isActive:()=>!!(active||transit),isWalkingActive:()=>!!active,transitUsesGPS};
 })();

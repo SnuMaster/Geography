@@ -348,5 +348,16 @@ const clickable=async(p,id)=>{await p.locator(id).scrollIntoViewIfNeeded();retur
   assert.equal(await pane.isVisible(),false);
   await c.setOffline(false);
  }
+ if(width===390){
+  const dinnerUid='t27-12-d9-main-sushiden';
+  const restore=async saved=>{
+   await p.evaluate(saved=>{sessionStorage.clear();localStorage.setItem('routebook-navigation-v1',JSON.stringify(saved));},saved);
+   await p.goto(`http://127.0.0.1:${server.address().port}/japan-2027/?day=9&variant=main&resume=${saved.version}`);
+   await p.waitForSelector('#mapLoading',{state:'detached'});
+   return p.evaluate(()=>{const app=__routebook,index=app.focusedIndex();return app.getStops()[index]?.uid;});
+  };
+  assert.equal(await restore({version:2,day:9,variant:'main',destinationUid:dinnerUid}),dinnerUid);
+  assert.notEqual(await restore({version:1,day:9,variant:'main',index:7}),'t27-12-d9-main-doverStreetMarketGinza');
+ }
  assert.deepEqual(errors,[]);assert.deepEqual(paid,[]);await c.close();console.log(`${engine.name()} ${width}x${height}: pending/denied GPS, sidebar open/closed, expanded instructions, pause/resume, stop, containment and button hit targets passed`);
  }}finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
