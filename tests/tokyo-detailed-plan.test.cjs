@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261206-kiseki-ginza-indoor-1');
+ assert.equal(b.revision,'20261206-kiseki-ginza-dover-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -329,9 +329,9 @@ test('the Gundam shop and revised restaurant pins have connected routes',()=>{
  assert.equal(matsumotoro.time,'18:15~19:10');
  assert(b.routes.days['4-main'].find(leg=>leg.fromUid===matsumotoro.uid).parts.some(part=>part.mode==='metro'&&part.from==='가스미가세키'&&part.geometryAccuracy==='mapped'));
 });
-test('Ginza has rooftop and indoor choices at a single stop before the confirmed sushi dinner',()=>{
+test('Ginza has rooftop and indoor choices and a clothing stop before the confirmed sushi dinner',()=>{
  const day=b.data.days[8],stops=day.variants[0].stops,index=stops.findIndex(s=>s.planKey==='ginzaSixGarden');
- const [muji,drug,garden,sushi]=stops.slice(index-2,index+2);
+ const [muji,drug,garden,dover,sushi]=stops.slice(index-2,index+3);
  assert.equal(day.date,'01/16');
  assert.doesNotMatch(JSON.stringify(day),/artAquarium|아트 아쿠아리움|kabukizaTsuchigumo/);
  assert.equal(muji.planKey,'muji');
@@ -343,9 +343,13 @@ test('Ginza has rooftop and indoor choices at a single stop before the confirmed
  assert.match(garden.description,/RF 옥상정원이나 6층 긴자 츠타야 서점 중 한 곳/);
  assert.match(garden.address,/銀座6丁目10-1/);
  assert.deepEqual([garden.details.costMin,garden.details.costMax],[0,0]);
+ assert.equal(dover.planKey,'doverStreetMarketGinza');
+ assert.equal(dover.kind,'shopping');
+ assert.equal(dover.time,'17:05~17:40');
+ assert.match(dover.address,/銀座6丁目9-5 ギンザコマツ西館/);
  assert.equal(sushi.start,'18:00');
  assert.equal(sushi.diningBooking.status,'confirmed');
- for(const [offset,from] of [muji,drug,garden].entries()){
+ for(const [offset,from] of [muji,drug,garden,dover].entries()){
   const to=stops[index-1+offset],leg=b.routes.days['9-main'][index-2+offset];
   assert.deepEqual([leg.fromUid,leg.toUid],[from.uid,to.uid]);
   assert.deepEqual([leg.from,leg.to],[from.name,to.name]);
@@ -429,7 +433,7 @@ test('active routes retain continuous public endpoints and explicit reference-on
    if(l.timeComparison){compared++;assert.equal(l.timeComparison.live,false);assert.equal(l.timeComparison.travelDateVerified,false);assert.equal(l.timeComparison.departureDate,'2027-'+d.date.replace('/','-'));assert.equal(l.timeComparison.totalMinutes,l.durationMinutes);}
   }
  }
- assert.equal(googleRoutes,107);
+ assert.equal(googleRoutes,108);
  assert.equal(b.data.days[4].variants[0].stops[1].end,"09:30");
  const fuji=b.data.days[4],returnOrder=fuji.railOrders.find(order=>order.departure.time==='17:41');
  assert(!fuji.variants[0].stops.some(s=>s.planKey==='ropeway'));

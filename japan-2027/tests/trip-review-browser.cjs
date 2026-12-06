@@ -346,7 +346,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261206-kiseki-ginza-indoor-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261206-kiseki-ginza-dover-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -541,7 +541,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
       if(!document.querySelector('#stopList [data-itinerary-train-leg="'+i+'"] [aria-label^="역 번호 '+code+'"]'))throw Error('Missing first-day train sign '+code+' in leg '+i);
      }
     }
-    if(d.n===9&&(!/이토야.*14:25.*MUJI 긴자.*15:35.*마쓰모토키요시.*16:00.*GINZA SIX 옥상정원 또는 긴자 츠타야 서점.*6층.*18:00.*긴자 스시 덴/s.test(document.querySelector('#stopList').textContent)||ss.some(s=>['artAquarium','kabukizaTsuchigumo'].includes(s.planKey))))throw Error('Wrong Ginza shopping, GINZA SIX choices or dinner order');
+    if(d.n===9&&(!/이토야.*14:25.*MUJI 긴자.*15:35.*마쓰모토키요시.*16:00.*GINZA SIX 옥상정원 또는 긴자 츠타야 서점.*6층.*17:05.*도버 스트리트 마켓 긴자.*18:00.*긴자 스시 덴/s.test(document.querySelector('#stopList').textContent)||ss.some(s=>['artAquarium','kabukizaTsuchigumo'].includes(s.planKey))))throw Error('Wrong Ginza shopping, GINZA SIX choices or dinner order');
     if(d.n===10){
      if(!/캣스트리트.*15:00.*휴먼메이드 도쿄 본점.*15:55.*하라카도 잡지 도서관 COVER.*16:45.*시부야 PARCO 6층 · 포켓몬센터.*친구에게 줄 포켓몬 선물.*18:45.*BEBU-YA/s.test(document.querySelector('#stopList').textContent))throw Error('Wrong afternoon shopping schedule before BEBU-YA');
      if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="휴먼메이드 도쿄 본점"]'))throw Error('Missing Human Made Tokyo map marker');
