@@ -52,12 +52,9 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(by['nikko-express'].group,'rail');assert.equal(by['nikko-express'].milestones[0][0],'2026-12-15T09:00:00+09:00');
  assert.deepEqual(by['nikko-express'].railTickets.map(ticket=>[ticket.direction,ticket.price]),[['가는 편','23,200원'],['돌아오는 편','23,900원']]);
  assert.equal(by['nikko-express'].bookingUrl,'https://tobu-japantrip-tickets.com/');
- const pass=by['nikko-maas-chuzenji-kegon'];
- assert.equal(pass.day,by['nikko-express'].day);assert.equal(pass.stop,by['nikko-express'].stop);
- assert.equal(pass.kind,'추가 구매');assert.match(pass.note,/기타센주.*4,350엔.*4일권/);
- assert.match(pass.details.join(' '),/기타센주↔도부닛코.*주젠지온센 버스.*스페이시아 X.*별도.*北千住.*1\/15/);
- assert.equal(pass.url,'https://www.tobu-maas.jp/traffic-tickets/1562/details');
+ assert.equal(by['nikko-maas-chuzenji-kegon'],undefined);
  assert.equal(by['nikko-pass-all-area'],undefined);
+ assert.doesNotMatch(by['nikko-express'].details.join(' '),/프리패스|NIKKO MaaS/);
  assert.equal(by.ibuki,undefined);
  const confirmed={luvfish:['1/11 · 12:45','핫페퍼'],ikinoya:['1/14 · 13:00','TableCheck'],fugetsu:['1/14 · 18:00','타베로그'],sushiden:['1/16 · 18:00','이큐'],'bebuya-shibuya':['1/17 · 18:45','타베로그',3],okkon:['1/18 · 18:30','이큐']};
  for(const [key,[start,provider,partySize=1]] of Object.entries(confirmed)){
@@ -118,8 +115,6 @@ test('booking dates and visit time derive from the plan without editing checklis
  assert.equal(r.find(x=>x.key==='bebuya-shibuya').date,'1/17 · 19:00 입장 목표');
  assert.equal(r.find(x=>x.key==='travel-insurance').date,'출국 전 · 1/8~1/21');
  assert.equal(r.find(x=>x.key==='nikko-express').milestones[0][0],'2026-12-16T09:00:00+09:00');
- const pass=r.find(x=>x.key==='nikko-maas-chuzenji-kegon');
- assert.match(pass.date,/^1\/16/);assert.match(pass.details[1],/1\/16/);
  assert(!r.find(x=>x.key==='fuji-excursion').orderSelection);assert(!r.find(x=>x.key==='nikko-express').orderSelection);
 });
 test('a removed destination removes its booking instead of keeping an unrelated day link',()=>{
@@ -132,7 +127,9 @@ test('the arrival IC card and local buses are listed as on-site purchases for th
  assert.match(rows.find(x=>x.name==='TOURIST PASMO').note,/제2터미널 지하 1층/);
  assert(!rows.some(x=>x.name.includes('스카이라이너')));
  assert.equal(rows.find(x=>x.name.includes('레드라인')).date,'1/12');
- assert.equal(rows.find(x=>x.name.includes('주젠지온센')).date,'1/15');
+ const nikkoBus=rows.find(x=>x.name.includes('주젠지온센'));
+ assert.equal(nikkoBus.date,'1/15');
+ assert.doesNotMatch(nikkoBus.note,/프리패스|NIKKO MaaS/);
  const dining=rows.filter(x=>x.group==='food');
  assert.equal(dining.find(x=>x.name.includes('오모이데 요코초')).date,'1/8');
  assert(!dining.some(x=>/무기토로|요로이야|미즈마치/.test(x.name)));

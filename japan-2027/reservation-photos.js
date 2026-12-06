@@ -2,7 +2,6 @@
 (function(){
  const $=id=>document.getElementById(id);
  const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const imageTypes=['image/jpeg','image/png','image/webp'];
  let active=null;
  function button(stop){
   return `<button type="button" class="reservation-photo-link" data-reservation-photos="${escape(stop.uid)}" aria-haspopup="dialog" aria-label="${escape(stop.name)} 예약 사진">예약 사진</button>`;
@@ -93,8 +92,8 @@
  }
  async function add(file,view){
   if(!file||!view)return;
-  if(!imageTypes.includes(file.type)||!file.size||file.size>2*1024*1024){
-   status('2MB 이하의 JPG·PNG·WebP 사진을 선택해 주세요.');
+  if(!AccountRecords.isImage(file)){
+   status('첨부할 사진을 선택해 주세요.');
    return;
   }
   $('reservationPhotoChoose').disabled=true;
@@ -129,10 +128,10 @@
   });
   $('reservationPhotoClose').onclick=close;
   $('reservationPhotoChoose').onclick=()=>file.click();
-  file.onchange=()=>{
-   const selected=file.files[0];
-   file.value='';
-   add(selected,active);
+  file.onchange=async()=>{
+   const view=active;
+   try{await add(file.files[0],view);}
+   finally{if(active===view)file.value='';}
   };
   $('reservationPhotoBack').onclick=()=>showGallery(active,{focus:true});
   del.onclick=()=>{

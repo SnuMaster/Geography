@@ -304,13 +304,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(!fuji.textContent.includes('공식 판매 대기 중')||!nikko.textContent.includes('공식 판매 대기 중')||!fuji.textContent.includes('결제 화면 합계 76,590원')||(fuji.textContent.match(/38,295원/g)||[]).length!==2||!nikko.textContent.includes('47,100원'))throw Error('Pending rail orders are missing');
    if(fuji.querySelector('input').checked||nikko.querySelector('input').checked)throw Error('Pending rail ticket was marked confirmed');
    if(fuji.querySelector('[data-booking-memo]').value!=='열차표 메모')throw Error('Existing railway booking memo disappeared');
-   const pass=document.querySelector('[data-booking-item="nikko-maas-chuzenji-kegon"]');
-   if(!pass||!/4,350(?:엔|\s+JP¥)/.test(pass.textContent)||!pass.textContent.includes('기타센주')||pass.querySelector('[data-booking-complete]').checked)throw Error('Wrong optional Nikko MaaS purchase card');
-   if(document.querySelector('[data-booking-item="nikko-pass-all-area"]'))throw Error('Old All Area pass remained in the checklist');
-   pass.querySelector('[data-booking-complete]').click();
-   const changed=ReservationUI.getAssistantBookings();
-   if(!changed.find(x=>x.key==='nikko-maas-chuzenji-kegon').confirmed||changed.find(x=>x.key==='nikko-express').confirmed)throw Error('Nikko MaaS completion changed the train reservation');
-   document.querySelector('[data-booking-item="nikko-maas-chuzenji-kegon"] [data-booking-complete]').click();
+   if(document.querySelector('[data-booking-item="nikko-maas-chuzenji-kegon"], [data-booking-item="nikko-pass-all-area"]')||/프리패스|NIKKO MaaS/.test(nikko.textContent))throw Error('A Tobu pass remained in the reservation checklist');
    const insurance=document.querySelector('[data-booking-item="travel-insurance"]');
    const sim=document.querySelector('[data-booking-item="japan-travel-sim"]');
    const nex=document.querySelector('[data-booking-item="narita-express-outbound"]');

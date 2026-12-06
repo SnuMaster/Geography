@@ -28,18 +28,62 @@
    replace();
   };
  });}
- const attachmentTypes=['image/jpeg','image/png','image/webp','application/pdf'];
+ const attachmentLimit=2*1024*1024;
+ const storedImageTypes=['image/jpeg','image/png','image/webp'];
+ function imageType(file){
+  if(file.type.startsWith('image/'))return file.type;
+  if(file.type&&file.type!=='application/octet-stream')return '';
+  const extension=file.name.match(/\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i)?.[1].toLowerCase();
+  return extension?'image/'+(extension==='jpg'?'jpeg':extension):'';
+ }
+ async function prepareAttachment(file){
+  if(!file.size)throw Error('빈 파일은 저장할 수 없어요.');
+  if(file.type==='application/pdf'){
+   if(file.size>attachmentLimit)throw Error('PDF는 2MB 이하로 첨부해 주세요.');
+   return file;
+  }
+  const type=imageType(file);
+  if(!type)throw Error('사진이나 PDF 파일을 선택해 주세요.');
+  if(storedImageTypes.includes(file.type)&&file.size<=attachmentLimit)return file;
+
+  const url=URL.createObjectURL(file.type===type?file:file.slice(0,file.size,type));
+  try{
+   const image=await new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>resolve(img);
+    img.onerror=()=>reject(Error('사진을 열지 못했어요. JPG나 PNG로 저장해서 다시 첨부해 주세요.'));
+    img.src=url;
+   });
+   const {naturalWidth:width,naturalHeight:height}=image;
+   // Limit pixel area so long reservation screenshots keep their text legible.
+   const scale=Math.min(1,Math.sqrt(4500000/(width*height)),8192/Math.max(width,height));
+   const canvas=document.createElement('canvas'),context=canvas.getContext('2d');
+   if(!context)throw Error('이 기기에서 사진 크기를 줄이지 못했어요.');
+   for(const factor of [1,0.72,0.5]){
+    canvas.width=Math.max(1,Math.floor(width*scale*factor));
+    canvas.height=Math.max(1,Math.floor(height*scale*factor));
+    context.fillStyle='#fff';
+    context.fillRect(0,0,canvas.width,canvas.height);
+    context.drawImage(image,0,0,canvas.width,canvas.height);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.88));
+    if(blob?.type==='image/jpeg'&&blob.size&&blob.size<=attachmentLimit){
+     return new File([blob],file.name.replace(/\.[^.]+$/,'').slice(0,196)+'.jpg',{type:blob.type});
+    }
+   }
+   throw Error('사진 크기를 줄이지 못했어요. 작은 사진으로 다시 첨부해 주세요.');
+  }finally{URL.revokeObjectURL(url);}
+ }
  function attachmentChanged(u){if(u===user){window.dispatchEvent(new Event('routebook:record-write'));window.dispatchEvent(new Event('routebook:attachments-change'));}}
  async function addAttachment(owner,file,u=user){
-  if(!file.size||file.size>2*1024*1024||!attachmentTypes.includes(file.type))throw Error('2MB 이하 JPG·PNG·WebP·PDF만 저장할 수 있어요.');
-  const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('파일을 읽지 못했어요.'));r.readAsDataURL(file);});
+  const attachment=await prepareAttachment(file);
+  const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('파일을 읽지 못했어요.'));r.readAsDataURL(attachment);});
   await writeFiles(u,(store,abort)=>{
    const all=store.getAll();
    all.onsuccess=()=>{
     if(u!==user)return abort(Error('계정이 변경되어 첨부를 중단했어요.'));
     if(all.result.length>=30||all.result.reduce((sum,f)=>sum+f.data.length,data.length)>28*1024*1024)return abort(Error('첨부 보관 한도를 초과했어요.'));
     writeGeneration++;
-    store.add({id:crypto.randomUUID(),owner,name:file.name.slice(0,200),data});
+    store.add({id:crypto.randomUUID(),owner,name:attachment.name.slice(0,200),data});
    };
   });
   attachmentChanged(u);
@@ -57,7 +101,7 @@
   });
   attachmentChanged(u);
  }
- window.AccountRecords={storage,database,scope:()=>user,files,putFiles,addAttachment,removeAttachment};
+ window.AccountRecords={storage,database,scope:()=>user,files,putFiles,addAttachment,removeAttachment,isImage:file=>!!imageType(file)};
  let api,ready=false,busy=false,again=false,epoch=0,timer,remote=null,state='기기에 저장됨',applying=false,writeGeneration=0;
  const metaKey=()=>prefix('routebook-sync-meta-v1'),meta=()=>{try{const m=JSON.parse(get(metaKey())||'{}');if(m.base)m.base=fingerprint(JSON.parse(m.base));return m;}catch(_){return {};}};
  function status(text){state=text;const p=document.querySelector('#personalSyncStatus');if(p)p.textContent=text;window.dispatchEvent(new Event('routebook:sync-status'));}

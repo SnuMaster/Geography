@@ -258,10 +258,7 @@
   const nikko=find('nikkoStation');
   if(nikko){
    const opening=saleOpening(nikko.day,start,9);
-   const visitsKegon=nikko.variant.stops.some(stop=>stop.planKey==='kegon');
-   const pending=orderDetails(nikko.day,start,visitsKegon
-    ?'기본 운임은 아래 주젠지·게곤폭포 프리패스로 충당하세요. 이미 신청한 특급권 왕복은 발권 메일만 확인하면 돼요.'
-    :'특급권과 별도로 도부철도 기본 승차권이 필요해요.');
+   const pending=orderDetails(nikko.day,start,'특급권과 별도로 도부철도 기본 운임이 필요해요.');
    const trips=pending?.tickets.map(ticket=>ticket.detail)||(snowTrip?[]:['가는 편 · 기타센주 → 도부닛코 리버티 게곤.','돌아오는 편 · 도부닛코 → 시모이마이치 일반열차, 시모이마이치 → 기타센주 스페이시아 X.']);
    push({
     key:'nikko-express',group:'rail',kind:pending?.kind||'사전 예매 권장',name:'닛코 특급 왕복 지정석',
@@ -273,20 +270,6 @@
     source:'https://www.tobu.co.jp/en/express_info/purchase/?version=en',
     details:[opening[1],...trips,...(pending?.instructions||['기본 승차권과 특급권을 확인하고 좌석 종류를 선택하세요.'])],
     milestones:[opening]
-   });
-   if(visitsKegon)push({
-    key:'nikko-maas-chuzenji-kegon',group:'rail',kind:'추가 구매',action:'purchase',name:'도부 NIKKO MaaS · 주젠지·게곤폭포 패스',
-    day:nikko.day.n,variant:nikko.variant.id,stop:nikko.stop.name,
-    date:date(nikko.day)+' · 닛코·주젠지호',
-    note:'닛코에서 살 표는 이 패스 1장 · 기타센주 출발 성인 4,350엔 · 4일권',
-    url:'https://www.tobu-maas.jp/traffic-tickets/1562/details',
-    source:'https://storage.userlocal.jp/chatbot/images/51426afe-1899-4498-b475-0e31648d8a6a.jpg',
-    details:[
-     '기타센주↔도부닛코 도부철도 기본 운임 왕복과 도부닛코역↔주젠지온센 버스가 포함돼요. 스페이시아 X 특급권은 별도로 필요해요.',
-     '휴대폰에서 NIKKO MaaS를 열고 「デジタル中禅寺・華厳の滝フリーパス」의 출발역을 기타센주(北千住), 사용 시작일을 '+date(nikko.day)+'로 선택하세요.',
-     '기타센주 출발과 결제 금액을 확인하고, 구매하면 완료로 체크하세요.',
-     '열차 기본 운임까지 이미 따로 가지고 있다면 버스 전용 주젠지온센 프리패스(현행 2,300엔, 2일권)로 대신할 수 있어요.'
-    ]
    });
   }
   if(find('free')){const show=copy('zutomayo');if(show){const free=find('free');push({...show,day:free.day.n,variant:'concert',kind:'선택',date:date(free.day)+' · 공연 가능일',note:'티켓·공연 확정 시에만 일정 추가',stopKey:undefined,details:[...show.details,'현재 일정은 자유시간이며 공연장 이동·관람을 확정하지 않았습니다.']});}}
@@ -311,7 +294,7 @@
   add('tochoNorthObservatory','도쿄도청 북쪽 전망대','무료 현장 입장. 제1본청사 1층에서 북쪽 전망대 전용 엘리베이터를 이용해요.','https://www.zaimu.metro.tokyo.lg.jp/tochousha/goannai/tenbou');
   add('oishi','가와구치코 레드라인 버스','일반 노선버스라 좌석 예약 없이 정류장에서 탑승해요.','https://bus.fujikyu.co.jp/en/fujitour/kawaguchiko/');
   add('toyosu','도요스 시장 일반 견학','일반 견학 통로는 예약 없이 방문할 수 있어요.','https://www.shijou.metro.tokyo.lg.jp/ja/info/0/kenngaku/kenngaku1');
-  add('nikkoStation','닛코 주젠지온센 방면 버스','일반 도부 노선버스는 지정석 없이 정류장에서 탑승해요. 주젠지·게곤폭포 프리패스를 쓸 수 있고, 개별 승차는 겨울 공표 운임 기준 성인 편도 1,250엔이에요.','https://www.tobu-bus.com/pc/assets/pdf/nikko_rosen_winter_en.pdf?20261118=');
+  add('nikkoStation','닛코 주젠지온센 방면 버스','일반 도부 노선버스는 지정석 없이 정류장에서 탑승해요. 개별 승차는 겨울 공표 운임 기준 성인 편도 1,250엔이에요.','https://www.tobu-bus.com/pc/assets/pdf/nikko_rosen_winter_en.pdf?20261118=');
   add('kegon','게곤폭포 엘리베이터','현장에서 표를 살 수 있어요.','https://www.kegon.jp/info/');
   add('sunshineAquarium','이케부쿠로 선샤인 수족관','날짜별 가격과 입장권 잔여는 공식 달력에서 확인하세요. 온라인 입장권과 현장권을 안내해요.','https://sunshinecity.jp/aquarium/ticket/');
   dining('omoideYokocho','오모이데 요코초 야키토리 저녁','신주쿠역 서쪽 골목에서 자리 있는 가게를 고르세요. 야키토리와 모츠야키 등을 주문할 수 있어요.','https://shinjuku-omoide.com/map');
