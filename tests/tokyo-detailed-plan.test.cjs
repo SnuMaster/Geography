@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261206-kiseki-yokohama-waterfront-1');
+ assert.equal(b.revision,'20261206-kiseki-ginza-rooftop-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -329,19 +329,27 @@ test('the Gundam shop and revised restaurant pins have connected routes',()=>{
  assert.equal(matsumotoro.time,'18:15~19:10');
  assert(b.routes.days['4-main'].find(leg=>leg.fromUid===matsumotoro.uid).parts.some(part=>part.mode==='metro'&&part.from==='가스미가세키'&&part.geometryAccuracy==='mapped'));
 });
-test('Ginza museum fits between shopping and the confirmed sushi dinner',()=>{
- const day=b.data.days[8],stops=day.variants[0].stops,index=stops.findIndex(s=>s.planKey==='artAquarium');
- const [museum,drug,sushi]=stops.slice(index,index+3);
+test('Ginza shopping and a free rooftop stop fit before the confirmed sushi dinner',()=>{
+ const day=b.data.days[8],stops=day.variants[0].stops,index=stops.findIndex(s=>s.planKey==='ginzaSixGarden');
+ const [muji,drug,garden,sushi]=stops.slice(index-2,index+2);
  assert.equal(day.date,'01/16');
- assert(!stops.some(stop=>stop.planKey==='kabukizaTsuchigumo'));
- assert.equal(museum.time,'16:00~16:55');
- assert.match(museum.address,/銀座三越/);
- assert.deepEqual([museum.details.costMin,museum.details.costMax],[2500,2700]);
+ assert.doesNotMatch(JSON.stringify(day),/artAquarium|아트 아쿠아리움|kabukizaTsuchigumo/);
+ assert.equal(muji.planKey,'muji');
  assert.equal(drug.planKey,'drug');
+ assert.equal(drug.time,'15:35~15:50');
  assert.match(drug.name,/선택/);
- assert.match(drug.description,/늦어지면.*스시 덴으로 바로/);
+ assert.equal(garden.time,'16:00~16:55');
+ assert.match(garden.name,/선택/);
+ assert.match(garden.address,/銀座6丁目10-1/);
+ assert.deepEqual([garden.details.costMin,garden.details.costMax],[0,0]);
  assert.equal(sushi.start,'18:00');
  assert.equal(sushi.diningBooking.status,'confirmed');
+ for(const [offset,from] of [muji,drug,garden].entries()){
+  const to=stops[index-1+offset],leg=b.routes.days['9-main'][index-2+offset];
+  assert.deepEqual([leg.fromUid,leg.toUid],[from.uid,to.uid]);
+  assert(leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped'));
+  assert(leg.durationMinutes<=T.minutes(to.start)-T.minutes(from.end));
+ }
 });
 test('Jan 19 uses the Ginza line from lunch to Shibuya and fits Shinjuku before the airport',()=>{
  const day=b.data.days[11],stops=day.variants[0].stops,legs=b.routes.days['12-main'];

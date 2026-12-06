@@ -199,14 +199,6 @@
    skytree.details=['공식 해외 판매처는 약 두 달 전부터 달력을 순차 오픈해요. 날짜와 덴보데크 입장 시각을 확인하세요.','덴보회랑(450m)은 선택 사항이에요. 공식 가격은 날짜에 따라 다르고 현장권은 잔여분에 한해 판매해요.'];
    push(skytree);
   }
-  const aquarium=anchor({
-   key:'art-aquarium-ginza',group:'visit',kind:'온라인 입장권 권장',action:'reserve',
-   name:'아트 아쿠아리움 뮤지엄 GINZA 입장권',
-   note:'일반 온라인권 2,500엔, 현장권 2,700엔',
-   url:'https://ticket.artaquarium.jp/',source:'https://artaquarium.jp/time_price/',
-   details:['공식 예매에서 일정에 표시된 날짜와 시간으로 입장권을 확인하세요.','긴자 미쓰코시 신관 9층에서 입장 접수. 마지막 입장은 18:00이에요.']
-  },'artAquarium');
-  push(aquarium);
   const concert=find('shelterStartHereAgain');
   if(concert?.stop.eventBooking){
    const {title,venue,doors,starts,priceYen,ticketUrl,source,payment,myTicketsUrl,drinkNote}=concert.stop.eventBooking;
