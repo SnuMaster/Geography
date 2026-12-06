@@ -352,7 +352,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261206-kiseki-shimokitazawa-vintage-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261206-kiseki-vintage-separate-days-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -448,13 +448,15 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(lunchRide?.lineId!=='JR-East.Yamanote'||lunchRide.fromCode!=='JY04'||lunchRide.toCode!=='JY03')throw Error('Wrong direct train from Ueno lunch');
    if(!/18:40.*19:30.*포켓몬센터 메가 도쿄.*20:05.*비어 펍 카무덴/s.test(uenoDay)||!museumPin('비어 펍 카무덴'))throw Error('Ikebukuro evening is missing from the itinerary or map');
    r.setDay(10);
-   if(!/13:15.*오모테산도 힐스.*14:00.*펜더 플래그십 도쿄.*14:50.*캣스트리트.*18:45.*BEBU-YA/s.test(document.querySelector('#stopList').textContent)||!museumPin('펜더 플래그십 도쿄'))throw Error('Fender visit is missing from the itinerary or map');
+   if(!/13:15.*오모테산도 힐스.*14:00.*펜더 플래그십 도쿄.*14:48.*캣스트리트.*18:45.*BEBU-YA/s.test(document.querySelector('#stopList').textContent)||!museumPin('펜더 플래그십 도쿄'))throw Error('Fender visit is missing from the itinerary or map');
    r.setDay(12);
    const lastDay=document.querySelector('#stopList')?.textContent||'';
-   if(!/아트레 우에노.*11:25.*시타마치 뮤지엄.*12:15.*노보리테이.*시부야 스트림.*14:40.*시부야 스카이.*17:30.*Bistrot À bientôt.*19:35.*신주쿠 미나미루미.*20:15.*도쿄도청 북쪽 전망대.*21:50부터 호텔 프런트.*22:15.*23:20.*하네다.*23:25/s.test(lastDay)||/SOMPO 미술관|보관함/.test(lastDay))throw Error('Wrong last city day or airport timing');
+   if(!/아트레 우에노.*11:25.*시타마치 뮤지엄.*12:15.*노보리테이.*시부야 스트림.*14:40.*시부야 스카이.*16:00.*빈티지 JAM 시부야점.*17:30.*Bistrot À bientôt.*19:35.*신주쿠 미나미루미.*20:15.*도쿄도청 북쪽 전망대.*21:50부터 호텔 프런트.*22:15.*23:20.*하네다.*23:25/s.test(lastDay)||/SOMPO 미술관|보관함/.test(lastDay))throw Error('Wrong last city day or airport timing');
+   if(!museumPin('빈티지 JAM 시부야점'))throw Error('Missing JAM Shibuya map marker');
    if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="시타마치 뮤지엄"]'))throw Error('Missing Shitamachi Museum map marker');
    if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="도쿄도청 북쪽 전망대"]'))throw Error('Missing government observatory map marker');
-   if(r.map.getContainer().querySelector('.leaflet-marker-icon[title*="SOMPO"]')||r.getLeg(8)?.summary!=='도보')throw Error('SOMPO remains or direct walk is missing');
+   const observatoryIndex=r.getStops().findIndex(stop=>stop.planKey==='tochoNorthObservatory');
+   if(museumPin('SOMPO')||r.getLeg(observatoryIndex)?.summary!=='도보')throw Error('SOMPO remains or direct walk is missing');
    const airportLeg=r.getStops().length-1;
    if(r.getStops().at(-1).uid!=='t27-12-hanedaT3'||r.getLeg(airportLeg)?.toUid!=='t27-12-hanedaT3'||r.getLeg(airportLeg+1))throw Error('January 19 did not end at Haneda');
    document.querySelector('#nextDay').click();
@@ -524,10 +526,9 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
     if(photo&&!document.querySelector('#kisekiHeroPhoto').src.endsWith('/'+photo+'.jpg'))throw Error('Wrong itinerary photo '+d.n);
     if(d.n===5&&!ss.some(s=>s.planKey==='mentsudan'))throw Error('Missing Shinjuku dinner');
     if(d.n===3){
-     if(!/14:00.*고토쿠지.*14:35.*세타가야선 고양이 전차.*15:30.*빈티지 JAM.*15:49.*트레팩스타일.*16:20.*BONUS TRACK/s.test(document.querySelector('#stopList').textContent))throw Error('Wrong Gotokuji or Shimokitazawa shopping itinerary');
-     for(const shop of ['빈티지 JAM','트레팩스타일']){
-      if(!r.map.getContainer().querySelector(`.leaflet-marker-icon[title*="${shop}"]`))throw Error('Missing shop pin '+shop);
-     }
+     const itinerary=document.querySelector('#stopList').textContent;
+     if(!/14:00.*고토쿠지.*14:35.*세타가야선 고양이 전차.*15:35.*트레팩스타일.*16:20.*BONUS TRACK/s.test(itinerary)||itinerary.includes('빈티지 JAM'))throw Error('Wrong Gotokuji or Shimokitazawa shopping itinerary');
+     if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="트레팩스타일"]'))throw Error('Missing Trefac shop pin');
     }
     if(d.n===4&&!/12:45.*Luv.Fish\?.*14:05.*JR 도쿄역 종이 스탬프.*교코도리/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Tokyo Station stamp after lunch');
     if(d.n===5&&(ss.some(s=>s.planKey==='ropeway')||!document.querySelector('#dayNote')?.textContent.includes('15:50 레드라인 → 가와구치코역 16:09')))throw Error('Wrong Kawaguchiko return itinerary');

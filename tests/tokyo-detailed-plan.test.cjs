@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261206-kiseki-shimokitazawa-vintage-1');
+ assert.equal(b.revision,'20261206-kiseki-vintage-separate-days-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -38,12 +38,11 @@ test('January 10 has enough time for dinner before the SHELTER show and a flexib
  const [bonus,locker,dinner,show,hotel]=stops.slice(-5);
  const legs=b.routes.days['3-main'];
  const [toLocker,toDinner,toShow,toHotel]=legs.slice(-4);
- const shops=stops.slice(-7,-5);
- assert.deepEqual(shops.map(stop=>[stop.planKey,stop.time]),[
-  ['shimokitazawaVintageJam','15:30~15:45'],['shimokitazawaTrefacEast','15:49~16:05']
- ]);
- for(const [offset,leg] of legs.slice(-7,-4).entries()){
-  const [from,to]=stops.slice(stops.length-8+offset,stops.length-6+offset);
+ const [entry,shop]=stops.slice(-7,-5);
+ assert.deepEqual([entry.planKey,shop.planKey,shop.time],['shimokita','shimokitazawaTrefacEast','15:35~16:05']);
+ assert(!stops.some(stop=>/VintageJam$/.test(stop.planKey||'')));
+ const [toShop,toBonus]=legs.slice(-6,-4);
+ for(const [from,to,leg] of [[entry,shop,toShop],[shop,bonus,toBonus]]){
   assert.deepEqual([leg.fromUid,leg.toUid],[from.uid,to.uid]);
   assert.ok(leg.durationMinutes<=T.minutes(to.start)-T.minutes(from.end));
  }
@@ -344,8 +343,8 @@ test('Ginza museum fits between shopping and the confirmed sushi dinner',()=>{
 test('Jan 19 uses the Ginza line from lunch to Shibuya and fits Shinjuku before the airport',()=>{
  const day=b.data.days[11],stops=day.variants[0].stops,legs=b.routes.days['12-main'];
  assert.equal(day.date,'01/19');
- assert.deepEqual(stops.slice(1,-2).map(s=>s.planKey),['atreUeno','shitamachiMuseum','noboritei','shibuyaStream','shibuyaSky','bistrotAbientot','shinjukuMinamillumi','tochoNorthObservatory']);
- assert.deepEqual(stops.slice(2,-2).map(s=>s.start),['11:25','12:15','13:55','14:40','17:30','19:35','20:15']);
+ assert.deepEqual(stops.slice(1,-2).map(s=>s.planKey),['atreUeno','shitamachiMuseum','noboritei','shibuyaStream','shibuyaSky','shibuyaVintageJam','bistrotAbientot','shinjukuMinamillumi','tochoNorthObservatory']);
+ assert.deepEqual(stops.slice(2,-2).map(s=>s.start),['11:25','12:15','13:55','14:40','16:00','17:30','19:35','20:15']);
  assert.equal(stops[2].end,'12:00');
  assert.equal(stops[2].details.costMax,300);
  assert(legs.slice(1,3).every(l=>l.parts[0].mode==='walk'&&l.parts[0].geometryAccuracy==='mapped'));
@@ -361,9 +360,14 @@ test('Jan 19 uses the Ginza line from lunch to Shibuya and fits Shinjuku before 
  assert.equal(dinner.time,'17:30~19:00');
  assert.equal(dinner.diningBooking.status,'planned');
  assert.match(dinner.details.address,/渋谷エクセルホテル東急25F/);
- const dinnerWalk=legs.find(l=>l.toUid===dinner.uid);
- assert.equal(dinnerWalk.fromUid,stops.find(s=>s.planKey==='shibuyaSky').uid);
- assert(dinnerWalk.parts.some(p=>p.mode==='walk'&&p.geometryAccuracy==='mapped'));
+ const [sky,jam]=stops.slice(5,7);
+ assert.equal(jam.time,'16:00~16:30');
+ const [jamWalk,dinnerWalk]=legs.slice(5,7);
+ for(const [from,to,leg] of [[sky,jam,jamWalk],[jam,dinner,dinnerWalk]]){
+  assert.deepEqual([leg.fromUid,leg.toUid],[from.uid,to.uid]);
+  assert(leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped'));
+  assert(leg.durationMinutes<=T.minutes(to.start)-T.minutes(from.end));
+ }
  assert.equal(legs.find(l=>l.fromUid===dinner.uid).parts.find(p=>p.mode==='rail').lineId,'JR-East.Yamanote');
  assert(legs[0].parts.some(p=>p.mode==='transfer'&&p.line.includes('아트레 역내')));
  const observatory=stops.at(-3);
