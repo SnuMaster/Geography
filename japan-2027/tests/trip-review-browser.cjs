@@ -352,7 +352,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261206-kiseki-ikebukuro-fender-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261206-kiseki-human-made-tokyo-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -543,7 +543,8 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
     }
     if(d.n===9&&(!/이토야.*14:25.*MUJI 긴자.*16:00.*아트 아쿠아리움.*17:10.*마쓰모토키요시.*선택.*18:00.*긴자 스시 덴/s.test(document.querySelector('#stopList').textContent)||ss.some(s=>s.planKey==='kabukizaTsuchigumo')))throw Error('Wrong Ginza shopping, museum or dinner order');
     if(d.n===10){
-     if(!/캣스트리트.*15:55.*하라카도 잡지 도서관 COVER.*16:45.*시부야 PARCO 6층 · 포켓몬센터.*친구에게 줄 포켓몬 선물.*18:45.*BEBU-YA/s.test(document.querySelector('#stopList').textContent))throw Error('Wrong PARCO gift stop before BEBU-YA');
+     if(!/캣스트리트.*15:00.*휴먼메이드 도쿄 본점.*15:55.*하라카도 잡지 도서관 COVER.*16:45.*시부야 PARCO 6층 · 포켓몬센터.*친구에게 줄 포켓몬 선물.*18:45.*BEBU-YA/s.test(document.querySelector('#stopList').textContent))throw Error('Wrong afternoon shopping schedule before BEBU-YA');
+     if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="휴먼메이드 도쿄 본점"]'))throw Error('Missing Human Made Tokyo map marker');
      if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="포켓몬센터"]'))throw Error('Missing Pokémon Center map marker');
     }
     out.push({day:d.n,stops:ss.length,legs:legs.length});

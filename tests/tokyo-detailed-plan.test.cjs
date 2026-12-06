@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261206-kiseki-ikebukuro-fender-1');
+ assert.equal(b.revision,'20261206-kiseki-human-made-tokyo-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -198,13 +198,21 @@ test('budget meal changes retain the bus departures and the confirmed Ginza dinn
  assert.equal(ginza[2].diningBooking,undefined);
  assert.equal(ginza.find(stop=>stop.planKey==='sushiden').diningBooking.arrival,'2027-01-16T18:00');
 });
-test('Fender and Shibuya gift shopping leave time for the confirmed BEBU-YA dinner',()=>{
+test('Fender, Human Made and Shibuya gift shopping leave time for the confirmed BEBU-YA dinner',()=>{
  const day=b.data.days[9];
  assert.equal(day.variants[0].stops.find(stop=>stop.planKey==='omotesandoHills').time,'13:15~13:45');
  const fenderIndex=day.variants[0].stops.findIndex(stop=>stop.planKey==='fenderFlagshipTokyo');
- const [hills,fender,catStreet]=day.variants[0].stops.slice(fenderIndex-1,fenderIndex+2);
- assert.deepEqual([hills.end,fender.time,catStreet.start],['13:45','14:00~14:40','14:50']);
- assert.ok(b.routes.days['10-main'].slice(fenderIndex-1,fenderIndex+1).every(leg=>leg.durationMinutes<=10&&leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped')));
+ const afternoon=day.variants[0].stops.slice(fenderIndex-1,fenderIndex+4);
+ const [hills,fender,catStreet,flagship,harakado]=afternoon;
+ assert.deepEqual([hills.end,fender.time,catStreet.time,flagship.time,harakado.start],['13:45','14:00~14:40','14:48~14:51','15:00~15:35','15:55']);
+ assert.equal(flagship.planKey,'humanMadeTokyo');
+ assert.match(flagship.address,/神宮前6-25-10/);
+ const afternoonLegs=b.routes.days['10-main'].slice(fenderIndex-1,fenderIndex+3);
+ for(const [index,leg] of afternoonLegs.entries()){
+  assert.equal(leg.fromUid,afternoon[index].uid);
+  assert.equal(leg.toUid,afternoon[index+1].uid);
+  assert.ok(leg.durationMinutes<=10&&leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped'));
+ }
  const [centerGai,dinner,hotel]=day.variants[0].stops.slice(-3);
  const [toDinner,toHotel]=b.routes.days['10-main'].slice(-2);
  const pokemon=day.variants[0].stops.at(-4);
@@ -394,7 +402,7 @@ test('active routes retain continuous public endpoints and explicit reference-on
    if(l.timeComparison){compared++;assert.equal(l.timeComparison.live,false);assert.equal(l.timeComparison.travelDateVerified,false);assert.equal(l.timeComparison.departureDate,'2027-'+d.date.replace('/','-'));assert.equal(l.timeComparison.totalMinutes,l.durationMinutes);}
   }
  }
- assert.equal(googleRoutes,105);
+ assert.equal(googleRoutes,106);
  assert.equal(b.data.days[4].variants[0].stops[1].end,"09:30");
  const fuji=b.data.days[4],returnOrder=fuji.railOrders.find(order=>order.departure.time==='17:41');
  assert(!fuji.variants[0].stops.some(s=>s.planKey==='ropeway'));
