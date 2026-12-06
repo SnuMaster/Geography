@@ -43,6 +43,10 @@ body.command-center.original-sidebar #stopList .stop-time{display:block;margin:0
 .command-center.original-sidebar #stopList .place-facts>span+span:before{content:'·';margin-right:6px;color:#aa9a87}
 .command-center.original-sidebar #stopList .stop-card.active:after{display:none}
 .command-center.original-sidebar #stopList .stop-row>:is(.itinerary-expense,.itinerary-station-fare){margin-inline-start:calc(var(--schedule-time) + var(--schedule-gap))}
+.command-center.original-sidebar #stopList .itinerary-memo-button{justify-self:start;min-width:44px;min-height:44px;padding:0 8px;background:transparent;border:0;color:#805334;font-size:12px;text-align:start}
+.command-center.original-sidebar #stopList .stop-row>.itinerary-memo-button{margin-inline-start:calc(var(--schedule-time) + var(--schedule-gap))}
+#itineraryMemoTitle{overflow-wrap:anywhere}
+#itineraryMemoStatus:empty{display:none}
 .command-center.original-sidebar #stopList .stop-row>.itinerary-expense{background:transparent;border-top:1px solid #eee7db;padding:8px 0}
 .command-center.original-sidebar #stopList .is-visited .stop-name{text-decoration:line-through;color:#6b7866}
 .command-center.original-sidebar #stopList .itinerary-leg-row{margin-block:5px;border-bottom:1px solid var(--schedule-rule);padding-block-end:5px}

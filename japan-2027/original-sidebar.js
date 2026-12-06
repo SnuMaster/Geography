@@ -29,6 +29,70 @@
   if(!variant)return null;
   return {day,variant,stops:variant.stops,legs:state.routeData.days[day.n+'-'+variant.id]||[]};
  }
+ function railLeg(leg,fallbackMode){
+  const rail=mode=>mode==='rail'||mode==='metro';
+  return leg?.parts?.length?leg.parts.some(part=>rail(part.mode)):rail(fallbackMode);
+ }
+ function memoTarget(c,row){
+  if(row.hasAttribute('data-itinerary-stop')){
+   const index=Number(row.dataset.itineraryStop),stop=c.stops[index];
+   if(!stop)return null;
+   if(stop.kind==='station'&&(railLeg(c.legs[index-1],stop.modeFromPrevious)||railLeg(c.legs[index],c.stops[index+1]?.modeFromPrevious)))return null;
+   return {uid:stop.uid,name:costName(stop)};
+  }
+  const index=Number(row.dataset.expenseLeg),from=c.stops[index-1],to=c.stops[index];
+  if(!from||!to||railLeg(c.legs[index-1],to.modeFromPrevious))return null;
+  return {uid:`leg:${c.day.n}:${c.variant.id}:${from.uid}:${to.uid}`,name:costName(from)+' → '+costName(to)};
+ }
+ function mountMemo(row,c){
+  const target=memoTarget(c,row);
+  let button=row.querySelector(':scope > [data-itinerary-memo]');
+  if(!target){button?.remove();return;}
+  if(!button){
+   button=document.createElement('button');
+   button.type='button';
+   button.className='itinerary-memo-button';
+   button.dataset.itineraryMemo='';
+   button.setAttribute('aria-haspopup','dialog');
+   button.setAttribute('aria-controls','itineraryMemoDialog');
+   row.append(button);
+  }
+  const action=CommandCenter.note(target.uid)?'메모 보기':'메모';
+  button.textContent=action;
+  button.setAttribute('aria-label',target.name+' '+action);
+ }
+ function initMemos(){
+  const dialog=$('#itineraryMemoDialog'),field=$('#itineraryMemoText'),status=$('#itineraryMemoStatus');
+  let editingNote=null;
+  function close(){
+   editingNote=null;
+   field.value='';
+   dialog.close();
+   RouteUI.release(dialog);
+  }
+  $('#stopList').addEventListener('click',event=>{
+   const button=event.target.closest('[data-itinerary-memo]');
+   if(!button)return;
+   const c=itineraryContext(button.closest('.overview-timetable-day'));
+   const target=c&&memoTarget(c,button.parentElement);
+   if(!target)return;
+   editingNote={uid:target.uid,scope:AccountRecords.scope()};
+   $('#itineraryMemoTitle').textContent=target.name;
+   field.value=CommandCenter.note(target.uid);
+   status.textContent='';
+   RouteUI.userExplore();
+   RouteUI.open(dialog,{opener:button,close,fallback:()=>$('#ccSidebarToggle')});
+   field.focus({preventScroll:true});
+  });
+  $('#itineraryMemoClose').addEventListener('click',close);
+  dialog.querySelector('form').addEventListener('submit',event=>{
+   event.preventDefault();
+   if(!editingNote||editingNote.scope!==AccountRecords.scope()){close();return;}
+   if(CommandCenter.saveNote(editingNote.uid,field.value))close();
+   else status.textContent='메모를 저장하지 못했어요. 기기 저장 공간을 확인해 주세요.';
+  });
+  window.addEventListener('routebook:auth-change',()=>{if(dialog.open)close();});
+ }
  const refKey=(day,variant,type,uid)=>JSON.stringify([day,variant,type,uid]);
  const formKey=form=>refKey(Number(form.dataset.itineraryDay),form.dataset.expenseVariant,form.dataset.expenseType,form.dataset.expenseUid);
  function mountExpense(host,c,p){
@@ -42,10 +106,11 @@
   const compact=!!saved&&!draft&&!editing.has(key);form.classList.toggle('is-saved',compact);for(const node of form.querySelectorAll(':scope>label,:scope>.itinerary-currency,:scope>button[type=submit]'))node.hidden=compact;form.querySelector('.itinerary-expense-saved').hidden=!compact;form.querySelector('.itinerary-expense-saved>span').textContent=saved?CurrencyDisplay.money(saved.amount,saved.currency,api.app.state.data.priceDisplay,target.keepWon):'';form.querySelector('[data-expense-cancel]').hidden=compact||!saved;form.querySelector('p').textContent=draft?'입력 중 · 저장해 주세요.':editing.has(key)?'빈칸으로 저장하면 이 비용을 지워요.':'';
  }
  function stationFare(host,c,stop){if(stop.kind!=='station')return;let row=host.querySelector(':scope>.itinerary-station-fare');if(!row){row=document.createElement('div');row.className='itinerary-station-fare';host.append(row);}const rail=l=>l?.parts.some(p=>['rail','metro'].includes(p.mode))&&!l.parts.some(p=>['flight','ferry','bus','taxi'].includes(p.mode))&&!CommandCore.privateLeg(l,api.app.state.data.days),out=c.legs.find(l=>l?.fromUid===stop.uid&&rail(l)),leg=out||c.legs.find(l=>l?.toUid===stop.uid&&rail(l));if(!leg){row.innerHTML='<small>철도 요금은 열차 구간에 자동 표시</small>';return;}if(leg.fare?.displayBlank===true){row.replaceChildren();return;}const items=FareCore.railItems([leg]),japan=leg.fare?.currency==='JPY',known=japan?items.length&&items.every(r=>Number.isFinite(r.icYen)):Number.isFinite(leg.fare?.min),amount=known?(japan?items.reduce((n,r)=>n+r.icYen,0):leg.fare.min):null;row.innerHTML='<span>'+(out?'출발':'도착')+' 구간 '+(japan?(items.some(r=>r.ticketRequired)?'IC·별도 티켓':'IC 기준'):'철도')+' 운임</span><strong>'+(amount===null?'확인 필요':amount.toLocaleString('ko-KR')+(japan?' JP¥':' KRW'))+'</strong><small>저장된 계획 · 자동 표시'+(items.some(r=>r.reservedSurchargeYen>0)?' · 특급·지정석 추가요금 포함':'')+'</small>';}
- function refreshExpenses(c,p){
+ function refreshRows(c,p){
   const list=$('#stopList');
   if(api.app.state.view==='daily'){
    for(const row of list.querySelectorAll('[data-itinerary-stop],[data-expense-leg]')){
+    mountMemo(row,c);
     mountExpense(row,c,p);
     if(row.hasAttribute('data-itinerary-stop'))stationFare(row,c,c.stops[Number(row.dataset.itineraryStop)]);
    }
@@ -53,7 +118,10 @@
   }
   for(const group of list.querySelectorAll('.overview-timetable-day[open]')){
    const context=itineraryContext(group);
-   if(context)for(const row of group.querySelectorAll('[data-itinerary-stop],[data-expense-leg]'))mountExpense(row,context,p);
+   if(context)for(const row of group.querySelectorAll('[data-itinerary-stop],[data-expense-leg]')){
+    mountMemo(row,context);
+    mountExpense(row,context,p);
+   }
   }
  }
  function initExpenses(){
@@ -105,9 +173,9 @@
   if(api.app.state.view==='daily')for(const card of document.querySelectorAll('#stopList .stop-card[data-stop]')){const stop=c.stops[Number(card.dataset.stop)];if(!stop)continue;card.dataset.originalPlace=stop.uid;const row=card.closest('.stop-row');let input=row.querySelector('[data-original-visit]');if(!input){const label=document.createElement('label');label.className='original-visit';input=document.createElement('input');input.type='checkbox';input.dataset.originalVisit=stop.uid;const text=document.createElement('span');text.className='cc-sr';text.textContent=api.name(stop)+' 방문 완료';input.setAttribute('aria-label',text.textContent);label.append(input,text);row.prepend(label);}const checked=!!p.visits[TravelAssistantCore.visitKey(c.day.n,c.variant.id,stop.uid)];input.checked=checked;row.classList.toggle('is-visited',checked);}
   RailDepartures.mountInline($('#stopList'));
   const photo=$('#kisekiHeroPhoto');if(photo)$('#dayHeader').style.setProperty('--original-photo','url('+JSON.stringify(photo.getAttribute('src'))+')');
-  refreshExpenses(c,p);
+  refreshRows(c,p);
  }
- function init(value){if(api)return;api=value;document.body.classList.add('original-sidebar');initExpenses();
+ function init(value){if(api)return;api=value;document.body.classList.add('original-sidebar');initExpenses();initMemos();
   const parking=$('#originalLegacyControls');
   const plan=document.createElement('section');plan.className='original-plan-tools';plan.innerHTML='<h3>일정 조정</h3><p>원본 일정은 그대로 유지됩니다. 조정안은 확인한 뒤 별도로 적용합니다.</p>';plan.append($('#ccEdit'),$('#ccUndo'),$('#ccPlanStatus'));$('#shellInfo').append(plan);parking.append(document.querySelector('.cc-timeline-heading'),$('#ccTimeline'));
   $('#shellTabToday').textContent='원본 일정';const panel=$('#itineraryPanel');$('#itineraryScroll').prepend($('#dayHeader'));
@@ -116,7 +184,7 @@
   $('#stopList').addEventListener('click',event=>{if(event.target.closest('a,details,label,input,[data-shopping-memo-open]'))return;const card=event.target.closest('[data-original-place]'),stop=card&&api.context().stops.find(s=>s.uid===card.dataset.originalPlace);if(stop&&stop.kind!=='home'&&matchMedia('(max-width:699px)').matches)sidebar(false);});
   document.addEventListener('keydown',event=>{if(event.key!=='Escape'||RouteUI.hasLayer())return;if(!document.body.classList.contains('cc-sidebar-closed')){event.preventDefault();event.stopImmediatePropagation();sidebar(false);$('#ccSidebarToggle').focus({preventScroll:true});}},true);
   new MutationObserver(refresh).observe($('#stopList'),{childList:true});new MutationObserver(refresh).observe($('#dayHeader'),{childList:true});$('#kisekiHeroPhoto')?.addEventListener('load',refresh);
-  for(const name of ['routebook:state','routebook:personal-change','routebook:reservation-change'])window.addEventListener(name,refresh);
+  for(const name of ['routebook:state','routebook:personal-change','routebook:reservation-change','routebook:notes-change'])window.addEventListener(name,refresh);
   // Keep required photo attribution available inside map settings, without an extra More menu entry.
   if($('#kisekiLegal'))$('#mapSettings').append($('#kisekiLegal'));refresh();
  }
