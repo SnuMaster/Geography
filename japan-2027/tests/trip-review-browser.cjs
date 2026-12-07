@@ -600,7 +600,18 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.locator('#shellBudget').evaluate(el=>el.click());
   assert.equal(await page.locator('[data-expense-currency="KRW"]').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('#expenseCurrency').inputValue(),'KRW');
-  await page.evaluate(memo=>TravelAssistant.updatePersonal(p=>{p.expenses=p.expenses.filter(entry=>entry.memo!==memo);}),currencyCheck);
+  await page.locator('#expenseAllTab').click();
+  const deletePayment=page.getByRole('button',{name:currencyCheck+' 지출 삭제',exact:true});
+  await deletePayment.click();
+  await page.locator('[data-cancel-expense-delete]').click();
+  assert.equal(await page.locator('#expenseOverviewBody [data-expense-actual]').textContent(),'522,457원 + 35,764 JP¥');
+  await deletePayment.click();
+  await page.getByRole('button',{name:currencyCheck+' 지출 삭제 확인',exact:true}).click();
+  assert.match(await page.locator('#expenseDeleteStatus').textContent(),/지출을 삭제했어요/);
+  assert.equal(await page.locator('#expenseOverviewBody [data-expense-actual]').textContent(),'512,457원 + 35,764 JP¥');
+  await page.locator('[data-delete-expense="trip-paid-insurance"]').click();
+  await page.locator('[data-confirm-expense-delete="trip-paid-insurance"]').click();
+  assert.equal(await page.locator('#expenseOverviewBody [data-expense-actual]').textContent(),'512,457원 + 32,570 JP¥');
   await page.locator('#expenseClose').click();
   await page.evaluate(async()=>{
    window.__routebook.setDay(8);
@@ -613,6 +624,9 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.locator('#shellBudget').evaluate(el=>el.click());
   assert.equal(await page.locator('[data-expense-currency="KRW"]').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('#expenseCurrency').inputValue(),'KRW');
+  await page.locator('#expenseAllTab').click();
+  assert.equal(await page.locator('#expenseOverviewBody [data-expense-actual]').textContent(),'512,457원 + 32,570 JP¥');
+  assert.equal(await page.locator('[data-delete-expense="trip-paid-insurance"]').count(),0);
   await page.locator('#expenseClose').click();
   assert.deepEqual(await page.evaluate(()=>TravelAssistant.getPersonal().expenses.map(e=>[e.day,e.itinerary?.type,e.amount])),[[1,'stop',0],[1,'leg',500]]);
   assert.deepEqual(await page.evaluate(keys=>keys.map(key=>CommandCenter.bookingNumber(key)),sampleNumbers.map(([key])=>key)),sampleNumbers.map(([,number])=>number));

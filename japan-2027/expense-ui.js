@@ -8,13 +8,14 @@
  const rememberCurrency=(key,currency)=>{try{localStorage.setItem(key,currency);}catch(_){}};
  const chartCurrencyKey='kiseki-expense-chart-currency',entryCurrencyKey='kiseki-expense-entry-currency';
  let api,dayNumber=1,scope='day',chosenChartCurrency=readCurrency(chartCurrencyKey),chartCurrency=chosenChartCurrency||'JPY',chosenEntryCurrency=readCurrency(entryCurrencyKey),editingEntry=null,entryDayNumber=null;
+ let pendingDeleteId=null;
  const days=()=>api.app.state.data.days,day=()=>days().find(d=>d.n===dayNumber)||days()[0];
  const preparing=()=>editingEntry?editingEntry.day===0:scope==='prep';
  function variant(d){return d.variants.find(v=>v.id===JourneyState.chosen(d,api.app.state.selectedVariantByDay))||d.variants[0];}
  function label(d){return MapPlan.label(d,variant(d)).city;}
  function actualFor(items){return TravelAssistantCore.expenses(items,dayNumber,api.personal().budget);}
- function tripCosts(expenses){const {data,routeData}=api.app.state;return TravelAssistantCore.tripExpenses(data,routeData,expenses,d=>variant(d).id);}
- function accumulated(p){return CurrencyDisplay.travelExpenses(tripCosts(p.expenses),p.expenses,api.app.state.data.priceDisplay);}
+ function tripCosts(p){const {data,routeData}=api.app.state;return TravelAssistantCore.tripExpenses(data,routeData,p.expenses,d=>variant(d).id,p.removedPayments);}
+ function accumulated(p){return CurrencyDisplay.travelExpenses(tripCosts(p),p.expenses,api.app.state.data.priceDisplay);}
  function remaining(p,items){const left=actualFor(items).remaining;return currencies.filter(c=>p.budget[c]>0).map(c=>number(left[c])+unit(c)).join(' · ')||'예산 미설정';}
  function cards(p,items,allItems){
   const period=scope==='all'?days().length+'일 여행'+(items.some(e=>e.day===0)?' · 출국 전 지출 포함':''):scope==='prep'?'출국 전 준비용품':'선택한 날짜';
@@ -33,7 +34,9 @@
   const title=scope==='all'?'전체 지출 내역':scope==='prep'?'준비용품 지출 내역':'이 날짜의 지출 내역';
   return `<section class="expense-section"><h3>${title} <span>${items.length}건</span></h3>${items.length?'<ul class="expense-entry-list">'+items.slice().reverse().map(e=>{
    const date=e.allocation?TripData.date(e.allocation.startDay)+' → '+TripData.date(e.allocation.endDay)+' · '+(e.allocation.endDay-e.allocation.startDay)+'박 · 총 '+number(e.paymentAmount??e.amount)+unit(e.currency)+(scope==='all'?'':' 중 오늘 배분액'):expenseDate(e.day);
-   return `<li><span><strong>${h(e.category)}</strong>${typeof e.memo==='string'&&e.memo.trim()?`<small class="expense-entry-memo">${h(e.memo.slice(0,200))}</small>`:''}<small>${h(date)}${e.tripPayment?' · 사전 결제':''}</small></span><b>${h((e.approximate?'약 ':'')+number(e.amount)+unit(e.currency))}</b><button type="button" data-edit-expense="${h(e.id)}" aria-label="${h((e.memo||e.category)+' 지출 수정')}">수정</button></li>`;
+   const name=h(e.memo||e.category),id=h(e.id),confirming=pendingDeleteId===e.id;
+   const confirmation=confirming?`<div class="expense-delete-confirmation"><p>${e.allocation?'숙박비 전체 결제를 삭제할까요?':'이 지출을 삭제할까요?'}</p><button type="button" data-cancel-expense-delete>취소</button><button type="button" data-confirm-expense-delete="${id}" aria-label="${name} 지출 삭제 확인">삭제</button></div>`:'';
+   return `<li${confirming?' class="is-confirming"':''}><span><strong>${h(e.category)}</strong>${typeof e.memo==='string'&&e.memo.trim()?`<small class="expense-entry-memo">${h(e.memo.slice(0,200))}</small>`:''}<small>${h(date)}${e.tripPayment?' · 사전 결제':''}</small></span><b>${h((e.approximate?'약 ':'')+number(e.amount)+unit(e.currency))}</b><div class="expense-entry-actions"><button type="button" data-edit-expense="${id}" aria-label="${name} 지출 수정">수정</button><button type="button" data-delete-expense="${id}" aria-label="${name} 지출 삭제" aria-expanded="${confirming}">삭제</button></div>${confirmation}</li>`;
   }).join('')+'</ul>':'<div class="expense-empty">아직 기록한 지출이 없어요.</div>'}</section>`;
  }
  function estimates(rows){
@@ -51,9 +54,41 @@
   $('#expenseStayHint').textContent=nights>0?nights+'박 · 결제는 한 건으로 기록하고 여행 날짜별로 나눠 표시해요.':'체크인 다음 날짜부터 체크아웃을 선택하세요.';
  }
  function resetEditor(){editingEntry=null;entryDayNumber=null;$('#expenseAmount').value='';$('#expenseMemo').value='';$('#expenseCurrency').value=chosenEntryCurrency||(scope==='prep'?'KRW':'JPY');stayFields(true);}
+ function deleteStatus(message=''){
+  const status=$('#expenseDeleteStatus');
+  status.textContent=message;
+  status.hidden=!message;
+ }
+ function resetDeletion(){pendingDeleteId=null;deleteStatus();}
+ function focusDeleteButton(id){
+  const button=id&&$(`[data-delete-expense="${CSS.escape(id)}"]`);
+  (button||$('[data-expense-scope][aria-selected="true"]'))?.focus({preventScroll:true});
+ }
+ function confirmDeletion(button){
+  const id=button.dataset.confirmExpenseDelete;
+  if(pendingDeleteId!==id)return;
+  const entry=tripCosts(api.personal()).items.find(item=>item.id===id);
+  if(!entry){
+   pendingDeleteId=null;
+   render();
+   deleteStatus('이 지출은 이미 삭제되었어요.');
+   focusDeleteButton();
+   return;
+  }
+  const row=button.closest('li');
+  const nextId=(row.nextElementSibling||row.previousElementSibling)?.querySelector('[data-delete-expense]')?.dataset.deleteExpense;
+  const saved=TravelAssistant.updatePersonal(p=>TravelAssistantCore.deleteExpense(p,entry),{rollbackOnFailure:true});
+  if(!saved){deleteStatus('삭제를 저장하지 못했어요. 다시 시도해 주세요.');return;}
+  pendingDeleteId=null;
+  if(editingEntry?.id===id){resetEditor();$('#expenseStatus').textContent='';}
+  render();
+  deleteStatus((entry.memo||entry.category)+' 지출을 삭제했어요.');
+  focusDeleteButton(nextId);
+ }
  function changeScope(next){
   const previous=scope;
   scope=next;
+  resetDeletion();
   if(previous!==next&&(editingEntry||(previous==='prep')!==(next==='prep'))){
    resetEditor();
    $('#expenseStatus').textContent='';
@@ -62,8 +97,9 @@
   $('#kisekiCostsDialog .cc-dialog-body').scrollTop=0;
  }
  function editEntry(id){
-  const e=tripCosts(api.personal().expenses).items.find(x=>x.id===id);
+  const e=tripCosts(api.personal()).items.find(x=>x.id===id);
   if(!e)return;
+  resetDeletion();
   editingEntry=e;
   entryDayNumber=e.day||null;
   $('#expenseAmount').value=String(e.amount);$('#expenseCurrency').value=e.currency;
@@ -100,7 +136,7 @@
   panels[scope].innerHTML=cards(p,items,allItems)+(prep?'':chart(items))+entries(items)+estimates(displayedEstimates)+basis;
   $('#expenseEntryDate').textContent=prepEditor?'출국 전':entryDay.date+' · '+label(entryDay);$('#expenseEntryDay').value=String(entryDay.n);$('#expenseBudgetBox').hidden=!all;stayFields();
  }
- function open(){dayNumber=api.context().day.n;scope='day';resetEditor();const items=TravelAssistantCore.dayExpenses(accumulated(api.personal()).items,dayNumber);chartCurrency=chosenChartCurrency||(items.some(e=>e.currency==='KRW')&&!items.some(e=>e.currency==='JPY')?'KRW':'JPY');$('#expenseStatus').textContent='';$('#expenseBudgetJPY').value=api.personal().budget.JPY||0;$('#expenseBudgetKRW').value=api.personal().budget.KRW||0;render();RouteUI.showDialog($('#kisekiCostsDialog'));$('#kisekiCostsDialog .cc-dialog-body').scrollTop=0;}
+ function open(){dayNumber=api.context().day.n;scope='day';resetEditor();resetDeletion();const items=TravelAssistantCore.dayExpenses(accumulated(api.personal()).items,dayNumber);chartCurrency=chosenChartCurrency||(items.some(e=>e.currency==='KRW')&&!items.some(e=>e.currency==='JPY')?'KRW':'JPY');$('#expenseStatus').textContent='';$('#expenseBudgetJPY').value=api.personal().budget.JPY||0;$('#expenseBudgetKRW').value=api.personal().budget.KRW||0;render();RouteUI.showDialog($('#kisekiCostsDialog'));$('#kisekiCostsDialog .cc-dialog-body').scrollTop=0;}
  function init(value){if(api)return;api=value;
   document.body.insertAdjacentHTML('beforeend',`
    <dialog id="kisekiCostsDialog" class="cc-dialog expense-dialog" aria-labelledby="kisekiCostsTitle">
@@ -117,6 +153,7 @@
       <button type="button" id="expenseNext" aria-label="다음 날짜 경비">›</button>
      </div>
     </div>
+    <p id="expenseDeleteStatus" role="status" hidden></p>
     <div class="cc-dialog-body">
      <div class="expense-heading"><div><h3 id="expenseViewTitle"></h3><p id="expenseVariant"></p></div><button type="button" id="expenseEditorShortcut" hidden>지출 추가</button></div>
      <section id="expenseEditor" class="expense-section expense-editor">
@@ -159,9 +196,20 @@
   $('#expenseCategory').onchange=()=>stayFields(true);$('#expenseStayStart').onchange=()=>{if(Number($('#expenseStayEnd').value)<=Number($('#expenseStayStart').value))$('#expenseStayEnd').value=String(Number($('#expenseStayStart').value)+1);stayFields();};$('#expenseStayEnd').onchange=()=>stayFields();$('#expenseEditCancel').onclick=()=>{resetEditor();$('#expenseStatus').textContent='';render();};
   $('#expenseEntryDay').onchange=e=>{entryDayNumber=Number(e.target.value);$('#expenseStatus').textContent='';render();};
   $('#expenseCurrency').onchange=e=>{chosenEntryCurrency=e.target.value;rememberCurrency(entryCurrencyKey,chosenEntryCurrency);};
-  $('#expenseDate').onchange=e=>{dayNumber=Number(e.target.value);resetEditor();$('#expenseStatus').textContent='';render();};for(const[id,delta]of [['expensePrev',-1],['expenseNext',1]])$('#'+id).onclick=()=>{dayNumber+=delta;resetEditor();$('#expenseStatus').textContent='';render();};
+  $('#expenseDate').onchange=e=>{dayNumber=Number(e.target.value);resetEditor();resetDeletion();$('#expenseStatus').textContent='';render();};for(const[id,delta]of [['expensePrev',-1],['expenseNext',1]])$('#'+id).onclick=()=>{dayNumber+=delta;resetEditor();resetDeletion();$('#expenseStatus').textContent='';render();};
   $('#kisekiCostsDialog').addEventListener('click',e=>{
    const edit=e.target.closest('[data-edit-expense]');if(edit){editEntry(edit.dataset.editExpense);return;}
+   const confirm=e.target.closest('[data-confirm-expense-delete]');if(confirm){confirmDeletion(confirm);return;}
+   const remove=e.target.closest('[data-delete-expense]'),cancel=e.target.closest('[data-cancel-expense-delete]');
+   if(remove||cancel){
+    const id=remove?.dataset.deleteExpense||pendingDeleteId;
+    pendingDeleteId=id===pendingDeleteId?null:id;
+    deleteStatus();
+    render();
+    if(pendingDeleteId)$('[data-cancel-expense-delete]')?.focus({preventScroll:true});
+    else focusDeleteButton(id);
+    return;
+   }
    const tab=e.target.closest('[data-expense-scope]'),date=e.target.closest('[data-expense-day]'),currency=e.target.closest('[data-expense-currency]');
    if(tab&&scope!==tab.dataset.expenseScope)changeScope(tab.dataset.expenseScope);
    if(date){
@@ -193,7 +241,7 @@
     const category=prep?TravelAssistantCore.preparationCategory:$('#expenseCategory').value,memo=$('#expenseMemo').value;
     let entry;
     const saved=TravelAssistant.updatePersonal(p=>{
-     const old=editingEntry&&tripCosts(p.expenses).items.find(item=>item.id===editingEntry.id);
+     const old=editingEntry&&tripCosts(p).items.find(item=>item.id===editingEntry.id);
      if(editingEntry&&!old)throw Error('이 지출은 다른 곳에서 변경됐어요. 다시 열어 확인하세요.');
      if(old?.itinerary&&!old.allocation&&!old.prepaidSourceId){
       p.expenses=TravelAssistantCore.itineraryExpense(p.expenses,{day:old.day,...old.itinerary},currency,amount,category,memo);
@@ -220,5 +268,5 @@
   $('#expenseBudgetForm').onsubmit=e=>{e.preventDefault();const values=[$('#expenseBudgetJPY').value,$('#expenseBudgetKRW').value].map(Number);if(!values.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=100000000))return;const saved=TravelAssistant.updatePersonal(p=>p.budget={JPY:values[0],KRW:values[1]});render();$('#expenseStatus').textContent=saved===false?'기기 저장 실패 · 새로고침 전에 저장 공간을 확인하세요.':'전체 여행 예산을 저장했어요.';};
   window.addEventListener('routebook:personal-change',()=>{if($('#kisekiCostsDialog').open)render();});
  }
- window.ExpenseUI={init,open,clearDrafts:()=>{if(!api)return;resetEditor();$('#expenseBudgetJPY').value='';$('#expenseBudgetKRW').value='';$('#expenseStatus').textContent='';if($('#kisekiCostsDialog').open){$('#kisekiCostsDialog').close();RouteUI.release($('#kisekiCostsDialog'));}}};
+ window.ExpenseUI={init,open,clearDrafts:()=>{if(!api)return;resetEditor();resetDeletion();$('#expenseBudgetJPY').value='';$('#expenseBudgetKRW').value='';$('#expenseStatus').textContent='';if($('#kisekiCostsDialog').open){$('#kisekiCostsDialog').close();RouteUI.release($('#kisekiCostsDialog'));}}};
 })();

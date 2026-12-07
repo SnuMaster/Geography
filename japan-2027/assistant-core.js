@@ -5,7 +5,7 @@
  const packing=['여권','교통권','충전기','보조배터리','예약 확인','필수 서류','Visit Japan Web 입국 절차 확인','eSIM·로밍 개통 확인','결제 카드·현금 확인','여행 보험','상비약','겨울 외투'];
  function dayBudget(day,values){if(!Number.isInteger(day)||day<1||day>22||!values||typeof values!=='object'||Array.isArray(values))throw Error('예산 날짜·금액을 확인하세요.');const result={};for(const currency of ['JPY','KRW']){const value=values[currency];if(value===undefined||value===null||typeof value==='string'&&!value.trim())continue;if(!['number','string'].includes(typeof value))throw Error('예산은 0~100,000,000 사이의 정수로 입력하세요.');const amount=Number(value);if(!Number.isSafeInteger(amount)||amount<0||amount>100000000)throw Error('예산은 0~100,000,000 사이의 정수로 입력하세요.');result[currency]=amount;}return result;}
  function cleanDayBudgets(value){const result={};if(!value||typeof value!=='object'||Array.isArray(value))return result;for(const [key,budget]of Object.entries(value)){const day=Number(key);if(String(day)!==key)continue;try{const clean=dayBudget(day,budget);if(Object.keys(clean).length)result[key]=clean;}catch(_){}}return result;}
- function load(storage){try{const v=JSON.parse(storage.getItem(STORE)||'{}');return {visits:v.visits||{},expenses:Array.isArray(v.expenses)?v.expenses:[],packing:v.packing||{},adjustments:v.adjustments||[],budget:v.budget||{JPY:0,KRW:0},dailyBudgets:cleanDayBudgets(v.dailyBudgets)};}catch(_){return {visits:{},expenses:[],packing:{},adjustments:[],budget:{JPY:0,KRW:0},dailyBudgets:{}};}}
+ function load(storage){try{const v=JSON.parse(storage.getItem(STORE)||'{}');return {visits:v.visits||{},expenses:Array.isArray(v.expenses)?v.expenses:[],removedPayments:Array.isArray(v.removedPayments)?v.removedPayments.filter(key=>typeof key==='string'):[],packing:v.packing||{},adjustments:v.adjustments||[],budget:v.budget||{JPY:0,KRW:0},dailyBudgets:cleanDayBudgets(v.dailyBudgets)};}catch(_){return {visits:{},expenses:[],removedPayments:[],packing:{},adjustments:[],budget:{JPY:0,KRW:0},dailyBudgets:{}};}}
  function save(storage,value){storage.setItem(STORE,JSON.stringify(value));}
  const visitKey=(day,variant,uid)=>`${day}|${variant}|${uid}`;
  function progress(stops,day,variant,records){const done=stops.filter(s=>records[visitKey(day,variant,s.uid)]===true).length;return {done,remaining:stops.length-done,total:stops.length};}
@@ -19,9 +19,10 @@
  // A stay is one payment. Distribute integer currency units over its nights without losing the remainder.
  function expenseOnDay(x,day){const a=stayRange(x);if(!a)return x.day===day?x.amount:0;if(day<a.startDay||day>=a.endDay)return 0;const nights=a.endDay-a.startDay;return Math.floor(x.amount/nights)+(day-a.startDay<x.amount%nights?1:0);}
  function dayExpenses(items,day){return items.filter(x=>{const a=stayRange(x);return a?day>=a.startDay&&day<a.endDay:x.day===day;}).map(x=>({...x,amount:expenseOnDay(x,day),...(stayRange(x)?{paymentAmount:x.amount}:{} )}));}
- function tripExpenses(data,routes,recorded,selectedVariant){
-  const paid=[],estimates=[],paymentRecords=new Map();
+ function tripExpenses(data,routes,recorded,selectedVariant,removedPayments=[]){
+  const paid=[],estimates=[],paymentRecords=new Map(),removed=new Set(removedPayments);
   for(const item of data.prepaidCosts||[]){
+   const paymentKey='prepaid:'+item.id,record={prepaidSourceId:item.id,paymentKey,keepWon:item.keepWon};
    // An explicit correction keeps the prepaid ID even if its date, currency or amount changes.
    const replacement=recorded.find(saved=>saved.id===item.id)||recorded.find(saved=>{
     if(saved.currency!==item.currency||saved.amount!==item.amount)return false;
@@ -33,26 +34,34 @@
     if(range)return savedRange?.startDay===range.startDay&&savedRange.endDay===range.endDay;
     return saved.day===item.day&&saved.memo===item.memo;
    });
-   if(replacement)paymentRecords.set(replacement.id,{prepaidSourceId:item.id,keepWon:item.keepWon});
-   else paid.push({...item,tripPayment:true,prepaidSourceId:item.id});
+   if(replacement)paymentRecords.set(replacement.id,record);
+   else if(!removed.has(paymentKey))paid.push({...item,tripPayment:true,...record});
   }
   const findRecord=(day,variant,uid)=>recorded.find(item=>item.day===day&&item.itinerary?.variant===variant&&item.itinerary.type==='leg'&&item.itinerary.uid===uid);
   for(const day of data.days){
    const variant=selectedVariant(day);
    for(const leg of routes?.days?.[day.n+'-'+variant]||[]){
     if(!leg)continue;
-    const fare=leg.fare,purchase=fare?.purchase;
-    const record=findRecord(day.n,variant,leg.expenseUid||leg.legId)||findRecord(day.n,variant,leg.legId);
-    if(record){if(purchase&&!paymentRecords.has(record.id))paymentRecords.set(record.id,{keepWon:purchase.keepWon});continue;}
-    if(purchase)paid.push({id:'trip-paid-'+leg.legId,day:day.n,amount:purchase.amount,currency:purchase.currency,category:purchase.category,memo:purchase.label,tripPayment:true,itinerary:{variant,type:'leg',uid:leg.expenseUid||leg.legId},...(purchase.keepWon?{keepWon:true}:{})});
+    const fare=leg.fare,purchase=fare?.purchase,uid=leg.expenseUid||leg.legId;
+    const paymentKey='route:'+day.n+':'+variant+':'+uid;
+    const record=findRecord(day.n,variant,uid)||findRecord(day.n,variant,leg.legId);
+    if(record){if(purchase&&!paymentRecords.has(record.id))paymentRecords.set(record.id,{paymentKey,keepWon:purchase.keepWon});continue;}
+    if(purchase){
+     if(!removed.has(paymentKey))paid.push({id:'trip-paid-'+leg.legId,day:day.n,amount:purchase.amount,currency:purchase.currency,category:purchase.category,memo:purchase.label,tripPayment:true,paymentKey,itinerary:{variant,type:'leg',uid},...(purchase.keepWon?{keepWon:true}:{})});
+    }
     else if(fare?.status==='publishedTariff'&&leg.parts.some(part=>part.mode==='bus'))estimates.push({day:day.n,memo:leg.summary,amount:fare.min,currency:fare.currency});
    }
   }
   return {items:[...paid,...recorded.map(item=>{
    const payment=paymentRecords.get(item.id);
    if(!payment)return item;
-   return {...item,tripPayment:true,...(payment.prepaidSourceId?{prepaidSourceId:payment.prepaidSourceId}:{}),...(payment.keepWon?{keepWon:true}:{})};
+   return {...item,tripPayment:true,paymentKey:payment.paymentKey,...(payment.prepaidSourceId?{prepaidSourceId:payment.prepaidSourceId}:{}),...(payment.keepWon?{keepWon:true}:{})};
   })],estimates};
+ }
+ // Store the source key so removing a payment also suppresses its imported copy.
+ function deleteExpense(personal,entry){
+  personal.expenses=personal.expenses.filter(saved=>saved.id!==entry.id);
+  if(entry.paymentKey&&!personal.removedPayments.includes(entry.paymentKey))personal.removedPayments.push(entry.paymentKey);
  }
  function expenses(items,day,budget={}){const sums={JPY:0,KRW:0},daily={JPY:0,KRW:0};for(const x of items)if(['JPY','KRW'].includes(x.currency)&&Number.isFinite(x.amount)&&x.amount>=0){sums[x.currency]+=x.amount;daily[x.currency]+=expenseOnDay(x,day);}return {total:sums,daily,remaining:{JPY:(budget.JPY||0)-sums.JPY,KRW:(budget.KRW||0)-sums.KRW}};}
  function lodgingExpense(startDay,endDay,currency,amount,memo=''){if(!Number.isInteger(endDay)||endDay>23||endDay<=startDay)throw Error('체크아웃은 체크인 다음 날짜부터 선택하세요.');const entry=expense(startDay,currency,amount,'숙박비',memo);entry.allocation={startDay,endDay};return entry;}
@@ -102,5 +111,5 @@
   return {href:u.href,label:special==='flight'?'도착 공항 지도':special==='ferry'?'도착 항구 지도':directions?'Google Maps 길찾기':'목적지 지도',directions,special};
  }
  function validAction(action,days){return action?.type==='open_place_on_map'&&days.some(d=>d.n===action.day&&d.variants.some(v=>v.id===action.variant&&v.stops.some(s=>s.uid===action.placeId)));}
- return {STORE,categories,preparationCategory,packing,load,save,dayBudget,visitKey,progress,next,publicStop,route,context,expenses,tripExpenses,expense,expenseOnDay,dayExpenses,stayRange,lodgingExpense,itineraryExpense,adjustments,rest,uber,uberOptions,googleMapsOptions,validAction};
+ return {STORE,categories,preparationCategory,packing,load,save,dayBudget,visitKey,progress,next,publicStop,route,context,expenses,tripExpenses,deleteExpense,expense,expenseOnDay,dayExpenses,stayRange,lodgingExpense,itineraryExpense,adjustments,rest,uber,uberOptions,googleMapsOptions,validAction};
 });

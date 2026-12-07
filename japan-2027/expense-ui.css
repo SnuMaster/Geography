@@ -19,5 +19,8 @@
 .expense-stay-range{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 0;border-block:1px solid #e1d5c2}
 .expense-stay-range p{grid-column:1/-1;font-size:11px;line-height:1.7;color:#766a5c;margin:0}
 .expense-entry-list li>span{flex:1}.expense-entry-list button{border:0;border-radius:5px;background:transparent;color:#8d6849;min-width:44px;padding:5px;font-size:12px}
+.expense-entry-actions{display:flex;flex:none}.expense-entry-list [data-delete-expense],.expense-entry-list [data-confirm-expense-delete]{color:#a22f24}
+.expense-entry-list .is-confirming{flex-wrap:wrap}.expense-delete-confirmation{display:flex;flex:1 1 100%;align-items:center;justify-content:flex-end;gap:6px;border-top:1px solid #eee7dc}.expense-delete-confirmation p{margin:0 auto 0 0}
+#kisekiCostsDialog #expenseDeleteStatus{flex:none;margin:0;padding:8px 16px;color:#765139;background:#fff3e4;font-size:12px}
 #expenseEditorTitle{font-size:17px;color:#24313d;margin:0;font-weight:600}
 @media(max-width:699px){#expenseAddForm{grid-template-columns:1fr 1fr}#expenseAddForm .expense-amount-field{grid-column:1/-1}#expenseAddForm>button{justify-self:stretch}.expense-entry-list li{padding:12px 10px;gap:8px}.expense-entry-list li>b{max-width:32%}}
