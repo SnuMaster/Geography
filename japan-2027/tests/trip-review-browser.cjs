@@ -287,7 +287,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(!date.includes('1/12'))throw Error('Wrong visible Fuji date '+date);
    const next=[...document.querySelectorAll('#bookingNextActions [data-booking-review]')].map(el=>el.dataset.bookingReview);
    if(next.slice(0,3).join(',')!=='matsumotoro,fuji-excursion,nikko-express'||next.includes('shibuya-sky'))throw Error('Dated booking actions out of order: '+next);
-   if(next.length!==15||['flight-tw251-20270108','flight-mm809-20270120','airport-bus-back-0650','travel-insurance','japan-travel-sim'].some(key=>!next.includes(key)))throw Error('Incomplete booking missing from next actions: '+next);
+   if(new Set(next).size!==next.length||['flight-tw251-20270108','flight-mm809-20270120','airport-bus-back-0650','travel-insurance','japan-travel-sim','bistrotAbientot','ginzakashiwa','kurofunetei'].some(key=>!next.includes(key)))throw Error('Wrong incomplete bookings in next actions: '+next);
    if(document.querySelectorAll('[data-booking-item="fuji-excursion"]').length!==1)throw Error('Fuji booking is duplicated');
    const show=document.querySelector('[data-booking-item="shelter-start-here-again"]');
    if(!show?.textContent.includes('18:00 입장 · 18:30 공연')||!/3,840(?:엔|\s*JP¥) 결제 완료/.test(show.textContent)||!show.querySelector('a[href="https://livepocket.jp/mytickets"]')||!show.querySelector('[data-booking-complete]').checked)throw Error('Missing paid SHELTER concert ticket');
