@@ -584,10 +584,21 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.locator('#expenseAllTab').click();
   assert.equal(await page.locator('#expenseOverviewBody [data-expense-actual]').textContent(),'512,457원 + 35,764 JP¥');
   const costs=(await page.locator('#expenseOverviewBody').innerText()).replace(/\s*JP¥/g,'엔');
-  for(const value of ['35,764엔','512,457원','28,230엔','3,840엔','359,000원','29,767원','38,295원','23,900원','23,200원','3,194엔','발권 전 참고 경비','5,485엔']){
+  for(const value of ['35,764엔','512,457원','28,230엔','3,840엔','359,000원','29,767원','38,295원','23,900원','23,200원','3,194엔']){
    assert(costs.includes(value),'Missing trip cost '+value);
   }
-  assert.doesNotMatch(costs,/43,561엔|39,016원|26,320원|45,200원/);
+  assert.doesNotMatch(costs,/43,561엔|39,016원|26,320원|45,200원|발권 전 참고 경비|5,485엔/);
+  await page.locator('[data-expense-currency="both"]').click();
+  const arrivalExpenses=page.locator('[data-expense-day="1"]');
+  assert.equal(await arrivalExpenses.getAttribute('data-chart-jpy'),'3694');
+  assert.equal(await arrivalExpenses.getAttribute('data-chart-krw'),'388767');
+  assert.equal(await arrivalExpenses.locator('[data-currency="KRW"] .expense-column-track>span').evaluate(el=>el.style.height),'100%');
+  assert.notEqual(await arrivalExpenses.locator('[data-currency="JPY"] .expense-column-track>span').evaluate(el=>el.style.height),'100%');
+  await arrivalExpenses.click();
+  const transportExpenses=page.locator('[data-chart-category="교통비"]');
+  assert.equal(await transportExpenses.getAttribute('data-chart-jpy'),'500');
+  assert.equal(await transportExpenses.getAttribute('data-chart-krw'),'29767');
+  await page.locator('#expenseAllTab').click();
   await page.locator('[data-expense-currency="KRW"]').click();
   const currencyCheck='Expense currency regression check';
   await page.locator('#expenseCurrency').selectOption('KRW');

@@ -23,4 +23,20 @@
 .expense-entry-list .is-confirming{flex-wrap:wrap}.expense-delete-confirmation{display:flex;flex:1 1 100%;align-items:center;justify-content:flex-end;gap:6px;border-top:1px solid #eee7dc}.expense-delete-confirmation p{margin:0 auto 0 0}
 #kisekiCostsDialog #expenseDeleteStatus{flex:none;margin:0;padding:8px 16px;color:#765139;background:#fff3e4;font-size:12px}
 #expenseEditorTitle{font-size:17px;color:#24313d;margin:0;font-weight:600}
+.expense-chart-toolbar{flex-wrap:wrap}
+#kisekiCostsDialog .expense-currencies button{white-space:nowrap}
+.expense-chart [data-currency="JPY"]{--expense-currency-fill:#bf704a;--expense-currency-text:#874b34}
+.expense-chart [data-currency="KRW"]{--expense-currency-fill:#527a73;--expense-currency-text:#365f57}
+.expense-chart-key{display:flex;align-items:center;gap:6px;color:var(--expense-currency-text);font-variant-numeric:tabular-nums}
+.expense-chart-key::before{content:"";width:8px;height:8px;border-radius:50%;flex:none;background:var(--expense-currency-fill)}
+#kisekiCostsDialog .expense-day-chart-combined button{flex-basis:138px;width:138px;padding-inline:6px}
+.expense-column-pair,.expense-category-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.expense-currency-column{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.expense-currency-column .expense-column-amount{width:100%;color:var(--expense-currency-text);font-weight:600}
+.expense-currency-column .expense-column-amount small{display:block;font-size:9px;font-weight:400}
+.expense-currency-column .expense-column-track{width:19px;height:100px}
+.expense-currency-column .expense-column-track>span,.expense-category-currency .expense-bar-track>span{background:var(--expense-currency-fill)}
+.expense-combined-category>span{font-size:12px;font-weight:600}
+.expense-category-currency{display:grid;min-width:0;gap:5px;margin-top:6px}
+.expense-category-currency strong{color:var(--expense-currency-text);font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 @media(max-width:699px){#expenseAddForm{grid-template-columns:1fr 1fr}#expenseAddForm .expense-amount-field{grid-column:1/-1}#expenseAddForm>button{justify-self:stretch}.expense-entry-list li{padding:12px 10px;gap:8px}.expense-entry-list li>b{max-width:32%}}
