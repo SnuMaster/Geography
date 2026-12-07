@@ -137,6 +137,7 @@
    ['sushiden','https://restaurant.ikyu.com/123384','GIRAC GINZA 11층 · 저녁 오마카세.'],
    ['bebuya','https://tabelog.com/tokyo/A1303/A130301/13249575/','HULIC & New SHIBUYA 5층 · 친구 포함 3인 와규 무한리필.'],
    ['okkon','https://restaurant.ikyu.com/124794','요코하마 베이쿼터 5층 · 와규 스키야키 정식.'],
+   ['unagiKagura','https://www.tablecheck.com/ja/shops/unagiya-kagura/reserve','카구라자카 카운터 9석 · 점심 장어덮밥 기본 4,400엔.'],
    ['bistrotAbientot','https://www.tablecheck.com/ko/shops/shibuya-e-tokyuhotels-abientot/reserve','시부야 엑셀 호텔 도큐 25층 · 프렌치 비스트로.']
   ];
   for(const [key,url,note] of diningBookings){

@@ -287,7 +287,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(!date.includes('1/12'))throw Error('Wrong visible Fuji date '+date);
    const next=[...document.querySelectorAll('#bookingNextActions [data-booking-review]')].map(el=>el.dataset.bookingReview);
    if(next.slice(0,3).join(',')!=='matsumotoro,fuji-excursion,nikko-express'||next.includes('shibuya-sky'))throw Error('Dated booking actions out of order: '+next);
-   if(new Set(next).size!==next.length||['flight-tw251-20270108','flight-mm809-20270120','airport-bus-back-0650','travel-insurance','japan-travel-sim','bistrotAbientot','ginzakashiwa','kurofunetei'].some(key=>!next.includes(key)))throw Error('Wrong incomplete bookings in next actions: '+next);
+   if(new Set(next).size!==next.length||['flight-tw251-20270108','flight-mm809-20270120','airport-bus-back-0650','travel-insurance','japan-travel-sim','unagiKagura','bistrotAbientot','ginzakashiwa','kurofunetei'].some(key=>!next.includes(key)))throw Error('Wrong incomplete bookings in next actions: '+next);
    if(document.querySelectorAll('[data-booking-item="fuji-excursion"]').length!==1)throw Error('Fuji booking is duplicated');
    const show=document.querySelector('[data-booking-item="shelter-start-here-again"]');
    if(!show?.textContent.includes('18:00 입장 · 18:30 공연')||!/3,840(?:엔|\s*JP¥) 결제 완료/.test(show.textContent)||!show.querySelector('a[href="https://livepocket.jp/mytickets"]')||!show.querySelector('[data-booking-complete]').checked)throw Error('Missing paid SHELTER concert ticket');
@@ -346,7 +346,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261207-kiseki-expenses-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261207-kiseki-kagura-lunch-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -364,9 +364,9 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
     const label=[...document.querySelectorAll('.dining-status-summary dt')].find(dt=>dt.textContent==='예약 확인 필요');
     if(label?.nextElementSibling?.textContent!==expected+'곳')throw Error('Unconfirmed dining reservations were omitted');
    };
-   checkDiningCount(1);
+   checkDiningCount(2);
    const now=Date.now;
-   try{Date.now=()=>Date.parse('2026-12-11T12:00:00+09:00');ReservationUI.renderChecklist();checkDiningCount(2);}
+   try{Date.now=()=>Date.parse('2026-12-11T12:00:00+09:00');ReservationUI.renderChecklist();checkDiningCount(3);}
    finally{Date.now=now;ReservationUI.renderChecklist();}
    const diningTable=document.getElementById('bookingDiningTable'),cancellations=document.getElementById('bookingDiningCancellation');
    const jan13Lunches=[...diningTable.tBodies[0].rows].filter(row=>row.cells[0].textContent==='01/13'&&row.cells[1].textContent==='점심');
@@ -374,6 +374,9 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    const jan13Evening=[...diningTable.tBodies[0].rows].filter(row=>row.cells[0].textContent==='01/13'&&['저녁','술 한잔'].includes(row.cells[1].textContent));
    if(jan13Evening.length!==2||!jan13Evening[0].cells[2].textContent.includes('규카츠 아오나')||!jan13Evening[1].cells[2].textContent.includes('카무덴'))throw Error('Jan 13 dinner and pub visit are wrong');
    const lastDinner=[...diningTable.querySelectorAll('tbody tr')].find(row=>row.cells[0].textContent==='01/19'&&row.cells[1].textContent==='저녁');
+   const lastLunch=[...diningTable.tBodies[0].rows].filter(row=>row.cells[0].textContent==='01/19'&&row.cells[1].textContent==='점심');
+   const kagura=document.querySelector('[data-booking-item="unagiKagura"]');
+   if(lastLunch.length!==1||lastLunch[0].cells[2].textContent!=='우나기야 카구라'||!lastLunch[0].cells[4].textContent.includes('예약 확인 전')||!kagura?.querySelector('a[href*="tablecheck.com/ja/shops/unagiya-kagura/reserve"]'))throw Error('Missing January 19 lunch or its official reservation link');
    if(lastDinner?.cells[2].textContent!=='Bistrot À bientôt'||!lastDinner.cells[4].textContent.includes('예약 확인 전')||!cancellations.textContent.includes('1/13 13:00 이전'))throw Error('Missing dining overview or cancellation terms');
    if(diningTable.querySelectorAll('[data-dining-state="confirmed"]').length!==6)throw Error('Dining overview did not count the confirmed bookings');
    const ginzaLunch=[...diningTable.tBodies[0].rows].find(row=>row.cells[2].textContent.includes('오코메토 오카즈'));
@@ -445,7 +448,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(!/13:15.*오모테산도 힐스.*14:00.*펜더 플래그십 도쿄.*14:48.*캣스트리트.*18:45.*BEBU-YA/s.test(document.querySelector('#stopList').textContent)||!museumPin('펜더 플래그십 도쿄'))throw Error('Fender visit is missing from the itinerary or map');
    r.setDay(12);
    const lastDay=document.querySelector('#stopList')?.textContent||'';
-   if(!/아트레 우에노.*11:25.*시타마치 뮤지엄.*12:15.*노보리테이.*시부야 스트림.*14:55.*빈티지 JAM 시부야점.*16:05.*이케베 악기 시부야.*17:30.*Bistrot À bientôt.*20:00.*도쿄도청 북쪽 전망대.*21:45부터 호텔 프런트.*22:15.*23:20.*하네다.*23:25/s.test(lastDay)||/SOMPO 미술관|보관함|시부야 스카이|신주쿠 미나미루미/.test(lastDay))throw Error('Wrong last city day or airport timing');
+   if(!/아트레 우에노.*11:25.*시타마치 뮤지엄.*12:30.*우나기야 카구라.*14:20.*시부야 스트림.*14:55.*빈티지 JAM 시부야점.*16:05.*이케베 악기 시부야.*17:30.*Bistrot À bientôt.*20:00.*도쿄도청 북쪽 전망대.*21:45부터 호텔 프런트.*22:15.*23:20.*하네다.*23:25/s.test(lastDay)||/SOMPO 미술관|보관함|시부야 스카이|신주쿠 미나미루미/.test(lastDay))throw Error('Wrong last city day or airport timing');
    if(!museumPin('빈티지 JAM 시부야점'))throw Error('Missing JAM Shibuya map marker');
    if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="시타마치 뮤지엄"]'))throw Error('Missing Shitamachi Museum map marker');
    if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="도쿄도청 북쪽 전망대"]'))throw Error('Missing government observatory map marker');

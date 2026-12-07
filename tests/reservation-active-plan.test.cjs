@@ -83,7 +83,9 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(by.matsumotoro.kind,'예약 개시 대기');
  assert.match(by.matsumotoro.note,/12\/11부터/);
  assert.equal(by.goku,undefined);
- assert.deepEqual(rows.filter(x=>x.group==='food').map(x=>x.key),['luvfish','matsumotoro','kurofunetei','ikinoya','fugetsu','sushiden','bebuya-shibuya','okkon','bistrotAbientot','ginzakashiwa']);
+ assert.deepEqual(rows.filter(x=>x.group==='food').map(x=>x.key),['luvfish','matsumotoro','kurofunetei','ikinoya','fugetsu','sushiden','bebuya-shibuya','okkon','unagiKagura','bistrotAbientot','ginzakashiwa']);
+ assert.equal(by.unagiKagura.date,'1/19 · 12:30 · 1인 · TableCheck');
+ assert.equal(by.unagiKagura.diningStatus,'planned');
  const bistrot=by.bistrotAbientot;
  assert.equal(bistrot.date,'1/19 · 17:30 · 1인 · TableCheck');
  assert.equal(bistrot.diningStatus,'planned');
