@@ -26,11 +26,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(show.myTicketsUrl,'https://livepocket.jp/mytickets');
  assert.match(show.note,/시모키타자와 SHELTER.*3,840엔 결제 완료/);
  assert.match(show.details.join(' '),/3,500엔.*175엔.*165엔.*음료비.*600엔.*미확인/);
- const sky=by['shibuya-sky'];
- assert.equal(sky.day,12);
- assert.match(sky.date,/1\/19 · 14:40/);
- assert.match(sky.milestones[0][1],/1\/5부터/);
- assert.match(sky.url,/shibuya-scramble-square\.com\/sky\/ticket/);
+ assert.equal(by['shibuya-sky'],undefined);
  assert(!P.onSite(context()).some(item=>item.name==='도쿄국립박물관 본관'));
  assert(!P.onSite(context()).some(item=>item.name==='에도도쿄박물관'));
  assert(P.onSite(context()).some(item=>item.name==='시타마치 뮤지엄'&&item.date==='1/19'&&item.note.includes('300엔')));
@@ -105,6 +101,15 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(by['flight-mm809-20270120'].leg,1);
  assert.equal(bus.day,13);assert.equal(bus.leg,2);
  assert(!by['flight-tokyo']);assert(!by['flight-7c1129-20270108']);assert(!by['airport-bus-out']);assert(!by['flight-return-tokyo']);
+});
+test('Shibuya Sky booking text and reminder use the current visit time when present',()=>{
+ const c=context(),day=c.days.find(d=>d.n===11);
+ day.variants[0].stops.push({planKey:'shibuyaSky',name:'시부야 스카이',time:'16:00~17:00'});
+ const sky=P.build(c,legacy).find(item=>item.key==='shibuya-sky');
+ assert.equal(sky.date,'1/18 · 16:00~17:00');
+ assert.match(sky.note,/1\/18 16:00 입장 목표/);
+ assert.match(sky.details[0],/1\/4부터.*1\/18 16:00/);
+ assert.equal(sky.milestones[0][0],'2027-01-04T00:00:00+09:00');
 });
 test('booking dates and visit time derive from the plan without editing checklist literals',()=>{
  const c=context();c.metadata={...c.metadata,returnDate:'2027-01-21'};c.days[4].date='01/13';c.days[7].date='01/16';c.days[8].variants[0].stops.find(s=>s.planKey==='sushiden').time='18:30-20:30';

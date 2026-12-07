@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261207-kiseki-ikebe-shibuya-1');
+ assert.equal(b.revision,'20261207-kiseki-expenses-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -136,15 +136,16 @@ test('Jan 13 visits Ameyoko and Akihabara for shopping, with one lunch',()=>{
  assert.deepEqual(direct.parts.filter(p=>['rail','metro'].includes(p.mode)).map(p=>[p.lineId,p.fromCode,p.toCode]),[['JR-East.Yamanote','JY04','JY03']]);
  assert.equal(direct.fare.icYen,155);
  assert.ok(direct.durationMinutes <= T.minutes(radio.start) - T.minutes(lunch.end));
- const [dinner,pokemon,pub,returnHotel]=stops.slice(-4);
- assert.deepEqual([dinner.end,pokemon.time,pub.time,returnHotel.start],['18:40','19:30~19:50','20:05~21:05','21:55']);
- assert.equal(pokemon.planKey,'pokemonMegaTokyo');
+ const [dinner,pub,returnHotel]=stops.slice(-3);
+ assert.deepEqual([dinner.end,pub.time,returnHotel.start],['18:40','19:30~20:30','21:20']);
+ assert(!stops.some(stop=>stop.planKey==='pokemonMegaTokyo'));
  assert.equal(pub.details.mealSlot,'술 한잔');
  assert.equal(pub.diningBooking,undefined);
- const [toIkebukuro,toPub,toHotel]=legs.slice(-3);
+ const [toIkebukuro,toHotel]=legs.slice(-2);
  assert.deepEqual(toIkebukuro.parts.filter(p=>p.mode==='rail').map(part=>[part.fromCode,part.toCode]),[['JY04','JY13']]);
  assert.equal(toIkebukuro.fare.icYen,209);
- assert.equal(toPub.routePreference,'google-maps-live-walking');
+ assert.deepEqual([toIkebukuro.fromUid,toIkebukuro.toUid],[dinner.uid,pub.uid]);
+ assert.match(toIkebukuro.parts.at(-1).from,/29번 출구/);
  assert.deepEqual(toHotel.parts.filter(part=>['rail','metro'].includes(part.mode)).map(part=>part.lineId),['JR-East.Yamanote','Toei.Oedo']);
  const roads=require('../japan-2027/offline-roads'),streetManifest=require('../japan-2027/assets/offline-streets/tokyo-12/manifest.json');
  assert.ok(roads.covers(streetManifest.days['6'],roads.centres(day,b.routes)));
@@ -285,7 +286,7 @@ test('Narita Express and airport movements retain the correct local dates and fa
  assert.equal(walkToTaxi.parts[0].mode,'walk');
  assert(!b.data.days[11].pendingReturn);
  const last=b.data.days[11].variants[0].stops;
- assert.equal(last.at(-2).time,'21:50~22:15');
+ assert.equal(last.at(-2).time,'21:45~22:15');
  assert(last[0].description.includes(last.at(-2).start+' 수령'));
  assert(b.data.lodgingBooking.details.some(note=>note.includes(last.at(-2).start+' 수령')));
  assert.match(last.at(-2).name,/짐 수령/);
@@ -360,16 +361,12 @@ test('Ginza has rooftop and indoor choices and a clothing stop before the confir
 test('Jan 19 uses the Ginza line from lunch to Shibuya and fits Shinjuku before the airport',()=>{
  const day=b.data.days[11],stops=day.variants[0].stops,legs=b.routes.days['12-main'];
  assert.equal(day.date,'01/19');
- assert.deepEqual(stops.slice(1,-2).map(s=>s.planKey),['atreUeno','shitamachiMuseum','noboritei','shibuyaStream','shibuyaSky','shibuyaVintageJam','ikebeShibuya','bistrotAbientot','shinjukuMinamillumi','tochoNorthObservatory']);
- assert.deepEqual(stops.slice(2,-2).map(s=>s.start),['11:25','12:15','13:55','14:40','16:00','16:45','17:30','19:35','20:15']);
+ assert.deepEqual(stops.slice(1,-2).map(s=>s.planKey),['atreUeno','shitamachiMuseum','noboritei','shibuyaStream','shibuyaVintageJam','ikebeShibuya','bistrotAbientot','tochoNorthObservatory']);
+ assert.deepEqual(stops.slice(2,-2).map(s=>s.start),['11:25','12:15','13:55','14:55','16:05','17:30','20:00']);
  assert.equal(stops[2].end,'12:00');
  assert.equal(stops[2].details.costMax,300);
  assert(legs.slice(1,3).every(l=>l.parts[0].mode==='walk'&&l.parts[0].geometryAccuracy==='mapped'));
- assert.doesNotMatch(JSON.stringify(day),/SOMPO 미술관|sompoMuseum/);
- const terrace=stops.find(s=>s.planKey==='shinjukuMinamillumi');
- assert.equal(terrace.end,'19:50');
- assert.match(terrace.description,/저녁이 길어지면.*도쿄도청으로 바로/);
- assert.match(terrace.details.hours,/2\/14.*16:30 점등/);
+ assert.doesNotMatch(JSON.stringify(day),/SOMPO 미술관|sompoMuseum|시부야 스카이|신주쿠 미나미루미/);
  const toShibuya=legs.find(l=>l.fromUid===stops.find(s=>s.planKey==='noboritei').uid);
  assert.deepEqual(toShibuya.parts.filter(p=>p.mode==='metro').map(p=>[p.lineId,p.from,p.to]),[['TokyoMetro.Ginza','우에노히로코지','시부야']]);
  assert.equal(toShibuya.fare.icYen,209);
@@ -377,12 +374,12 @@ test('Jan 19 uses the Ginza line from lunch to Shibuya and fits Shinjuku before 
  assert.equal(dinner.time,'17:30~19:00');
  assert.equal(dinner.diningBooking.status,'planned');
  assert.match(dinner.details.address,/渋谷エクセルホテル東急25F/);
- const [sky,jam,ikebe]=stops.slice(5,8);
- assert.equal(jam.time,'16:00~16:30');
- assert.equal(ikebe.time,'16:45~17:15');
+ const [stream,jam,ikebe]=stops.slice(4,7);
+ assert.equal(jam.time,'14:55~15:45');
+ assert.equal(ikebe.time,'16:05~17:10');
  assert.match(ikebe.address,/道玄坂1-7-4/);
- const [jamWalk,ikebeWalk,dinnerWalk]=legs.slice(5,8);
- for(const [from,to,leg] of [[sky,jam,jamWalk],[jam,ikebe,ikebeWalk],[ikebe,dinner,dinnerWalk]]){
+ const [jamWalk,ikebeWalk,dinnerWalk]=legs.slice(4,7);
+ for(const [from,to,leg] of [[stream,jam,jamWalk],[jam,ikebe,ikebeWalk],[ikebe,dinner,dinnerWalk]]){
   assert.deepEqual([leg.fromUid,leg.toUid],[from.uid,to.uid]);
   assert(leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped'));
   assert(leg.durationMinutes<=T.minutes(to.start)-T.minutes(from.end));
@@ -391,18 +388,17 @@ test('Jan 19 uses the Ginza line from lunch to Shibuya and fits Shinjuku before 
  assert(legs[0].parts.some(p=>p.mode==='transfer'&&p.line.includes('아트레 역내')));
  const observatory=stops.at(-3);
  const [inbound,outbound]=legs.slice(-3,-1);
- assert.equal(observatory.end,'21:25');
+ assert.equal(observatory.end,'21:15');
  assert.equal(observatory.details.costMax,0);
  assert.match(observatory.details.hours,/북쪽 전망대.*22:00.*21:30/);
- assert.equal(inbound.fromUid,terrace.uid);
+ assert.equal(inbound.fromUid,dinner.uid);
  assert.equal(inbound.toUid,observatory.uid);
  assert.equal(outbound.fromUid,observatory.uid);
- assert.deepEqual(inbound.parts[0].coords[0],[terrace.lat,terrace.lng]);
- assert.equal(inbound.parts.length,1);
- assert(inbound.durationMinutes<=T.minutes(observatory.start)-T.minutes(terrace.end));
+ assert.deepEqual(inbound.parts[0].coords[0],[dinner.lat,dinner.lng]);
+ assert(inbound.durationMinutes<=T.minutes(observatory.start)-T.minutes(dinner.end));
  assert.deepEqual(inbound.parts.at(-1).coords.at(-1),[observatory.lat,observatory.lng]);
  assert.deepEqual(outbound.parts[0].coords[0],[observatory.lat,observatory.lng]);
- assert([inbound,outbound].every(l=>l.parts[0].mode==='walk'&&l.parts[0].geometryAccuracy==='mapped'));
+ assert([inbound.parts.at(-1),outbound.parts[0]].every(p=>p.mode==='walk'&&p.geometryAccuracy==='mapped'));
  assert(outbound.parts.some(p=>p.sourceFromId==='Toei.Oedo.Tochomae.1'&&p.sourceToId==='Toei.Oedo.NishiShinjukuGochome'));
  assert.equal(T.minutes(legs.at(-1).departureLocal.slice(-5)),T.minutes(stops.at(-2).end));
  assert.ok(T.minutes(stops.at(-1).start)-T.minutes(stops.at(-2).end)>=legs.at(-1).durationMinutes);
@@ -435,7 +431,7 @@ test('active routes retain continuous public endpoints and explicit reference-on
    if(l.timeComparison){compared++;assert.equal(l.timeComparison.live,false);assert.equal(l.timeComparison.travelDateVerified,false);assert.equal(l.timeComparison.departureDate,'2027-'+d.date.replace('/','-'));assert.equal(l.timeComparison.totalMinutes,l.durationMinutes);}
   }
  }
- assert.equal(googleRoutes,109);
+ assert.equal(googleRoutes,106);
  assert.equal(b.data.days[4].variants[0].stops[1].end,"09:30");
  const fuji=b.data.days[4],returnOrder=fuji.railOrders.find(order=>order.departure.time==='17:41');
  assert(!fuji.variants[0].stops.some(s=>s.planKey==='ropeway'));

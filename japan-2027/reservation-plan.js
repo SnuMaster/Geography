@@ -217,15 +217,23 @@
      ]:['LivePocket에서 잔여표와 결제 총액을 확인하고, 티켓을 확보한 뒤 완료로 체크하세요.'])]
    });
   }
-  push(anchor({
-   key:'shibuya-sky',group:'visit',kind:'시간 지정권 예매 권장',action:'reserve',name:'시부야 스카이 입장권',
-   note:'1/19 14:40 입장 목표 · 15:00 전 온라인 2,700엔, 현장 3,000엔',
-   url:'https://www.shibuya-scramble-square.com/sky/ticket/',
-   source:'https://www.shibuya-scramble-square.com/assets/pdf/about/20250409scsq.pdf',
-   details:['공식 예매는 2주 앞 날짜까지 열려요. 1/5부터 1/19 14:40 회차를 확인하세요.',
-    '입장 접수는 스크램블 스퀘어 14층. 바람·우천 시 옥상 운영 여부를 확인하세요.'],
-   milestones:[['2027-01-05T00:00:00+09:00','1/5부터 공식 예매 달력 확인 (일본 시각)']]
-  },'shibuyaSky'));
+  const sky=find('shibuyaSky');
+  if(sky){
+   const [startYear,startMonth]=start.split('-').map(Number);
+   const [month,dayOfMonth]=sky.day.date.split('/').map(Number);
+   const opens=new Date(Date.UTC(startYear+Number(month<startMonth),month-1,dayOfMonth-14));
+   const opening=(opens.getUTCMonth()+1)+'/'+opens.getUTCDate();
+   const visitTime=sky.stop.time?.match(/\d{1,2}:\d{2}/)?.[0]||sky.stop.start;
+   const visit=[date(sky.day),visitTime].filter(Boolean).join(' ');
+   const url='https://www.shibuya-scramble-square.com/sky/ticket/';
+   push(anchor({
+    key:'shibuya-sky',group:'visit',kind:'시간 지정권 예매 권장',action:'reserve',name:'시부야 스카이 입장권',
+    note:visit+' 입장 목표 · 공식 판매처에서 회차 가격 확인',url,source:url,
+    details:[opening+'부터 공식 예매 달력에서 '+visit+' 입장권을 확인하세요.',
+     '입장 접수는 스크램블 스퀘어 14층. 바람·우천 시 옥상 운영 여부를 확인하세요.'],
+    milestones:[[opens.toISOString().slice(0,10)+'T00:00:00+09:00',opening+'부터 공식 예매 달력 확인 (일본 시각)']]
+   },'shibuyaSky'));
+  }
   const firstDome=find('domeBags')||find('dome'),checkout=find('domeCheckout');
   if(firstDome&&checkout)push({key:'hotel-dome',group:'travel',kind:'필수',name:'도쿄 돔 호텔 · 3박',day:firstDome.day.n,variant:firstDome.variant.id,stop:firstDome.stop.name,date:date(firstDome.day)+' 체크인 → '+date(checkout.day)+' 체크아웃',note:'예약·결제 상태·오전 짐 보관 확인',url:'https://www.tokyodome-hotels.co.jp/',details:['예약 상품의 체크인·체크아웃 시각을 확인하세요.','체크인 전·체크아웃 후 짐 보관을 확인하세요. 예약 완료로 자동 처리하지 않습니다.']});
   items.push(...days.filter(day=>day.n!==1).flatMap(day=>day.travelBookings||[]));

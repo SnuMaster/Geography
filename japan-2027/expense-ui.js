@@ -4,14 +4,17 @@
  const $=s=>document.querySelector(s),h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const currencies=['JPY','KRW'],unit=c=>c==='JPY'?'엔':'원',number=n=>Number(n||0).toLocaleString('ko-KR');
  const expenseDate=day=>day===0?'출국 전':TripData.date(day);
- let api,dayNumber=1,scope='day',chartCurrency='JPY',editingEntry=null,entryDayNumber=null;
+ const readCurrency=key=>{try{const saved=localStorage.getItem(key);return currencies.includes(saved)?saved:undefined;}catch(_){return undefined;}};
+ const rememberCurrency=(key,currency)=>{try{localStorage.setItem(key,currency);}catch(_){}};
+ const chartCurrencyKey='kiseki-expense-chart-currency',entryCurrencyKey='kiseki-expense-entry-currency';
+ let api,dayNumber=1,scope='day',chosenChartCurrency=readCurrency(chartCurrencyKey),chartCurrency=chosenChartCurrency||'JPY',chosenEntryCurrency=readCurrency(entryCurrencyKey),editingEntry=null,entryDayNumber=null;
  const days=()=>api.app.state.data.days,day=()=>days().find(d=>d.n===dayNumber)||days()[0];
  const preparing=()=>editingEntry?editingEntry.day===0:scope==='prep';
  function variant(d){return d.variants.find(v=>v.id===JourneyState.chosen(d,api.app.state.selectedVariantByDay))||d.variants[0];}
  function label(d){return MapPlan.label(d,variant(d)).city;}
  function actualFor(items){return TravelAssistantCore.expenses(items,dayNumber,api.personal().budget);}
  function tripCosts(expenses){const {data,routeData}=api.app.state;return TravelAssistantCore.tripExpenses(data,routeData,expenses,d=>variant(d).id);}
- function accumulated(p){const {items,estimates}=tripCosts(p.expenses);const display=entry=>CurrencyDisplay.expense(entry,api.app.state.data.priceDisplay);return {items:items.map(display),estimates:estimates.map(display)};}
+ function accumulated(p){return CurrencyDisplay.travelExpenses(tripCosts(p.expenses),p.expenses,api.app.state.data.priceDisplay);}
  function remaining(p,items){const left=actualFor(items).remaining;return currencies.filter(c=>p.budget[c]>0).map(c=>number(left[c])+unit(c)).join(' · ')||'예산 미설정';}
  function cards(p,items,allItems){
   const period=scope==='all'?days().length+'일 여행'+(items.some(e=>e.day===0)?' · 출국 전 지출 포함':''):scope==='prep'?'출국 전 준비용품':'선택한 날짜';
@@ -47,12 +50,11 @@
   const nights=Number($('#expenseStayEnd').value)-Number($('#expenseStayStart').value);
   $('#expenseStayHint').textContent=nights>0?nights+'박 · 결제는 한 건으로 기록하고 여행 날짜별로 나눠 표시해요.':'체크인 다음 날짜부터 체크아웃을 선택하세요.';
  }
- function resetEditor(){editingEntry=null;entryDayNumber=null;$('#expenseAmount').value='';$('#expenseMemo').value='';stayFields(true);}
+ function resetEditor(){editingEntry=null;entryDayNumber=null;$('#expenseAmount').value='';$('#expenseMemo').value='';$('#expenseCurrency').value=chosenEntryCurrency||(scope==='prep'?'KRW':'JPY');stayFields(true);}
  function changeScope(next){
   const previous=scope;
   scope=next;
   if(previous!==next&&(editingEntry||(previous==='prep')!==(next==='prep'))){
-   $('#expenseCurrency').value=next==='prep'?'KRW':'JPY';
    resetEditor();
    $('#expenseStatus').textContent='';
   }
@@ -93,11 +95,12 @@
   const panels={day:$('#expenseDailyBody'),all:$('#expenseOverviewBody'),prep:$('#expensePrepBody')};
   for(const [key,panel] of Object.entries(panels)){panel.hidden=key!==scope;panel.replaceChildren();}
   const exchange=api.app.state.data.priceDisplay;
-  const basis=exchange&&!prep?`<p class="expense-footnote">엔화 환산 기준 ${h(exchange.date)} ECB · 100엔 = ${h((exchange.krwPerJpy*100).toFixed(2))}원</p>`:'';
-  panels[scope].innerHTML=cards(p,items,allItems)+(prep?'':chart(items))+entries(items)+(prep?'':estimates(reference.filter(row=>all||row.day===d.n)))+basis;
+  const displayedEstimates=prep?[]:reference.filter(row=>all||row.day===d.n);
+  const basis=exchange&&[...items,...displayedEstimates].some(entry=>entry.approximate)?`<p class="expense-footnote">참고 금액 환산 기준 ${h(exchange.date)} ECB · 100엔 = ${h((exchange.krwPerJpy*100).toFixed(2))}원</p>`:'';
+  panels[scope].innerHTML=cards(p,items,allItems)+(prep?'':chart(items))+entries(items)+estimates(displayedEstimates)+basis;
   $('#expenseEntryDate').textContent=prepEditor?'출국 전':entryDay.date+' · '+label(entryDay);$('#expenseEntryDay').value=String(entryDay.n);$('#expenseBudgetBox').hidden=!all;stayFields();
  }
- function open(){dayNumber=api.context().day.n;if(scope==='prep')$('#expenseCurrency').value='JPY';scope='day';resetEditor();const items=TravelAssistantCore.dayExpenses(accumulated(api.personal()).items,dayNumber);chartCurrency=items.some(e=>e.currency==='JPY')||!items.some(e=>e.currency==='KRW')?'JPY':'KRW';$('#expenseStatus').textContent='';$('#expenseBudgetJPY').value=api.personal().budget.JPY||0;$('#expenseBudgetKRW').value=api.personal().budget.KRW||0;render();RouteUI.showDialog($('#kisekiCostsDialog'));$('#kisekiCostsDialog .cc-dialog-body').scrollTop=0;}
+ function open(){dayNumber=api.context().day.n;scope='day';resetEditor();const items=TravelAssistantCore.dayExpenses(accumulated(api.personal()).items,dayNumber);chartCurrency=chosenChartCurrency||(items.some(e=>e.currency==='KRW')&&!items.some(e=>e.currency==='JPY')?'KRW':'JPY');$('#expenseStatus').textContent='';$('#expenseBudgetJPY').value=api.personal().budget.JPY||0;$('#expenseBudgetKRW').value=api.personal().budget.KRW||0;render();RouteUI.showDialog($('#kisekiCostsDialog'));$('#kisekiCostsDialog .cc-dialog-body').scrollTop=0;}
  function init(value){if(api)return;api=value;
   document.body.insertAdjacentHTML('beforeend',`
    <dialog id="kisekiCostsDialog" class="cc-dialog expense-dialog" aria-labelledby="kisekiCostsTitle">
@@ -155,6 +158,7 @@
   $('#expenseEditorShortcut').onclick=()=>{if(editingEntry){resetEditor();$('#expenseStatus').textContent='';render();}$('#expenseEditor').scrollIntoView({block:'start'});$('#expenseAmount').focus({preventScroll:true});};
   $('#expenseCategory').onchange=()=>stayFields(true);$('#expenseStayStart').onchange=()=>{if(Number($('#expenseStayEnd').value)<=Number($('#expenseStayStart').value))$('#expenseStayEnd').value=String(Number($('#expenseStayStart').value)+1);stayFields();};$('#expenseStayEnd').onchange=()=>stayFields();$('#expenseEditCancel').onclick=()=>{resetEditor();$('#expenseStatus').textContent='';render();};
   $('#expenseEntryDay').onchange=e=>{entryDayNumber=Number(e.target.value);$('#expenseStatus').textContent='';render();};
+  $('#expenseCurrency').onchange=e=>{chosenEntryCurrency=e.target.value;rememberCurrency(entryCurrencyKey,chosenEntryCurrency);};
   $('#expenseDate').onchange=e=>{dayNumber=Number(e.target.value);resetEditor();$('#expenseStatus').textContent='';render();};for(const[id,delta]of [['expensePrev',-1],['expenseNext',1]])$('#'+id).onclick=()=>{dayNumber+=delta;resetEditor();$('#expenseStatus').textContent='';render();};
   $('#kisekiCostsDialog').addEventListener('click',e=>{
    const edit=e.target.closest('[data-edit-expense]');if(edit){editEntry(edit.dataset.editExpense);return;}
@@ -165,7 +169,12 @@
     if(selected===0){changeScope('prep');$('#expensePrepTab').focus({preventScroll:true});}
     else{dayNumber=selected;resetEditor();changeScope('day');$('#expenseDate').focus({preventScroll:true});}
    }
-   if(currency){chartCurrency=currency.dataset.expenseCurrency;render();$(`[data-expense-currency="${chartCurrency}"]`).focus({preventScroll:true});}
+   if(currency){
+    chosenChartCurrency=chartCurrency=currency.dataset.expenseCurrency;
+    rememberCurrency(chartCurrencyKey,chartCurrency);
+    render();
+    $(`[data-expense-currency="${chartCurrency}"]`).focus({preventScroll:true});
+   }
   });
   $('#kisekiCostsDialog').addEventListener('focusin',e=>{if(e.target.matches('[data-expense-day]'))e.target.scrollIntoView({block:'nearest',inline:'nearest'});});
   const tabs=[...document.querySelectorAll('[data-expense-scope]')];
@@ -199,14 +208,13 @@
      if(index>=0)p.expenses[index]=entry;
      else p.expenses.push(entry);
     });
-    const displayed=accumulated(api.personal()).items.find(item=>item.id===entry.id)||entry;
-    chartCurrency=displayed.currency;
+    if(!chosenChartCurrency&&!prep)chartCurrency=entry.currency;
     if(scope==='day'&&!prep&&!TravelAssistantCore.dayExpenses([entry],dayNumber).length)dayNumber=entry.day;
     if(saved!==false)resetEditor();
-    else editingEntry=displayed;
+    else editingEntry=entry;
     render();
     const range=entry.allocation,label=range?TripData.date(range.startDay)+' → '+TripData.date(range.endDay)+' 숙박 총액':prep?'출국 전 준비용품':expenseDate(entry.day)+'에';
-    $('#expenseStatus').textContent=saved===false?'기기 저장에 실패했어요. 현재 화면에만 반영됐으니 새로고침 전에 저장 공간을 확인하세요.':label+' '+(displayed.approximate?'약 ':'')+number(displayed.amount)+unit(displayed.currency)+' 기록했어요.';
+    $('#expenseStatus').textContent=saved===false?'기기 저장에 실패했어요. 현재 화면에만 반영됐으니 새로고침 전에 저장 공간을 확인하세요.':label+' '+number(entry.amount)+unit(entry.currency)+' 기록했어요.';
    }catch(error){$('#expenseStatus').textContent=error.message;}
   };
   $('#expenseBudgetForm').onsubmit=e=>{e.preventDefault();const values=[$('#expenseBudgetJPY').value,$('#expenseBudgetKRW').value].map(Number);if(!values.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=100000000))return;const saved=TravelAssistant.updatePersonal(p=>p.budget={JPY:values[0],KRW:values[1]});render();$('#expenseStatus').textContent=saved===false?'기기 저장 실패 · 새로고침 전에 저장 공간을 확인하세요.':'전체 여행 예산을 저장했어요.';};

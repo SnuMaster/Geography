@@ -9,6 +9,13 @@
   const value=expense({amount,currency,keepWon},policy);
   return (value.approximate?'약 ':'')+value.amount.toLocaleString('ko-KR')+(value.currency==='KRW'?'원':'엔');
  }
+ function travelExpenses({items,estimates},recorded,policy){
+  const recordedIds=new Set(recorded.map(entry=>entry.id));
+  return {
+   items:items.map(entry=>recordedIds.has(entry.id)?entry:expense(entry,policy)),
+   estimates:estimates.map(entry=>expense(entry,policy))
+  };
+ }
  function total(amounts,maximums=amounts){
   return ['KRW','JPY'].map(currency=>{
    const min=amounts[currency]??0,max=maximums[currency]??min;
@@ -31,5 +38,5 @@
   for(const child of node.childNodes)refresh(child);
  }
  function init(doc){if(observer||!doc.body)return;refresh(doc.body);observer=new MutationObserver(records=>{for(const r of records){if(r.type==='childList'){for(const node of r.addedNodes)refresh(node);}else refresh(r.target);}});observer.observe(doc.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder']});for(const event of ['routebook:state','routebook:personal-change','routebook:reservation-change'])window.addEventListener(event,()=>refresh(doc.body));}
- return {text,expense,money,total,refresh,init};
+ return {text,expense,money,travelExpenses,total,refresh,init};
 });

@@ -76,7 +76,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await statusFilter.selectOption('done');
   assert.equal(await page.locator('[data-booking-item]').count(),0);
   await statusFilter.selectOption('pending');
-  assert.equal(await page.locator('[data-booking-item]').count(),4);
+  assert.equal(await page.locator('[data-booking-item]').count(),3);
   await page.evaluate(()=>{
    const storage=AccountRecords.storage,key='routebook-reservations-v1';
    const previous=storage.getItem(key);
@@ -181,7 +181,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await hotelCost.locator('[type=submit]').click();
   assert.match(await hotelCost.locator('.itinerary-expense-saved').innerText(),/980 JP¥/);
   await page.locator('#shellBudget').click();
-  await page.locator('#expenseDailyBody [data-edit-expense]').click();
+  await page.locator('#expenseDailyBody').getByRole('button',{name:'APA 호텔 앤 리조트 니시신주쿠 고초메 에키마에 타워 지출 수정'}).click();
   assert.equal(await page.locator('#expenseStayRange').isVisible(),false);
   await page.locator('#expenseAmount').fill('0');
   await page.locator('#kisekiRecordExpense').click();
@@ -286,8 +286,8 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    const item=document.querySelector('[data-booking-item="fuji-excursion"]'),date=item?.querySelector('.booking-date')?.textContent||'';
    if(!date.includes('1/12'))throw Error('Wrong visible Fuji date '+date);
    const next=[...document.querySelectorAll('#bookingNextActions [data-booking-review]')].map(el=>el.dataset.bookingReview);
-   if(next.slice(0,4).join(',')!=='matsumotoro,fuji-excursion,nikko-express,shibuya-sky')throw Error('Dated booking actions out of order: '+next);
-   if(next.length!==16||['flight-tw251-20270108','flight-mm809-20270120','airport-bus-back-0650','travel-insurance','japan-travel-sim'].some(key=>!next.includes(key)))throw Error('Incomplete booking missing from next actions: '+next);
+   if(next.slice(0,3).join(',')!=='matsumotoro,fuji-excursion,nikko-express'||next.includes('shibuya-sky'))throw Error('Dated booking actions out of order: '+next);
+   if(next.length!==15||['flight-tw251-20270108','flight-mm809-20270120','airport-bus-back-0650','travel-insurance','japan-travel-sim'].some(key=>!next.includes(key)))throw Error('Incomplete booking missing from next actions: '+next);
    if(document.querySelectorAll('[data-booking-item="fuji-excursion"]').length!==1)throw Error('Fuji booking is duplicated');
    const show=document.querySelector('[data-booking-item="shelter-start-here-again"]');
    if(!show?.textContent.includes('18:00 입장 · 18:30 공연')||!/3,840(?:엔|\s*JP¥) 결제 완료/.test(show.textContent)||!show.querySelector('a[href="https://livepocket.jp/mytickets"]')||!show.querySelector('[data-booking-complete]').checked)throw Error('Missing paid SHELTER concert ticket');
@@ -346,7 +346,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261207-kiseki-ikebe-shibuya-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261207-kiseki-expenses-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -440,17 +440,17 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(museumPin('도쿄국립박물관 본관')||museumPin('에도도쿄박물관'))throw Error('Obsolete museum map marker');
    const lunchRide=r.getLeg(3).parts.find(p=>p.mode==='rail');
    if(lunchRide?.lineId!=='JR-East.Yamanote'||lunchRide.fromCode!=='JY04'||lunchRide.toCode!=='JY03')throw Error('Wrong direct train from Ueno lunch');
-   if(!/18:40.*19:30.*포켓몬센터 메가 도쿄.*20:05.*비어 펍 카무덴/s.test(uenoDay)||!museumPin('비어 펍 카무덴'))throw Error('Ikebukuro evening is missing from the itinerary or map');
+   if(!/18:40.*19:30.*비어 펍 카무덴/s.test(uenoDay)||!museumPin('비어 펍 카무덴')||museumPin('포켓몬센터 메가 도쿄'))throw Error('Ikebukuro evening is missing from the itinerary or map');
    r.setDay(10);
    if(!/13:15.*오모테산도 힐스.*14:00.*펜더 플래그십 도쿄.*14:48.*캣스트리트.*18:45.*BEBU-YA/s.test(document.querySelector('#stopList').textContent)||!museumPin('펜더 플래그십 도쿄'))throw Error('Fender visit is missing from the itinerary or map');
    r.setDay(12);
    const lastDay=document.querySelector('#stopList')?.textContent||'';
-   if(!/아트레 우에노.*11:25.*시타마치 뮤지엄.*12:15.*노보리테이.*시부야 스트림.*14:40.*시부야 스카이.*16:00.*빈티지 JAM 시부야점.*16:45.*이케베 악기 시부야.*17:30.*Bistrot À bientôt.*19:35.*신주쿠 미나미루미.*20:15.*도쿄도청 북쪽 전망대.*21:50부터 호텔 프런트.*22:15.*23:20.*하네다.*23:25/s.test(lastDay)||/SOMPO 미술관|보관함/.test(lastDay))throw Error('Wrong last city day or airport timing');
+   if(!/아트레 우에노.*11:25.*시타마치 뮤지엄.*12:15.*노보리테이.*시부야 스트림.*14:55.*빈티지 JAM 시부야점.*16:05.*이케베 악기 시부야.*17:30.*Bistrot À bientôt.*20:00.*도쿄도청 북쪽 전망대.*21:45부터 호텔 프런트.*22:15.*23:20.*하네다.*23:25/s.test(lastDay)||/SOMPO 미술관|보관함|시부야 스카이|신주쿠 미나미루미/.test(lastDay))throw Error('Wrong last city day or airport timing');
    if(!museumPin('빈티지 JAM 시부야점'))throw Error('Missing JAM Shibuya map marker');
    if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="시타마치 뮤지엄"]'))throw Error('Missing Shitamachi Museum map marker');
    if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="도쿄도청 북쪽 전망대"]'))throw Error('Missing government observatory map marker');
    const observatoryIndex=r.getStops().findIndex(stop=>stop.planKey==='tochoNorthObservatory');
-   if(museumPin('SOMPO')||r.getLeg(observatoryIndex)?.summary!=='도보')throw Error('SOMPO remains or direct walk is missing');
+   if(museumPin('SOMPO')||museumPin('시부야 스카이')||r.getLeg(observatoryIndex)?.from!=='Bistrot À bientôt'||r.getLeg(observatoryIndex)?.summary!=='JR 야마노테선')throw Error('Wrong direct route from dinner to the observatory');
    const airportLeg=r.getStops().length-1;
    if(r.getStops().at(-1).uid!=='t27-12-hanedaT3'||r.getLeg(airportLeg)?.toUid!=='t27-12-hanedaT3'||r.getLeg(airportLeg+1))throw Error('January 19 did not end at Haneda');
    document.querySelector('#nextDay').click();
@@ -588,6 +588,19 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    assert(costs.includes(value),'Missing trip cost '+value);
   }
   assert.doesNotMatch(costs,/43,561엔|39,016원|26,320원|45,200원/);
+  await page.locator('[data-expense-currency="KRW"]').click();
+  const currencyCheck='Expense currency regression check';
+  await page.locator('#expenseCurrency').selectOption('KRW');
+  await page.locator('#expenseAmount').fill('10000');
+  await page.locator('#expenseMemo').fill(currencyCheck);
+  await page.locator('#kisekiRecordExpense').click();
+  assert.match(await page.locator('#expenseStatus').textContent(),/10,000원 기록/);
+  assert.equal(await page.locator('#expenseOverviewBody [data-expense-actual]').textContent(),'522,457원 + 35,764 JP¥');
+  await page.locator('#expenseClose').click();
+  await page.locator('#shellBudget').evaluate(el=>el.click());
+  assert.equal(await page.locator('[data-expense-currency="KRW"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('#expenseCurrency').inputValue(),'KRW');
+  await page.evaluate(memo=>TravelAssistant.updatePersonal(p=>{p.expenses=p.expenses.filter(entry=>entry.memo!==memo);}),currencyCheck);
   await page.locator('#expenseClose').click();
   await page.evaluate(async()=>{
    window.__routebook.setDay(8);
@@ -597,6 +610,10 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   });
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.querySelector('#kisekiHeroPhoto')?.src.endsWith('/nikko.jpg'));
+  await page.locator('#shellBudget').evaluate(el=>el.click());
+  assert.equal(await page.locator('[data-expense-currency="KRW"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('#expenseCurrency').inputValue(),'KRW');
+  await page.locator('#expenseClose').click();
   assert.deepEqual(await page.evaluate(()=>TravelAssistant.getPersonal().expenses.map(e=>[e.day,e.itinerary?.type,e.amount])),[[1,'stop',0],[1,'leg',500]]);
   assert.deepEqual(await page.evaluate(keys=>keys.map(key=>CommandCenter.bookingNumber(key)),sampleNumbers.map(([key])=>key)),sampleNumbers.map(([,number])=>number));
   const context=page.context();
