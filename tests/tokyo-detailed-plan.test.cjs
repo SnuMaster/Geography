@@ -4,7 +4,7 @@ const T=require('../japan-2027/data-model');
 const b=JSON.parse(fs.readFileSync(__dirname+'/../japan-2027/trip-update.json'));
 T.prepare(b.data,b.routes);
 test('approved calendar with Jan 9 empty and three excursions',()=>{
- assert.equal(b.revision,'20261207-kiseki-kagura-lunch-1');
+ assert.equal(b.revision,'20261207-kiseki-kikuchi-lunch-1');
  assert.equal(b.data.version,b.revision);
  assert.equal(b.routes.version,b.revision);
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
@@ -160,7 +160,7 @@ test('public map stops have unique new IDs, sources and one connected leg per in
 });
 test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
- const expected=[['tarekatsu','mintei'],['luvfish','matsumotoro'],['fudoEkimae','mentsudan'],['kurofunetei','aona','camdenIkebukuroEast'],['ikinoya','kukuru','fugetsu'],['restaurantNikko','tsumikko'],['okomeOkazu','sushiden'],['negishi','bebuya'],['santon','okkon'],['unagiKagura','bistrotAbientot']];
+ const expected=[['tarekatsu','mintei'],['luvfish','matsumotoro'],['fudoEkimae','mentsudan'],['kurofunetei','aona','camdenIkebukuroEast'],['ikinoya','kukuru','fugetsu'],['restaurantNikko','tsumikko'],['okomeOkazu','sushiden'],['negishi','bebuya'],['santon','okkon'],['unagiKikuchi','bistrotAbientot']];
  const days=b.data.days.slice(2,12);
  for(const [i,d] of days.entries()){
   const dining=d.variants[0].stops.filter(s=>s.kind==='food');
@@ -358,23 +358,23 @@ test('Ginza has rooftop and indoor choices and a clothing stop before the confir
   assert(leg.durationMinutes<=T.minutes(to.start)-T.minutes(from.end));
  }
 });
-test('Jan 19 goes from Ueno to Kagurazaka and reaches Shibuya before Shinjuku and the airport',()=>{
+test('Jan 19 goes from Ueno to Iwamotocho and reaches Shibuya before Shinjuku and the airport',()=>{
  const day=b.data.days[11],stops=day.variants[0].stops,legs=b.routes.days['12-main'];
  assert.equal(day.date,'01/19');
- assert.deepEqual(stops.slice(1,-2).map(s=>s.planKey),['atreUeno','shitamachiMuseum','unagiKagura','shibuyaStream','shibuyaVintageJam','ikebeShibuya','bistrotAbientot','tochoNorthObservatory']);
- assert.deepEqual(stops.slice(2,-2).map(s=>s.start),['11:25','12:30','14:20','14:55','16:05','17:30','20:00']);
- assert.equal(stops[2].end,'12:00');
+ assert.deepEqual(stops.slice(1,-2).map(s=>s.planKey),['atreUeno','shitamachiMuseum','unagiKikuchi','shibuyaStream','shibuyaVintageJam','ikebeShibuya','bistrotAbientot','tochoNorthObservatory']);
+ assert.deepEqual(stops.slice(2,-2).map(s=>s.start),['11:22','12:15','14:20','14:55','16:05','17:30','20:00']);
+ assert.equal(stops[2].end,'11:43');
  assert.equal(stops[2].details.costMax,300);
  assert(legs.slice(1,3).every(l=>l.parts[0].mode==='walk'&&l.parts[0].geometryAccuracy==='mapped'));
  assert.doesNotMatch(JSON.stringify(day),/SOMPO 미술관|sompoMuseum|시부야 스카이|신주쿠 미나미루미/);
- const lunch=stops.find(s=>s.planKey==='unagiKagura');
- assert.equal(lunch.time,'12:30~13:30');
- assert.equal(lunch.details.costMin,4400);
- assert.equal(lunch.diningBooking.status,'planned');
+ const lunch=stops.find(s=>s.planKey==='unagiKikuchi');
+ assert.equal(lunch.time,'12:15~13:15');
+ assert.equal(lunch.details.costMin,1900);
+ assert.deepEqual(lunch.diningBooking,{status:'confirmed',arrival:'2027-01-19T12:15',partySize:1,provider:'타베로그'});
  const toLunch=legs.find(l=>l.toUid===lunch.uid),toShibuya=legs.find(l=>l.fromUid===lunch.uid);
- assert.deepEqual(toLunch.parts.filter(p=>p.mode==='metro').map(p=>[p.lineId,p.fromCode,p.toCode]),[['Toei.Oedo','E09','E05']]);
+ assert.deepEqual(toLunch.parts.filter(p=>p.mode==='metro').map(p=>[p.lineId,p.fromCode,p.toCode]),[['TokyoMetro.Hibiya','H17','H15']]);
  assert.equal(toLunch.fare.icYen,178);
- assert.deepEqual(toShibuya.parts.filter(p=>p.mode==='metro').map(p=>[p.lineId,p.from,p.to]),[['TokyoMetro.Tozai','이다바시','구단시타'],['TokyoMetro.Hanzomon','구단시타','시부야']]);
+ assert.deepEqual(toShibuya.parts.filter(p=>p.mode==='metro').map(p=>[p.lineId,p.from,p.to]),[['TokyoMetro.Hibiya','고덴마초','긴자'],['TokyoMetro.Ginza','긴자','시부야']]);
  assert.equal(toShibuya.fare.icYen,209);
  const dinner=stops.find(s=>s.planKey==='bistrotAbientot');
  assert.equal(dinner.time,'17:30~19:00');

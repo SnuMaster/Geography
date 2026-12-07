@@ -9,10 +9,10 @@ const ctx={URL,URLSearchParams,DepartureCore:D,FareCore:F,TravelStore:{VERSION:'
 vm.createContext(ctx);vm.runInContext(fs.readFileSync(require.resolve('../japan-2027/rail-departures.js'),'utf8')+';globalThis.api=RailDepartures;',ctx);
 
 test('every active rail part has a timetable profile, booked service or official lookup',()=>{
- const kagurazakaLookups={
-  'Toei.Oedo':['https://www.kotsu.metro.tokyo.jp/subway/timetable/','도에이 오에도선 공식 시간표'],
-  'TokyoMetro.Tozai':['https://www.tokyometro.jp/station/iidabashi/timetable/index.html','도자이선 공식 시간표'],
-  'TokyoMetro.Hanzomon':['https://www.tokyometro.jp/station/kudanshita/timetable/index.html','한조몬선 공식 시간표']
+ const lunchRouteLookups={
+  H17:['https://www.tokyometro.jp/station/naka-okachimachi/timetable/index.html','히비야선 공식 시간표'],
+  H15:['https://www.tokyometro.jp/station/kodemmacho/timetable/index.html','히비야선 공식 시간표'],
+  G09:['https://www.tokyometro.jp/station/ginza/timetable/index.html','긴자선 공식 시간표']
  };
  const remaining=[];let total=0;
  for(const legs of Object.values(bundle.routes.days))for(const leg of legs)for(const part of leg.parts.filter(p=>['rail','metro'].includes(p.mode))){
@@ -30,7 +30,7 @@ test('every active rail part has a timetable profile, booked service or official
    assert.match(ctx.api.html(leg.dayNumber,leg,part,{},true),/JR 야마노테선 공식 시간표/);
    continue;
   }
-  const lookup=leg.dayNumber===12&&[3,4].includes(leg.legIndex)&&kagurazakaLookups[part.lineId];
+  const lookup=leg.dayNumber===12&&[3,4].includes(leg.legIndex)&&lunchRouteLookups[part.fromCode];
   if(lookup){
    assert.equal(part.departureInfo?.kind,'official-lookup');
    assert.equal(part.departureInfo.source,lookup[0]);
