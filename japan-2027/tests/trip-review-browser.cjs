@@ -346,7 +346,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261206-kiseki-ginza-dover-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261207-kiseki-ikebe-shibuya-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -445,7 +445,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(!/13:15.*오모테산도 힐스.*14:00.*펜더 플래그십 도쿄.*14:48.*캣스트리트.*18:45.*BEBU-YA/s.test(document.querySelector('#stopList').textContent)||!museumPin('펜더 플래그십 도쿄'))throw Error('Fender visit is missing from the itinerary or map');
    r.setDay(12);
    const lastDay=document.querySelector('#stopList')?.textContent||'';
-   if(!/아트레 우에노.*11:25.*시타마치 뮤지엄.*12:15.*노보리테이.*시부야 스트림.*14:40.*시부야 스카이.*16:00.*빈티지 JAM 시부야점.*17:30.*Bistrot À bientôt.*19:35.*신주쿠 미나미루미.*20:15.*도쿄도청 북쪽 전망대.*21:50부터 호텔 프런트.*22:15.*23:20.*하네다.*23:25/s.test(lastDay)||/SOMPO 미술관|보관함/.test(lastDay))throw Error('Wrong last city day or airport timing');
+   if(!/아트레 우에노.*11:25.*시타마치 뮤지엄.*12:15.*노보리테이.*시부야 스트림.*14:40.*시부야 스카이.*16:00.*빈티지 JAM 시부야점.*16:45.*이케베 악기 시부야.*17:30.*Bistrot À bientôt.*19:35.*신주쿠 미나미루미.*20:15.*도쿄도청 북쪽 전망대.*21:50부터 호텔 프런트.*22:15.*23:20.*하네다.*23:25/s.test(lastDay)||/SOMPO 미술관|보관함/.test(lastDay))throw Error('Wrong last city day or airport timing');
    if(!museumPin('빈티지 JAM 시부야점'))throw Error('Missing JAM Shibuya map marker');
    if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="시타마치 뮤지엄"]'))throw Error('Missing Shitamachi Museum map marker');
    if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="도쿄도청 북쪽 전망대"]'))throw Error('Missing government observatory map marker');
