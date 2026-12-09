@@ -1,6 +1,6 @@
 {
-  "revision": "20261209-kiseki-winter-rail-geometry-2",
-  "totalBytes": 87985620,
+  "revision": "20261209-kiseki-romancecar-evening-3",
+  "totalBytes": 87981681,
   "files": [
     {
       "path": "account-ui.css",
@@ -557,8 +557,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38156,
-      "sha256": "407a6d489da50092709851040b3d5e6cf3be966538aaa0ebaeb37d6cb20820db"
+      "bytes": 38148,
+      "sha256": "707fce2aa7c98bd045787232601c598bd3035afdc7042d252062d1c76956b240"
     },
     {
       "path": "interaction-ui.js",
@@ -653,8 +653,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9848,
-      "sha256": "fd3c83baa40d7287c3e0634a551ecbc75ac8141b087363aad0c708a26a4354dd"
+      "bytes": 9846,
+      "sha256": "cb189134987befd9828a6203653a5dd60d12ad37584673527a1b90623d7c28fc"
     },
     {
       "path": "offline-roads.js",
@@ -737,8 +737,8 @@
     {
       "path": "reservation-plan.js",
       "kind": "shell",
-      "bytes": 32240,
-      "sha256": "fabdf5eefcbcd6a9ec03a3f4cdbc9c885479c1274fa22fb80a472fb947adce24"
+      "bytes": 32697,
+      "sha256": "731e636823c3f62021d88c7edbbc57e661aa2a613bdd94c6a55339a844bc4af5"
     },
     {
       "path": "reservations.js",
@@ -1757,8 +1757,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1398670,
-      "sha256": "41ec64650aa5527c0139fe875b255812b97e5de1c4f7403ce5153366d576f567"
+      "bytes": 1394284,
+      "sha256": "db5407965db13d040900d4002a7f1b2f7672c089532efb11daa9805bf5e5b2f4"
     },
     {
       "path": "west-data.json",

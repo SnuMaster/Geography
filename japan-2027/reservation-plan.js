@@ -139,7 +139,7 @@
    ['okkon','https://restaurant.ikyu.com/124794','요코하마 베이쿼터 5층 · 와규 스키야키 정식.'],
    ['unagiKikuchi','https://tabelog.com/tokyo/A1302/A130204/13292343/','고덴마초역 근처 이와모토초 매장 · 점심 장어덮밥 세트 1,900엔부터.'],
    ['kamakuraShokudo','https://tabelog.com/kanagawa/A1404/A140402/14056809/','1/13 12:45 · 1인 좌석만 예약 화면 확인 · 최종 확정 메일 확인 필요.'],
-   ['enoshimaOsakana','https://tabelog.com/kanagawa/A1404/A140403/14085770/','1/13 19:00 · 1인 금연 카운터 좌석만 예약 화면 확인 · 최종 확정 메일 확인 필요.'],
+   ['enoshimaOsakana','https://tabelog.com/kanagawa/A1404/A140403/14085770/','1/13 17:30 · 1인 금연 카운터 좌석만 예약 신청 화면 확인 · 최종 확정 및 기존 19:00 취소 여부 확인 필요.'],
    ['bistrotAbientot','https://www.tablecheck.com/ko/shops/shibuya-e-tokyuhotels-abientot/reserve','시부야 엑셀 호텔 도큐 25층 · 프렌치 비스트로.']
   ];
   for(const [key,url,note] of diningBookings){
@@ -201,8 +201,12 @@
   }
   const pass=context.metadata?.transportPlan?.pass;
   if(pass?.purchased)push({key:'tokyo-subway-ticket-72h',group:'rail',day:10,variant:'main',name:'Tokyo Subway Ticket 72시간권 (실물)',kind:'결제 완료',paymentStatus:'paid',date:'1/17~1/19 사용 계획',note:'16,400원 선결제 · 첫 개찰부터 72시간 · JR·사철 제외',url:pass.source,source:pass.source,details:['1/17 오전 첫 개찰 목표 · 실제 개시 시각에 따라 만료 시각 변경','예약한 실물권 바우처 교환 조건 확인','도쿄메트로·도에이 지하철만 적용']});
-  const lights=find('shonanLights');
-  if(lights)push({key:'shonan-lights-night-ticket',group:'visit',day:lights.day.n,variant:lights.variant.id,stop:lights.stop.name,name:'쇼난의 보석 시캔들 야간 입장권',kind:'구매 확인 전',action:'purchase',date:date(lights.day)+' · 17:00 점등',note:'1/6부터 EMot 구매 · 오다큐 왕복 승차권 없는 시캔들 세트권 + 나이트 1,550엔',url:'https://www.emot-tickets.jp/detail-purchase?language=ja&masterBookId=703',source:'https://enoshima-seacandle.com/tickets/',details:['1/13 평일 17:00 점등 · 20:00까지 운영','에스카·전망등대·야간 정원 포함 · 현장 에스카 1구간 매표소 구매 가능','미구매 상태 · 예약 완료로 처리하지 않음']});
+  const romance=find('romancecarEnoshima');
+  if(romance){
+   const opening=saleOpening(romance.day,start,10),order=romance.day.railOrders?.find(o=>o.service.includes('로망스카'));
+   const ticket=order?{...railTicket(order,start,false),slot:'return',direction:'돌아오는 편',price:'특급권 700엔 (미구매)'}:null;
+   push({key:'odakyu-romancecar-enoshima-6',group:'rail',day:romance.day.n,variant:romance.variant.id,leg:order?.leg,stop:romance.stop.name,name:'특급 로망스카 에노시마 6호',kind:'12/13 10:00 판매 대기',action:'reserve',date:date(romance.day)+' · 19:39 → 20:48',note:'가타세에노시마 → 신주쿠 직통 · 후지사와 19:49 경유 · 온라인 특급권 700엔 미구매',url:'https://odakyu-global.com/korean/passes/romancecar/',bookingUrl:'https://www.web-odakyu.com/e-romancecar/',bookingLabel:'로망스카 공식 예매',source:'https://www.odakyu.jp/romancecar/booking/',railTickets:ticket?[ticket]:[],details:[opening[1],'PASMO 기본운임 649엔 별도 · 총 1,349엔','차량·좌석 미확정 · 판매 개시 후 지정석 구매','매진 시 20:12 일반열차 → 후지사와 환승'],milestones:[opening]});
+  }
   const nikkoPass=find('nikkoStation');
   if(nikkoPass)push({key:'nikko-chuzenji-bus-pass',group:'rail',day:nikkoPass.day.n,variant:nikkoPass.variant.id,stop:nikkoPass.stop.name,name:'닛코 주젠지온천 버스 패스',kind:'온라인 또는 현장 구매 예정',action:'purchase',date:date(nikkoPass.day)+' · 12/9부터 온라인 구매 가능',note:'2일권 2,300엔 · NIKKO MaaS 또는 도부닛코역 관광안내센터 8:20~16:20',url:'https://www.tobu-maas.jp/',source:'https://www.tobu-bus.com/pc/service/ticket/nikko.html',details:['스페이시아 X 특급권·도부 기본 승차권 별도','기존 닛코 패스에 버스 구간이 포함되면 중복 구매하지 않기','도부닛코역 도착 뒤 발매처 및 적용 범위 확인']});
   const skytree=anchor(copy('skytree'),'skytree');
