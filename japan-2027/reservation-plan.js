@@ -18,12 +18,12 @@
  const krw=value=>value.toLocaleString('ko-KR')+'원';
  const jrBooking='https://www.eki-net.com/en/jreast-train-reservation/Top/Index';
  const tobuBooking='https://tobu-japantrip-tickets.com/';
- function railTicket({date,service,departure,arrival,seat,shownKrw},tripStart,showPrice=true){
+ function railTicket({date,service,departure,arrival,seat,shownKrw,status},tripStart,showPrice=true){
   const [startYear,startMonth]=tripStart.split('-').map(Number);
   const rideDate=(startYear+Number(Number(date.split('/')[0])<startMonth))+'-'+date.replace('/','-');
   const selection=JSON.stringify([rideDate,service,departure.station,departure.time,arrival.station,arrival.time,seat]);
   const scheduleLabel=`${date} · ${service} ${departure.time} → ${arrival.time}`;
-  return {service,departure,arrival,seat,selection,scheduleLabel,price:showPrice&&Number.isFinite(shownKrw)?krw(shownKrw):null};
+  return {service,departure,arrival,seat,selection,scheduleLabel,confirmed:status==='confirmed',price:showPrice&&Number.isFinite(shownKrw)?krw(shownKrw):null};
  }
  function orderDetails(day,tripStart,recommendation){
   const orders=(day.railOrders||[]).filter(o=>o.date===day.date);
@@ -41,12 +41,12 @@
    return {...ticket,slot:index===0?'outbound':'return',direction,detail};
   });
   return {
-   kind:'공식 판매 대기 중',url:orders[0].source,
+   kind:orders.some(order=>order.status==='confirmed')?'예약 확인 · 귀경편 발권 확인 필요':'공식 판매 대기 중',url:orders[0].source,
    orderSelection:JSON.stringify(orders.map(({date,service,departure,arrival,seat})=>[date,service,departure.time,arrival.time,seat])),
-   note:`왕복 ${orders.length}편 신청${payment} · 발권 확인`,
+   note:orders.some(order=>order.status==='confirmed')?'가는 편 예약 내역 확인 · 귀경편 최종 발권 확인 필요'+payment:`왕복 ${orders.length}편 신청${payment} · 발권 확인`,
    confirmedNote:'왕복 발권 확인 완료'+payment,
    tickets,
-   instructions:['판매가 열리면 신청처의 발권 완료 메일과 좌석 정보를 확인하세요. 가는 편과 돌아오는 편을 각각 확인한 뒤 체크하세요.',recommendation]
+   instructions:['신청처의 발권 완료 메일과 좌석 정보를 확인하세요. 미확인 귀경편은 최종 발권을 확인한 뒤 체크하세요.',recommendation]
   };
  }
 
@@ -138,6 +138,8 @@
    ['bebuya','https://tabelog.com/tokyo/A1303/A130301/13249575/','HULIC & New SHIBUYA 5층 · 친구 포함 3인 와규 무한리필.'],
    ['okkon','https://restaurant.ikyu.com/124794','요코하마 베이쿼터 5층 · 와규 스키야키 정식.'],
    ['unagiKikuchi','https://tabelog.com/tokyo/A1302/A130204/13292343/','고덴마초역 근처 이와모토초 매장 · 점심 장어덮밥 세트 1,900엔부터.'],
+   ['kamakuraShokudo','https://tabelog.com/kanagawa/A1404/A140402/14056809/','1/13 12:45 · 1인 좌석만 예약 화면 확인 · 최종 확정 메일 확인 필요.'],
+   ['enoshimaOsakana','https://tabelog.com/kanagawa/A1404/A140403/14085770/','1/13 19:00 · 1인 금연 카운터 좌석만 예약 화면 확인 · 최종 확정 메일 확인 필요.'],
    ['bistrotAbientot','https://www.tablecheck.com/ko/shops/shibuya-e-tokyuhotels-abientot/reserve','시부야 엑셀 호텔 도큐 25층 · 프렌치 비스트로.']
   ];
   for(const [key,url,note] of diningBookings){
@@ -186,12 +188,23 @@
    push({
     key,name,url,source,day:day.n,variant:'main',group:'food',
     kind:'기존 예약 · 취소 확인',action:'confirm',replacedDiningUid:uid,
-    date:date(day)+' · '+arrival.slice(11)+' · '+partySize+'인 · '+provider,
+    date:arrival.slice(5,10).replace('-','/')+' · '+arrival.slice(11)+' · '+partySize+'인 · '+provider,
     confirmDate:'cancel:'+arrival,cancellation,
     note:provider+'에서 기존 예약을 취소한 뒤 완료로 체크하세요.',
     details
    });
   }
+  for(const [index,old] of (context.metadata?.cancelledBookings||[]).entries()){
+   const oldDay=days.find(d=>d.date===old.date?.slice(5).replace('-','/'));
+   if(!oldDay||old.status!=='cancelled')continue;
+   push({key:'winter-cancelled-'+index,group:'food',day:oldDay.n,variant:'main',name:old.name+' · 기존 예약',kind:'취소 확인 완료',cancellationConfirmed:true,replacedDiningUid:'winter-cancelled-'+index,date:date(oldDay)+' · '+(old.arrival?.slice(11)||'')+' · '+(old.partySize||1)+'인 · '+old.provider,note:old.note,confirmedNote:old.note,url:old.source,source:old.source,details:[old.note]});
+  }
+  const pass=context.metadata?.transportPlan?.pass;
+  if(pass?.purchased)push({key:'tokyo-subway-ticket-72h',group:'rail',day:10,variant:'main',name:'Tokyo Subway Ticket 72시간권 (실물)',kind:'결제 완료',paymentStatus:'paid',date:'1/17~1/19 사용 계획',note:'16,400원 선결제 · 첫 개찰부터 72시간 · JR·사철 제외',url:pass.source,source:pass.source,details:['1/17 오전 첫 개찰 목표 · 실제 개시 시각에 따라 만료 시각 변경','예약한 실물권 바우처 교환 조건 확인','도쿄메트로·도에이 지하철만 적용']});
+  const lights=find('shonanLights');
+  if(lights)push({key:'shonan-lights-night-ticket',group:'visit',day:lights.day.n,variant:lights.variant.id,stop:lights.stop.name,name:'쇼난의 보석 시캔들 야간 입장권',kind:'구매 확인 전',action:'purchase',date:date(lights.day)+' · 17:00 점등',note:'야간 정원 500엔 + 전망대 800엔 또는 에스카 포함 세트권 1,550엔 참고',url:'https://enoshima-seacandle.com/event/shonannohoseki/',source:'https://enoshima-seacandle.com/event/shonannohoseki/',details:['1/13 평일 17:00 점등 · 20:00까지 운영','이용일 판매 개시·실제 세트 가격 확인 후 구매','미구매 상태 · 예약 완료로 처리하지 않음']});
+  const nikkoPass=find('nikkoStation');
+  if(nikkoPass)push({key:'nikko-chuzenji-bus-pass',group:'rail',day:nikkoPass.day.n,variant:nikkoPass.variant.id,stop:nikkoPass.stop.name,name:'닛코 주젠지온천 버스 패스',kind:'현장 구매 예정',action:'purchase',date:date(nikkoPass.day)+' · 도부닛코역 도착 후',note:'2일권 2,300엔 · 개별 왕복 2,500엔 대비 200엔 절약',url:'https://www.tobu-bus.com/pc/service/ticket/nikko.html',source:'https://www.tobu-bus.com/pc/service/ticket/nikko.html',details:['스페이시아 X 특급권·도부 기본 승차권 별도','기존 닛코 패스에 버스 구간이 포함되면 중복 구매하지 않기','도부닛코역 도착 뒤 발매처 및 적용 범위 확인']});
   const skytree=anchor(copy('skytree'),'skytree');
   if(skytree){
    skytree.date=skytree.date.split(/[~-]/)[0]+' 입장 목표';
@@ -213,7 +226,7 @@
     details:['ank (앙크) × FOUR GET ME A NOTS (포 겟 미 어 낫츠).',
      ...(payment?[
       payment.paidOn+' LivePocket 결제 · 스탠딩 1매 '+priceYen.toLocaleString('ko-KR')+'엔 + 구매 수수료 '+payment.purchaseFeeYen+'엔 + 시스템 이용료 '+payment.systemFeeYen+'엔.',
-      '17:50 도착 목표. 마이티켓 QR을 열고 입장 순번이 표시되면 현장 안내에 따르세요.',
+      '17:40까지 도착 목표. 마이티켓 QR과 정리번호 21번 확인 · 현장 정렬 안내 우선.',
       drinkNote
      ]:['LivePocket에서 잔여표와 결제 총액을 확인하고, 티켓을 확보한 뒤 완료로 체크하세요.'])]
    });
@@ -304,7 +317,7 @@
   dining('acacia','아카시아 신주쿠 본점','전 좌석 자유석이라 현장에서 이용해요.','https://www.restaurant-acacia.com/%E3%82%A2%E3%82%AB%E3%82%B7%E3%82%A2shinjuku-honten/');
   dining('fudou','호토 후도 가와구치코 북본점','예약은 10명 이상부터라 1인은 현장 방문이에요. 호토 면이 소진되면 일찍 마감할 수 있어요.','https://tabelog.com/yamanashi/A1903/A190303/19000116/');
   dining('fudoEkimae','호토 후도 가와구치코역 앞점','가와구치코역 맞은편에서 현장 주문. 기본 채소 호토 1,320엔.','https://tabelog.com/yamanashi/A1903/A190303/19004308/');
-  dining('okomeOkazu','오코메토 오카즈 히가시긴자점','토요일 점심은 현장 방문. 치킨 난반 정식 1,265엔.','https://okometookazu-higashiginza.owst.jp/lunches');
+  dining('okomeOkazu','오코메토 오카즈 히가시긴자점','금요일 점심은 현장 방문. 치킨 난반 정식 1,265엔.','https://okometookazu-higashiginza.owst.jp/lunches');
   dining('gansen','간센 아키하바라','좌석 예약을 받지 않아요. 수요일 저녁은 현장에서 주문해요.','https://tabelog.com/tokyo/A1311/A131101/13024420/');
   dining('nakaei','나카에이 도요스점','좌석 예약을 받지 않아요. 도요스 시장 수산중도매동 3층에서 현장 주문해요.','https://tabelog.com/tokyo/A1313/A131307/13227147/');
   dining('boteya','보테쥬 오다이바점','아쿠아시티 1층 푸드코트 매장이에요. 현장에서 주문해요.','https://botejyu.co.jp/shop_detail/aquacity/');
