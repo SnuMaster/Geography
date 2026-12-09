@@ -139,6 +139,7 @@
    ['okkon','https://restaurant.ikyu.com/124794','요코하마 베이쿼터 5층 · 와규 스키야키 정식.'],
    ['unagiKikuchi','https://tabelog.com/tokyo/A1302/A130204/13292343/','고덴마초역 근처 이와모토초 매장 · 점심 장어덮밥 세트 1,900엔부터.'],
    ['kamakuraShokudo','https://tabelog.com/kanagawa/A1404/A140402/14056809/','1/13 12:45 · 1인 좌석만 예약 화면 확인 · 최종 확정 메일 확인 필요.'],
+   ['shaoyangchunAkiba','https://www.hotpepper.jp/strJ001286505/','1/18 12:00 · 1인 금연 테이블 좌석만 · 핫페퍼 즉시 예약 완료 화면 확인. 온라인 변경·취소 조작 기한 1/18 00:00(1/17 자정), 취소 수수료 금액 미표시.'],
    ['haidilaoShinjuku','https://tabelog.com/tokyo/A1304/A130401/13213528/','1/14 22:00 · 1인 금연 테이블 · 좌석만 예약 신청 화면 확인, 최종 확정 메일 미확인. 10분 지각 시 취소, 이용 90분, 선결제·취소 수수료 금액 화면상 명시 없음.'],
    ['enoshimaOsakana','https://tabelog.com/kanagawa/A1404/A140403/14085770/','1/13 17:30 · 1인 금연 카운터 좌석만 예약 신청 화면 확인 · 최종 확정 및 기존 19:00 취소 여부 확인 필요.'],
    ['bistrotAbientot','https://www.tablecheck.com/ko/shops/shibuya-e-tokyuhotels-abientot/reserve','시부야 엑셀 호텔 도큐 25층 · 프렌치 비스트로.']

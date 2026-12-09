@@ -1,6 +1,6 @@
 {
-  "revision": "20261209-kiseki-haidilao-night-4",
-  "totalBytes": 87991361,
+  "revision": "20261209-kiseki-shaoyangchun-confirmed-5",
+  "totalBytes": 87992996,
   "files": [
     {
       "path": "account-ui.css",
@@ -557,8 +557,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38132,
-      "sha256": "733f469c88dffaf9b290e918186784d39b9f31c33d67e1a778d18c127e18691a"
+      "bytes": 38164,
+      "sha256": "963b857b591ca24e10985e3783f85182fa5bc98ad990cd181fcb84bb402db496"
     },
     {
       "path": "interaction-ui.js",
@@ -653,8 +653,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9842,
-      "sha256": "40a218cd06ba7eeb14340d53e3c2424d19df5110648c4c3247da20e119ce5ee0"
+      "bytes": 9850,
+      "sha256": "54be32e6f9695515693d5db19338c2ea914bac5bf7586b62b01f40f9e78efffb"
     },
     {
       "path": "offline-roads.js",
@@ -737,8 +737,8 @@
     {
       "path": "reservation-plan.js",
       "kind": "shell",
-      "bytes": 32985,
-      "sha256": "60fd99e6e3e17ad0c60384e87532f26819073cab19e915a95262613940e0ff32"
+      "bytes": 33249,
+      "sha256": "d82ddb283bc0e2e083a7a9c23d8541c6c439bb5ebc73545dbb22d0333c482ded"
     },
     {
       "path": "reservations.js",
@@ -1757,8 +1757,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1403696,
-      "sha256": "d409c2dd41702793028fd014d0d278fb278a675e915787449b0969a3c0c55943"
+      "bytes": 1405027,
+      "sha256": "5b04b159019ac26de1125497ea83ba7c8da64f5ddbc9c1302baec0c0dedec575"
     },
     {
       "path": "west-data.json",
