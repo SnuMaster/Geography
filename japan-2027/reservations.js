@@ -63,11 +63,12 @@
  function save(){try{localStorage.setItem(STORE,JSON.stringify(records));storageAvailable=true;}catch(_){storageAvailable=false;}}
  function ticketComplete(item,ticket){
   const record=records[item.key];
-  if(record?.railCompleted)return record.railCompleted[ticket.slot]===ticket.selection;
-  return record?.complete===true&&record.orderSelection===item.orderSelection;
+  if(record?.railCompleted?.[ticket.slot]===ticket.selection)return true;
+  if(record?.complete===true&&record.orderSelection===item.orderSelection)return true;
+  return ticket.confirmed===true;
  }
  function isComplete(item){
-  if(item.paymentStatus==='paid')return true;
+  if(item.cancellationConfirmed||item.paymentStatus==='paid')return true;
   const r=records[item.key]||{};
   if(definitions[item.key])return r.status===(item.key==='zutomayo'?'티켓 확보':'예약완료');
   if(item.roundTrip&&item.railTickets?.length)return item.railTickets.length===2&&item.railTickets.every(ticket=>ticketComplete(item,ticket));
@@ -124,6 +125,7 @@
  function itemTiming(item,context){const day=context.days.find(d=>d.n===item.day),variant=day?.variants.find(v=>v.id===itemVariant(item,context));return variant?.stops.find(s=>s.reservationKey===item.key)?.reservationTiming||{};}
  function milestone(item){return item.milestones?.find(([at])=>Date.parse(at)>=Date.now())?.[1]||'';}
  function bookingKind(item){
+  if(item.cancellationConfirmed)return '취소 확인 완료';
   if(item.paymentStatus==='paid')return item.kind;
   if(isComplete(item)){
    if(item.replacedDiningUid)return '취소 확인 완료';
@@ -168,7 +170,7 @@
    <div><strong>${h(ticket.direction?ticket.direction+' · '+ticket.service:ticket.service)}</strong>${ticket.price?`<b>${h(ticket.price)}</b>`:''}</div>
    <div class="booking-train-route">${station(ticket.departure)}<span aria-label="에서">→</span>${station(ticket.arrival)}</div>
    <small>${h(ticket.seat)}</small>
-   ${item.roundTrip?`<label class="booking-ticket-check"><input type="checkbox" id="booking-ticket-${item.key}-${ticket.slot}" data-booking-ticket="${ticket.slot}" data-booking-ticket-item="${item.key}" data-booking-ticket-schedule="${h(ticket.selection)}" aria-label="${h(ticket.direction+' '+ticket.service)} 발권 확인" ${ticketComplete(item,ticket)?'checked':''}>발권 확인</label>`:''}
+   ${item.roundTrip?`<label class="booking-ticket-check"><input type="checkbox" id="booking-ticket-${item.key}-${ticket.slot}" data-booking-ticket="${ticket.slot}" data-booking-ticket-item="${item.key}" data-booking-ticket-schedule="${h(ticket.selection)}" aria-label="${h(ticket.direction+' '+ticket.service)} 발권 확인" ${ticketComplete(item,ticket)?'checked':''} ${ticket.confirmed?'disabled':''}>발권 확인</label>`:''}
   </li>`).join('')}</ul>`;
  }
  function checklistRow(item,context,alternative=false){
@@ -189,7 +191,7 @@
   const link=(url,label,style='')=>url?`<a class="${style}" href="${h(url)}" target="_blank" rel="noopener noreferrer">${h(label)} ↗</a>`:'';
   return `<li id="booking-item-${item.key}" class="booking-item${done?' is-complete':''}" data-booking-item="${item.key}">
    <div class="booking-row${split?' booking-row-train':''}">
-    ${split?'':`<label class="booking-check"><input id="booking-complete-${item.key}" type="checkbox" data-booking-complete="${item.key}" aria-label="${title} ${completeLabel}" ${done?'checked':''} ${paid?'disabled':''}></label>`}
+    ${split?'':`<label class="booking-check"><input id="booking-complete-${item.key}" type="checkbox" data-booking-complete="${item.key}" aria-label="${title} ${completeLabel}" ${done?'checked':''} ${paid||item.cancellationConfirmed?'disabled':''}></label>`}
     <div class="booking-content">
      <div class="booking-date">${h(date)} <span class="booking-kind">${alternative?'대체안 · ':''}${h(kind)}</span></div>
      ${split?`<strong class="booking-item-title">${title}</strong>`:`<label class="booking-item-title" for="booking-complete-${item.key}">${title}</label>`}
