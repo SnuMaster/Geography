@@ -219,6 +219,8 @@
    skytree.details=['공식 해외 판매처는 약 두 달 전부터 달력을 순차 오픈해요. 날짜와 덴보데크 입장 시각을 확인하세요.','덴보회랑(450m)은 선택 사항이에요. 공식 가격은 날짜에 따라 다르고 현장권은 잔여분에 한해 판매해요.'];
    push(skytree);
   }
+  const bakery=find('chiikawaBakery');
+  if(bakery)push({key:'chiikawa-bakery-ticket',group:'visit',kind:'입장권 구매 확인',action:'confirm',name:'치이카와 베이커리 우선입장권',day:bakery.day.n,variant:bakery.variant.id,stop:bakery.stop.name,date:date(bakery.day)+' · 13:45 방문 · 13:30 접수',note:'1/17 임시 배치 · 티켓 날짜·구매 및 인원 확인 필요',url:'https://chiikawabakery.jp/reservation/',source:'https://chiikawabakery.jp/information/',details:['오모카도 3층 · 13:30부터 접수, 14:00까지 미도착 시 취소 가능','QR 코드·신분증 준비 · 전원 함께 도착','1,000엔 쇼핑권 포함 우선입장권 · 구매 후 날짜 변경 및 개인 사유 환불 불가','구매 화면을 확인하기 전에는 결제 완료로 표시하지 않음']});
   const concert=find('shelterStartHereAgain');
   if(concert?.stop.eventBooking){
    const {title,venue,doors,starts,priceYen,ticketUrl,source,payment,myTicketsUrl,drinkNote}=concert.stop.eventBooking;
