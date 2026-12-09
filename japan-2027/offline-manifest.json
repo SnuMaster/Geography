@@ -1,6 +1,6 @@
 {
-  "revision": "20261209-kiseki-romancecar-evening-3",
-  "totalBytes": 87981681,
+  "revision": "20261209-kiseki-haidilao-night-4",
+  "totalBytes": 87991361,
   "files": [
     {
       "path": "account-ui.css",
@@ -557,8 +557,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38148,
-      "sha256": "707fce2aa7c98bd045787232601c598bd3035afdc7042d252062d1c76956b240"
+      "bytes": 38132,
+      "sha256": "733f469c88dffaf9b290e918186784d39b9f31c33d67e1a778d18c127e18691a"
     },
     {
       "path": "interaction-ui.js",
@@ -653,8 +653,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9846,
-      "sha256": "cb189134987befd9828a6203653a5dd60d12ad37584673527a1b90623d7c28fc"
+      "bytes": 9842,
+      "sha256": "40a218cd06ba7eeb14340d53e3c2424d19df5110648c4c3247da20e119ce5ee0"
     },
     {
       "path": "offline-roads.js",
@@ -737,8 +737,8 @@
     {
       "path": "reservation-plan.js",
       "kind": "shell",
-      "bytes": 32697,
-      "sha256": "731e636823c3f62021d88c7edbbc57e661aa2a613bdd94c6a55339a844bc4af5"
+      "bytes": 32985,
+      "sha256": "60fd99e6e3e17ad0c60384e87532f26819073cab19e915a95262613940e0ff32"
     },
     {
       "path": "reservations.js",
@@ -1757,8 +1757,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1394284,
-      "sha256": "db5407965db13d040900d4002a7f1b2f7672c089532efb11daa9805bf5e5b2f4"
+      "bytes": 1403696,
+      "sha256": "d409c2dd41702793028fd014d0d278fb278a675e915787449b0969a3c0c55943"
     },
     {
       "path": "west-data.json",
