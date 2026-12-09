@@ -1,6 +1,6 @@
 {
-  "revision": "20261209-kiseki-winter-itinerary-1",
-  "totalBytes": 87920108,
+  "revision": "20261209-kiseki-winter-rail-geometry-2",
+  "totalBytes": 87985620,
   "files": [
     {
       "path": "account-ui.css",
@@ -557,8 +557,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38140,
-      "sha256": "b80a406d9af01581a4797579b9e8c88cd1d58921628ba4fc57f664c81138717a"
+      "bytes": 38156,
+      "sha256": "407a6d489da50092709851040b3d5e6cf3be966538aaa0ebaeb37d6cb20820db"
     },
     {
       "path": "interaction-ui.js",
@@ -653,8 +653,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9844,
-      "sha256": "f505124b4138f36c1a2a669447b4b7f4b5a5bab67f08c236e1bc8e4ca80348ab"
+      "bytes": 9848,
+      "sha256": "fd3c83baa40d7287c3e0634a551ecbc75ac8141b087363aad0c708a26a4354dd"
     },
     {
       "path": "offline-roads.js",
@@ -737,8 +737,8 @@
     {
       "path": "reservation-plan.js",
       "kind": "shell",
-      "bytes": 32172,
-      "sha256": "f52d570628fb7293084da4d6b27d23b634463daf7149c172720fc0ef2c852165"
+      "bytes": 32240,
+      "sha256": "fabdf5eefcbcd6a9ec03a3f4cdbc9c885479c1274fa22fb80a472fb947adce24"
     },
     {
       "path": "reservations.js",
@@ -1757,8 +1757,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1333246,
-      "sha256": "439c5fdbc15dc80a7a6007c677b0ee11ba60d64963d99ad0f7cddde50f5f72b9"
+      "bytes": 1398670,
+      "sha256": "41ec64650aa5527c0139fe875b255812b97e5de1c4f7403ce5153366d576f567"
     },
     {
       "path": "west-data.json",
