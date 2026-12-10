@@ -200,7 +200,8 @@
    const walking=part.mode==='walk'||part.mode==='transfer';
    const last=rows.at(-1);
    const previous=last?.parts.at(-1);
-   if((walking&&last?.walking)||(isRail(part)&&previous?.mode===part.mode&&previous.line===part.line&&previous.to===part.from)){
+   const sameLine=isRail(part)&&previous?.mode===part.mode&&previous.lineId===part.lineId&&previous.line===part.line&&previous.serviceName===part.serviceName&&previous.to===part.from;
+   if((walking&&last?.walking)||sameLine||isThroughRailContinuation(previous,part)){
     last.parts.push(part);continue;
    }
    rows.push({walking,parts:[part]});
@@ -209,16 +210,16 @@
   list.replaceChildren(...rows.map(({walking,parts},index)=>{
    const li=document.createElement('li'),first=parts[0],last=parts.at(-1);
    const from=parts.find(part=>part.from)?.from,to=parts.findLast(part=>part.to)?.to;
-   const label=walking?(index>0&&index<rows.length-1?'환승':parts.some(part=>part.mode==='walk')?'도보':'역내 이동'):first.line;
+   const label=walking?(index>0&&index<rows.length-1?'환승':parts.some(part=>part.mode==='walk')?'도보':'역내 이동'):
+    parts.some((part,i)=>isThroughRailContinuation(parts[i-1],part))?(first.serviceName||first.line)+' · 직통':first.line;
    li.className=walking?'transit-connection':'transit-boarding';
    if(!walking){
-    const badge=document.createElement('span');badge.className='transit-badge';badge.innerHTML=railBadge(first);li.append(badge);
+    const badge=document.createElement('span');badge.className='transit-badge';badge.innerHTML=railLineBadge(first);li.append(badge);
    }
    const details=document.createElement('span'),title=document.createElement('strong'),endpoints=document.createElement('span');
    title.textContent=label;
-   const endpoint=(name,part,side)=>[stationLabel(name||''),isRail(part)?railStationNumber(part,side).code:null].filter(Boolean).join(' ');
-   const names=[endpoint(from,first,'from'),endpoint(to,last,'to')].filter(Boolean);
-   endpoints.textContent=[...new Set(names)].join(' → ');
+   if(isRail(first))endpoints.innerHTML=RailDepartures.stationPair(first,last);
+   else endpoints.textContent=[...new Set([from,to].filter(Boolean).map(stationLabel))].join(' → ');
    details.append(title,endpoints);li.append(details);
    return li;
   }));

@@ -117,8 +117,8 @@ body.command-center.transit-split #assistantToggle{right:calc(50% + 14px)}
 #transitSteps{min-height:0;min-width:0;margin:0;padding:4px 12px;list-style:none;overflow:auto;overscroll-behavior:contain;border-top:1px solid #e3d9c9;font-size:12px;line-height:1.4}
 #transitSteps>li{display:flex;align-items:flex-start;gap:7px;padding:6px 0}
 #transitSteps>li+li{border-top:1px solid #e3d9c9}
-#transitSteps>li>span:last-child{min-width:0;overflow-wrap:anywhere}
-#transitSteps strong{display:block;color:#182e3a}
+#transitSteps>li>span:last-child{flex:1;min-width:0;overflow-wrap:anywhere}
+#transitSteps>li>span:last-child>strong{display:block;color:#182e3a}
 #transitSteps .transit-connection{padding-inline-start:7px;border-inline-start:2px dotted #82978a}
 #transitSteps .transit-badge{flex:none}
 #transitSteps .rail-symbol{min-width:23px;height:23px;padding:0 2px;font-size:9px;border-width:2px}
@@ -326,15 +326,31 @@ body.command-center.travel-shell #detailSheet[data-docked=sidebar]>.detail-actio
 .rail-symbol.keio-inokashira{background:var(--rail-color);color:#fff}
 .rail-symbol.minatomirai{background:var(--rail-color);color:#fff;border-radius:5px}
 .rail-symbol.yurikamome{background:var(--rail-color);color:#fff}
+.rail-symbol.tokyu-setagaya{background:var(--rail-color);border-color:#fff;color:#111}
 .departure-endpoint-code.operator-station-number{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;letter-spacing:0}
 .operator-station-number .operator-station-line{font:700 18px/20px Arial,sans-serif}
 .operator-station-number .operator-station-digits{font:700 27px/29px Arial,sans-serif}
-.departure-endpoint-code.operator-filled{background:var(--station-color);color:#fff}
+.departure-endpoint-code.operator-filled{background:var(--station-color);color:var(--station-ink,#fff)}
 .departure-endpoint-code.operator-filled.endpoint-square{border-radius:5px}
 .rail-symbol.fuji-service{width:70px;font-size:12px;letter-spacing:0}
 .departure-endpoint-code.keio-station-number{display:flex;flex-direction:column;justify-content:center;gap:1px;border:5px solid var(--station-color);background:var(--station-color);color:#fff;overflow:hidden}
 .keio-station-number .keio-station-line{font:700 20px/23px Arial,sans-serif}
 .keio-station-number .keio-station-digits{display:block;width:100%;border-radius:0 0 30px 30px;background:#fff;color:#111;text-align:center;font:700 23px/27px Arial,sans-serif}
+.compact-station-pair{--compact-badge-size:38px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;margin:5px 0;min-width:0}
+.compact-station-pair .departure-station-name{display:grid;grid-template-columns:minmax(0,1fr);gap:1px 6px;align-items:center;margin:0;font-size:12px;line-height:1.35;min-width:0}
+.compact-station-pair .departure-station-name:has(.departure-endpoint-code){grid-template-columns:auto minmax(0,1fr)}
+.compact-station-pair .departure-station-korean,.compact-station-pair .departure-station-japanese{min-width:0;overflow-wrap:anywhere}
+.compact-station-pair .departure-station-japanese{font-size:10px;color:#526b60;font-weight:400}
+.compact-station-pair .departure-endpoint-code{grid-row:span 2;width:var(--compact-badge-size);height:var(--compact-badge-size);margin:0;border-width:3px;font-size:12px}
+.compact-station-pair .departure-endpoint-code.endpoint-rounded{border-radius:8px}
+.compact-station-pair .departure-endpoint-code.jr-station-number{height:calc(var(--compact-badge-size) + 10px);padding:2px;border-radius:5px}
+.compact-station-pair .jr-station-tab{flex-basis:10px;height:10px;font:700 9px/10px Arial,sans-serif}
+.compact-station-pair .jr-station-frame{width:calc(var(--compact-badge-size) - 4px);height:calc(var(--compact-badge-size) - 4px);flex-basis:calc(var(--compact-badge-size) - 4px);border-width:3px;border-radius:3px}
+.compact-station-pair :is(.jr-station-line,.operator-station-line,.keio-station-line){font:700 10px/11px Arial,sans-serif}
+.compact-station-pair :is(.jr-station-digits,.operator-station-digits,.keio-station-digits){font:700 15px/17px Arial,sans-serif}
+.compact-station-pair .shinkansen-station-sign{display:grid;grid-row:span 2;text-align:center}
+.compact-station-pair .shinkansen-station-sign :is(span){padding:0 3px;font-size:11px}
+#transitSteps .compact-station-pair{--compact-badge-size:34px}
 .departure-route-choice{padding:12px 14px;border:1px solid #d3c1aa;border-radius:9px;background:#f1ede4;color:#26343c;margin:10px 0}
 .departure-route-choice>b{display:block;font:600 13px/1.5 RouteSans,sans-serif}
 .departure-route-choice>small{display:block;font:400 10px/1.7 RouteSans,sans-serif;color:#6e6355}

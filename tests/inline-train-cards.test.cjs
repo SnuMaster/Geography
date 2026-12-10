@@ -153,7 +153,9 @@ test('JR numbers use the official stacked frame and station abbreviations while 
  };
  const y=render(3,bundle.routes.days['3-main'][0]);assert.match(y,/역 번호 JY06/);assert.match(y,/jr-station-line\"[^>]*>JY/);assertJr(y,'JY13','IKB');assert.doesNotMatch(y,/>IBK</);
  assert.equal(ctx.jrStationAbbreviation({from:'간다',fromJa:'神田'}),'KND');
- const m=render(2,bundle.routes.days['2-main'][0]);for(const code of ['H19','H11','Y20','Y22'])assert.ok(new RegExp('class="departure-endpoint-code endpoint-circle"[^>]*>'+code+'<').test(m),code);
+ const m=render(2,bundle.routes.days['2-main'][0]);for(const code of ['H19','H11','Y20','Y22']){
+  assert.match(m,new RegExp('endpoint-circle operator-station-number operator-outline[^>]*aria-label="역 번호 '+code+'"[^>]*><span class="operator-station-line">'+code[0]+'</span><span class="operator-station-digits">'+code.slice(1)+'</span>'),code);
+ }
  for(const code of ['16','14'])assert.match(m,new RegExp('endpoint-circle operator-station-number operator-filled[^>]*[\\s\\S]*?<span class="operator-station-line">U</span><span class="operator-station-digits">'+code+'</span>'));
  const through=render(4,bundle.routes.days['4-main'][0]);assertJr(through,'JU02','UEN');assertJr(through,'JT05','YHM');
  assert.equal(ctx.jrStationAbbreviation({from:'우구이스다니',fromJa:'鶯谷'}),null);

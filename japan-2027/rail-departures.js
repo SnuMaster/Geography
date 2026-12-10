@@ -143,10 +143,18 @@ const RailDepartures = (() => {
   const info=typeof railInfo==='function'?railInfo({lineId:number.lineId}):null,code=number.code||'';
   const jr=number.lineId?.startsWith('JR-East.')&&/^([A-Z]{2})(\d{2})$/.exec(code),shortCode=jr&&typeof jrStationAbbreviation==='function'?jrStationAbbreviation(p,endpoint):null;
   const keio=number.lineId==='Keio.Inokashira'&&/^IN(\d{2})$/.exec(code);
-  const operator=info?.stationLayout&&/^([A-Z]+)(\d{2})$/.exec(code);
+  const layout=info?.stationLayout||(/^(TokyoMetro|Toei)\./.test(number.lineId||'')?'outline':null);
+  const operator=layout&&/^([A-Z]+)(\d{2})$/.exec(code);
   const content=jr?`<span class="jr-station-tab" aria-hidden="true">${esc(shortCode||'')}</span><span class="jr-station-frame" aria-hidden="true"><span class="jr-station-line">${esc(jr[1])}</span><span class="jr-station-digits">${esc(jr[2])}</span></span>`:keio?`<span class="keio-station-line">IN</span><span class="keio-station-digits">${esc(keio[1])}</span>`:operator?`<span class="operator-station-line">${esc(operator[1])}</span><span class="operator-station-digits">${esc(operator[2])}</span>`:esc(code);
-  const badge=number.code?`<span class="departure-endpoint-code endpoint-${info?.stationShape||info?.shape||'circle'}${jr?' jr-station-number':''}${keio?' keio-station-number':''}${operator?' operator-station-number operator-'+info.stationLayout:''}${shortCode?' has-station-abbreviation':''}" style="--station-color:${esc(info?.color||'#9ca59a')}" aria-label="${esc(number.code?'역 번호 '+code+(shortCode?' · '+shortCode:''):'공식 역 번호 미확인')}" title="${esc(number.code?'역 번호 '+code+(shortCode?' · '+shortCode:''):'공식 역 번호 미확인')}">${content}</span>`:'';
+  const badge=number.code?`<span class="departure-endpoint-code endpoint-${info?.stationShape||info?.shape||'circle'}${jr?' jr-station-number':''}${keio?' keio-station-number':''}${operator?' operator-station-number operator-'+layout:''}${shortCode?' has-station-abbreviation':''}" style="--station-color:${esc(info?.color||'#9ca59a')}${info?.stationInk?';--station-ink:'+esc(info.stationInk):''}" aria-label="${esc(number.code?'역 번호 '+code+(shortCode?' · '+shortCode:''):'공식 역 번호 미확인')}" title="${esc(number.code?'역 번호 '+code+(shortCode?' · '+shortCode:''):'공식 역 번호 미확인')}">${content}</span>`:'';
   return `<strong class="departure-station-name departure-${side}">${badge}<span class="departure-station-korean">${esc(parts.korean)}</span>${parts.japanese?`<small class="departure-station-japanese" lang="ja">${esc(parts.japanese)}</small>`:''}</strong>`;}
+ function stationPair(first,last=first){
+  const endpoint=(part,side)=>{
+   const country=part.country||(part.lineId?.startsWith('KORAIL.')?'KR':'JP');
+   return stationName(stationParts(part[side],part[side+'Ja'],country),side==='from'?'origin':'destination',part);
+  };
+  return `<span class="compact-station-pair">${endpoint(first,'from')}<span aria-label="에서">→</span>${endpoint(last,'to')}</span>`;
+ }
  function metricsHtml({distance,distanceLabel,fare,fareLabel}){
   const distanceField=distance?`<span><small>${esc(distanceLabel||'거리')}</small><b>${esc(distance)}</b></span>`:'';
   const fareField=fare?`<span><small>${esc(fareLabel||'요금')}</small><b>${esc(fare)}</b></span>`:'';
@@ -321,7 +329,7 @@ const RailDepartures = (() => {
  function attach(map){if(attached.has(map))return;attached.add(map);map.on('popupopen',event=>mount(event.popup));map.on('popupclose',event=>unmount(event.popup));document.addEventListener('visibilitychange',resumeTimer);window.addEventListener('pagehide',event=>{if(event.persisted){clearInterval(interval);interval=null;}else{unmount();unmountInline();}});window.addEventListener('pageshow',event=>{if(event.persisted)resumeTimer();});}
  function calendarOptions(key){const p=profiles[key]||{};return {holidays:manifest.holidays,yearEndHoliday:true,calendarFrom:p.calendarFrom||manifest.calendarFrom,calendarThrough:p.calendarThrough||manifest.calendarThrough,validFrom:p.validFrom,validUntil:p.validUntil,sourceDate:p.sourceDate,sourceClass:p.sourceClass,...p.calendarOptions};}
  async function getSchedule(key){const data=await loadData(key);return data?.profiles?.[key]||null;}
- return {notice,noticeItems,validityFor,travelDate,supported,html,attach,mountInline,keysFor,keyFor,setRouteReferences,calendarOptions,getSchedule,isFirstTrain,stationMapUrl,departureMapUrl,disruptionHtml,cacheInfo:()=>({entries:loaded.size,bytes:loaded.weight,pending:pending.size}),typeLabel:type=>trainTypes[type]||type||'보통'};
+ return {notice,noticeItems,validityFor,travelDate,supported,html,attach,mountInline,keysFor,keyFor,setRouteReferences,calendarOptions,getSchedule,isFirstTrain,stationPair,stationMapUrl,departureMapUrl,disruptionHtml,cacheInfo:()=>({entries:loaded.size,bytes:loaded.weight,pending:pending.size}),typeLabel:type=>trainTypes[type]||type||'보통'};
 })();
 
 // A reading-view departure board. It never changes an itinerary or a boarded train.
@@ -351,14 +359,12 @@ window.TripPlanTransport=(()=>{
  }
  function stepHtml(group,leg){
   const first=group[0],last=group.at(-1),rail=['rail','metro'].includes(first.mode);
-  const end=(part,side)=>{
-   const code=rail?railStationNumber(part,side).code:null;
-   const station=TripPersonal.station(part[side],part[side+'Ja'],leg.fare?.currency==='KRW'?'KR':'JP');
-   return `${code?`<small class="plan-station-code">${h(code)}</small>`:''}${h(station)}`;
-  };
+  const country=leg.fare?.currency==='KRW'?'KR':'JP';
+  const end=(part,side)=>h(TripPersonal.station(part[side],part[side+'Ja'],country));
+  const stations=rail?RailDepartures.stationPair(first,last):`${end(first,'from')} <span aria-hidden="true">→</span> ${end(last,'to')}`;
   const info=first.departureInfo,source=info?.source;
   const badge=(first.mode==='flight'&&travelLogo(first,'plan'))||railLineBadge(first,'plan-line-mark');
-  return `<li class="plan-transport-step"><div class="plan-step-title">${badge}<b>${h(group.length>1?(first.serviceName||first.line)+' · 직통':first.line)}</b></div><div class="plan-step-stations">${end(first,'from')} <span aria-hidden="true">→</span> ${end(last,'to')}</div>${!leg.travel&&safeLink(source)?`<a href="${h(source)}" target="_blank" rel="noopener noreferrer">${h(info.label||'공식 시간표')} ↗</a>`:''}</li>`;
+  return `<li class="plan-transport-step"><div class="plan-step-title">${badge}<b>${h(group.length>1?(first.serviceName||first.line)+' · 직통':first.line)}</b></div><div class="plan-step-stations">${stations}</div>${!leg.travel&&safeLink(source)?`<a href="${h(source)}" target="_blank" rel="noopener noreferrer">${h(info.label||'공식 시간표')} ↗</a>`:''}</li>`;
  }
  function html(day,variant,leg,index){
   if(!leg||leg.private)return '';

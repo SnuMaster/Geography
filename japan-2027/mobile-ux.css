@@ -171,7 +171,6 @@
 .plan-step-title b,.plan-transport-metrics b{color:#284b3e}
 .plan-transport-metrics{font-size:12px;justify-content:space-between}
 .plan-step-stations,.plan-transport-step>a,.plan-rail-actions>a,.plan-schedule>summary{font-size:12px}
-.plan-station-code{display:inline-block;margin-right:4px;padding:0 4px;border:1px solid #91a08a;border-radius:4px;font-weight:700}
 .plan-schedule{margin:8px 0}.plan-schedule>summary{cursor:pointer;color:#315b45}
 .plan-transport .departure-route-choice{margin:8px 0}
 .rail-disruption-links>a,.leaflet-popup-content .rail-disruption-links>a{display:flex;align-items:center;min-height:44px;padding:12px 4px;color:#315843;font:600 12px RouteSans,sans-serif;line-height:1.5;text-decoration:none;overflow-wrap:anywhere}.rail-disruption-links>a:hover{text-decoration:underline}.rail-disruption-links>a:focus-visible{outline:3px solid #477b95;outline-offset:2px}

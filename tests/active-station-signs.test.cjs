@@ -69,7 +69,11 @@ test('all active rail legs and their departure profiles show the checked station
   const html=api.html(leg.dayNumber,leg,null,{},true);
   for(const part of parts){
    rides++;
-   for(const side of ['from','to'])assertEndpoint(part,side,`${leg.legId} ${part.lineId} ${part[side]}`);
+   const pair=api.stationPair(part);
+   for(const side of ['from','to']){
+    const code=assertEndpoint(part,side,`${leg.legId} ${part.lineId} ${part[side]}`);
+    assert.match(pair,new RegExp(`aria-label="역 번호 ${code}(?: · |")`),leg.legId);
+   }
    const key=api.keyFor(leg,part),profile=context.RailDepartureProfiles.profiles[key];
    for(const profileKey of [key,profile?.reverseKey].filter(Boolean))profileKeys.add(profileKey);
    for(const side of ['from','to']){
@@ -83,6 +87,25 @@ test('all active rail legs and their departure profiles show the checked station
   const profile=context.RailDepartureProfiles.profiles[key];
   for(const side of ['from','to'])assertEndpoint(profile,side,key+' '+side);
  }
+});
+
+test('compact pairs keep verified line shapes and separate direct-service endpoint styles',()=>{
+ const parts=Object.values(routes.days).flat().flatMap(leg=>leg.parts);
+ const find=id=>parts.find(part=>part.lineId===id);
+ const metro=api.stationPair(find('TokyoMetro.Ginza'));
+ assert.match(metro,/endpoint-circle operator-station-number operator-outline/);
+ assert.match(metro,/operator-station-line">G<\/span>/);
+ const setagaya=api.stationPair(find('Tokyu.Setagaya'));
+ assert.match(setagaya,/endpoint-rounded operator-station-number operator-filled[^>]+--station-color:#fcc800;--station-ink:#111/);
+ const keio=api.stationPair(find('Keio.Inokashira'));
+ assert.match(keio,/endpoint-circle keio-station-number[^>]+--station-color:#024287/);
+ const spacia=api.stationPair(find('Tobu.TobuSkytree'),find('Tobu.Nikko'));
+ assert.match(spacia,/--station-color:#0f6cc3[^>]+역 번호 TS09/);
+ assert.match(spacia,/--station-color:#ffa500[^>]+역 번호 TN25/);
+ const rom=api.stationPair(find('Odakyu.Enoshima'));
+ assert.match(rom,/역 번호 OE16.*역 번호 OH01/s);
+ const ordinary=api.stationPair(find('JR-East.ChuoSobuLocal'));
+ assert.match(ordinary,/endpoint-square jr-station-number/);
 });
 
 test('station sign lookups keep JR and subway codes separate at shared stations',()=>{

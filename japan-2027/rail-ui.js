@@ -87,10 +87,10 @@ const RAIL_LINES={
  'JR-East.SobuRapid':{code:'JO',color:'#007ac1',shape:'square',source:'https://www.jreast.co.jp/map/'},
  'JR-East.Keiyo':{code:'JE',color:'#c9252f',shape:'square',source:'https://www.jreast.co.jp/map/'},
  'Seibu.Shinjuku':{code:'SS',color:'#00a6bf',shape:'rounded',source:'https://www.seiburailway.jp/railway/railwaymap/'},
- 'Keio.Inokashira':{code:'IN',color:'#000088',shape:'circle',markClass:'keio-inokashira',source:'https://www.keio.co.jp/global/howto/railwaymap/'},
+ 'Keio.Inokashira':{code:'IN',color:'#024287',shape:'circle',markClass:'keio-inokashira',source:'https://www.keio.co.jp/global/howto/railwaymap/',sourceCheckedAt:'2026-12-10'},
  'Odakyu.Odawara':{code:'OH',color:'#2288cc',shape:'circle',stationLayout:'outline',source:'https://odakyu-global.com/assets/file/routemap.pdf',sourceCheckedAt:'2026-11-11'},
  'Odakyu.Enoshima':{code:'OE',color:'#2288cc',shape:'circle',stationLayout:'outline',source:'https://odakyu-global.com/assets/file/routemap.pdf',sourceCheckedAt:'2026-12-10'},
- 'Tokyu.Setagaya':{code:'SG',color:'#fcc800',shape:'rounded',source:'https://www.tokyu.co.jp/railway/sg/',sourceCheckedAt:'2026-11-29'},
+ 'Tokyu.Setagaya':{code:'SG',color:'#fcc800',shape:'rounded',stationLayout:'filled',stationInk:'#111',markClass:'tokyu-setagaya',source:'https://www.tokyu.co.jp/railway/sg/',sourceCheckedAt:'2026-12-10'},
  'Tobu.Tojo':{code:'TJ',color:'#2d438c',shape:'rounded',markClass:'tobu-tojo',source:'https://www.tobu.co.jp/railway/guide/line/tojo_line.html'},
  'Enoden.Enoden':{code:'EN',color:'#009b6b',shape:'rounded',source:'https://www.enoden.co.jp/train/station/'},
  'Fujikyu.Fujikyu':{code:'FJ',color:'#0068b7',shape:'rounded',source:'https://www.fujikyu-railway.jp/station/'},
@@ -391,14 +391,14 @@ function railOrderDetails(leg,day=state.data?.days.find(d=>d.n===leg.dayNumber))
 }
 
 function uniqueRailParts(legs){const seen=new Set();return legs.filter(Boolean).flatMap(railParts).filter(p=>{const info=railInfo(p);if(!info)return false;const key=skylinerLogo(p)?'service:skyliner':fujiExcursionLogo(p)?'service:fuji-excursion':spaciaXLogo(p)?'service:spacia-x':revatyLogo(p)?'service:revaty':info.code+'|'+info.color+'|'+(info.vehicle||'');if(seen.has(key))return false;seen.add(key);return true;});}
-function railLegBadges(leg){return uniqueRailParts([leg]).map(p=>railBadge(p)).join('');}
+function railLegBadges(leg){return uniqueRailParts([leg]).map(p=>railLineBadge(p)).join('');}
 function railDayKey(legs=state.routeData?.days?.[`${state.day}-${getVariant().id}`]||[]){
- return `<div class="day-line-key" aria-label="오늘 이용하는 교통 노선">${uniqueRailParts(legs).map(p=>`<span>${railBadge(p)}<span>${esc(p.line.replace(/ · .*/,''))}</span></span>`).join('')}</div>`;
+ return `<div class="day-line-key" aria-label="오늘 이용하는 교통 노선">${uniqueRailParts(legs).map(p=>`<span>${railLineBadge(p)}<span>${esc(p.line.replace(/ · .*/,''))}</span></span>`).join('')}</div>`;
 }
 function dailyRailFareLogos(row,legs){
  const leg=legs[row.legIndex-1];if(!leg)return '';
  const seen=new Set(),services=railParts({...leg,parts:leg.parts.filter(p=>['rail','metro'].includes(p.mode)&&(row.lineIds.length?row.lineIds.includes(p.lineId):row.lines.includes(p.line)))}).filter(p=>{const key=skylinerLogo(p)?'service:skyliner':fujiExcursionLogo(p)?'service:fuji-excursion':spaciaXLogo(p)?'service:spacia-x':revatyLogo(p)?'service:revaty':p.lineId||p.line;if(seen.has(key))return false;seen.add(key);return true;});
- return '<span class="daily-rail-logos">'+services.map(p=>railBadge(p)).join('')+'</span>';
+ return '<span class="daily-rail-logos">'+services.map(p=>railLineBadge(p)).join('')+'</span>';
 }
 function dailyRailFareHtml(total){
  const legs=dailyRailLegs(state.day,getVariant().id),items=FareCore.railItems(legs);
