@@ -82,6 +82,7 @@
   const revised=/^tokyo-20270108-(19|22)$/.test(context.metadata?.id||'');
   const items=revised?ReservationPlan.build(context,checklistItems):checklistItems;
   for(const item of items){
+   if(item.replacedDiningUid&&isComplete(item))continue;
    if(item.day===null){active.push(item);continue;}
    const day=context.days.find(d=>d.n===item.day);if(!day)continue;
    (item.variant&&item.variant!==JourneyState.chosen(day,context.preferences)?alternatives:active).push(item);
@@ -135,7 +136,7 @@
   }
   if(item.diningStatus){
    if(item.diningStatus==='confirmed')return '예약 확인 필요';
-   if(item.diningOpensOn&&Date.now()>=Date.parse(item.diningOpensOn+'T00:00:00+09:00'))return '예약 가능 여부 확인';
+   if(item.diningOpensOn&&Date.now()>=Date.parse(item.diningOpensOn+'T00:00:00+09:00'))return '미예약 · 좌석 확인';
    return item.kind;
   }
   if(item.roundTrip&&item.railTickets.length){

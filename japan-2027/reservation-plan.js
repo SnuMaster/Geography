@@ -129,7 +129,7 @@
   }
   const diningBookings=[
    ['luvfish','https://www.hotpepper.jp/strJ003560007/','성인의 날 점심 · 카이센동은 현장에서 주문.'],
-   ['matsumotoro','https://www.tablecheck.com/en/shops/matsumotoro-grill/reserve','12/11부터 공휴일 저녁 1인 실내 좌석 조회 · 1층 그릴.'],
+   ['matsumotoro','https://www.tablecheck.com/en/shops/matsumotoro-grill/reserve','1층 그릴 저녁 일정 · 미예약. 12/11부터 TableCheck에서 1인 실내 좌석 확인.'],
    ['cafeZukke','https://www.hotpepper.jp/strJ004025966/','신주쿠산초메역 근처 아코드 신주쿠 빌딩 2층 · 음료·디저트.'],
    ['kurofunetei','https://www.hotpepper.jp/strJ000012146/course_cnod41/','핫페퍼에서 매장 승인 알림을 확인하세요.'],
    ['ikinoya','https://www.tablecheck.com/ja/uogashi-ikinoya','도요스 시장 수산중도매동 3층 · 생선조림 정식.'],
@@ -181,6 +181,7 @@
    push(item);
   }
   for(const day of days)for(const previous of day.replacedDiningBookings||[]){
+   if(previous.hideFromChecklist||previous.diningBooking?.status==='cancelled')continue;
    const {key,uid,name,diningBooking:booking,url,source}=previous;
    const {arrival,partySize,provider,confirmation,cancellation}=booking;
    const details=[
@@ -197,11 +198,6 @@
     note:provider+'에서 기존 예약을 취소한 뒤 완료로 체크하세요.',
     details
    });
-  }
-  for(const [index,old] of (context.metadata?.cancelledBookings||[]).entries()){
-   const oldDay=days.find(d=>d.date===old.date?.slice(5).replace('-','/'));
-   if(!oldDay||old.status!=='cancelled')continue;
-   push({key:'winter-cancelled-'+index,group:'food',day:oldDay.n,variant:'main',name:old.name+' · 기존 예약',kind:'취소 확인 완료',cancellationConfirmed:true,replacedDiningUid:'winter-cancelled-'+index,date:date(oldDay)+' · '+(old.arrival?.slice(11)||'')+' · '+(old.partySize||1)+'인 · '+old.provider,note:old.note,confirmedNote:old.note,url:old.source,source:old.source,details:[old.note]});
   }
   const pass=context.metadata?.transportPlan?.pass;
   if(pass?.purchased)push({key:'tokyo-subway-ticket-72h',group:'rail',day:10,variant:'main',name:'Tokyo Subway Ticket 72시간권 (실물)',kind:'결제 완료',paymentStatus:'paid',date:'1/17~1/19 사용 계획',note:'16,400원 선결제 · 첫 개찰부터 72시간 · JR·사철 제외',url:pass.source,source:pass.source,details:['1/17 오전 첫 개찰 목표 · 실제 개시 시각에 따라 만료 시각 변경','예약한 실물권 바우처 교환 조건 확인','도쿄메트로·도에이 지하철만 적용']});

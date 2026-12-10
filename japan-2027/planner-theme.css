@@ -162,13 +162,13 @@ body.command-center.travel-shell :is(.cc-dialog>header,#accountDialog>header,.bo
 body.command-center.travel-shell :is(.cc-dialog>header button,#accountClose,.booking-dialog-header button,#noticeDialog>.dialog-header button){background:transparent;color:#faf8f2;border-radius:4px}
 body.command-center.travel-shell :is(.cc-dialog-body,#bookingChecklistDialog,#accountDialog) :is(input,select,textarea){background:#fffdf8;color:#253440;border-color:#c7b8a4;border-radius:4px}
 body.command-center.travel-shell :is(.cc-dialog-body .cc-primary,#accountDialog button[type=submit],#accountLogout){background:#10202e;color:#faf8f2;border-color:#10202e;border-radius:4px}
-body.command-center.travel-shell :is(.booking-summary,.booking-item,.account-tabs){background:#f3eee5;border-color:#d8cbbb;border-radius:5px}
+body.command-center.travel-shell :is(.booking-summary,.account-tabs){background:#f3eee5;border-color:#d8cbbb;border-radius:5px}
 body.command-center.travel-shell :is(.booking-filters button[aria-pressed=true],.variant-tabs button.active,.account-tabs button[aria-selected=true]){background:#10202e;color:#faf8f2;border-color:#10202e}
 .booking-filter-row{display:flex;align-items:flex-start;gap:8px;margin:.35rem 0 .55rem}
 .booking-filter-row .booking-filters{flex:1;flex-wrap:wrap;gap:5px;margin:0}
 .booking-filter-row .booking-filters button{padding-inline:10px;color:#253440;border-color:#d3c4b1;white-space:nowrap}
 #bookingStatusFilter{flex:none;min-height:44px;padding:6px;border:1px solid #d3c4b1;font:12px RouteSans,sans-serif}
-.booking-group>.booking-list{display:grid;gap:7px;margin-top:.5rem}
+.booking-group>.booking-list{margin-top:.5rem}
 .booking-group>.booking-list>.booking-item{padding-inline:7px}
 #bookingNextActions{margin-top:.75rem;border-color:#d3c4b1}
 .booking-action-list{list-style:none;padding:0;margin:0 0 .45rem}

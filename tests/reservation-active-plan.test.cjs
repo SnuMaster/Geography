@@ -68,13 +68,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
   assert.deepEqual(by[key].diningDetails,details);
   assert(details.every(detail=>by[key].details.includes(detail)));
  }
- assert.equal(by.ginzakashiwa.kind,'기존 예약 · 취소 확인');
- assert.equal(by.ginzakashiwa.action,'confirm');
- assert.equal(by.ginzakashiwa.replacedDiningUid,'t27-12-d9-main-ginzakashiwa');
- assert.equal(by.ginzakashiwa.diningStatus,undefined);
- assert.equal(by.ginzakashiwa.date,'1/16 · 12:30 · 1인 · 이큐');
- assert.equal(by.ginzakashiwa.confirmDate,'cancel:2027-01-16T12:30');
- assert.match(by.ginzakashiwa.details.join(' '),/샐러드 \+ 차완무시.*카운터석.*1\/13까지 권장/);
+ assert.equal(by.ginzakashiwa,undefined);
  assert.equal(by.kurofunetei.date,'1/13 · 11:30 · 1인 · 핫페퍼');
  assert.equal(by.kurofunetei.diningStatus,'requested');
  assert.equal(by.kurofunetei.action,'confirm');
@@ -83,7 +77,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(by.matsumotoro.kind,'예약 개시 대기');
  assert.match(by.matsumotoro.note,/12\/11부터/);
  assert.equal(by.goku,undefined);
- assert.deepEqual(rows.filter(x=>x.group==='food').map(x=>x.key),['luvfish','matsumotoro','kurofunetei','ikinoya','fugetsu','sushiden','bebuya-shibuya','okkon','unagiKikuchi','bistrotAbientot','ginzakashiwa']);
+ assert(rows.filter(x=>x.group==='food').every(x=>!x.cancellationConfirmed&&!x.replacedDiningUid));
  assert.equal(by.unagiKikuchi.date,'1/19 · 12:15 · 1인 · 타베로그');
  assert.equal(by.unagiKikuchi.diningStatus,'confirmed');
  const bebuya=by['bebuya-shibuya'];
@@ -135,6 +129,17 @@ test('the Hot Pepper confirmations and Ginza sushi use the booked times and link
  assert.deepEqual([out.fare.icYen,back.fare.icYen],[178,286]);
  assert.equal(january11.at(-1).start,'21:50');
  assert.equal(bundle.data.days[8].variants[0].stops.some(stop=>stop.planKey==='sushiden'),false);
+});
+test('canceled bookings leave the checklist and Matsumotoro stays unbooked',()=>{
+ const c=context(),rows=P.build(c,legacy);
+ const previous=c.days.flatMap(day=>day.replacedDiningBookings||[]).find(item=>item.key==='ginzakashiwa');
+ assert.equal(previous.hideFromChecklist,true);
+ assert.equal(c.metadata.cancelledBookings.length,3);
+ assert(!rows.some(item=>item.key==='ginzakashiwa'||item.key.startsWith('winter-cancelled-')));
+ assert.deepEqual(rows.filter(item=>item.key==='sushiden').map(item=>item.date),['1/15 · 18:00 · 1인 · 이큐']);
+ const dinner=rows.find(item=>item.key==='matsumotoro');
+ assert.equal(dinner.diningStatus,'opening');
+ assert.match(dinner.note,/미예약.*TableCheck/);
 });
 test('Shibuya Sky booking text and reminder use the current visit time when present',()=>{
  const c=context(),day=c.days.find(d=>d.n===11);
