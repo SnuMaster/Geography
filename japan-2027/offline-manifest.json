@@ -1,6 +1,6 @@
 {
-  "revision": "20261209-kiseki-chiikawa-visit-6",
-  "totalBytes": 87998529,
+  "revision": "20261210-kiseki-suzu-cafe-ginza-7",
+  "totalBytes": 87999530,
   "files": [
     {
       "path": "account-ui.css",
@@ -557,8 +557,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38132,
-      "sha256": "19466514ce84d1afbc85efaa69b1fde4000b7cd2f2e53fc668a09ceb7679f26a"
+      "bytes": 38136,
+      "sha256": "3612a871013930aca3bf9c7ec0b5872d4e49447e64268a59500bf0a7b54adb76"
     },
     {
       "path": "interaction-ui.js",
@@ -653,8 +653,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9842,
-      "sha256": "6e0dbb809f33c16fa33519a291fd3202dbf4978789cbd3fc4b83a8828150f3cb"
+      "bytes": 9843,
+      "sha256": "47a24695ecd9a63019cc05e6fae425d0247a247bc80ecb6a831b60e5f40eef3d"
     },
     {
       "path": "offline-roads.js",
@@ -737,8 +737,8 @@
     {
       "path": "reservation-plan.js",
       "kind": "shell",
-      "bytes": 34070,
-      "sha256": "a9a61f7adb459f2c0ca6b7616aa0b1cc0da40f0716c48205c1213500de651a19"
+      "bytes": 34363,
+      "sha256": "6c84a0945b0768fa811aea1b3c41690f11caf2f1fe274519e5c964af9946ce57"
     },
     {
       "path": "reservations.js",
@@ -1757,8 +1757,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1409779,
-      "sha256": "6bc3bd6240889169415a3adab09d7b327272203f0968e2014e3f4e9c2e262500"
+      "bytes": 1410482,
+      "sha256": "dec57aad69c62f7a1f0cd4337fd7a3231bf842d3ce24bd0c9015998dd1eef174"
     },
     {
       "path": "west-data.json",
