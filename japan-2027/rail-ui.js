@@ -307,6 +307,15 @@ function isThroughRailContinuation(first,next){
  return ['rail','metro'].includes(first?.mode)&&['rail','metro'].includes(next?.mode)&&first.throughService&&
   first.throughService===next.throughService&&first.serviceName===next.serviceName&&first.to===next.from;
 }
+function movementPartGroups(parts){
+ const groups=[];
+ for(const part of parts){
+  const last=groups.at(-1);
+  if(isThroughRailContinuation(last?.at(-1),part))last.push(part);
+  else groups.push([part]);
+ }
+ return groups;
+}
 // Keep each line's geometry and group the map symbols of contiguous through rides.
 function railMapParts(leg){
  const original=window.TripPersonal?.displayParts(leg)||leg?.parts||[],parts=original.slice();
@@ -400,11 +409,15 @@ function busRouteDetails(leg){
  return '<section class="bus-boarding-info"><h3>버스 승하차</h3><p><b>'+esc(b.boarding.name)+'</b> → <b>'+esc(b.alighting.name)+'</b></p><p>승차 정류장까지 도보 '+b.accessMinutes+'분 · 하차 후 도보 '+b.egressMinutes+'분 · 대기 여유 '+b.waitMinutes+'분</p>'+busTimetableHtml(leg.busTimetable)+'<details><summary>경유 정류장 '+b.stops.length+'곳</summary><ol>'+b.stops.map(s=>'<li>'+esc(s.name)+'</li>').join('')+'</ol></details><p class="geometry-note">'+esc(b.geometryBasis)+' · 확인 '+esc(b.checkedAt)+'</p>'+(b.winterTimetable?'<p class="geometry-note">동절기 운행 '+esc(b.winterTimetable.from)+'~'+esc(b.winterTimetable.through)+'</p>':'<p class="geometry-note">공개 정류장 자료 기준 · 여행일 운행·시각은 공식 안내에서 재확인</p>')+'<div class="popup-links">'+b.sources.filter(s=>/^https:\/\//.test(s)).slice(0,2).map((s,i)=>'<a href="'+esc(s)+'" target="_blank" rel="noopener noreferrer">'+(i?'정류장·자료':'노선 안내')+' ↗</a>').join('')+'</div></section>';
 }
 
-function plannedRailOrder(day,leg){
- const rides=leg.parts.filter(p=>['rail','metro'].includes(p.mode));
+function plannedRailOrder(day,leg,rides=leg.parts.filter(p=>['rail','metro'].includes(p.mode))){
  const station=value=>String(value||'').normalize('NFKC').replace(/\s*[역駅]$/,'').trim();
  return day?.railOrders?.find(order=>order.date===day.date&&order.leg===leg.legIndex&&
   rides.some((ride,index)=>station(ride.from)===station(order.departure.station)&&rides.slice(index).some(part=>station(part.to)===station(order.arrival.station))));
+}
+function movementServiceName(leg,group,day=state.data?.days.find(d=>d.n===leg.dayNumber)){
+ const [first]=group;
+ const order=['rail','metro'].includes(first.mode)?plannedRailOrder(day,leg,group):null;
+ return order?.service||(group.length>1&&first.serviceName)||first.line;
 }
 function railOrderDetails(leg,day=state.data?.days.find(d=>d.n===leg.dayNumber)){
  const booking=plannedRailOrder(day,leg);

@@ -60,6 +60,25 @@ const appSource=fs.readFileSync(require.resolve('../japan-2027/app.js'),'utf8');
 Object.assign(ctx,{railGoogleLink:()=>'',state:{day:6},stationLabel:station,fareOptions:()=>({}),fareText:F.format,distanceText:n=>Number.isFinite(n)?(n/1000).toFixed(1)+' km':'확인 필요',TripData:{geometry:()=>({label:'저장된 경로'})},cleanDesc:s=>s.description||'',costText:()=> '비용 미확인'});
 ctx.MODE.walk={icon:'walk'};ctx.MODE.transfer={icon:'walk'};
 vm.runInContext(appSource.slice(appSource.indexOf('function movementFareText('),appSource.indexOf('function dailyCost('))+'\n'+appSource.slice(appSource.indexOf('const connectionChoices='),appSource.indexOf('function applyTokyoData('))+'\n'+appSource.slice(appSource.indexOf('function detailHtml('),appSource.indexOf('function legDirectionsUrl(')),ctx);
+test('the Nikko timetable summary lists each boarding once and shows the named train',()=>{
+ const active=require('../japan-2027/trip-update.json');
+ const day=active.data.days.find(day=>day.date==='01/09');
+ const [outbound,inbound]=[0,6].map(i=>active.routes.days['2-main'][i]);
+ vm.runInContext(appSource.slice(appSource.indexOf('function routeServiceNames('),appSource.indexOf('const itineraryColumns=')),ctx);
+ const state=ctx.state;
+ ctx.state={...state,data:active.data};
+ try{
+  const names=leg=>Array.from(ctx.routeServiceNames({...leg,dayNumber:day.n}));
+  const local=['도에이 오에도선','JR 주오·소부선 각역정차','히비야선'];
+  assert.deepEqual(names(outbound),[...local,'스페이시아 X 5호']);
+  assert.deepEqual(names(inbound),['스페이시아 X 12호',...local.slice().reverse()]);
+  const transfer=structuredClone(outbound),index=transfer.parts.findIndex(part=>part.throughService);
+  transfer.parts.splice(index+1,0,{mode:'transfer'});
+  assert.deepEqual(names(transfer),[...local,'도부 특급','도부 특급']);
+ }finally{
+  ctx.state=state;
+ }
+});
 test('the active trip transport window shows plan fares, buses and operator lookups',()=>{
  const active=require('../japan-2027/trip-update.json');
  ctx.document.querySelector=()=>null;

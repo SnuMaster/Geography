@@ -239,7 +239,9 @@ function renderHeader(){
  $('#dayNote').innerHTML=(d.important?`<div class="day-note ${d.event?'fixed-event':''}"><strong>${icon(d.event?'star':'info')} ${d.event?'1월 23일 고정 행사':'오늘 기억할 것'}</strong>${esc(d.important)}</div>`:'')+reservationWarningsHtml(v);
 }
 
-function shortRoute(leg){const seen=new Set();return leg.parts.filter(p=>!['walk','transfer'].includes(p.mode)).filter(p=>{const info=railInfo(p),key=info?info.code+'|'+info.color:p.line;if(seen.has(key))return false;seen.add(key);return true;}).map(p=>p.line).join(' → ')||'도보';}
+function routeServiceNames(leg){
+ return movementPartGroups(leg.parts).filter(([part])=>!isPedestrianPart(part)).map(group=>movementServiceName(leg,group));
+}
 const itineraryColumns='<div class="itinerary-columns" aria-hidden="true"><span>시간</span><span>일정</span></div>';
 function itineraryClock(value){
  const clock=/^(\d{1,2}:\d{2})(\s*[~–-]\s*(?:\d{1,2}:\d{2}|공연 종료|종료 시각 미확정))$/.exec(value);
@@ -252,7 +254,7 @@ function itineraryTransport(s,prev,route,i){
   leg='<div class="leg-row">비공개 출발·도착 구간 · 경로 표시 제한</div>';
  }else if(route&&!(route.distanceM<20&&route.fare.min===0)){
   railCard=window.OriginalSidebar?.railCard(route,i);
-  leg=railCard||`<button class="leg-route-button" data-leg="${i}" aria-label="${esc(route.from)}에서 ${esc(route.to)} 이동 상세">${serviceLogo(route.parts.find(p=>p.lineId==='JR-Central.TokaidoShinkansen')||route.parts.find(p=>!['walk','transfer'].includes(p.mode))||route.parts[0])||icon((MODE[s.modeFromPrevious]||MODE.rail).icon)}<span><strong>${esc(route.travel?route.travel.operator:shortRoute(route))}</strong>${!route.travel&&railLegBadges(route)?`<span class="leg-line-badges">${railLegBadges(route)}</span>`:''}<small>${esc(route.distanceLabel||distanceText(route.distanceM))} · ${esc(route.durationLabel)}${route.parts.every(p=>['walk','transfer'].includes(p.mode))?'':` · <b>${esc(fareText(route.fare,route))}</b>`}</small></span>${icon('info')}</button>`;
+  leg=railCard||`<button class="leg-route-button" data-leg="${i}" aria-label="${esc(route.from)}에서 ${esc(route.to)} 이동 상세">${serviceLogo(route.parts.find(p=>p.lineId==='JR-Central.TokaidoShinkansen')||route.parts.find(p=>!['walk','transfer'].includes(p.mode))||route.parts[0])||icon((MODE[s.modeFromPrevious]||MODE.rail).icon)}<span><strong>${esc(route.travel?route.travel.operator:routeServiceNames(route).join(' → ')||'도보')}</strong>${!route.travel&&railLegBadges(route)?`<span class="leg-line-badges">${railLegBadges(route)}</span>`:''}<small>${esc(route.distanceLabel||distanceText(route.distanceM))} · ${esc(route.durationLabel)}${route.parts.every(p=>['walk','transfer'].includes(p.mode))?'':` · <b>${esc(fareText(route.fare,route))}</b>`}</small></span>${icon('info')}</button>`;
  }else if(!route&&prev){
   const m=MODE[s.modeFromPrevious]||MODE.walk;
   const isTravel=['flight','ferry'].includes(s.modeFromPrevious);
