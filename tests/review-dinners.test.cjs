@@ -2,9 +2,9 @@
 const test=require('node:test'),assert=require('node:assert/strict'),b=require('../japan-2027/trip-update.json'),G=require('../japan-2027/location-core'),C=require('../japan-2027/command-core');
 
 test('Kawaguchiko returns via dinner in Shinjuku and Nikko leaves dinner open',()=>{
- const [fuji,nikko]=[5,8].map(n=>b.data.days.find(d=>d.n===n));
+ const [fuji,nikko]=['01/12','01/09'].map(date=>b.data.days.find(d=>d.date===date));
  const fujiStops=fuji.variants[0].stops,nikkoStops=nikko.variants[0].stops;
- const dinner=fujiStops.at(-2),fujiLegs=b.routes.days['5-main'],nikkoLegs=b.routes.days['8-main'];
+ const dinner=fujiStops.at(-2),fujiLegs=b.routes.days[fuji.n+'-main'],nikkoLegs=b.routes.days[nikko.n+'-main'];
  const [toDinner,toHotel]=fujiLegs.slice(-2);
  assert.equal(dinner.planKey,'mentsudan');
  assert.equal(toDinner.from,'JR 신주쿠역');

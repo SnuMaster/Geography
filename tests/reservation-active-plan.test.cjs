@@ -43,16 +43,16 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(by['fuji-excursion'].kind,'공식 판매 대기 중');assert.match(by['fuji-excursion'].note,/결제 화면 합계 76,590원/);
  assert.match(by['fuji-excursion'].details.at(1),/가는 편.*38,295원/);
  assert.match(by['fuji-excursion'].details.at(2),/돌아오는 편.*38,295원.*도착 승강장 9번/);
- assert.equal(by['nikko-express'].day,8);assert.match(by['nikko-express'].date,/1\/15/);assert.match(by['nikko-express'].details.join(' '),/5호.*10:12.*11:49.*콕핏 라운지.*12호.*17:44.*19:21.*프리미엄/);
- assert.equal(by['nikko-express'].kind,'공식 판매 대기 중');assert.match(by['nikko-express'].note,/47,100원/);
- assert.equal(by['nikko-express'].group,'rail');assert.equal(by['nikko-express'].milestones[0][0],'2026-12-15T09:00:00+09:00');
- assert.deepEqual(by['nikko-express'].railTickets.map(ticket=>[ticket.direction,ticket.price]),[['가는 편','23,200원'],['돌아오는 편','23,900원']]);
+ assert.equal(by['nikko-express'].day,2);assert.match(by['nikko-express'].date,/1\/9/);assert.match(by['nikko-express'].details.join(' '),/5호.*10:12.*11:49.*콕핏 라운지.*12호.*17:44.*19:21.*프리미엄/);
+ assert.equal(by['nikko-express'].kind,'예약 확인 · 귀경편 발권 확인 필요');assert.match(by['nikko-express'].note,/42,700원/);
+ assert.equal(by['nikko-express'].group,'rail');assert.equal(by['nikko-express'].milestones[0][0],'2026-12-09T09:00:00+09:00');
+ assert.deepEqual(by['nikko-express'].railTickets.map(ticket=>[ticket.direction,ticket.price,ticket.confirmed]),[['가는 편','21,000원',true],['돌아오는 편','21,700원',false]]);
  assert.equal(by['nikko-express'].bookingUrl,'https://tobu-japantrip-tickets.com/');
  assert.equal(by['nikko-maas-chuzenji-kegon'],undefined);
  assert.equal(by['nikko-pass-all-area'],undefined);
  assert.doesNotMatch(by['nikko-express'].details.join(' '),/프리패스|NIKKO MaaS/);
  assert.equal(by.ibuki,undefined);
- const confirmed={luvfish:['1/11 · 12:45','핫페퍼'],ikinoya:['1/14 · 13:00','TableCheck'],fugetsu:['1/14 · 18:00','타베로그'],sushiden:['1/16 · 18:00','이큐'],'bebuya-shibuya':['1/17 · 18:45','타베로그',3],okkon:['1/18 · 18:30','이큐']};
+ const confirmed={luvfish:['1/11 · 12:45','핫페퍼'],ikinoya:['1/14 · 13:00','TableCheck'],fugetsu:['1/14 · 18:00','타베로그'],sushiden:['1/15 · 18:00','이큐'],'bebuya-shibuya':['1/17 · 18:45','타베로그',3]};
  for(const [key,[start,provider,partySize=1]] of Object.entries(confirmed)){
   assert.equal(by[key].date,`${start} · ${partySize}인 · ${provider}`);
   assert.equal(by[key].diningStatus,'confirmed');
@@ -61,17 +61,15 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  }
  const confirmations={
   fugetsu:['예약 메뉴 · 좌석만 예약','좌석 · 금연 테이블석','당일 현장 결제','최대 2시간 이용','별도 룸 요금 없음'],
-  sushiden:['예약 메뉴 · 디너 【上】 덴 오마카세 코스','좌석 · 카운터석'],
-  okkon:['예약 메뉴 · 흑모와규 스키야키 정식 (저녁 한정)','좌석 · 테이블석']
+  sushiden:['예약 메뉴 · 디너 【上】 덴 오마카세 코스 · 16,280엔','좌석 · 금연 카운터석','현장 결제 · 포인트 즉시 할인 적용 여부는 최종 확인서 확인']
  };
  for(const [key,details] of Object.entries(confirmations)){
   assert.deepEqual(by[key].diningDetails,details);
   assert(details.every(detail=>by[key].details.includes(detail)));
  }
  assert.equal(by.ginzakashiwa,undefined);
- assert.equal(by.kurofunetei.date,'1/13 · 11:30 · 1인 · 핫페퍼');
- assert.equal(by.kurofunetei.diningStatus,'requested');
- assert.equal(by.kurofunetei.action,'confirm');
+ assert.equal(by.kurofunetei,undefined);
+ assert.equal(by.okkon,undefined);
  assert.equal(by.matsumotoro.date,'1/11 · 18:15 · 1인 · TableCheck');
  assert.equal(by.matsumotoro.diningOpensOn,'2026-12-11');
  assert.equal(by.matsumotoro.kind,'예약 개시 대기');
@@ -151,8 +149,12 @@ test('Shibuya Sky booking text and reminder use the current visit time when pres
  assert.equal(sky.milestones[0][0],'2027-01-04T00:00:00+09:00');
 });
 test('booking dates and visit time derive from the plan without editing checklist literals',()=>{
- const c=context();c.metadata={...c.metadata,returnDate:'2027-01-21'};c.days[4].date='01/13';c.days[7].date='01/16';c.days[8].variants[0].stops.find(s=>s.planKey==='sushiden').time='18:30-20:30';
- c.days[9].variants[0].stops.find(s=>s.planKey==='bebuya').time='19:00~20:30';
+ const c=context(),day=date=>c.days.find(d=>d.date===date);
+ c.metadata={...c.metadata,returnDate:'2027-01-21'};
+ day('01/09').date='01/16';
+ day('01/12').date='01/13';
+ day('01/15').variants[0].stops.find(s=>s.planKey==='sushiden').time='18:30-20:30';
+ day('01/17').variants[0].stops.find(s=>s.planKey==='bebuya').time='19:00~20:30';
  const r=P.build(c,legacy);assert.match(r.find(x=>x.key==='fuji-excursion').date,/1\/13/);assert.match(r.find(x=>x.key==='fuji-excursion').milestones[0][0],/^2026-12-13/);assert.match(r.find(x=>x.key==='sushiden').date,/18:30/);
  assert.equal(r.find(x=>x.key==='sushiden').diningStatus,undefined);
  assert.equal(r.find(x=>x.key==='sushiden').diningDetails,undefined);
@@ -172,19 +174,19 @@ test('the arrival IC card and local buses are listed as on-site purchases for th
  assert(!rows.some(x=>x.name.includes('스카이라이너')));
  assert.equal(rows.find(x=>x.name.includes('레드라인')).date,'1/12');
  const nikkoBus=rows.find(x=>x.name.includes('주젠지온센'));
- assert.equal(nikkoBus.date,'1/15');
+ assert.equal(nikkoBus.date,'1/9');
  assert.doesNotMatch(nikkoBus.note,/프리패스|NIKKO MaaS/);
  const dining=rows.filter(x=>x.group==='food');
  assert.equal(dining.find(x=>x.name.includes('오모이데 요코초')).date,'1/8');
  assert(!dining.some(x=>/무기토로|요로이야|미즈마치/.test(x.name)));
  const chinatownSnack=dining.find(x=>x.name==='요코하마 차이나타운 간식 (선택)');
- assert.equal(chinatownSnack.date,'1/18');
+ assert.equal(chinatownSnack.date,'1/16');
  assert.match(chinatownSnack.note,/왕푸징.*에도세이.*하나만/);
  assert.equal(dining.find(x=>x.name.includes('민테이')).date,'1/10');
  assert(dining.some(x=>x.name.includes('츠밋코')));
- assert.equal(dining.find(x=>x.name==='레스토랑 닛코').date,'1/15');
+ assert.equal(dining.find(x=>x.name==='레스토랑 닛코').date,'1/9');
  assert(!dining.some(x=>/무테키야|가야시마|포니피리카|호토 후도 가와구치코 북본점/.test(x.name)));
  assert.equal(dining.find(x=>x.name==='호토 후도 가와구치코역 앞점').date,'1/12');
- assert.equal(dining.find(x=>x.name==='오코메토 오카즈 히가시긴자점').date,'1/16');
+ assert.equal(dining.find(x=>x.name==='오코메토 오카즈 히가시긴자점').date,'1/15');
  assert.deepEqual(P.onSite({days:[]}),[]);
 });

@@ -1,6 +1,6 @@
 {
-  "revision": "20261211-kiseki-route-audit-1",
-  "totalBytes": 88021087,
+  "revision": "20261211-kiseki-verified-walking-1",
+  "totalBytes": 88052546,
   "files": [
     {
       "path": "account-ui.css",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38091,
-      "sha256": "afe272f30b8534aef982b04351109e5bf0bbe327fda76e35b323dc7f3f5e5888"
+      "bytes": 38096,
+      "sha256": "f8d4a5fd3f217f8ecccc01e38e33bb2befad44344a8f984569f49ecdaf6258ad"
     },
     {
       "path": "interaction-ui.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9839,
-      "sha256": "67ee69c67b4012f1ed3a78daf035e904275badb63acefccaf86be7b43f8243c3"
+      "bytes": 9844,
+      "sha256": "f91d8ab39ed4eb04167b48dd40cea33151309f3517db182cfa2fc428c30ec2cb"
     },
     {
       "path": "offline-roads.js",
@@ -1775,8 +1775,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1405001,
-      "sha256": "ca8f582103323109cdae88763fbb02be61c8fe07cee99a2000cd2347b331346d"
+      "bytes": 1436450,
+      "sha256": "cf40198986fc37bc5d80e789edf56a1d8b28b1df317b191fad063f65c480a343"
     },
     {
       "path": "west-data.json",

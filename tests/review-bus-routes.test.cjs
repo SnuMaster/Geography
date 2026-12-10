@@ -1,18 +1,30 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),b=require('../japan-2027/trip-update.json'),e=require('../scripts/tokyo-reviewed-bus-geometry.json'),G=require('../japan-2027/location-core'),P=require('../scripts/apply-review-buses.cjs');
-const activeIndex=(key,index)=>key==='5-main'&&[2,3].includes(index)?index+1:key==='8-main'&&index===4?5:index;
+const T=require('../japan-2027/data-model');
+const dayKey=date=>b.data.days.find(day=>day.date===date).n+'-main';
+const nikko=dayKey('01/09'),fuji=dayKey('01/12');
+const reviewed=[
+ [fuji,570,'河口湖駅','河口湖自然生活館'],
+ [fuji,280,'河口湖自然生活館','河口湖美術館'],
+ [nikko,1250,'東武日光駅','中禅寺温泉']
+].map(([key,fare,from,to])=>{
+ const index=b.routes.days[key].findIndex(leg=>leg.parts.some(part=>part.mode==='bus'&&part.fromJa===from&&part.toJa===to));
+ const evidence=e.routes.find(route=>route.boarding.name===from&&route.alighting.name===to);
+ return {key,index,fare,evidence};
+});
 test('unchanged bus legs use reviewed boarding, alighting and ordered intermediate stops',()=>{
  assert.equal(e.routes.length,6);
- for(const r of e.routes.filter(r=>r.key==='5-main'&&r.index!==5||r.key==='8-main'&&r.index===1)){const l=b.routes.days[r.key][activeIndex(r.key,r.index)],p=l.parts.find(p=>p.mode==='bus');assert.equal(p.fromJa,r.boarding.name);assert.equal(p.toJa,r.alighting.name);assert.deepEqual(p.coords,r.bus.coords);assert(p.coords.length>20);assert.equal(p.stopSequence.length,r.stops.length);assert.equal(l.busRoute.live,false);assert.equal(l.busRoute.checkedAt,'2026-11-18');
-  for(let i=1;i<l.parts.length;i++)assert(G.distance(l.parts[i-1].coords.at(-1),l.parts[i].coords[0])<=2.1,r.key+' joins');
+ for(const {key,index,fare,evidence:r} of reviewed){
+  const l=b.routes.days[key][index],p=l.parts.find(p=>p.mode==='bus');
+  assert.equal(p.fromJa,r.boarding.name);assert.equal(p.toJa,r.alighting.name);assert.deepEqual(p.coords,r.bus.coords);assert(p.coords.length>20);assert.equal(p.stopSequence.length,r.stops.length);assert.equal(l.busRoute.live,false);assert.equal(l.busRoute.checkedAt,'2026-11-18');
+  for(let i=1;i<l.parts.length;i++)assert(G.distance(l.parts[i-1].coords.at(-1),l.parts[i].coords[0])<=2.1,key+' joins');
   assert.equal(l.durationMinutes,l.parts.reduce((n,p)=>n+p.durationMinutes,0)+l.busRoute.waitMinutes);
+  assert.equal(l.fare.icYen,fare);
  }
- assert.equal(b.routes.days['5-main'][3].fare.icYen,570);assert.equal(b.routes.days['5-main'][4].fare.icYen,280);assert.equal(b.routes.days['5-main'][5].fare.icYen,370);
- assert.equal(b.routes.days['8-main'][1].fare.icYen,1250);assert.equal(b.routes.days['8-main'][5].fare.icYen,1250);
 });
 test('the Red Line return follows verified stops from the art museum to Kawaguchiko Station',()=>{
  const reviewed=require('../scripts/tokyo-fuji-station-return-geometry.json');
- const leg=b.routes.days['5-main'][5],bus=leg.parts.find(p=>p.mode==='bus');
+ const leg=b.routes.days[fuji][5],bus=leg.parts.find(p=>p.mode==='bus');
  assert.equal(bus.fromJa,'河口湖美術館');
  assert.equal(bus.toJa,'河口湖駅');
  assert.deepEqual(bus.coords,reviewed.bus.coords);
@@ -21,10 +33,12 @@ test('the Red Line return follows verified stops from the art museum to Kawaguch
  assert.equal(leg.durationMinutes,leg.parts.reduce((n,p)=>n+p.durationMinutes,0)+leg.busRoute.waitMinutes);
 });
 test('Nikko outbound and inbound use different Irohazaka alignments and directional platforms',()=>{
- const out=b.routes.days['8-main'][1].parts.find(p=>p.mode==='bus'),back=b.routes.days['8-main'][5].parts.find(p=>p.mode==='bus');
+ const [outLeg,backLeg]=b.routes.days[nikko].filter(leg=>leg.parts.some(p=>p.mode==='bus'));
+ const [out,back]=[outLeg,backLeg].map(leg=>leg.parts.find(p=>p.mode==='bus'));
  assert(out.source.includes('8170947'));assert(back.source.includes('8269070'));assert.notDeepEqual(out.coords,back.coords.toReversed());
  assert.notDeepEqual(out.boardingStop.point,back.alightingStop.point);
  assert.equal(back.boardingStop.name,'中禅寺温泉');assert.equal(back.stopSequence[0].name,'中禅寺温泉');assert.equal(back.alightingStop.name,'東武日光駅');
+ assert.equal(backLeg.fare.icYen,1250);
 });
 test('Fujikyu Red Line respects the official stop order rather than a direct car shortcut',()=>{
  const p=b.routes.days['5-main'][3].parts.find(p=>p.mode==='bus'),names=p.stopSequence.map(s=>s.name);
@@ -33,5 +47,11 @@ test('Fujikyu Red Line respects the official stop order rather than a direct car
  const park=b.data.days[4].variants[0].stops.find(s=>s.planKey==='oishi');assert(G.distance([park.lat,park.lng],p.alightingStop.point)<2);assert.match(park.coordinateNote,/입구/);
 });
 test('reviewed bus patch is idempotent and preserves the Narita Express fare',()=>{
- const copy=structuredClone(b),before=JSON.stringify(copy.routes);P.apply(copy,{...e,routes:e.routes.filter(r=>r.key!=='8-main'||r.index===1).map(r=>({...r,index:activeIndex(r.key,r.index)}))});assert.equal(JSON.stringify(copy.routes),before);assert.equal(copy.routes.days['1-main'][2].fare.min,3325);
+ const copy=structuredClone(b);
+ T.prepare(copy.data,copy.routes);
+ const before=structuredClone(copy.routes);
+ const routes=reviewed.map(({key,index,evidence})=>({...evidence,key,index,lineId:copy.routes.days[key][index].parts.find(p=>p.mode==='bus').lineId}));
+ P.apply(copy,{checkedAt:e.checkedAt,routes});
+ assert.deepEqual(copy.routes,before);
+ assert.equal(copy.routes.days['1-main'][2].fare.min,3325);
 });

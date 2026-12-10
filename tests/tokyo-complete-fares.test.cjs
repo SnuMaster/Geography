@@ -1,5 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),bundle=require('../japan-2027/trip-update.json'),F=require('../japan-2027/fare-core'),complete=require('../scripts/complete-tokyo-fares.cjs');
+const legsFor=date=>bundle.routes.days[bundle.data.days.find(day=>day.date===date).n+'-main'];
 test('every planned Japanese rail and bus movement has source-backed reference fares',()=>{
  let priced=0,blank=0;
  for(const [key,legs]of Object.entries(bundle.routes.days))for(const l of legs){
@@ -14,21 +15,29 @@ test('independent operators retain separate IC components',()=>{
  const l=bundle.routes.days['4-main'][0];assert.equal(l.fare.icYen,431);
  assert.deepEqual(l.fare.breakdown.map(r=>r.operator),['Toei','JR-East']);
 });
-test('Spacia X return includes one whole-OD base fare and one actual express ticket',()=>{
- const l=bundle.routes.days['8-main'][6],t=l.fare.breakdown.find(r=>r.operator==='TobuNikko');
- assert.equal(l.fare.icYen,4509);assert.equal(t.baseIcYen,1393);assert.equal(t.reservedSurchargeYen,2520);assert.equal(t.icYen,3913);assert.equal(t.travelDate,'2027-01-15');assert.equal(t.season,'normal');assert(t.ticketRequired);assert.match(t.ticketLabel,/스페이시아 X 프리미엄/);
+test('Spacia X return includes one whole-OD base fare and one express ticket',()=>{
+ const nikko=legsFor('01/09'),l=nikko.at(-1),t=l.fare.breakdown.find(r=>r.operator==='TobuNikko');
+ assert.equal(l.fare.icYen,4509);assert.equal(t.baseIcYen,1393);assert.equal(t.reservedSurchargeYen,2520);assert.equal(t.icYen,3913);assert.equal(t.travelDate,'2027-01-09');assert.equal(t.season,'normal');assert(t.ticketRequired);assert.match(t.ticketLabel,/스페이시아 X 프리미엄/);
  assert(l.parts.some(p=>/Spacia.?X|스페이시아.?X|スペーシア.?X/i.test(p.serviceName||'')));
- const out=bundle.routes.days['8-main'][0],cockpit=out.fare.breakdown.find(r=>r.operator==='TobuNikko');
+ const out=nikko[0],cockpit=out.fare.breakdown.find(r=>r.operator==='TobuNikko');
  assert.equal(out.fare.icYen,4429);assert.equal(cockpit.reservedSurchargeYen,2440);assert.match(cockpit.ticketLabel,/콕핏 라운지/);
 });
 test('bus fares are separate from the Japanese rail-only subtotal and carry stop-level evidence',()=>{
- for(const key of ['5-main','8-main'])for(const l of bundle.routes.days[key].filter(l=>l.parts.some(p=>p.mode==='bus'))){assert(l.fare.breakdown.every(r=>r.mode==='bus'&&r.fromJa&&r.toJa&&r.checkedAt&&r.sources.length));assert.equal(F.summarize([l],{scope:'japan-rail'}).ic,0);assert(l.fare.icYen>0);}
- for(const [key,i,price] of [['5-main',3,570],['5-main',4,280],['5-main',5,370],['8-main',1,1250],['8-main',5,1250]])assert.equal(bundle.routes.days[key][i].fare.icYen,price);
+ for(const [date,prices] of [['01/09',[1250,1250]],['01/12',[570,280,370]]]){
+  const buses=legsFor(date).filter(leg=>leg.parts.some(part=>part.mode==='bus'));
+  assert.deepEqual(buses.map(leg=>leg.fare.icYen),prices);
+  for(const leg of buses){
+   assert(leg.fare.breakdown.every(row=>row.mode==='bus'&&row.fromJa&&row.toJa&&row.checkedAt&&row.sources.length));
+   assert.equal(F.summarize([leg],{scope:'japan-rail'}).ic,0);
+  }
+ }
 });
 test('Yurikamome amounts follow their exact station pairs',()=>{
- const cruise=bundle.routes.days['7-main'].find(leg=>leg.parts.some(p=>p.lineId==='Yurikamome.Yurikamome'&&p.toJa==='東京国際クルーズターミナル'));
- assert.equal(cruise.fare.icYen,325);
- assert.equal(bundle.routes.days['7-main'].at(-1).fare.breakdown.find(r=>r.operator==='Yurikamome').icYen,325);
+ const legs=legsFor('01/14');
+ const fares=legs.flatMap(leg=>leg.fare.breakdown.filter(row=>row.operator==='Yurikamome'));
+ assert.deepEqual(fares.map(({fromJa,toJa,icYen})=>[fromJa,toJa,icYen]),[
+  ['豊洲','市場前',189],['市場前','東京国際クルーズターミナル',325],['お台場海浜公園','汐留',325]
+ ]);
 });
 test('applying fare evidence preserves the current airport train and selected flights',()=>{
  const copy=structuredClone(bundle),before=JSON.stringify(copy.routes),r=complete.apply(copy);assert.deepEqual(r.missing,[]);assert.deepEqual(r.updated,[]);assert.equal(JSON.stringify(copy.routes),before);
