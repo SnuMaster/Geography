@@ -59,7 +59,28 @@ test('untrusted station names remain escaped and unsupported lines have no fabri
 const appSource=fs.readFileSync(require.resolve('../japan-2027/app.js'),'utf8');
 Object.assign(ctx,{railGoogleLink:()=>'',state:{day:6},stationLabel:station,fareOptions:()=>({}),fareText:F.format,distanceText:n=>Number.isFinite(n)?(n/1000).toFixed(1)+' km':'확인 필요',TripData:{geometry:()=>({label:'저장된 경로'})},cleanDesc:s=>s.description||'',costText:()=> '비용 미확인'});
 ctx.MODE.walk={icon:'walk'};ctx.MODE.transfer={icon:'walk'};
-vm.runInContext(appSource.slice(appSource.indexOf('const connectionChoices='),appSource.indexOf('function applyTokyoData('))+'\n'+appSource.slice(appSource.indexOf('function detailHtml('),appSource.indexOf('function legDirectionsUrl(')),ctx);
+vm.runInContext(appSource.slice(appSource.indexOf('function movementFareText('),appSource.indexOf('function dailyCost('))+'\n'+appSource.slice(appSource.indexOf('const connectionChoices='),appSource.indexOf('function applyTokyoData('))+'\n'+appSource.slice(appSource.indexOf('function detailHtml('),appSource.indexOf('function legDirectionsUrl(')),ctx);
+test('the active trip transport window shows plan fares, buses and operator lookups',()=>{
+ const active=require('../japan-2027/trip-update.json');
+ ctx.document.querySelector=()=>null;
+ ctx.window.addEventListener=()=>{};
+ const script=fs.readFileSync(require.resolve('../japan-2027/rail-departures.js'),'utf8');
+ vm.runInContext(script.slice(script.indexOf('window.TripPlanTransport=')),ctx);
+ const panel=(n,index)=>{
+  const day=active.data.days.find(day=>day.n===n),variant=day.variants[0];
+  return ctx.window.TripPlanTransport.html(day,variant,active.routes.days[n+'-main'][index-1],index-1);
+ };
+ const outbound=panel(2,1),inbound=panel(2,7);
+ assert.match(outbound,/스페이시아 X 5호.*기타센주 10:12 → 도부닛코 11:49/s);
+ assert.match(outbound,/21,000원 \+ 1,989엔/);
+ assert.match(inbound,/계획편 · 발권 확인 · 스페이시아 X 12호.*도부닛코 17:44 → 기타센주 19:21/s);
+ for(const html of [outbound,inbound])assert.equal((html.match(/plan-transport-step"/g)||[]).length,4);
+ assert.match(panel(2,2),/tobu-bus.svg.*12:15 → 13:00/s);
+ assert.match(panel(5,4),/fujikyu-bus.png.*12:45 → 13:12/s);
+ assert.match(panel(6,10),/EN12.*EN08.*에노덴 공식 시간표/s);
+ assert.match(panel(6,15),/19:39.*20:48.*OE16.*OH01/s);
+ assert.match(panel(13,2),/06:50.*10:56.*kyungbuk-express.png/s);
+});
 test('map detail preserves every rail segment from mixed supported/unsupported itineraries',()=>{
  for(const day of [3,4,5,6,7,10,12]){
   const leg=bundle.routes.days[day+'-main'][0],html=ctx.legHtml(leg);

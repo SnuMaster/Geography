@@ -165,6 +165,15 @@
 @media(max-width:740px){.trip-plan-tools button{font-size:10px;padding:7px}.trip-plan-tools select{width:0}.plan-transport-status{padding:6px 14px;font-size:9px}.plan-transport{padding:9px 10px}.plan-transport-clock{font-size:12px}.plan-next-train strong{font-size:14px}.plan-next-train span{font-size:11px}}
 
 /* One click opens only the selected service's departure station. */
+.plan-transport .plan-transport-steps{display:grid;gap:7px;list-style:none;margin:8px 0;padding:0}
+.plan-transport-step{min-width:0;border-top:1px solid #dbe4d4;padding:7px 0 0}
+.plan-step-title,.plan-transport-metrics{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.plan-step-title b,.plan-transport-metrics b{color:#284b3e}
+.plan-transport-metrics{font-size:12px;justify-content:space-between}
+.plan-step-stations,.plan-transport-step>a,.plan-rail-actions>a,.plan-schedule>summary{font-size:12px}
+.plan-station-code{display:inline-block;margin-right:4px;padding:0 4px;border:1px solid #91a08a;border-radius:4px;font-weight:700}
+.plan-schedule{margin:8px 0}.plan-schedule>summary{cursor:pointer;color:#315b45}
+.plan-transport .departure-route-choice{margin:8px 0}
 .rail-disruption-links>a,.leaflet-popup-content .rail-disruption-links>a{display:flex;align-items:center;min-height:44px;padding:12px 4px;color:#315843;font:600 12px RouteSans,sans-serif;line-height:1.5;text-decoration:none;overflow-wrap:anywhere}.rail-disruption-links>a:hover{text-decoration:underline}.rail-disruption-links>a:focus-visible{outline:3px solid #477b95;outline-offset:2px}
 
 .connection-backup{padding:8px 10px;font-size:.82rem;line-height:1.55;overflow-wrap:anywhere}

@@ -14,6 +14,13 @@ test('every active rail part has a timetable profile, booked service or official
   H15:['https://www.tokyometro.jp/station/kodemmacho/timetable/index.html','히비야선 공식 시간표'],
   G09:['https://www.tokyometro.jp/station/ginza/timetable/index.html','긴자선 공식 시간표']
  };
+ const kamakuraLookups={
+  2:['https://timetables.jreast.co.jp/en/timetable/list0866.html','쇼난신주쿠라인 공식 시간표'],
+  7:['https://www.enoden.co.jp/train/station/kamakura/time-table/','에노덴 공식 시간표'],
+  10:['https://www.enoden.co.jp/train/station/hase/time-table/','에노덴 공식 시간표'],
+  11:['https://www.enoden.co.jp/train/station/kamakurakokomae/time-table/','에노덴 공식 시간표'],
+  15:['https://www.odakyu.jp/romancecar/timetable/','로망스카 공식 시간표']
+ };
  const remaining=[];let total=0;
  for(const legs of Object.values(bundle.routes.days))for(const leg of legs)for(const part of leg.parts.filter(p=>['rail','metro'].includes(p.mode))){
   total++;
@@ -30,7 +37,8 @@ test('every active rail part has a timetable profile, booked service or official
    assert.match(ctx.api.html(leg.dayNumber,leg,part,{},true),/JR 야마노테선 공식 시간표/);
    continue;
   }
-  const lookup=leg.dayNumber===12&&[3,4].includes(leg.legIndex)&&lunchRouteLookups[part.fromCode];
+  const lookup=(leg.dayNumber===12&&[3,4].includes(leg.legIndex)&&lunchRouteLookups[part.fromCode])||
+   (leg.dayNumber===6&&kamakuraLookups[leg.legIndex]);
   if(lookup){
    assert.equal(part.departureInfo?.kind,'official-lookup');
    assert.equal(part.departureInfo.source,lookup[0]);

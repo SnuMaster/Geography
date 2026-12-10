@@ -56,6 +56,7 @@ const RAIL_LINES={
  'Hakone.Cable':{code:'OH',color:'#f15a22',shape:'rounded',stationShape:'circle',stationLayout:'outline',vehicle:'cable',source:'https://www.hakonenavi.jp/assets/file/rosen_202603.pdf',sourceCheckedAt:'2026-11-11'},
  'Hakone.Ropeway':{code:'OH',color:'#ec6d82',shape:'rounded',stationShape:'circle',stationLayout:'outline',vehicle:'ropeway',source:'https://www.hakonenavi.jp/assets/file/rosen_202603.pdf',sourceCheckedAt:'2026-11-11'},
  'TobuBus.Nikko.C':{code:'C',color:'#d96a24',shape:'rounded',vehicle:'bus',source:'https://www.tobu-bus.com/pc/area/nikko/'},
+ 'TobuBus.Nikko.YK':{code:'YK',color:'#d96a24',shape:'rounded',vehicle:'bus',source:'https://www.tobu-bus.com/pc/area/nikko/'},
  'Atami.FuuaShuttle':{code:'FUUA',color:'#226b8e',shape:'rounded',vehicle:'bus',source:'https://www.atamibayresort.com/access/'},
  'JR-Central.TokaidoShinkansen':{code:'新幹線',color:'#0068b7',shape:'rounded',logo:true},
  'TokyoMonorail.HanedaAirport':{code:'MO',color:'#158ec4',shape:'circle',stationLayout:'outline',source:'https://tokyo-haneda.com/kids/pdf/tokyo_monorail_1day_Pass.pdf'},
@@ -88,6 +89,7 @@ const RAIL_LINES={
  'Seibu.Shinjuku':{code:'SS',color:'#00a6bf',shape:'rounded',source:'https://www.seiburailway.jp/railway/railwaymap/'},
  'Keio.Inokashira':{code:'IN',color:'#000088',shape:'circle',markClass:'keio-inokashira',source:'https://www.keio.co.jp/global/howto/railwaymap/'},
  'Odakyu.Odawara':{code:'OH',color:'#2288cc',shape:'circle',stationLayout:'outline',source:'https://odakyu-global.com/assets/file/routemap.pdf',sourceCheckedAt:'2026-11-11'},
+ 'Odakyu.Enoshima':{code:'OE',color:'#2288cc',shape:'circle',stationLayout:'outline',source:'https://odakyu-global.com/assets/file/routemap.pdf',sourceCheckedAt:'2026-12-10'},
  'Tokyu.Setagaya':{code:'SG',color:'#fcc800',shape:'rounded',source:'https://www.tokyu.co.jp/railway/sg/',sourceCheckedAt:'2026-11-29'},
  'Tobu.Tojo':{code:'TJ',color:'#2d438c',shape:'rounded',markClass:'tobu-tojo',source:'https://www.tobu.co.jp/railway/guide/line/tojo_line.html'},
  'Enoden.Enoden':{code:'EN',color:'#009b6b',shape:'rounded',source:'https://www.enoden.co.jp/train/station/'},
@@ -162,6 +164,7 @@ for(const [id,rows]of Object.entries({
  'Tobu.TobuSkytree':[['TS01','아사쿠사','浅草'],['TS27','가스카베','春日部']],
  'Tobu.Nikko':[['TN23','시모이마이치','下今市']],
  'Odakyu.Odawara':[['OH07','시모키타자와','下北沢'],['OH10','고토쿠지','豪徳寺'],['OH01','신주쿠','新宿']],
+ 'Odakyu.Enoshima':[['OE16','가타세에노시마','片瀬江ノ島']],
  'Tokyu.Setagaya':[['SG07','미야노사카','宮の坂'],['SG08','야마시타','山下']],
  'JR-East.Yamanote':[['JY02','간다','神田'],['JY06','우구이스다니','鶯谷'],['JY18','요요기','代々木']],
  'JR-East.KeihinTohokuNegishi':[['JK30','우에노','上野'],['JK31','우구이스다니','鶯谷'],['JK26','도쿄','東京'],['JK28','아키하바라','秋葉原'],['JK24','신바시','新橋'],['JK27','간다','神田']],
@@ -171,7 +174,8 @@ for(const [id,rows]of Object.entries({
  'JR-East.Yokosuka':[['JO09','오후나','大船']],
  'JR-East.Tokaido':[['JT07','오후나','大船']],
  'JR-East.Ome':[['JC55','하이지마','拝島'],['JC56','우시하마','牛浜']],
- 'Enoden.Enoden':[['EN13','유이가하마','由比ヶ浜']]
+ 'Enoden.Enoden':[['EN06','에노시마','江ノ島'],['EN08','가마쿠라고교앞','鎌倉高校前'],['EN13','유이가하마','由比ヶ浜']],
+ 'JR-East.Yokosuka':[['JO07','가마쿠라','鎌倉']]
 }))RAIL_STATION_NUMBERS[id]=[...(RAIL_STATION_NUMBERS[id]||[]),...rows];
 // JR East official station-number layout and major-station abbreviations:
 // https://www.jreast.co.jp/press/2016/20160402.pdf (pages 1 and 3), checked 2026-11-10.
@@ -184,7 +188,7 @@ const stationSignText=value=>String(value||'').normalize('NFKC').replace(/\s*\([
 const stationSignNames=(name,ja)=>({name:stationSignText(name),ja:stationSignText(ja)});
 const sameStationSign=(a,b)=>a.ja&&b.ja?a.ja===b.ja:!!a.name&&a.name===b.name;
 function stationSignLines(part,side){
- const edge=side==='to'?part.throughParts?.at(-1):part.throughParts?.[0],lineId=edge?.lineId||part.lineId;
+ const edge=side==='to'?part.throughParts?.at(-1):part.throughParts?.[0],lineId=part[side+'StationLineId']||edge?.lineId||part.lineId;
  // Several services share the direct-service ID. Each keeps its own operators and line numbers.
  if(lineId==='Special.Direct'){
   if(part.airportExpress)return ['JR-East.SobuRapid','JR-East.ShonanShinjuku'];
@@ -228,8 +232,8 @@ function railInfo(part){return RAIL_LINES[part.lineId]||(skylinerLogo(part)?{cod
 function busCompanyFor(part){
  if(part?.mode!=='bus')return null;
  if(part.operatorBrand==='kyungbuk-express')return {id:'kyungbuk-express',name:'경북고속',src:'assets/operators/kyungbuk-express.png'};
- if(part.lineId==='TobuBus.Nikko.C')return {id:'tobu-bus',name:'도부 버스',src:'assets/operators/tobu-bus.svg'};
- if(part.lineId==='FujikyuBus.KawaguchikoRed'||part.line==='가와구치코 관광버스 레드라인')return {id:'fujikyu-bus',name:'후지큐 버스',src:'assets/operators/fujikyu-bus.png'};
+ if(part.lineId?.startsWith('TobuBus.Nikko.'))return {id:'tobu-bus',name:'도부 버스',src:'assets/operators/tobu-bus.svg'};
+ if(['FujikyuBus.KawaguchikoRed','Fujikyu.Kawaguchiko.Red'].includes(part.lineId)||part.line==='가와구치코 관광버스 레드라인')return {id:'fujikyu-bus',name:'후지큐 버스',src:'assets/operators/fujikyu-bus.png'};
  return null;
 }
 function busCompanyLogo(part,extra=''){const b=busCompanyFor(part);return b?`<img class="bus-company-logo operator-${b.id} ${extra}" src="${b.src}" alt="${b.name} 로고" width="88" height="22" decoding="async">`:'';}
@@ -274,17 +278,26 @@ function splitRailService(part){
  railSectionCache.set(part,result);return result;
 }
 function railParts(leg){return leg.parts.flatMap(splitRailService);}
+function isThroughRailContinuation(first,next){
+ return ['rail','metro'].includes(first?.mode)&&['rail','metro'].includes(next?.mode)&&first.throughService&&
+  first.throughService===next.throughService&&first.serviceName===next.serviceName&&first.to===next.from;
+}
 // Keep each line's geometry and group the map symbols of contiguous through rides.
 function railMapParts(leg){
  const original=window.TripPersonal?.displayParts(leg)||leg?.parts||[],parts=original.slice();
  const profiles=Object.values(globalThis.RailDepartureProfiles?.profiles||{}).filter(p=>p.throughParts?.length>1);
  for(let i=0;i<parts.length;i++){
-  const profile=profiles.find(p=>p.throughParts.every((m,j)=>{const q=original[i+j];return q&&m.lineId===q.lineId&&m.from===q.from&&m.to===q.to&&(!m.line||m.line===q.line);}));if(!profile)continue;
-  const run=original.slice(i,i+profile.throughParts.length);
+  const profile=profiles.find(p=>p.throughParts.every((m,j)=>{const q=original[i+j];return q&&m.lineId===q.lineId&&m.from===q.from&&m.to===q.to&&(!m.line||m.line===q.line);}));
+  let end=i+1;
+  if(profile)end=i+profile.throughParts.length;
+  else while(isThroughRailContinuation(original[end-1],original[end]))end++;
+  const run=original.slice(i,end);
+  if(run.length<2)continue;
   if(run.some(p=>!['rail','metro'].includes(p.mode)||!p.coords?.length||p.geometryAccuracy==='schematic'))continue;
   if(run.slice(1).some((p,j)=>{const end=run[j].coords.at(-1);return end[0]!==p.coords[0][0]||end[1]!==p.coords[0][1];}))continue;
-  const coords=run.flatMap((p,j)=>j?p.coords.slice(1):p.coords),first=run[0];
-  parts[i]={...first,mapSymbol:{...first,from:profile.from,to:profile.to,fromJa:profile.fromJa,toJa:profile.toJa,line:profile.line,coords,distanceM:run.reduce((n,p)=>n+p.distanceM,0),throughService:profile.line,mapSymbolCode:profile.line.startsWith('JR ')?'JR':null,mapSymbolKey:profile.throughParts.map(p=>p.lineId).sort().join('+')+'|'+[profile.from,profile.to].sort().join('~')}};
+  const coords=run.flatMap((p,j)=>j?p.coords.slice(1):p.coords),first=run[0],last=run.at(-1);
+  const {from,to,fromJa,toJa,line}=profile||{from:first.from,to:last.to,fromJa:first.fromJa,toJa:last.toJa,line:first.serviceName||first.line};
+  parts[i]={...first,mapSymbol:{...first,from,to,fromJa,toJa,line,coords,distanceM:run.reduce((n,p)=>n+p.distanceM,0),throughService:line,mapSymbolCode:line.startsWith('JR ')?'JR':null,mapSymbolKey:run.map(p=>p.lineId).sort().join('+')+'|'+[from,to].sort().join('~')}};
   for(let j=1;j<run.length;j++)parts[i+j]={...run[j],suppressSymbol:true};i+=run.length-1;
  }
  return parts;
@@ -362,14 +375,19 @@ function busRouteDetails(leg){
  return '<section class="bus-boarding-info"><h3>버스 승하차</h3><p><b>'+esc(b.boarding.name)+'</b> → <b>'+esc(b.alighting.name)+'</b></p><p>승차 정류장까지 도보 '+b.accessMinutes+'분 · 하차 후 도보 '+b.egressMinutes+'분 · 대기 여유 '+b.waitMinutes+'분</p>'+busTimetableHtml(leg.busTimetable)+'<details><summary>경유 정류장 '+b.stops.length+'곳</summary><ol>'+b.stops.map(s=>'<li>'+esc(s.name)+'</li>').join('')+'</ol></details><p class="geometry-note">'+esc(b.geometryBasis)+' · 확인 '+esc(b.checkedAt)+'</p>'+(b.winterTimetable?'<p class="geometry-note">동절기 운행 '+esc(b.winterTimetable.from)+'~'+esc(b.winterTimetable.through)+'</p>':'<p class="geometry-note">공개 정류장 자료 기준 · 여행일 운행·시각은 공식 안내에서 재확인</p>')+'<div class="popup-links">'+b.sources.filter(s=>/^https:\/\//.test(s)).slice(0,2).map((s,i)=>'<a href="'+esc(s)+'" target="_blank" rel="noopener noreferrer">'+(i?'정류장·자료':'노선 안내')+' ↗</a>').join('')+'</div></section>';
 }
 
-function railOrderDetails(leg){
- const day=state.data?.days.find(d=>d.n===leg.dayNumber);
- const booking=day?.railOrders?.find(row=>row.date===day.date&&row.leg===leg.legIndex);
+function plannedRailOrder(day,leg){
+ const rides=leg.parts.filter(p=>['rail','metro'].includes(p.mode));
+ const station=value=>String(value||'').normalize('NFKC').replace(/\s*[역駅]$/,'').trim();
+ return day?.railOrders?.find(order=>order.date===day.date&&order.leg===leg.legIndex&&
+  rides.some((ride,index)=>station(ride.from)===station(order.departure.station)&&rides.slice(index).some(part=>station(part.to)===station(order.arrival.station))));
+}
+function railOrderDetails(leg,day=state.data?.days.find(d=>d.n===leg.dayNumber)){
+ const booking=plannedRailOrder(day,leg);
  if(!booking)return '';
- const {service,departure,arrival,seat,shownKrw,roundTripPayment,includedInRoundTrip,source}=booking;
+ const {service,departure,arrival,seat,shownKrw,roundTripPayment,includedInRoundTrip,source,status}=booking;
  const details=[seat,departure.platform&&`출발 승강장 ${departure.platform}번`,arrival.platform&&`도착 승강장 ${arrival.platform}번`,
-  includedInRoundTrip?'왕복 결제에 포함':Number.isFinite(shownKrw)&&`${roundTripPayment?'왕복 결제액':'결제액'} ${shownKrw.toLocaleString('ko-KR')}원`].filter(Boolean).join(' · ');
- return `<aside class="departure-route-choice" data-rail-order><b>신청한 열차 · ${esc(service)}</b><p>${esc(departure.station)} ${esc(departure.time)} → ${esc(arrival.station)} ${esc(arrival.time)}</p><small>${esc(details)}</small><a href="${esc(source)}" target="_blank" rel="noopener noreferrer">공식 시간표 ↗</a></aside>`;
+  includedInRoundTrip?'왕복 결제에 포함':Number.isFinite(shownKrw)&&`${status==='pending'?'기록 금액':roundTripPayment?'왕복 결제액':'결제액'} ${shownKrw.toLocaleString('ko-KR')}원`].filter(Boolean).join(' · ');
+ return `<aside class="departure-route-choice" data-rail-order><b>${status==='confirmed'?'예약 확인':'계획편 · 발권 확인'} · ${esc(service)}</b><p>${esc(departure.station)} ${esc(departure.time)} → ${esc(arrival.station)} ${esc(arrival.time)}</p><small>${esc(details)}</small><a href="${esc(source)}" target="_blank" rel="noopener noreferrer">공식 안내 ↗</a></aside>`;
 }
 
 function uniqueRailParts(legs){const seen=new Set();return legs.filter(Boolean).flatMap(railParts).filter(p=>{const info=railInfo(p);if(!info)return false;const key=skylinerLogo(p)?'service:skyliner':fujiExcursionLogo(p)?'service:fuji-excursion':spaciaXLogo(p)?'service:spacia-x':revatyLogo(p)?'service:revaty':info.code+'|'+info.color+'|'+(info.vehicle||'');if(seen.has(key))return false;seen.add(key);return true;});}

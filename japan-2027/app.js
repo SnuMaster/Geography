@@ -46,6 +46,16 @@ const hasDetailedRoutes=()=>!!state.routeData?.days?.[`${state.day}-${getVariant
 const distanceText=m=>m>=1000?`${(m/1000).toFixed(1)} km`:`${Math.round(m)} m`;
 const fareOptions=(enabled=state.passEnabled)=>({pass:{...state.pass,enabled},day:state.day,priceDisplay:state.data?.priceDisplay});
 const fareText=(f,leg)=>FareCore.format(f,leg,fareOptions());
+function movementFareText(leg){
+ const options={...fareOptions(),day:leg.dayNumber||state.day},fare=leg.fare;
+ if(fare?.purchase?.scope==='express'){
+  const total=FareCore.summarize([leg],{...options,scope:'japan-rail'});
+  if(!total.unknown&&(total.ic||total.prepaid.JPY||total.prepaid.KRW))return FareCore.totalLabel(total);
+ }
+ return FareCore.format(fare,leg,options);
+}
+const movementFareSummary=leg=>leg.fare?.purchase?.scope==='express'?
+ `<p class="departure-plan-total">전체 이동 · ${esc(movementFareText(leg))}</p>`:'';
 function dailyCost(n=state.day,id=null,pass=state.passEnabled){return FareCore.summarize(state.routeData?.days?.[`${n}-${id||JourneyState.chosen(state.data.days.find(d=>d.n===n),state.selectedVariantByDay)}`]||[],{...fareOptions(pass),day:n});}
 function dailyRailLegs(n=state.day,id=null){
  const variant=id||JourneyState.chosen(state.data.days.find(day=>day.n===n),state.selectedVariantByDay);
@@ -122,7 +132,7 @@ function legHtml(leg,part=null){if(leg.travel)return travelHtml(leg);const walk=
  const fareQuote=FareCore.quote(leg.fare,leg,fareOptions());
  const fareLabel=(paidParts.length>1?'전체 ':'')+(fareQuote.passApplied?'패스 적용 요금':leg.fare?.currency==='JPY'&&leg.fare?.icYen!=null?'IC 요금':'요금');
  const backup=connectionBackupHtml(leg);
- const order=railOrderDetails(leg),departures=RailDepartures.html(leg.dayNumber||state.day,leg,part,{distanceLabel:part?'선 거리':'전체 거리',distance:distanceText(part?part.distanceM:leg.distanceM),fareLabel,fare:fareText(leg.fare,leg)},true);
+ const order=railOrderDetails(leg)+movementFareSummary(leg),departures=RailDepartures.html(leg.dayNumber||state.day,leg,part,{distanceLabel:part?'선 거리':'전체 거리',distance:distanceText(part?part.distanceM:leg.distanceM),fareLabel,fare:fareText(leg.fare,leg)},true);
  if(departures)return `${railGoogleLink(leg)}${order}${departures}${backup}<details class="compact-route-details"><summary>이동 순서</summary><p>${esc(leg.durationLabel)} · 전체 ${distanceText(leg.distanceM)}</p><div class="route-part-list">${railParts(leg).map(p=>`<div>${railBadge(p)}<span><b>${esc(p.line)}</b><br>${esc(stationLabel(p.from))} → ${esc(stationLabel(p.to))} · ${distanceText(p.distanceM)}</span></div>`).join('')}</div>${part?.throughService||leg.parts.some(p=>p.lineId==='Special.Direct')?'<p>직통 열차 · 환승 없이 계속 탑승</p>':''}<p class="geometry-note">${esc(TripData.geometry(geometryPart).label)} · ${esc(part?.geometrySource||leg.note)}</p><button type="button" class="outline-button" data-location-set="${leg.legIndex-1}" data-day="${leg.dayNumber}" data-variant="${esc(leg.variant)}">현재 이동 구간으로 설정</button><div class="popup-links"><button type="button" data-detail-itinerary>일정에서 보기</button><button type="button" data-detail-map>지도에서 보기</button>${(leg.fare.sources||[]).slice(0,1).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">운임 안내 ↗</a>`).join('')}</div></details>`;
  return `${railGoogleLink(leg)}${order}${departures}${backup}<button type="button" class="outline-button" data-location-set="${leg.legIndex-1}" data-day="${leg.dayNumber}" data-variant="${esc(leg.variant)}">현재 이동 구간으로 설정</button><div class="popup-time"><span class="popup-line-badges">${part?railBadge(part):railLegBadges(leg)}</span>${esc(part?.line||leg.summary)}</div><div class="popup-title">${esc(stationLabel(part?part.from:leg.from))} → ${esc(stationLabel(part?part.to:leg.to))}</div><div class="route-metrics"><span><small>${part?'선택한 선 거리':'전체 구간 거리'}</small><b>${distanceText(part?part.distanceM:leg.distanceM)}</b></span><span><small>${walk?'선택한 선 요금':'환승 포함 구간 총운임'}</small><b>${esc(partFare)}</b></span></div><div class="popup-desc">전체 이동 ${esc(leg.durationLabel)} · 총 ${distanceText(leg.distanceM)}<br>${esc(leg.summary)}</div>${part&&walk&&leg.fare.max>0?`<p class="route-fare-note">철도 포함 전체 구간 운임: ${esc(fareText(leg.fare,leg))}</p>`:''}${fareDetails(leg.fare)}${busRouteDetails(leg)}<p class="route-fare-note">${state.passEnabled&&state.day<=11?' · 72시간권 '+(FareCore.passWindow(state.pass).simulation?'가상 비교 · ':'')+'구입비 2,000엔 별도':''}</p>${part?.throughService||leg.parts.some(p=>p.lineId==='Special.Direct')?'<p class="through-service-note">직통 운행 구간은 환승 없이 같은 열차로 이동합니다.</p>':''}<details class="route-part-list"><summary>도보·노선·환승 순서</summary>${railParts(leg).map(p=>`<div>${railBadge(p)}<span><b>${esc(p.line)}</b><br>${esc(stationLabel(p.from))} → ${esc(stationLabel(p.to))} · ${distanceText(p.distanceM)}</span></div>`).join('')}</details><p class="geometry-note">${(part?railInfo(part)?.colorUnknown:leg.parts.some(p=>railInfo(p)?.colorUnknown))?'노선색 미확인 · ':''}${esc(TripData.geometry(geometryPart).label)} · ${esc(part?.geometrySource||leg.note)}</p><div class="popup-links"><a href="${legDirectionsUrl(leg)}" target="_blank" rel="noopener">출구·출발시각 길찾기 ↗</a>${(leg.fare.sources||[]).slice(0,1).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">운임 안내 ↗</a>`).join('')}</div>`;}
 function applyTokyoData(base,tokyo){
@@ -571,7 +581,10 @@ function renderTripPlan({preserveScroll=false}={}){
   body.innerHTML='<div class="trip-plan-error" role="alert"><p>여행 계획을 표시하지 못했어요.</p><button type="button" data-plan-retry>다시 불러오기</button></div>';
  }
 }
-function mountTripPlanTransport(){window.TripPlanTransport?.mount($('#tripPlanDialog'),{context:()=>({routes:state.routeData}),openTimetable:(key,date,day,variant)=>{closeTripPlan();DetailView.close();navigateScreen({day,variant,view:'daily'});window.RideTracker?.open(key);}});}
+function mountTripPlanTransport(){window.TripPlanTransport?.mount($('#tripPlanDialog'),{
+ context:()=>({routes:state.routeData}),
+ openTimetable:(key,date,day,variant)=>{closeTripPlan();DetailView.close();navigateScreen({day,variant,view:'daily'});window.RideTracker?.open(key,date);}
+});}
 function closeTripPlan(){const dialog=$('#tripPlanDialog');if(dialog?.open){window.TripPlanTransport?.stop();dialog.close();RouteUI.release(dialog);}}
 function bindTripPlan(){
  const dialog=$('#tripPlanDialog'),body=$('#tripPlanBody');if(!dialog||!body||!$('#tripPlanBtn'))return;
@@ -582,6 +595,14 @@ function bindTripPlan(){
  $('#tripPlanDetails').addEventListener('click',event=>{const show=event.currentTarget.getAttribute('aria-pressed')!=='true';event.currentTarget.setAttribute('aria-pressed',String(show));event.currentTarget.textContent=show?'설명 숨기기':'설명 보기';dialog.dataset.details=String(show);});
  body.addEventListener('click',event=>{
   if(event.target.closest('[data-plan-retry]')){renderTripPlan();return;}
+  const movement=event.target.closest('[data-plan-movement]');
+  if(movement){
+   const section=movement.closest('[data-plan-day]');
+   closeTripPlan();DetailView.close();window.ItineraryDrawer?.close({restore:false});
+   navigateScreen({day:Number(section.dataset.planDay),variant:section.dataset.planVariant,view:'daily'},{scrollNav:true});
+   selectLeg(Number(movement.dataset.planMovement));
+   return;
+  }
   const button=event.target.closest('[data-plan-map]');if(!button)return;
   const day=state.data.days.find(day=>day.n===Number(button.dataset.planMap));if(!day)return;
   closeTripPlan();DetailView.close();window.ItineraryDrawer?.close({restore:false});

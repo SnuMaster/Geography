@@ -164,6 +164,7 @@
     <span class="itinerary-train-label"><strong>${names}</strong><small>${h(leg.durationLabel)}</small></span>
     <span class="cc-sr">열차 상세</span>
    </summary>
+   ${railOrderDetails(leg)}${movementFareSummary(leg)}
    ${board}
    ${railGoogleLink(leg)}
    <button type="button" class="itinerary-train-detail" data-leg="${index}">지도·열차 정보 보기</button>

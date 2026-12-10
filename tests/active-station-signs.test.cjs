@@ -24,10 +24,13 @@ const verified={
  'JR-East.ChuoSobuLocal':{'新宿':'JB10','秋葉原':'JB19','両国':'JB21'},
  'JR-East.KeihinTohokuNegishi':{'桜木町':'JK11','横浜':'JK12'},
  'JR-East.ShonanShinjuku':{'新宿':'JS20','横浜':'JS13'},
+ 'JR-East.Yokosuka':{'鎌倉':'JO07'},
  'JR-East.Yamanote':{'新宿':'JY17','渋谷':'JY20','原宿':'JY19','秋葉原':'JY03','御徒町':'JY04','上野':'JY05','池袋':'JY13'},
  'Keio.Inokashira':{'吉祥寺':'IN17','下北沢':'IN05'},
  'Minatomirai.Minatomirai':{'横浜':'MM01','元町・中華街':'MM06'},
  'Odakyu.Odawara':{'下北沢':'OH07','豪徳寺':'OH10','新宿':'OH01'},
+ 'Odakyu.Enoshima':{'片瀬江ノ島':'OE16'},
+ 'Enoden.Enoden':{'江ノ島':'EN06','鎌倉高校前':'EN08','長谷':'EN12','鎌倉':'EN15'},
  'Tokyu.Setagaya':{'宮の坂':'SG07','山下':'SG08'},
  'NaritaExpress':{'나리타공항 제2·3터미널':'JO36','신주쿠':'JS20'},
  'FujiExcursion':{'신주쿠':'JC05','가와구치코':'FJ18'},
@@ -45,7 +48,7 @@ const verified={
 };
 function expected(part,side){
  const edge=side==='to'?part.throughParts?.at(-1):part.throughParts?.[0];
- const lineId=edge?.lineId||part.lineId;
+ const lineId=part[side+'StationLineId']||edge?.lineId||part.lineId;
  if(lineId==='Special.Direct')return verified[part.airportExpress?'NaritaExpress':'FujiExcursion'][part[side]];
  return verified[lineId]?.[part[side+'Ja']];
 }

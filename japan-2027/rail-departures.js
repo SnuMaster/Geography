@@ -335,12 +335,54 @@ window.TripPlanTransport=(()=>{
  let dialog=null,config=null,timer=null,observer=null,generation=0,rows=[],visible=new Set();
  const schedules=new Map(),requests=new Map(),normalized=new Map();
  function isKTX(leg){return leg.parts?.some(p=>p.lineId==='KORAIL.GyeongbuHSR');}
+ const transportLabels={rail:'철도',metro:'지하철',bus:'버스',ferry:'선박',flight:'항공',taxi:'택시'};
+ const safeLink=value=>typeof value==='string'&&/^https:\/\//.test(value);
+ function movements(leg){
+  const groups=[];
+  let previous;
+  for(const part of leg.parts){
+   if(transportLabels[part.mode]){
+    if(isThroughRailContinuation(previous,part))groups.at(-1).push(part);
+    else groups.push([part]);
+   }
+   previous=part;
+  }
+  return groups;
+ }
+ function stepHtml(group,leg){
+  const first=group[0],last=group.at(-1),rail=['rail','metro'].includes(first.mode);
+  const end=(part,side)=>{
+   const code=rail?railStationNumber(part,side).code:null;
+   const station=TripPersonal.station(part[side],part[side+'Ja'],leg.fare?.currency==='KRW'?'KR':'JP');
+   return `${code?`<small class="plan-station-code">${h(code)}</small>`:''}${h(station)}`;
+  };
+  const info=first.departureInfo,source=info?.source;
+  const badge=(first.mode==='flight'&&travelLogo(first,'plan'))||railLineBadge(first,'plan-line-mark');
+  return `<li class="plan-transport-step"><div class="plan-step-title">${badge}<b>${h(group.length>1?(first.serviceName||first.line)+' · 직통':first.line)}</b></div><div class="plan-step-stations">${end(first,'from')} <span aria-hidden="true">→</span> ${end(last,'to')}</div>${!leg.travel&&safeLink(source)?`<a href="${h(source)}" target="_blank" rel="noopener noreferrer">${h(info.label||'공식 시간표')} ↗</a>`:''}</li>`;
+ }
  function html(day,variant,leg,index){
-  if(!leg)return '';
-  if(leg.travel&&leg.parts.some(p=>['flight','ferry'].includes(p.mode))){const t=leg.travel,type=leg.parts.some(p=>p.mode==='flight')?'항공':'선박';return `<li class="plan-transport plan-transport-important" data-plan-travel="${type}"><small>${type} · 계획편</small><strong>${h(t.operator)}</strong><div class="plan-transport-clock">${h(t.depart)} 출발 <span>→</span> ${h(t.arrive)} 도착</div></li>`;}
-  const keys=RailDepartures.keysFor(leg);if(!keys.length)return '';
+  if(!leg||leg.private)return '';
+  const groups=movements(leg);if(!groups.length)return '';
+  const order=plannedRailOrder(day,leg);
+  const fixedParts=order?groups.find(group=>group[0].from===order.departure.station&&group.at(-1).to===order.arrival.station):null;
+  const fixedKeys=new Set((fixedParts||[]).map(part=>RailDepartures.keyFor(leg,part)));
+  const keys=RailDepartures.keysFor(leg).filter(key=>!fixedKeys.has(key));
   const fixed=isKTX(leg)?`<div class="plan-fixed-service"><small>KTX · 계획편 참고</small><strong>${h(leg.summary)}</strong><p data-plan-fixed-service>계획편 시각 확인 중…</p></div>`:'';
-  return `<li class="plan-transport${fixed?' plan-transport-important':''}" data-plan-rail="${day.n}:${variant.id}:${index}" data-plan-rail-day="${day.n}" data-plan-rail-variant="${h(variant.id)}" data-plan-rail-leg="${index}">${fixed}<div class="plan-rail-route">${h(TripPersonal.station(leg.from))} → ${h(TripPersonal.station(leg.to))}</div><div data-plan-rail-body><small>시간표 확인 중…</small></div></li>`;
+  const travel=leg.travel,type=travel?transportLabels[groups[0][0].mode]:null;
+  const plannedBus=leg.busTimetable?.trips?.[0];
+  const plannedTimes=travel?[travel.depart,travel.arrive]:plannedBus;
+  const clocks=plannedTimes?`<div class="plan-transport-clock">${plannedBus?'계획 버스 · ':''}${h(plannedTimes[0])} 출발 <span>→</span> ${h(plannedTimes[1])} 도착</div>`:'';
+  const operators=groups.map(group=>stepHtml(group,leg)).join('');
+  const busTimes=leg.busTimetable?`<details class="plan-schedule"><summary>버스 시간표</summary>${busTimetableHtml(leg.busTimetable)}</details>`:'';
+  const board=keys.length?`<details class="plan-schedule"><summary>출발역별 현재 시간표</summary><div data-plan-rail-body><small>시간표 확인 중…</small></div></details>`:'';
+  const attrs=keys.length?` data-plan-rail="${day.n}:${h(variant.id)}:${index}" data-plan-rail-day="${day.n}" data-plan-rail-variant="${h(variant.id)}" data-plan-rail-leg="${index}" data-plan-rail-profiles="${h(keys.join(' '))}"`:'';
+  const fare=movementFareText(leg);
+  return `<li class="plan-transport${fixed||order||travel?' plan-transport-important':''}"${attrs}${type?` data-plan-travel="${h(type)}"`:''}>
+   <div class="plan-rail-route">${h(leg.from)} → ${h(leg.to)}</div>
+   <div class="plan-transport-metrics"><span>${h(leg.durationLabel)}</span>${fare?`<b>${h(fare)}</b>`:''}</div>
+   ${clocks}${fixed}${railOrderDetails(leg,day)}<ol class="plan-transport-steps">${operators}</ol>${busTimes}${board}
+   <div class="plan-rail-actions">${safeLink(travel?.source)?`<a href="${h(travel.source)}" target="_blank" rel="noopener noreferrer">공식 운행 안내 ↗</a>`:''}<button type="button" data-plan-movement="${index+1}">지도·이동 구간 보기</button></div>
+  </li>`;
  }
  function contextLeg(row){const c=config?.context(),day=Number(row.dataset.planRailDay),variant=row.dataset.planRailVariant;return c?.routes?.days?.[`${day}-${variant}`]?.[Number(row.dataset.planRailLeg)];}
  function normalizedFor(key,date){const id=key+'|'+date;if(!normalized.has(id)){const p=profiles[key];normalized.set(id,RideCore.trainsForDate(schedules.get(key),date,{...RailDepartures.calendarOptions(key),fromName:p.from,toName:p.to}));while(normalized.size>24)normalized.delete(normalized.keys().next().value);}return normalized.get(id);}
@@ -353,30 +395,30 @@ window.TripPlanTransport=(()=>{
   for(let offset=-1;offset<=2;offset++){const d=DepartureCore.japanDate(start+offset*86400000);if(RailDepartures.validityFor(key,d).usable)trains.push(...normalizedFor(key,d).filter(t=>t.departureAt>at));const boundary=RailDepartures.calendarOptions(key).serviceDayHour??3;if(trains.length&&Math.min(...trains.map(t=>t.departureAt))<start+(offset+1)*86400000+boundary*3600000)break;}
   trains.sort((a,b)=>a.departureAt-b.departureAt||a.id.localeCompare(b.id));return trains[0]?{status:'ready',train:trains[0],firstTrain:RailDepartures.isFirstTrain(key,schedules.get(key),trains[0],at)}:{status:'connection-empty'};
  }
- function neededKeys(leg){return RailDepartures.keysFor(leg);}
+ function neededKeys(row){return (row?.dataset.planRailProfiles||'').split(' ').filter(Boolean);}
  function load(key){
   if(schedules.has(key))return Promise.resolve();if(requests.has(key))return requests.get(key);
-  const epoch=generation,task=RailDepartures.getSchedule(key).then(data=>{if(epoch===generation&&[...visible].some(row=>neededKeys(contextLeg(row)||{parts:[]}).includes(key)))schedules.set(key,data);}).finally(()=>{if(requests.get(key)===task)requests.delete(key);});requests.set(key,task);return task;
+  const epoch=generation,task=RailDepartures.getSchedule(key).then(data=>{if(epoch===generation&&[...visible].some(row=>neededKeys(row).includes(key)))schedules.set(key,data);}).finally(()=>{if(requests.get(key)===task)requests.delete(key);});requests.set(key,task);return task;
  }
  const messages={'unknown-start':'일정 출발 시각 미확정','unknown-access':'승차역 접근 시간 확인 필요','unknown-arrival':'앞 열차 하차 시각 미제공','outside-route':'연결 구간 확인 필요','invalid-connection':'이 날짜의 시간표 갱신 필요','connection-loading':'시간표 확인 중…','connection-error':'시간표를 불러오지 못했어요.','connection-empty':'다음 편 시각 미제공'};
  function trainHtml(key,result,now){
-  const p=profiles[key];if(result.status!=='ready')return `<div class="plan-rail-segment"><small>${h(p.line)} · ${h(messages[result.status]||'시각 확인 필요')}</small>${result.status==='connection-error'?'<button type="button" data-plan-rail-retry>다시 불러오기</button>':''}</div>`;
+  const p=profiles[key],route=`${p.from} → ${p.to}`;if(result.status!=='ready')return `<div class="plan-rail-segment"><small>${h(p.line)} · ${h(route)} · ${h(messages[result.status]||'시각 확인 필요')}</small>${result.status==='connection-error'?'<button type="button" data-plan-rail-retry>다시 불러오기</button>':''}</div>`;
   const t=result.train,r=result.reference,type=RailDepartures.typeLabel(t.type),name=t.number&&String(t.number).includes(type)?String(t.number):[type,t.number].filter(Boolean).join(' '),destination=Number.isFinite(t.destinationAt)?`${datedClock(t.destinationAt,t.departureAt)} ${eventLabel(t.destinationEventKind)}`:'하차역 시각 미제공';
   const source=t.stopTimeBasis==='estimated'?' · 하차 시각 추정':'';
-  return `<div class="plan-rail-segment" data-plan-train-id="${h(t.id)}" data-plan-departure="${t.departureAt}" data-plan-first-train="${!!result.firstTrain}"><small>${h(p.line)} · ${result.firstTrain?'운행 종료':h(r.label)}</small><div class="plan-next-train"><strong>${result.firstTrain?'첫차 ':''}${h(datedClock(t.departureAt,r.startAt))}${result.firstTrain?'':' 출발'}</strong><span>${h(name)} · ${h(t.destination||p.to)}행</span></div><p>${h(p.to)} ${h(destination)}${h(source)}</p><div class="plan-rail-actions">${r.live?`<small data-plan-countdown="${t.departureAt}"></small>`:'<small>여행일 참고</small>'}<button type="button" data-plan-timetable="${h(key)}" data-plan-timetable-date="${h(t.serviceDate)}">전체 시간표</button></div></div>`;
+  return `<div class="plan-rail-segment" data-plan-train-id="${h(t.id)}" data-plan-departure="${t.departureAt}" data-plan-first-train="${!!result.firstTrain}"><small>${h(p.line)} · ${h(route)} · ${result.firstTrain?'다음 첫차':h(r.label)}</small><div class="plan-next-train"><strong>${result.firstTrain?'첫차 ':''}${h(datedClock(t.departureAt,r.startAt))}${result.firstTrain?'':' 출발'}</strong><span>${h([name,t.destination&&t.destination+'행'].filter(Boolean).join(' · '))}</span></div><p>${h(p.to)} ${h(destination)}${h(source)}</p><div class="plan-rail-actions"><small data-plan-countdown="${t.departureAt}"></small><button type="button" data-plan-timetable="${h(key)}" data-plan-timetable-date="${h(t.serviceDate)}">전체 시간표</button></div></div>`;
  }
  function paintRow(row,now){
   if(!row.isConnected)return;const leg=contextLeg(row);if(!leg)return;
-  const reference={startAt:now,live:true,label:'지금 기준'},keys=RailDepartures.keysFor(leg),results=keys.map(key=>({...next(key,now),reference}));
+  const reference={startAt:now,label:'지금 기준'},keys=neededKeys(row),results=keys.map(key=>({...next(key,now),reference}));
   const fixed=row.querySelector('[data-plan-fixed-service]');if(fixed&&keys[0]&&schedules.has(keys[0])&&!schedules.get(keys[0]))fixed.textContent='계획편 시각을 불러오지 못했어요.';if(fixed&&keys[0]&&schedules.get(keys[0])){const key=keys[0],number=/(?:KTX[^\d]*)(\d+)/i.exec(leg.summary||'')?.[1],train=normalizedFor(key,leg.serviceDate).find(t=>String(t.number)===number);fixed.textContent=train?`${clock(train.departureAt)} 출발 → ${clock(train.destinationAt)} ${eventLabel(train.destinationEventKind)}`:'계획편 시각 확인 필요';}
   const body=row.querySelector('[data-plan-rail-body]'),signature=JSON.stringify(results.map(r=>[r.status,r.train?.id,r.train?.departureAt,r.reference?.label,r.firstTrain]));
   if(body.dataset.signature!==signature){body.dataset.signature=signature;body.innerHTML=results.map((r,i)=>trainHtml(keys[i],r,now)).join('');}
   body.querySelectorAll('[data-plan-countdown]').forEach(n=>{n.textContent=(n.closest('[data-plan-first-train]')?.dataset.planFirstTrain==='true'?'첫차까지 ':'출발까지 ')+DepartureCore.formatCountdown(Number(n.dataset.planCountdown)-now);});
  }
- function prune(){const needed=new Set([...visible].flatMap(row=>neededKeys(contextLeg(row)||{parts:[]})));for(const key of schedules.keys())if(!needed.has(key)){schedules.delete(key);for(const id of normalized.keys())if(id.startsWith(key+'|'))normalized.delete(id);}}
+ function prune(){const needed=new Set([...visible].flatMap(neededKeys));for(const key of schedules.keys())if(!needed.has(key)){schedules.delete(key);for(const id of normalized.keys())if(id.startsWith(key+'|'))normalized.delete(id);}}
  function tick(){
   if(!dialog?.open||document.hidden)return;const now=Date.now(),clockNode=dialog.querySelector('[data-plan-transport-clock]');if(clockNode)clockNode.textContent='지금 기준 · '+new Date(now+32400000).toISOString().slice(5,19).replace('-','/').replace('T',' ')+' KST/JST';
-  for(const row of visible){const leg=contextLeg(row);if(!leg)continue;paintRow(row,now);const missing=neededKeys(leg).filter(k=>!schedules.has(k));if(missing.length){const epoch=generation;Promise.all(missing.map(load)).then(()=>{if(epoch===generation&&visible.has(row)&&dialog?.open&&!document.hidden)paintRow(row,Date.now());}).catch(()=>{});}}
+  for(const row of visible){paintRow(row,now);const missing=neededKeys(row).filter(k=>!schedules.has(k));if(missing.length){const epoch=generation;Promise.all(missing.map(load)).then(()=>{if(epoch===generation&&visible.has(row)&&dialog?.open&&!document.hidden)paintRow(row,Date.now());}).catch(()=>{});}}
  }
  function stop(){generation++;clearInterval(timer);timer=null;observer?.disconnect();observer=null;visible.clear();rows=[];schedules.clear();requests.clear();normalized.clear();}
  function mount(root,options){
@@ -388,7 +430,7 @@ window.TripPlanTransport=(()=>{
  }
  document.addEventListener('click',event=>{
   const button=event.target.closest('[data-plan-timetable]');if(button&&dialog?.contains(button)){config?.openTimetable?.(button.dataset.planTimetable,button.dataset.planTimetableDate,Number(button.closest('[data-plan-rail]').dataset.planRailDay),button.closest('[data-plan-rail]').dataset.planRailVariant);return;}
-  const retry=event.target.closest('[data-plan-rail-retry]');if(retry&&dialog?.contains(retry)){const leg=contextLeg(retry.closest('[data-plan-rail]'));for(const key of neededKeys(leg)){schedules.delete(key);for(const id of normalized.keys())if(id.startsWith(key+'|'))normalized.delete(id);}tick();}
+  const retry=event.target.closest('[data-plan-rail-retry]');if(retry&&dialog?.contains(retry)){for(const key of neededKeys(retry.closest('[data-plan-rail]'))){schedules.delete(key);for(const id of normalized.keys())if(id.startsWith(key+'|'))normalized.delete(id);}tick();}
  });
  document.addEventListener('visibilitychange',()=>{clearInterval(timer);timer=null;if(dialog?.open&&!document.hidden){tick();timer=setInterval(tick,1000);}});
  window.addEventListener('resize',()=>{if(dialog?.open)mount(dialog,config);});
