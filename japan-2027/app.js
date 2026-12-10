@@ -88,8 +88,8 @@ function dailyDistanceCard(n,id){
  return `<div data-day-distance-card="${Number(n)}" data-distance-variant="${esc(id)}">${dailyDistanceContent(n,id)}</div>`;
 }
 function refreshDistanceSummaries(){
- for(const node of $('[data-day-distance-card]'))node.innerHTML=dailyDistanceContent(Number(node.dataset.dayDistanceCard),node.dataset.distanceVariant);
- for(const node of $('[data-day-distance-caption]'))node.textContent=dailyDistanceCaption(Number(node.dataset.dayDistanceCaption),node.dataset.distanceVariant);
+ for(const node of $$('[data-day-distance-card]'))node.innerHTML=dailyDistanceContent(Number(node.dataset.dayDistanceCard),node.dataset.distanceVariant);
+ for(const node of $$('[data-day-distance-caption]'))node.textContent=dailyDistanceCaption(Number(node.dataset.dayDistanceCaption),node.dataset.distanceVariant);
 }
 const fareOptions=(enabled=state.passEnabled)=>({pass:{...state.pass,enabled},day:state.day,priceDisplay:state.data?.priceDisplay});
 const fareText=(f,leg)=>FareCore.format(f,leg,fareOptions());
@@ -294,6 +294,15 @@ function itineraryClock(value){
  const clock=/^(\d{1,2}:\d{2})(\s*[~–-]\s*(?:\d{1,2}:\d{2}|공연 종료|종료 시각 미확정))$/.exec(value);
  return clock?`<span>${esc(clock[1])}</span><span class="stop-time-end">${esc(clock[2])}</span>`:esc(value);
 }
+function itineraryMovementButton(route,index){
+ const part=route.parts.find(p=>!isPedestrianPart(p))||route.parts[0];
+ const logo=serviceLogo(part);
+ const title=route.travel?.operator||routeServiceNames(route).join(' → ')||'도보';
+ const fare=route.parts.every(isPedestrianPart)?'':` · <b>${esc(fareText(route.fare,route))}</b>`;
+ return `<button class="leg-route-button${logo?' has-operator-mark':''}" data-leg="${index}" aria-label="${esc(route.from)}에서 ${esc(route.to)} 이동 상세">
+  ${logo||railLineBadge(part)}<span class="itinerary-leg-copy"><strong>${esc(title)}</strong><small>${esc(route.distanceLabel||distanceText(route.distanceM))} · ${esc(route.durationLabel)}${fare}</small></span>${icon('info')}
+ </button>`;
+}
 function itineraryTransport(s,prev,route,i){
  let leg='',railCard='';
  const privateEndpoints=prev&&[prev,s].some(stop=>stop.kind==='home'||stop.privateLocation);
@@ -301,7 +310,7 @@ function itineraryTransport(s,prev,route,i){
   leg='<div class="leg-row">비공개 출발·도착 구간 · 경로 표시 제한</div>';
  }else if(route&&!(route.distanceM<20&&route.fare.min===0)){
   railCard=window.OriginalSidebar?.railCard(route,i);
-  leg=railCard||`<button class="leg-route-button" data-leg="${i}" aria-label="${esc(route.from)}에서 ${esc(route.to)} 이동 상세">${serviceLogo(route.parts.find(p=>p.lineId==='JR-Central.TokaidoShinkansen')||route.parts.find(p=>!['walk','transfer'].includes(p.mode))||route.parts[0])||icon((MODE[s.modeFromPrevious]||MODE.rail).icon)}<span><strong>${esc(route.travel?route.travel.operator:routeServiceNames(route).join(' → ')||'도보')}</strong>${!route.travel&&railLegBadges(route)?`<span class="leg-line-badges">${railLegBadges(route)}</span>`:''}<small>${esc(route.distanceLabel||distanceText(route.distanceM))} · ${esc(route.durationLabel)}${route.parts.every(p=>['walk','transfer'].includes(p.mode))?'':` · <b>${esc(fareText(route.fare,route))}</b>`}</small></span>${icon('info')}</button>`;
+  leg=railCard||itineraryMovementButton(route,i);
  }else if(!route&&prev){
   const m=MODE[s.modeFromPrevious]||MODE.walk;
   const isTravel=['flight','ferry'].includes(s.modeFromPrevious);
@@ -318,7 +327,7 @@ function renderStops(){
  }
  $('#stopList').innerHTML=itineraryColumns+stops.map((s,i)=>{
   const f=state.data.food[s.foodKey];const hour=Number(s.time.match(/^(\d{1,2}):/)?.[1]);const period=Number.isFinite(hour)?hour<12?'오전':hour<18?'오후':'저녁':'';const section=period&&period!==previousPeriod?`<div class="timeline-period">${period}</div>`:'';if(period)previousPeriod=period;
-  const route=getLeg(i),prev=stops[i-1],gap=prev&&s.start&&prev.end?TripData.minutes(s.start)-TripData.minutes(prev.end):0,plannedTravel=route?.durationMin||Number((route?.durationLabel||'').match(/(\d+)/)?.[1])||0;
+  const route=getLeg(i),prev=stops[i-1],gap=prev&&s.start&&prev.end?TripData.minutes(s.start)-TripData.minutes(prev.end):0,plannedTravel=route?.durationMinutes??0;
   const buffer=gap-plannedTravel>=60?`<div class="schedule-buffer">${gap}분 간격 · 이동 및 ${['airport','port','station'].includes(s.kind)?'수속·승차 여유':'자유시간·주변 산책·대기·지연 흡수'} (새 방문지 추가 없음)</div>`:'';
   const transport=itineraryTransport(s,prev,route,i);
   return section+buffer+transport+`<div class="stop-row" id="stop-${i}" data-itinerary-stop="${i}">

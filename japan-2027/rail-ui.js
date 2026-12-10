@@ -297,9 +297,11 @@ function splitRailService(part){
 }
 function railParts(leg){return leg.parts.flatMap(splitRailService);}
 function movementPartsHtml(leg){
- return `<section class="movement-parts"><h3>이동 순서</h3><ol class="route-part-list">${railParts(leg).map(part=>{
-  const step=isPedestrianPart(part)?pedestrianStep(leg,part):{title:part.line,from:part.from,to:part.to,notes:Number.isFinite(part.distanceM)?distanceText(part.distanceM):''};
-  const endpoints=[...new Set([step.from,step.to].filter(Boolean))].map(stationLabel).join(' → ');
+ return `<section class="movement-parts"><h3>이동 순서</h3><ol class="route-part-list">${movementPartGroups(leg.parts).map(group=>{
+  const [part]=group,last=group.at(-1);
+  const distance=group.every(p=>Number.isFinite(p.distanceM))?distanceText(group.reduce((sum,p)=>sum+p.distanceM,0)):'';
+  const step=isPedestrianPart(part)?pedestrianStep(leg,part):{title:movementServiceName(leg,group),from:part.from,to:last.to,notes:[group.length>1?'직통':null,distance].filter(Boolean).join(' · ')};
+  const endpoints=[...new Set([step.from,step.to].filter(Boolean))].map(value=>stationLabel(value)).join(' → ');
   return `<li data-movement-part="${esc(part.mode)}">${railBadge(part)}<div><b>${esc(step.title)}</b><span>${esc(endpoints)}</span>${step.notes?`<small>${esc(step.notes)}</small>`:''}</div></li>`;
  }).join('')}</ol></section>`;
 }
@@ -367,7 +369,6 @@ function drawMapMovement(leg,{overview=false,local=false,symbols=true,index=leg.
   routeVisual(L.polyline(part.coords,strokes.casing).addTo(routeLayer),leg,index,part.mode);
   const style={...strokes.line,interactive:false,className:'movement-mode-'+part.mode},line=routeVisual(L.polyline(part.coords,style).addTo(routeLayer),leg,index,part.mode);
   const visual=routeVisuals.at(-1);Object.assign(visual,{role:'movement-line',baseStyle:{...style}});
-  line.getElement?.()?.setAttribute('data-movement-color',style.color);
   lines.push({line,index,color:style.color});
   if(symbols)addRailMapSymbol(part,leg);
  }
@@ -376,7 +377,6 @@ function drawMapMovement(leg,{overview=false,local=false,symbols=true,index=leg.
  // across a real transfer or an unknown connector just to make one hit target.
  const hit=routeVisual(L.polyline(plan.parts.map(p=>p.coords),{color:plan.color,weight:18,opacity:0,interactive:true,bubblingMouseEvents:false}).addTo(routeLayer),leg,index);
  const visual=routeVisuals.at(-1);visual.role='movement-hit';
- hit.getElement?.()?.setAttribute('data-movement-hit','true');
  hit.bindPopup(()=>overviewLegHtml(leg,null),symbolOptions(leg));
  hit.on('mouseover',e=>{highlightMapMovement(leg,true);showRailHover(e,leg,plan.hover);});
  hit.on('mousemove',positionRailHover);

@@ -72,6 +72,10 @@ test('the Nikko timetable summary lists each boarding once and shows the named t
   const local=['도에이 오에도선','JR 주오·소부선 각역정차','히비야선'];
   assert.deepEqual(names(outbound),[...local,'스페이시아 X 5호']);
   assert.deepEqual(names(inbound),['스페이시아 X 12호',...local.slice().reverse()]);
+  const details=ctx.movementPartsHtml({...outbound,dayNumber:day.n});
+  assert.equal((details.match(/스페이시아 X 5호/g)||[]).length,1);
+  assert.match(details,/스페이시아 X 5호<\/b><span>기타센주 → 도부닛코<\/span><small>직통/);
+  assert.match(details,/data-movement-part="walk"/);
   const transfer=structuredClone(outbound),index=transfer.parts.findIndex(part=>part.throughService);
   transfer.parts.splice(index+1,0,{mode:'transfer'});
   assert.deepEqual(names(transfer),[...local,'도부 특급','도부 특급']);

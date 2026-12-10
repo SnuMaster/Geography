@@ -56,6 +56,9 @@ body.command-center.original-sidebar #stopList .stop-time{display:block;margin:0
 .command-center.original-sidebar #stopList .itinerary-leg-row>.leg-row:before{display:none}
 .command-center.original-sidebar #stopList .leg-route-button{width:100%;margin:0;min-width:0;min-height:44px;padding:8px;white-space:normal;overflow-wrap:anywhere}
 .command-center.original-sidebar .leg-route-button>span{min-width:0}.command-center.original-sidebar .leg-line-badges{flex-wrap:wrap}
+.command-center.original-sidebar #stopList .leg-route-button.has-operator-mark{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;row-gap:4px}
+.itinerary-leg-copy{grid-area:2 / 1 / 3 / -1}
+.leg-route-button.has-operator-mark>svg:last-child{grid-area:1 / 2}
 .overview-region{margin-block-end:8px;border-bottom:1px solid var(--schedule-rule)}
 .overview-region>summary{min-height:44px;align-content:center;color:#655f55;font-size:13px;cursor:pointer}
 .overview-timetable-day{border-bottom:1px solid var(--schedule-rule)}
@@ -106,11 +109,10 @@ body.command-center.travel-shell .topbar>#ccAlertsToggle[data-alerts-enabled=tru
 #stopList .itinerary-train-card .compact-line{flex-wrap:wrap;gap:6px 8px;font-size:14px;line-height:1.5}
 #stopList .itinerary-train-card .compact-line>strong{flex:1 1 min-content;max-width:100%;word-break:keep-all;overflow-wrap:break-word}
 .itinerary-train-card .departure-station-code{flex-shrink:0}
-.itinerary-train-card .compact-station .departure-stations-aligned{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:5px;margin:17px 0}
-.itinerary-train-card .compact-station .departure-stations-aligned .departure-station-name,.itinerary-train-card .compact-station .departure-stations-aligned .departure-arrow{grid-column:1;min-width:0}
-.itinerary-train-card .compact-station .departure-stations-aligned .departure-origin{grid-row:1}
-.itinerary-train-card .compact-station .departure-stations-aligned .departure-arrow{grid-row:2;transform:rotate(90deg);width:18px;text-align:center;font-size:19px;color:#839387}
-.itinerary-train-card .compact-station .departure-stations-aligned .departure-destination{grid-row:3}
+.command-center #stopList .itinerary-train-card .departure-stations-aligned{grid-template-columns:minmax(0,1fr);grid-template-areas:"origin" "arrow" "destination";grid-template-rows:auto auto auto;gap:5px;margin:17px 0}
+.command-center #stopList .itinerary-train-card .departure-stations-aligned .departure-origin{grid-area:origin}
+.command-center #stopList .itinerary-train-card .departure-stations-aligned .departure-arrow{grid-area:arrow;justify-self:center;transform:rotate(90deg);width:18px;text-align:center;font-size:19px;color:#839387}
+.command-center #stopList .itinerary-train-card .departure-stations-aligned .departure-destination{grid-area:destination}
 .itinerary-train-card .departure-station-korean{font-size:17px;line-height:1.5;overflow-wrap:anywhere}
 .itinerary-train-card .departure-station-japanese{font-size:12px;line-height:1.5}
 .itinerary-train-card .compact-metrics{display:flex;flex-wrap:wrap;gap:8px 12px;padding:10px 12px}

@@ -40,8 +40,16 @@ function applyRouteFocus(){
  for(const item of routeVisuals){
   const chosen=!!c&&item.day===c.day.n&&item.variant===c.variant.id&&item.index===index;
   if((routeAll||chosen)&&(window.CommandCenter?.routeVisible(item)??true)){if(!routeLayer.hasLayer(item.layer))routeLayer.addLayer(item.layer);}else routeLayer.removeLayer(item.layer);
-  item.layer.getElement?.()?.setAttribute('data-focused-route',String(chosen));
-  const node=item.layer.getElement?.();if(node){node.dataset.routeDay=item.day;node.dataset.routeVariant=item.variant;node.dataset.routeLeg=item.index;}
+  const node=item.layer.getElement?.();
+  if(node){
+   node.dataset.focusedRoute=String(chosen);
+   node.dataset.routeDay=item.day;
+   node.dataset.routeVariant=item.variant;
+   node.dataset.routeLeg=item.index;
+   // Leaflet recreates the SVG path when a previously hidden movement is added again.
+   if(item.role==='movement-hit')node.dataset.movementHit='true';
+   if(item.role==='movement-line')node.dataset.movementColor=item.baseStyle.color;
+  }
  }
  for(const group of railSymbolGroups.values()){
   const chosen=group.entries.some(e=>focusedMatch(e.leg,c,index));

@@ -212,8 +212,8 @@
    const li=document.createElement('li'),first=parts[0],last=parts.at(-1);
    const from=parts.find(part=>part.from)?.from,to=parts.findLast(part=>part.to)?.to;
    const step=walking?pedestrianStep(leg,first):null;
-   const label=walking?step.title:
-    parts.some((part,i)=>isThroughRailContinuation(parts[i-1],part))?(first.serviceName||first.line)+' · 직통':first.line;
+   const through=parts.some((part,i)=>isThroughRailContinuation(parts[i-1],part));
+   const label=walking?step.title:movementServiceName(leg,parts)+(through?' · 직통':'');
    li.className=walking?'transit-connection':'transit-boarding';
    li.dataset.movementPart=first.mode;
    const badge=document.createElement('span');badge.className='transit-badge';badge.innerHTML=walking?icon('walk'):railLineBadge(first);li.append(badge);

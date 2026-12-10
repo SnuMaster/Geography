@@ -37,7 +37,7 @@ test('the Haneda journey from Nishishinjuku uses Oedo and the Monorail',()=>{
  assert(plan.parts.some(p=>p.lineId==='TokyoMonorail.HanedaAirport'));assert.equal(plan.boardings,2);
  assert.equal(leg.parts.filter(p=>p.mode==='walk'&&p.from==='다이몬'&&p.durationMinutes>0).length,1);
  const html=ctx.railHoverHtml(leg,plan.hover);assert.match(html,/환승 1회/);assert.doesNotMatch(html,/직통 열차 · 환승 없이 계속 탑승/);
- const tobu=bundle.routes.days['8-main'].at(-1);assert.equal(ctx.movementMapPlan(tobu).boardings,4,'direct Spacia X followed by three local boardings');
+ const nikko=bundle.data.days.find(day=>day.date==='01/09'),tobu=bundle.routes.days[nikko.n+'-main'].at(-1);assert.equal(ctx.movementMapPlan(tobu).boardings,4,'direct Spacia X followed by three local boardings');
 });
 test('walking, rail and schematic segments keep their own colors and dash patterns',()=>{
  const {ctx}=context(),leg=structuredClone(bundle.routes.days['12-main'].at(-1)),p=leg.parts.find(p=>p.mode==='rail');p.geometryAccuracy='schematic';
