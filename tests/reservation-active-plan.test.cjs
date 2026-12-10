@@ -116,6 +116,26 @@ test('the eight dining reservations match the latest reservation lists',()=>{
  assert.notEqual(by.bistrotAbientot.confirmDate,'1/19 · 17:30');
  assert.match(by.enoshimaOsakana.details.join(' '),/기존 19:00 예약 취소 여부 별도 확인/);
 });
+test('the Hot Pepper confirmations and Ginza sushi use the booked times and linked routes',()=>{
+ const by=Object.fromEntries(P.build(context(),legacy).map(item=>[item.key,item]));
+ for(const [key,date]of Object.entries({
+  luvfish:'1/11 · 12:45 · 1인 · 핫페퍼',cafeZukke:'1/11 · 20:30 · 1인 · 핫페퍼',
+  suzuCafeGinza:'1/15 · 15:30 · 1인 · 핫페퍼',sushiden:'1/15 · 18:00 · 1인 · 이큐',
+  shaoyangchunAkiba:'1/18 · 12:00 · 1인 · 핫페퍼'
+ })){
+  assert.equal(by[key].date,date,key);
+  assert.equal(by[key].diningStatus,'confirmed',key);
+ }
+ const january11=bundle.data.days[3].variants[0].stops;
+ const [dinner,cafe,hotel]=january11.slice(-3),[out,back]=bundle.routes.days['4-main'].slice(-2);
+ assert.deepEqual([dinner.planKey,cafe.planKey,hotel.planKey],['matsumotoro','cafeZukke','hotel']);
+ assert.deepEqual([out.fromUid,out.toUid,back.fromUid,back.toUid],[dinner.uid,cafe.uid,cafe.uid,hotel.uid]);
+ assert.deepEqual(out.parts.at(-1).coords.at(-1),[cafe.lat,cafe.lng]);
+ assert.deepEqual(back.parts[0].coords[0],[cafe.lat,cafe.lng]);
+ assert.deepEqual([out.fare.icYen,back.fare.icYen],[178,286]);
+ assert.equal(january11.at(-1).start,'21:50');
+ assert.equal(bundle.data.days[8].variants[0].stops.some(stop=>stop.planKey==='sushiden'),false);
+});
 test('Shibuya Sky booking text and reminder use the current visit time when present',()=>{
  const c=context(),day=c.days.find(d=>d.n===11);
  day.variants[0].stops.push({planKey:'shibuyaSky',name:'시부야 스카이',time:'16:00~17:00'});

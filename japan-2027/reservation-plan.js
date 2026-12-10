@@ -130,11 +130,12 @@
   const diningBookings=[
    ['luvfish','https://www.hotpepper.jp/strJ003560007/','성인의 날 점심 · 카이센동은 현장에서 주문.'],
    ['matsumotoro','https://www.tablecheck.com/en/shops/matsumotoro-grill/reserve','12/11부터 공휴일 저녁 1인 실내 좌석 조회 · 1층 그릴.'],
+   ['cafeZukke','https://www.hotpepper.jp/strJ004025966/','신주쿠산초메역 근처 아코드 신주쿠 빌딩 2층 · 음료·디저트.'],
    ['kurofunetei','https://www.hotpepper.jp/strJ000012146/course_cnod41/','핫페퍼에서 매장 승인 알림을 확인하세요.'],
    ['ikinoya','https://www.tablecheck.com/ja/uogashi-ikinoya','도요스 시장 수산중도매동 3층 · 생선조림 정식.'],
    ['fugetsu','https://tabelog.com/tokyo/A1313/A131306/13017917/','아쿠아시티 오다이바 서관 6층 · 오코노미야키.'],
    ['ginzakashiwa','https://restaurant.ikyu.com/109864','토·일·공휴일 점심 한정 토리마부시.'],
-   ['suzuCafeGinza','https://www.hotpepper.jp/strJ000774634/course_cnod41/','1/15 15:30 · 1인 좌석만 예약 예정(미예약). 핫페퍼 날짜별 ◎ 표시, 정확한 시간 잔여석 및 선결제·취소 조건은 최종 화면 확인. 디저트 1개와 음료 1개 주문 필수.'],
+   ['suzuCafeGinza','https://www.hotpepper.jp/strJ000774634/','긴자 트레셔스 6층 · 수제 커스터드 푸딩과 음료.'],
    ['sushiden','https://restaurant.ikyu.com/123384','GIRAC GINZA 11층 · 저녁 오마카세.'],
    ['bebuya','https://tabelog.com/tokyo/A1303/A130301/13249575/','HULIC & New SHIBUYA 5층 · 친구 포함 3인 와규 무한리필.'],
    ['okkon','https://restaurant.ikyu.com/124794','요코하마 베이쿼터 5층 · 와규 스키야키 정식.'],

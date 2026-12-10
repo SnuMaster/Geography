@@ -42,7 +42,7 @@ const verified={
  'TokyoMetro.Ginza':{'末広町':'G14','上野広小路':'G15','銀座':'G09','渋谷':'G01'},
  'TokyoMetro.Fukutoshin':{'明治神宮前〈原宿〉':'F15','渋谷':'F16'},
  'TokyoMetro.Hibiya':{'北千住':'H22','秋葉原':'H16','仲御徒町':'H17','小伝馬町':'H15','銀座':'H09'},
- 'TokyoMetro.Marunouchi':{'霞ケ関':'M15','新宿':'M08','新宿御苑前':'M10'},
+ 'TokyoMetro.Marunouchi':{'霞ケ関':'M15','新宿':'M08','新宿三丁目':'M09','新宿御苑前':'M10'},
  'TokyoMetro.Yurakucho':{'月島':'Y21','豊洲':'Y22'},
  'TokyoMonorail.HanedaAirport':{'モノレール浜松町':'MO01','羽田空港第3ターミナル':'MO08'},
  'Yurikamome.Yurikamome':{'豊洲':'U16','市場前':'U14','東京国際クルーズターミナル':'U08','お台場海浜公園':'U06','汐留':'U02'}

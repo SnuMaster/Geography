@@ -1,6 +1,6 @@
 {
-  "revision": "20261210-kiseki-dining-confirmations-1",
-  "totalBytes": 88006103,
+  "revision": "20261210-kiseki-hotpepper-confirmed-1",
+  "totalBytes": 88013545,
   "files": [
     {
       "path": "account-ui.css",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38125,
-      "sha256": "ac53b9a0fa7fa71a995c738c87aa3eefb58a6a14b45a021b9cc9995f9e428748"
+      "bytes": 38128,
+      "sha256": "57a02163b385b9242d295ba4ec7ba91d676c525f1d0e9b19f0d9be33b84ed62c"
     },
     {
       "path": "interaction-ui.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9848,
-      "sha256": "447af6149678c141c60bf2d92c416221067fb4819668ec480ad532caf158644e"
+      "bytes": 9847,
+      "sha256": "6c8d3b124dec7432a0a4f68f812220634cb2c7037d00b8f23f736f9d888d69a5"
     },
     {
       "path": "offline-roads.js",
@@ -737,8 +737,8 @@
     {
       "path": "rail-ui.js",
       "kind": "shell",
-      "bytes": 53002,
-      "sha256": "3e60cdedea222a048bf3d24b8678b24d6d7d20cb0aa6af66918887c862c97e7d"
+      "bytes": 53049,
+      "sha256": "4ef3a60b0320e63eefa5c021280c0fbb9ba4fb80d0416083561e1c31d6a0c276"
     },
     {
       "path": "reservation-core.js",
@@ -755,8 +755,8 @@
     {
       "path": "reservation-plan.js",
       "kind": "shell",
-      "bytes": 34142,
-      "sha256": "af559dfa9374f0aa649816185724d92352da7ec973fb4f1cf3899696329e270a"
+      "bytes": 34126,
+      "sha256": "cc81303aee0b57546b92531e840d49ff9c404f32ace44063f477d7e76812355e"
     },
     {
       "path": "reservations.js",
@@ -1775,8 +1775,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1393704,
-      "sha256": "7bb4a1212cf9d3b958c77ce67503717343b2e2219c5c1c00340efc2055247981"
+      "bytes": 1401113,
+      "sha256": "7416bf9f73452dd897aeccce786947913ea752bd274aeb4be2d41f102b1e5797"
     },
     {
       "path": "west-data.json",

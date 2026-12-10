@@ -21,6 +21,10 @@ test('every active rail part has a timetable profile, booked service or official
   11:['https://www.enoden.co.jp/train/station/kamakurakokomae/time-table/','에노덴 공식 시간표'],
   15:['https://www.odakyu.jp/romancecar/timetable/','로망스카 공식 시간표']
  };
+ const cafeLookups={
+  M15:['https://www.tokyometro.jp/station/kasumigaseki/timetable/index.html','마루노우치선 공식 시간표'],
+  M09:['https://www.tokyometro.jp/station/shinjuku-sanchome/timetable/index.html','마루노우치선 공식 시간표']
+ };
  const remaining=[];let total=0;
  for(const legs of Object.values(bundle.routes.days))for(const leg of legs)for(const part of leg.parts.filter(p=>['rail','metro'].includes(p.mode))){
   total++;
@@ -38,7 +42,8 @@ test('every active rail part has a timetable profile, booked service or official
    continue;
   }
   const lookup=(leg.dayNumber===12&&[3,4].includes(leg.legIndex)&&lunchRouteLookups[part.fromCode])||
-   (leg.dayNumber===6&&kamakuraLookups[leg.legIndex]);
+   (leg.dayNumber===6&&kamakuraLookups[leg.legIndex])||
+   (leg.dayNumber===4&&cafeLookups[part.fromCode]);
   if(lookup){
    assert.equal(part.departureInfo?.kind,'official-lookup');
    assert.equal(part.departureInfo.source,lookup[0]);
