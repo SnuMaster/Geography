@@ -368,7 +368,8 @@ test('Jan 19 goes from Ueno to Iwamotocho and reaches Shibuya before Shinjuku an
  assert.equal(toShibuya.fare.icYen,209);
  const dinner=stops.find(s=>s.planKey==='bistrotAbientot');
  assert.equal(dinner.time,'17:30~19:00');
- assert.equal(dinner.diningBooking.status,'planned');
+ assert.equal(dinner.diningBooking.status,'confirmed');
+ assert.equal(dinner.diningBooking.provider,'타베로그');
  assert.match(dinner.details.address,/渋谷エクセルホテル東急25F/);
  const [stream,jam,ikebe]=stops.slice(4,7);
  assert.equal(jam.time,'14:55~15:45');

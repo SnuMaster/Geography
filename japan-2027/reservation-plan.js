@@ -132,18 +132,18 @@
    ['matsumotoro','https://www.tablecheck.com/en/shops/matsumotoro-grill/reserve','12/11부터 공휴일 저녁 1인 실내 좌석 조회 · 1층 그릴.'],
    ['kurofunetei','https://www.hotpepper.jp/strJ000012146/course_cnod41/','핫페퍼에서 매장 승인 알림을 확인하세요.'],
    ['ikinoya','https://www.tablecheck.com/ja/uogashi-ikinoya','도요스 시장 수산중도매동 3층 · 생선조림 정식.'],
-   ['fugetsu','https://tabelog.com/tokyo/A1313/A131306/13017917/','아쿠아시티 오다이바 서관 6층 · 오코노미야키. 예약번호는 확인 메일에서 확인하세요.'],
+   ['fugetsu','https://tabelog.com/tokyo/A1313/A131306/13017917/','아쿠아시티 오다이바 서관 6층 · 오코노미야키.'],
    ['ginzakashiwa','https://restaurant.ikyu.com/109864','토·일·공휴일 점심 한정 토리마부시.'],
    ['suzuCafeGinza','https://www.hotpepper.jp/strJ000774634/course_cnod41/','1/15 15:30 · 1인 좌석만 예약 예정(미예약). 핫페퍼 날짜별 ◎ 표시, 정확한 시간 잔여석 및 선결제·취소 조건은 최종 화면 확인. 디저트 1개와 음료 1개 주문 필수.'],
    ['sushiden','https://restaurant.ikyu.com/123384','GIRAC GINZA 11층 · 저녁 오마카세.'],
    ['bebuya','https://tabelog.com/tokyo/A1303/A130301/13249575/','HULIC & New SHIBUYA 5층 · 친구 포함 3인 와규 무한리필.'],
    ['okkon','https://restaurant.ikyu.com/124794','요코하마 베이쿼터 5층 · 와규 스키야키 정식.'],
    ['unagiKikuchi','https://tabelog.com/tokyo/A1302/A130204/13292343/','고덴마초역 근처 이와모토초 매장 · 점심 장어덮밥 세트 1,900엔부터.'],
-   ['kamakuraShokudo','https://tabelog.com/kanagawa/A1404/A140402/14056809/','1/13 12:45 · 1인 좌석만 예약 화면 확인 · 최종 확정 메일 확인 필요.'],
+   ['kamakuraShokudo','https://tabelog.com/kanagawa/A1404/A140402/14056809/','가마쿠라 고마치도리 · 쇼난 돼지고기 된장구이·전갱이 튀김 정식.'],
    ['shaoyangchunAkiba','https://www.hotpepper.jp/strJ001286505/','1/18 12:00 · 1인 금연 테이블 좌석만 · 핫페퍼 즉시 예약 완료 화면 확인. 온라인 변경·취소 조작 기한 1/18 00:00(1/17 자정), 취소 수수료 금액 미표시.'],
-   ['haidilaoShinjuku','https://tabelog.com/tokyo/A1304/A130401/13213528/','1/14 22:00 · 1인 금연 테이블 · 좌석만 예약 신청 화면 확인, 최종 확정 메일 미확인. 10분 지각 시 취소, 이용 90분, 선결제·취소 수수료 금액 화면상 명시 없음.'],
-   ['enoshimaOsakana','https://tabelog.com/kanagawa/A1404/A140403/14085770/','1/13 17:30 · 1인 금연 카운터 좌석만 예약 신청 화면 확인 · 최종 확정 및 기존 19:00 취소 여부 확인 필요.'],
-   ['bistrotAbientot','https://www.tablecheck.com/ko/shops/shibuya-e-tokyuhotels-abientot/reserve','시부야 엑셀 호텔 도큐 25층 · 프렌치 비스트로.']
+   ['haidilaoShinjuku','https://tabelog.com/tokyo/A1304/A130401/13213528/','신주쿠 가부키초 제2도아회관 6층 · 훠궈.'],
+   ['enoshimaOsakana','https://tabelog.com/kanagawa/A1404/A140403/14085770/','가타세에노시마역 인근 · 해산물 덮밥과 조개구이.'],
+   ['bistrotAbientot','https://yoyaku.tabelog.com/yoyaku/tabelog_booking/send_remind/','시부야 엑셀 호텔 도큐 25층 · 프렌치 비스트로.']
   ];
   for(const [key,url,note] of diningBookings){
    const match=find(key);
@@ -162,7 +162,7 @@
     item.diningOpensOn=booking.opensOn;
     item.cancellation=booking.cancellation;
     item.date=start+' · '+booking.partySize+'인 · '+booking.provider;
-    item.confirmDate=start;
+    item.confirmDate=booking.statusCheckedAt?`${start} · ${booking.provider} · ${booking.statusCheckedAt}`:start;
     if(booking.status==='confirmed'){item.kind='예약 완료';item.action=undefined;}
     if(booking.status==='requested'){item.kind='예약 요청 · 승인 대기';item.action='confirm';}
     if(booking.status==='opening')item.kind='예약 개시 대기';

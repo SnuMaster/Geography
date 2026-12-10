@@ -86,12 +86,6 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.deepEqual(rows.filter(x=>x.group==='food').map(x=>x.key),['luvfish','matsumotoro','kurofunetei','ikinoya','fugetsu','sushiden','bebuya-shibuya','okkon','unagiKikuchi','bistrotAbientot','ginzakashiwa']);
  assert.equal(by.unagiKikuchi.date,'1/19 · 12:15 · 1인 · 타베로그');
  assert.equal(by.unagiKikuchi.diningStatus,'confirmed');
- const bistrot=by.bistrotAbientot;
- assert.equal(bistrot.date,'1/19 · 17:30 · 1인 · TableCheck');
- assert.equal(bistrot.diningStatus,'planned');
- assert.equal(bistrot.kind,'예약 확인 전');
- assert.equal(bistrot.action,'reserve');
- assert.match(bistrot.url,/tablecheck\.com\/ko\/shops\/shibuya-e-tokyuhotels-abientot\/reserve$/);
  const bebuya=by['bebuya-shibuya'];
  assert.equal(bebuya.day,10);assert.equal(bebuya.stop,'BEBU-YA 시부야점');
  assert.equal(bebuya.url,'https://tabelog.com/tokyo/A1303/A130301/13249575/');
@@ -103,6 +97,24 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(by['flight-mm809-20270120'].leg,1);
  assert.equal(bus.day,13);assert.equal(bus.leg,2);
  assert(!by['flight-tokyo']);assert(!by['flight-7c1129-20270108']);assert(!by['airport-bus-out']);assert(!by['flight-return-tokyo']);
+});
+test('the eight dining reservations match the latest reservation lists',()=>{
+ const by=Object.fromEntries(P.build(context(),legacy).map(item=>[item.key,item]));
+ const confirmed={
+  kamakuraShokudo:'1/13 · 12:45 · 1인 · 타베로그',enoshimaOsakana:'1/13 · 17:30 · 1인 · 타베로그',
+  ikinoya:'1/14 · 13:00 · 1인 · TableCheck',fugetsu:'1/14 · 18:00 · 1인 · 타베로그',
+  haidilaoShinjuku:'1/14 · 22:00 · 1인 · 타베로그','bebuya-shibuya':'1/17 · 18:45 · 3인 · 타베로그',
+  unagiKikuchi:'1/19 · 12:15 · 1인 · 타베로그',bistrotAbientot:'1/19 · 17:30 · 1인 · 타베로그'
+ };
+ for(const [key,date]of Object.entries(confirmed)){
+  assert.equal(by[key].date,date,key);
+  assert.equal(by[key].diningStatus,'confirmed',key);
+  assert.equal(by[key].kind,'예약 완료',key);
+  assert.equal(by[key].action,undefined,key);
+ }
+ assert.match(by.bistrotAbientot.url,/^https:\/\/yoyaku\.tabelog\.com\//);
+ assert.notEqual(by.bistrotAbientot.confirmDate,'1/19 · 17:30');
+ assert.match(by.enoshimaOsakana.details.join(' '),/기존 19:00 예약 취소 여부 별도 확인/);
 });
 test('Shibuya Sky booking text and reminder use the current visit time when present',()=>{
  const c=context(),day=c.days.find(d=>d.n===11);

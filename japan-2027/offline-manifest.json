@@ -1,6 +1,6 @@
 {
-  "revision": "20261210-kiseki-walking-routes-1",
-  "totalBytes": 88007281,
+  "revision": "20261210-kiseki-dining-confirmations-1",
+  "totalBytes": 88006103,
   "files": [
     {
       "path": "account-ui.css",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38114,
-      "sha256": "76cd469ce2ca359f2a420848d3856e99f658fe96ed6cda14f8c616f73be6c7c3"
+      "bytes": 38125,
+      "sha256": "ac53b9a0fa7fa71a995c738c87aa3eefb58a6a14b45a021b9cc9995f9e428748"
     },
     {
       "path": "interaction-ui.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9842,
-      "sha256": "57c1b29fbb083a4912d21c6c87d34954ef393e62beafec18ca77e39bea9423c8"
+      "bytes": 9848,
+      "sha256": "447af6149678c141c60bf2d92c416221067fb4819668ec480ad532caf158644e"
     },
     {
       "path": "offline-roads.js",
@@ -755,8 +755,8 @@
     {
       "path": "reservation-plan.js",
       "kind": "shell",
-      "bytes": 34338,
-      "sha256": "f5062943ad0aee392d8d65b2cc5ec55107f715fd46b9a0494b6963c18d8ad295"
+      "bytes": 34142,
+      "sha256": "af559dfa9374f0aa649816185724d92352da7ec973fb4f1cf3899696329e270a"
     },
     {
       "path": "reservations.js",
@@ -1775,8 +1775,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1394703,
-      "sha256": "3c9da48c16859de004f398c70a5def0950f7c6192e27e526c13612f84dcaba4e"
+      "bytes": 1393704,
+      "sha256": "7bb4a1212cf9d3b958c77ce67503717343b2e2219c5c1c00340efc2055247981"
     },
     {
       "path": "west-data.json",
