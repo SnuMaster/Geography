@@ -157,7 +157,8 @@
   const ktx=leg.parts.find(part=>part.lineId==='KORAIL.GyeongbuHSR');if(ktx)board=board.replace(/<span class="departure-station-code[^"]*"[^>]*>KTX<\/span>/,operatorLogo(ktx));
   const route=shortRoute(leg);
   const names=route.split(' → ').map((name,i)=>`<span class="itinerary-train-name">${i?'→ ':''}${h(name)}</span>`).join(' ');
-  const mark=railLineBadge(firstRail);
+  const mainService=leg.parts.find(part=>namedTrainLogo(part))||firstRail;
+  const mark=railLineBadge(mainService);
   return `<details class="itinerary-train-card" data-itinerary-train-leg="${index}" aria-label="${h(route)} 열차 정보">
    <summary class="itinerary-train-summary">
     <span class="itinerary-train-mark" aria-hidden="true">${mark}</span>

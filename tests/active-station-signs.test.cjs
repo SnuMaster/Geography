@@ -120,3 +120,20 @@ test('station sign lookups keep JR and subway codes separate at shared stations'
   assert.match(html,new RegExp('endpoint-circle operator-station-number operator-outline[^>]+aria-label="역 번호 '+code+'"'));
  }
 });
+
+test('Romancecar and Narita Express display a service mark alongside their station numbers',()=>{
+ const cases=[
+  {day:6,index:14,asset:'romancecar.svg',codes:['OE16','OH01']},
+  {day:1,index:2,asset:'narita-express.png',codes:['JO36','JS20']}
+ ];
+ for(const {day,index,asset,codes} of cases){
+  const leg=routes.days[`${day}-main`][index],ride=leg.parts.find(part=>part.mode==='rail');
+  const row=api.html(day,leg,null,{},true);
+  assert.ok(context.railLineBadge(ride).includes(`/operators/${asset}`));
+  assert.ok(row.includes(`/operators/${asset}`));
+  for(const code of codes)assert.match(row,new RegExp(`aria-label="역 번호 ${code}`));
+ }
+ const ordinary={mode:'rail',lineId:'Odakyu.Enoshima',line:'오다큐 에노시마선'};
+ assert.doesNotMatch(context.railLineBadge(ordinary),/operator-romancecar/);
+ assert.match(context.railLineBadge(ordinary),/>OE<\/span>/);
+});

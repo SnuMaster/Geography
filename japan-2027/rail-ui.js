@@ -31,11 +31,20 @@ function revatyLogo(part,extra=''){
  if(/Spacia|스페이시아|スペーシア/i.test(service)||!/리버티|リバティ|Revaty/i.test(service))return '';
  return '<img class="operator-logo operator-revaty '+extra+'" src="assets/operators/revaty.png" alt="리버티 Revaty 로고" title="리버티 · 여행일 운행·좌석 확인" width="84" height="30" decoding="async">';
 }
+function romancecarLogo(part,extra=''){
+ if((part?.mode&&part.mode!=='rail')||!part?.lineId?.startsWith('Odakyu.'))return '';
+ if(![part.line,part.serviceName,part.throughService].some(value=>/로망스카|ロマンスカー|Romance\s*car|^えのしま\s*[0-9０-９]+号$/i.test(value||'')))return '';
+ return '<img class="operator-logo operator-romancecar '+extra+'" src="assets/operators/romancecar.svg" alt="오다큐 특급 로망스카 마크" width="67" height="24" decoding="async">';
+}
+function naritaExpressLogo(part,extra=''){
+ if((part?.mode&&part.mode!=='rail')||part?.lineId!=='Special.Direct'||!part.airportExpress)return '';
+ return '<img class="operator-logo operator-narita-express '+extra+'" src="assets/operators/narita-express.png" alt="나리타 익스프레스 N’EX 로고" width="67" height="28" decoding="async">';
+}
+function namedTrainLogo(part,extra=''){
+ return skylinerLogo(part,extra)||fujiExcursionLogo(part,extra)||spaciaXLogo(part,extra)||revatyLogo(part,extra)||romancecarLogo(part,extra)||naritaExpressLogo(part,extra);
+}
 function operatorLogo(part,extra=''){
- const skyliner=skylinerLogo(part,extra);if(skyliner)return skyliner;
- const fuji=fujiExcursionLogo(part,extra);if(fuji)return fuji;
- const spacia=spaciaXLogo(part,extra);if(spacia)return spacia;
- const revaty=revatyLogo(part,extra);if(revaty)return revaty;
+ const service=namedTrainLogo(part,extra);if(service)return service;
  const isUber=part?.mode==='taxi',isKtx=part?.lineId==='KORAIL.GyeongbuHSR'||/KTX/.test(part?.line||''),isShinkansen=part?.lineId==='JR-Central.TokaidoShinkansen';
  if(!isUber&&!isKtx&&!isShinkansen)return '';
  const type=isUber?'uber':isKtx?'ktx':'shinkansen',name=isUber?'Uber':isKtx?'KTX':'신칸센';
@@ -222,8 +231,6 @@ function railStationNumber(part,side='from'){
  return {code:null,lineId:lines[0]||part.lineId};
 }
 function railLineBadge(part,extra=''){
- const spacia=spaciaXLogo(part,extra);if(spacia)return spacia;
- const revaty=revatyLogo(part,extra);if(revaty)return revaty;
  return railBadge({...part,from:'',fromJa:'',fromCode:undefined,mapSymbolCode:part.mapSymbolCode||(part.throughParts?.length&&part.line?.startsWith('JR ')?'JR':undefined)},extra);
 }
 const railSectionCache=new WeakMap();
@@ -249,10 +256,7 @@ function routeLineStyles(part,{overview=false,local=false,night=false}={}){
  return {line:{color,weight,opacity,lineCap:'round',lineJoin:'round',dashArray},casing:{color:'#fffdf8',weight:weight+3,opacity:schematic?.45:.9,dashArray,lineCap:'round',lineJoin:'round',interactive:false}};
 }
 function railBadge(part,extra=''){
- const skyliner=skylinerLogo(part,extra);if(skyliner)return skyliner;
- const fuji=fujiExcursionLogo(part,extra);if(fuji)return fuji;
- const spacia=spaciaXLogo(part,extra);if(spacia)return spacia;
- const revaty=revatyLogo(part,extra);if(revaty)return revaty;
+ const service=namedTrainLogo(part,extra);if(service)return service;
  const info=railInfo(part);if(!info)return operatorLogo(part)||icon((MODE[part.mode]||MODE.rail).icon);
  if(info.vehicle){const vehicle=transitVehicleBadge(part,info,extra),brand=busCompanyLogo(part);return brand?`<span class="bus-company-badge">${brand}${vehicle}</span>`:vehicle;}
  if(info.code==='KTX'||info.logo)return operatorLogo(part,extra);const stationCode=metroStationCode(part),code=part.mapSymbolCode||stationCode||info.code;return `<span class="rail-symbol ${info.shape} ${info.markClass||''} ${stationCode?'metro-station-symbol':''} ${extra}" style="--rail-color:${info.color}" role="img" aria-label="${esc(code+' · '+part.line+(stationCode?' · 출발역 '+part.from:''))}" title="${esc(code+' · '+part.line+(stationCode?' · 출발역 '+part.from:''))}">${esc(code)}${info.colorUnknown?'<small class="line-color-unknown">노선색 미확인</small>':''}</span>`;
@@ -390,14 +394,14 @@ function railOrderDetails(leg,day=state.data?.days.find(d=>d.n===leg.dayNumber))
  return `<aside class="departure-route-choice" data-rail-order><b>${status==='confirmed'?'예약 확인':'계획편 · 발권 확인'} · ${esc(service)}</b><p>${esc(departure.station)} ${esc(departure.time)} → ${esc(arrival.station)} ${esc(arrival.time)}</p><small>${esc(details)}</small><a href="${esc(source)}" target="_blank" rel="noopener noreferrer">공식 안내 ↗</a></aside>`;
 }
 
-function uniqueRailParts(legs){const seen=new Set();return legs.filter(Boolean).flatMap(railParts).filter(p=>{const info=railInfo(p);if(!info)return false;const key=skylinerLogo(p)?'service:skyliner':fujiExcursionLogo(p)?'service:fuji-excursion':spaciaXLogo(p)?'service:spacia-x':revatyLogo(p)?'service:revaty':info.code+'|'+info.color+'|'+(info.vehicle||'');if(seen.has(key))return false;seen.add(key);return true;});}
+function uniqueRailParts(legs){const seen=new Set();return legs.filter(Boolean).flatMap(railParts).filter(p=>{const info=railInfo(p);if(!info)return false;const key=namedTrainLogo(p)||info.code+'|'+info.color+'|'+(info.vehicle||'');if(seen.has(key))return false;seen.add(key);return true;});}
 function railLegBadges(leg){return uniqueRailParts([leg]).map(p=>railLineBadge(p)).join('');}
 function railDayKey(legs=state.routeData?.days?.[`${state.day}-${getVariant().id}`]||[]){
  return `<div class="day-line-key" aria-label="오늘 이용하는 교통 노선">${uniqueRailParts(legs).map(p=>`<span>${railLineBadge(p)}<span>${esc(p.line.replace(/ · .*/,''))}</span></span>`).join('')}</div>`;
 }
 function dailyRailFareLogos(row,legs){
  const leg=legs[row.legIndex-1];if(!leg)return '';
- const seen=new Set(),services=railParts({...leg,parts:leg.parts.filter(p=>['rail','metro'].includes(p.mode)&&(row.lineIds.length?row.lineIds.includes(p.lineId):row.lines.includes(p.line)))}).filter(p=>{const key=skylinerLogo(p)?'service:skyliner':fujiExcursionLogo(p)?'service:fuji-excursion':spaciaXLogo(p)?'service:spacia-x':revatyLogo(p)?'service:revaty':p.lineId||p.line;if(seen.has(key))return false;seen.add(key);return true;});
+ const seen=new Set(),services=railParts({...leg,parts:leg.parts.filter(p=>['rail','metro'].includes(p.mode)&&(row.lineIds.length?row.lineIds.includes(p.lineId):row.lines.includes(p.line)))}).filter(p=>{const key=namedTrainLogo(p)||p.lineId||p.line;if(seen.has(key))return false;seen.add(key);return true;});
  return '<span class="daily-rail-logos">'+services.map(p=>railLineBadge(p)).join('')+'</span>';
 }
 function dailyRailFareHtml(total){
@@ -469,10 +473,11 @@ function addRailMapSymbol(part,leg){
  const group={key:groupKey,point,entries:[{part:sourcePart,leg}]};railSymbolGroups.set(groupKey,group);
  const compact=part.mode==='flight'?'항공':part.mode==='taxi'?'택시':part.mode==='ferry'?'배':info.code;
  const flightLogo=airlineLogo(part),brandedBus=!!busCompanyFor(part);
+ const wideTrainLogo=romancecarLogo(part)||naritaExpressLogo(part);
  const className='rail-map-symbol '+(flightLogo?'airline-map-symbol':'compact-route-symbol'+(brandedBus?' bus-company-symbol':''));
  const html=flightLogo||(railInfo(part)?railLineBadge(part):'<span class="compact-mode-symbol">'+esc(compact)+'</span>');
- const iconSize=flightLogo?[100,40]:brandedBus?[104,66]:[44,44];
- const iconAnchor=flightLogo?[50,20]:brandedBus?[52,42]:[22,22];
+ const iconSize=flightLogo?[100,40]:brandedBus?[104,66]:wideTrainLogo?[72,30]:[44,44];
+ const iconAnchor=brandedBus?[52,42]:[iconSize[0]/2,iconSize[1]/2];
  const marker=L.marker(point,{icon:L.divIcon({className,html,iconSize,iconAnchor}),keyboard:true,zIndexOffset:-800,title:info.code+' '+part.line+' · 이동 방향·상세',alt:info.code+' '+part.from+' → '+part.to}).addTo(routeLayer);group.marker=marker;marker.getElement()?.setAttribute('aria-label',info.code+' '+part.line+' '+part.from+' → '+part.to+' 이동 상세');
  marker.on('click',()=>{hideRailHover();const entry=visibleDirectionEntries(group)[0];L.popup(symbolOptions(entry.leg)).setLatLng(point).setContent(directionHtml(group,entry)).openOn(map);});
  marker.on('mouseover',e=>{const entry=visibleDirectionEntries(group)[0];showRailHover(e,entry.leg,entry.part);});marker.on('mousemove',positionRailHover);marker.on('mouseout',hideRailHover);

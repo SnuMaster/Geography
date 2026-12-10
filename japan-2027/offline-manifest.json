@@ -1,6 +1,6 @@
 {
-  "revision": "20261210-kiseki-station-signs-1",
-  "totalBytes": 87992325,
+  "revision": "20261210-kiseki-train-marks-1",
+  "totalBytes": 88003683,
   "files": [
     {
       "path": "account-ui.css",
@@ -135,6 +135,12 @@
       "sha256": "df23983895f5b831c8d4f1670387a5177550dd8ea1ba4b9fb9221a7883df23f4"
     },
     {
+      "path": "assets/operators/NAMED-TRAIN-LOGOS-NOTICE.txt",
+      "kind": "shell",
+      "bytes": 457,
+      "sha256": "055d996c94440cec7da2c1bbba53804c76664c29c34343a59cca010d0ababc60"
+    },
+    {
       "path": "assets/operators/REVATY-NOTICE.txt",
       "kind": "shell",
       "bytes": 1269,
@@ -177,10 +183,22 @@
       "sha256": "8a68795835eed059d599be74661e40f997ed8d77510ff84608b086b0d981262a"
     },
     {
+      "path": "assets/operators/narita-express.png",
+      "kind": "shell",
+      "bytes": 9465,
+      "sha256": "1aa4ba4b534143443cb3527829407bdb224187d11985d60dd407bbcbde68dc00"
+    },
+    {
       "path": "assets/operators/revaty.png",
       "kind": "shell",
       "bytes": 22627,
       "sha256": "f081e90573b912820020483cff022c0d60d71fb204832ccdc62a2ac90d262538"
+    },
+    {
+      "path": "assets/operators/romancecar.svg",
+      "kind": "shell",
+      "bytes": 351,
+      "sha256": "c949b8e994c7af8e964bdd530b4d43ccd32a6cb597249141ea1713a83deb3f2f"
     },
     {
       "path": "assets/operators/shinkansen.svg",
@@ -557,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38118,
-      "sha256": "00c890be0a7df9f6e7c2c1192bbe58caf782f4e23e223ae3aba5f4c14ac93e9b"
+      "bytes": 38110,
+      "sha256": "bf3c844ce8480a6be92dab4531fe9b14f52c88e3605a2d6b9d2574263d081aa0"
     },
     {
       "path": "interaction-ui.js",
@@ -653,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9841,
-      "sha256": "00b7b7fa6087c7e3ba7c97377743988d67b0be35d0de3769f5999833a1d6d240"
+      "bytes": 9839,
+      "sha256": "03396fbdde2cbb2ce3f679ab07533db3d6de593afc73c3a677f11550bebdbfe9"
     },
     {
       "path": "offline-roads.js",
@@ -677,8 +695,8 @@
     {
       "path": "original-sidebar.js",
       "kind": "shell",
-      "bytes": 16994,
-      "sha256": "aea1d6c2b9489521984819353570a616c9cf18e8a1eb6fc5d63b4bd597e36cd5"
+      "bytes": 17071,
+      "sha256": "2cf9743af74bbbedbc72b858a2f5b008a10dfd11bb8eb3da7260ab6a9fee2223"
     },
     {
       "path": "personal-sync.js",
@@ -695,8 +713,8 @@
     {
       "path": "planner-theme.css",
       "kind": "shell",
-      "bytes": 42331,
-      "sha256": "42e9722a35a299180f4303ca94a946cb46a3bb0faa4018a7ec9207198c718f4b"
+      "bytes": 42962,
+      "sha256": "617d7e50d6519da43f5fe6f507c1e75b9df054f75d6ddb0e827b81bcaccfe268"
     },
     {
       "path": "rail-departure-profiles.js",
@@ -719,8 +737,8 @@
     {
       "path": "rail-ui.js",
       "kind": "shell",
-      "bytes": 50963,
-      "sha256": "c846e21a97ddd10dd8a666f07b6860563ba81a5bbbb4e5bdb726cded547cbfaf"
+      "bytes": 51358,
+      "sha256": "e16a594ca6b14562446a0ee86907a08e4c7d4fff23430a2ae960180373f66253"
     },
     {
       "path": "reservation-core.js",
@@ -1757,8 +1775,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1394699,
-      "sha256": "a4edb4cda59557a0c3e97eb54d2a93b750e2ca3e1b04c1b401490ea2f9b05978"
+      "bytes": 1394691,
+      "sha256": "f95815cc7067b7675709d4068227176b27cc249629ec39ac73405c6fe065f239"
     },
     {
       "path": "west-data.json",
