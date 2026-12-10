@@ -246,11 +246,25 @@ function busCompanyFor(part){
 function busCompanyLogo(part,extra=''){const b=busCompanyFor(part);return b?`<img class="bus-company-logo operator-${b.id} ${extra}" src="${b.src}" alt="${b.name} 로고" width="88" height="22" decoding="async">`:'';}
 const TRANSIT_VEHICLES={bus:'<rect x="4" y="4" width="16" height="14" rx="3"/><path d="M4 10h16M8 18v3m8-3v3M8 14h.01M16 14h.01"/>',cable:'<path d="m3 20 18-8M5 14V5h11l4 3v8M5 10h14M10 5v11M3 23l18-8"/>',ropeway:'<path d="M2 3h20M12 3v5M5 11l3-3h8l3 3v10H5zM5 15h14M12 8v13"/>'};
 function transitVehicleBadge(part,info,extra=''){return `<span class="rail-symbol transit-vehicle ${info.shape} vehicle-${info.vehicle} ${extra}" style="--rail-color:${info.color}" role="img" aria-label="${esc((info.vehicle==='bus'?'버스':info.vehicle==='cable'?'케이블카':'로프웨이')+' · '+part.line)}" title="${esc(part.line)}"><svg viewBox="0 0 24 24" aria-hidden="true">${TRANSIT_VEHICLES[info.vehicle]}</svg><small>${esc(info.code)}</small></span>`;}
-function mapPartVisible(part){return !(part.mode==='transfer'&&(part.geometryAccuracy==='schematic'||/개략|대표.*연결|미확인/.test(part.geometrySource||'')));}
+const isPedestrianPart=part=>part.mode==='walk'||part.mode==='transfer';
+function isReferenceConnection(part){return isPedestrianPart(part)&&(part.geometryAccuracy==='schematic'||/개략|대표.*연결|미확인/.test(part.geometrySource||''));}
+function hasRouteLine(part){
+ const coords=part.coords;if(!coords||coords.length<2)return false;
+ return coords.some(([lat,lng])=>lat!==coords[0][0]||lng!==coords[0][1]);
+}
+function pedestrianStep(leg,part){
+ const index=leg.parts.indexOf(part),previous=leg.parts[index-1],next=leg.parts[index+1];
+ const from=part.from||part.fromJa||previous?.to||previous?.toJa||(index===0?leg.from:'연결 출발 지점');
+ const to=part.to||part.toJa||next?.from||next?.fromJa||(index===leg.parts.length-1?leg.to:'연결 도착 지점');
+ const title=part.mode==='transfer'?'환승·출입구 연결':'도보';
+ const distance=part.distanceM??part.lengthM;
+ const notes=[Number.isFinite(distance)?distanceText(distance):null,part.durationMinutes>0?`약 ${part.durationMinutes}분`:null,isReferenceConnection(part)?'참고 연결':null].filter(Boolean).join(' · ');
+ return {title,from,to,notes};
+}
 // Both strokes must share the same dash pattern: a solid casing turns a
 // schematic connection into an apparently confirmed railway on the map.
 function routeLineStyles(part,{overview=false,local=false,night=false}={}){
- const schematic=part.geometryAccuracy==='schematic',color=railInfo(part)?.color||(part.mode==='transfer'?'#949e96':(MODE[part.mode]||MODE.rail).color);
+ const schematic=part.geometryAccuracy==='schematic'||isReferenceConnection(part),color=railInfo(part)?.color||(part.mode==='transfer'?'#68796e':(MODE[part.mode]||MODE.rail).color);
  const dashArray=schematic?'2 6':part.mode==='flight'?'9 7':part.mode==='transfer'?'3 5':null;
  const weight=schematic?2:overview?(local?4:3):4.5,opacity=schematic?.6:night?.6:1;
  return {line:{color,weight,opacity,lineCap:'round',lineJoin:'round',dashArray},casing:{color:'#fffdf8',weight:weight+3,opacity:schematic?.45:.9,dashArray,lineCap:'round',lineJoin:'round',interactive:false}};
@@ -282,6 +296,13 @@ function splitRailService(part){
  railSectionCache.set(part,result);return result;
 }
 function railParts(leg){return leg.parts.flatMap(splitRailService);}
+function movementPartsHtml(leg){
+ return `<section class="movement-parts"><h3>이동 순서</h3><ol class="route-part-list">${railParts(leg).map(part=>{
+  const step=isPedestrianPart(part)?pedestrianStep(leg,part):{title:part.line,from:part.from,to:part.to,notes:Number.isFinite(part.distanceM)?distanceText(part.distanceM):''};
+  const endpoints=[...new Set([step.from,step.to].filter(Boolean))].map(stationLabel).join(' → ');
+  return `<li data-movement-part="${esc(part.mode)}">${railBadge(part)}<div><b>${esc(step.title)}</b><span>${esc(endpoints)}</span>${step.notes?`<small>${esc(step.notes)}</small>`:''}</div></li>`;
+ }).join('')}</ol></section>`;
+}
 function isThroughRailContinuation(first,next){
  return ['rail','metro'].includes(first?.mode)&&['rail','metro'].includes(next?.mode)&&first.throughService&&
   first.throughService===next.throughService&&first.serviceName===next.serviceName&&first.to===next.from;
@@ -317,7 +338,7 @@ function railMapDrawParts(leg){
 // A movement is the itinerary's complete stop-to-stop selection. Line/operator
 // boundaries still belong to the real timetable and transfer list, not to hit targets.
 function movementMapPlan(leg){
- const parts=railMapDrawParts(leg).filter(p=>mapPartVisible(p)&&p.coords?.length>=2&&p.distanceM>=8);
+ const parts=railMapDrawParts(leg).filter(hasRouteLine);
  const motor=parts.filter(p=>['rail','metro','bus','taxi','flight','ferry'].includes(p.mode));
  const dominant=motor.slice().sort((a,b)=>(b.distanceM||0)-(a.distanceM||0)||String(a.lineId||a.mode).localeCompare(String(b.lineId||b.mode)))[0]||parts[0];
  const color=dominant?routeLineStyles(dominant).line.color:MODE.walk.color;
@@ -335,7 +356,7 @@ function drawMapMovement(leg,{overview=false,local=false,symbols=true,index=leg.
  for(const part of plan.parts){
   const strokes=routeLineStyles(part,{overview,local,night:!overview&&state.night});
   routeVisual(L.polyline(part.coords,strokes.casing).addTo(routeLayer),leg,index,part.mode);
-  const style={...strokes.line,interactive:false},line=routeVisual(L.polyline(part.coords,style).addTo(routeLayer),leg,index,part.mode);
+  const style={...strokes.line,interactive:false,className:'movement-mode-'+part.mode},line=routeVisual(L.polyline(part.coords,style).addTo(routeLayer),leg,index,part.mode);
   const visual=routeVisuals.at(-1);Object.assign(visual,{role:'movement-line',baseStyle:{...style}});
   line.getElement?.()?.setAttribute('data-movement-color',style.color);
   lines.push({line,index,color:style.color});

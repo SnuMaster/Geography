@@ -17,7 +17,7 @@ test('Hakone cable and ropeway both use sourced track geometry',()=>{
  for(const p of cable){assert.equal(p.geometryAccuracy,'mapped');assert.ok(p.coords.length>10);assert.equal(p.source,source.source);}
  for(const p of rope){assert.equal(p.geometryAccuracy,'mapped');assert.ok(p.coords.length>=7);assert.match(p.source,/openstreetmap.org\/way\/26776732/);}
 });
-const ui={MODE:{rail:{color:'#123456'},walk:{color:'#abc'},transfer:{color:'#def'},flight:{color:'#333'}},esc:String,icon:x=>x};vm.createContext(ui);vm.runInContext(fs.readFileSync(require.resolve('../japan-2027/rail-ui.js'),'utf8'),ui);
+const ui={MODE:{rail:{color:'#123456'},walk:{color:'#abc'},transfer:{color:'#def'},flight:{color:'#333'}},esc:String,icon:x=>x,window:{}};vm.createContext(ui);vm.runInContext(fs.readFileSync(require.resolve('../japan-2027/rail-ui.js'),'utf8'),ui);
 test('schematic, transfer and flight dashes remain visible through both strokes at each map scope',()=>{
  for(const overview of [false,true])for(const part of [{mode:'rail',geometryAccuracy:'schematic'},{mode:'transfer',geometryAccuracy:'schematic'},{mode:'flight',geometryAccuracy:'mapped'}]){
   const styles=ui.routeLineStyles(part,{overview});assert.ok(styles.line.dashArray);assert.equal(styles.casing.dashArray,styles.line.dashArray);assert.equal(styles.casing.interactive,false);
@@ -64,12 +64,14 @@ test('Fuji service artwork is deduplicated across operators without branding ord
  for(const p of [{mode:'rail',lineId:'JR-East.ChuoRapid',line:'주오선 쾌속'},{mode:'rail',lineId:'Fujikyu.Fujikyu',line:'후지급행선'},{mode:'bus',lineId:'Special.Direct',line:'후지회유'}])assert.equal(ui.fujiExcursionLogo(p),'');
  const sw=fs.readFileSync(require.resolve('../japan-2027/sw.js'),'utf8');assert.match(sw,/assets\/operators\/fuji-excursion.svg/);assert.match(sw,/FUJI-EXCURSION-NOTICE.txt/);
 });
-test('all formerly long straight walking gaps now follow a walking graph; internal shortcuts are not painted',()=>{
+test('restored walking routes follow a walking graph and unverified station connections use dotted lines',()=>{
  assert.deepEqual(parts.filter(p=>p.mode==='walk'&&p.geometryAccuracy==='schematic'&&p.distanceM>80),[]);
  const corrected=parts.filter(p=>p.mode==='walk'&&p.responseSha256&&/OSRM foot/.test(p.geometrySource));assert.equal(corrected.length,20);
  for(const p of corrected){assert.ok(p.coords.length>2);assert.equal(G.quality(p),'mapped');for(let i=1;i<p.coords.length;i++)assert.ok(G.distance(p.coords[i-1],p.coords[i])<1000);}
- assert.equal(ui.mapPartVisible({mode:'transfer',geometryAccuracy:'schematic'}),false);assert.equal(ui.mapPartVisible({mode:'walk',geometryAccuracy:'mapped'}),true);
- assert.equal(ui.mapPartVisible({mode:'transfer',geometrySource:'역내 통로 대표 연결(개략)'}),false);
+ const connector={mode:'transfer',geometrySource:'역내 통로 대표 연결(개략)',distanceM:3,coords:[[35,139],[35.00001,139]]};
+ assert.equal(ui.isReferenceConnection(connector),true);assert.equal(ui.routeLineStyles(connector).line.dashArray,'2 6');
+ assert.equal(ui.isReferenceConnection({mode:'walk',geometryAccuracy:'mapped'}),false);
+ assert.equal(ui.movementMapPlan({parts:[connector]}).parts.length,1);
 });
 test('Nikko bus stops at Nishisando and walks to the mapped front entrance instead of driving through the shrine',()=>{
  const stops=bundle.data.days.find(d=>d.n===10).variants[0].stops,entrance=require('../scripts/tokyo-transit-corrections.json').toshoguEntrance;

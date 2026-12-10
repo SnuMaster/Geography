@@ -74,12 +74,18 @@ test('the active trip transport window shows plan fares, buses and operator look
  assert.match(outbound,/스페이시아 X 5호.*기타센주 10:12 → 도부닛코 11:49/s);
  assert.match(outbound,/21,000원 \+ 1,989엔/);
  assert.match(inbound,/계획편 · 발권 확인 · 스페이시아 X 12호.*도부닛코 17:44 → 기타센주 19:21/s);
- for(const html of [outbound,inbound])assert.equal((html.match(/plan-transport-step"/g)||[]).length,4);
+ for(const html of [outbound,inbound]){
+  assert.equal((html.match(/class="compact-station-pair"/g)||[]).length,4);
+  assert.match(html,/data-movement-part="walk"/);
+  assert.match(html,/data-movement-part="transfer".*참고 연결/s);
+ }
  assert.match(panel(2,2),/tobu-bus.svg.*12:15 → 13:00/s);
  assert.match(panel(5,4),/fujikyu-bus.png.*12:45 → 13:12/s);
  assert.match(panel(6,10),/EN12.*EN08.*에노덴 공식 시간표/s);
  assert.match(panel(6,15),/19:39.*20:48.*OE16.*OH01/s);
  assert.match(panel(13,2),/06:50.*10:56.*kyungbuk-express.png/s);
+ const walk=panel(6,8);
+ assert.match(walk,/data-movement-part="walk".*하세역.*가마쿠라 대불 고토쿠인.*data-plan-movement="8"/s);
 });
 test('map detail preserves every rail segment from mixed supported/unsupported itineraries',()=>{
  for(const day of [3,4,5,6,7,10,12]){

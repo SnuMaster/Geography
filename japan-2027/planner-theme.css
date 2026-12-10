@@ -121,6 +121,14 @@ body.command-center.transit-split #assistantToggle{right:calc(50% + 14px)}
 #transitSteps>li>span:last-child>strong{display:block;color:#182e3a}
 #transitSteps .transit-connection{padding-inline-start:7px;border-inline-start:2px dotted #82978a}
 #transitSteps .transit-badge{flex:none}
+#transitSteps .transit-badge .icon,.plan-step-title>.icon{width:17px;height:17px;color:#446957}
+#transitSteps .transit-connection small,.movement-parts small,.plan-step-title small{display:block;color:#536a60;font-size:11px}
+.movement-parts{margin:12px 0;color:#263f38}
+.movement-parts h3{margin:0 0 6px;font-size:13px}
+.movement-parts .route-part-list{list-style:none;margin:0;padding:0}
+.movement-parts li{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-top:1px solid #dedfd4}
+.movement-parts li>div{display:grid;min-width:0;gap:3px;overflow-wrap:anywhere}
+.movement-parts li>.icon{width:20px;height:20px;flex:none}
 #transitSteps .rail-symbol{min-width:23px;height:23px;padding:0 2px;font-size:9px;border-width:2px}
 #transitSteps :is(.operator-logo,.bus-company-logo){max-width:53px;max-height:22px;object-fit:contain}
 .transit-footer{padding:6px 8px max(8px,env(safe-area-inset-bottom));border-top:1px solid #e3d9c9}

@@ -1,6 +1,6 @@
 {
-  "revision": "20261210-kiseki-rail-sheet-1",
-  "totalBytes": 88004789,
+  "revision": "20261210-kiseki-walking-routes-1",
+  "totalBytes": 88007281,
   "files": [
     {
       "path": "account-ui.css",
@@ -17,8 +17,8 @@
     {
       "path": "app.js",
       "kind": "shell",
-      "bytes": 103139,
-      "sha256": "8b93a328571544d2f849ce33d488180dcf3315525aba6949af9551df7d8230ab"
+      "bytes": 102744,
+      "sha256": "ca5c0deccf54d044d3a75dab9e3b94846697c4c4de690f98aff6bb2ca82b0d22"
     },
     {
       "path": "assets/airlines/ana.svg",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38098,
-      "sha256": "233eef63fdc73040738c02fe41881a6fda9fb4ef019ddc5d32efad31d0d4e8d9"
+      "bytes": 38114,
+      "sha256": "76cd469ce2ca359f2a420848d3856e99f658fe96ed6cda14f8c616f73be6c7c3"
     },
     {
       "path": "interaction-ui.js",
@@ -659,8 +659,8 @@
     {
       "path": "navigation-ui.js",
       "kind": "shell",
-      "bytes": 35618,
-      "sha256": "179566a8b109d80afb23d71abcf0e4f50e1e2559e37973eadf70f29c57da22d1"
+      "bytes": 35735,
+      "sha256": "1abc34d0e4ec4a4c64a75f14da81d4fea9f2f2485dbcad295bd4cb2a00499d02"
     },
     {
       "path": "offline-map.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9838,
-      "sha256": "7fa06c65b5cb3187b81a16100053b968097d837e1f3d1c2a8fd83679fc9c3495"
+      "bytes": 9842,
+      "sha256": "57c1b29fbb083a4912d21c6c87d34954ef393e62beafec18ca77e39bea9423c8"
     },
     {
       "path": "offline-roads.js",
@@ -713,8 +713,8 @@
     {
       "path": "planner-theme.css",
       "kind": "shell",
-      "bytes": 42962,
-      "sha256": "617d7e50d6519da43f5fe6f507c1e75b9df054f75d6ddb0e827b81bcaccfe268"
+      "bytes": 43597,
+      "sha256": "c9b101868a1f5e9f0f6801fa36aafc8a44d3878bb51e279ee4370dc1d52e32e2"
     },
     {
       "path": "rail-departure-profiles.js",
@@ -725,8 +725,8 @@
     {
       "path": "rail-departures.js",
       "kind": "shell",
-      "bytes": 51788,
-      "sha256": "d76ef82a8739eacbf9a693cc49b27032098be1d3e71271a23c27469c0a23c8bb"
+      "bytes": 52243,
+      "sha256": "e04e3604bc8e5dabcfb1bb88b3a7702b40f73fcb64fe6d0b1e340387c1dcf31d"
     },
     {
       "path": "rail-station-departures.js",
@@ -737,8 +737,8 @@
     {
       "path": "rail-ui.js",
       "kind": "shell",
-      "bytes": 51358,
-      "sha256": "e16a594ca6b14562446a0ee86907a08e4c7d4fff23430a2ae960180373f66253"
+      "bytes": 53002,
+      "sha256": "3e60cdedea222a048bf3d24b8678b24d6d7d20cb0aa6af66918887c862c97e7d"
     },
     {
       "path": "reservation-core.js",
@@ -1775,8 +1775,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1394687,
-      "sha256": "4aea68fc73d6e0dab3738dc25921f50fac51fbdfd00df75ecd0b73a9f745a5b0"
+      "bytes": 1394703,
+      "sha256": "3c9da48c16859de004f398c70a5def0950f7c6192e27e526c13612f84dcaba4e"
     },
     {
       "path": "west-data.json",

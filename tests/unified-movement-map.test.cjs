@@ -10,7 +10,7 @@ function context(){
 }
 test('all active movements retain their geometry, fare, timetable and transfer details',()=>{
  const {ctx}=context();assert(all.length>70);
- for(const leg of all){const before=JSON.stringify(leg),plan=ctx.movementMapPlan(leg),old=ctx.railMapDrawParts(leg).filter(p=>ctx.mapPartVisible(p)&&p.coords?.length>=2&&p.distanceM>=8);
+ for(const leg of all){const before=JSON.stringify(leg),plan=ctx.movementMapPlan(leg),old=ctx.railMapDrawParts(leg).filter(p=>p.coords?.some(([lat,lng])=>lat!==p.coords[0][0]||lng!==p.coords[0][1]));
   assert.equal(JSON.stringify(plan.parts.map(p=>p.coords)),JSON.stringify(old.map(p=>p.coords)),leg.legId);
   assert.equal(JSON.stringify(leg),before);assert.match(plan.color,/^#[0-9a-f]{3,6}$/i);
   assert.equal(plan.hover.from,leg.from);assert.equal(plan.hover.to,leg.to);assert.equal(plan.hover.distanceM,leg.distanceM);

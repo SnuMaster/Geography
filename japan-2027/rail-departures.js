@@ -347,7 +347,7 @@ window.TripPlanTransport=(()=>{
  let dialog=null,config=null,timer=null,observer=null,generation=0,rows=[],visible=new Set();
  const schedules=new Map(),requests=new Map(),normalized=new Map();
  function isKTX(leg){return leg.parts?.some(p=>p.lineId==='KORAIL.GyeongbuHSR');}
- const transportLabels={rail:'철도',metro:'지하철',bus:'버스',ferry:'선박',flight:'항공',taxi:'택시'};
+ const transportLabels={rail:'철도',metro:'지하철',bus:'버스',ferry:'선박',flight:'항공',taxi:'택시',walk:'도보',transfer:'환승'};
  const safeLink=value=>typeof value==='string'&&/^https:\/\//.test(value);
  function movements(leg){
   const groups=[];
@@ -363,6 +363,10 @@ window.TripPlanTransport=(()=>{
  }
  function stepHtml(group,leg){
   const first=group[0],last=group.at(-1),rail=['rail','metro'].includes(first.mode);
+  if(isPedestrianPart(first)){
+   const {title,from,to,notes}=pedestrianStep(leg,first);
+   return `<li class="plan-transport-step" data-movement-part="${first.mode}"><div class="plan-step-title">${icon('walk')}<b>${h(title)}</b><small>${h(notes)}</small></div><div class="plan-step-stations">${h([...new Set([from,to])].join(' → '))}</div></li>`;
+  }
   const country=leg.fare?.currency==='KRW'?'KR':'JP';
   const end=(part,side)=>h(TripPersonal.station(part[side],part[side+'Ja'],country));
   const stations=rail?RailDepartures.stationPair(first,last):`${end(first,'from')} <span aria-hidden="true">→</span> ${end(last,'to')}`;
@@ -374,11 +378,11 @@ window.TripPlanTransport=(()=>{
   if(!leg||leg.private)return '';
   const groups=movements(leg);if(!groups.length)return '';
   const order=plannedRailOrder(day,leg);
-  const fixedParts=order?groups.find(group=>group[0].from===order.departure.station&&group.at(-1).to===order.arrival.station):null;
+  const fixedParts=order?groups.find(group=>!isPedestrianPart(group[0])&&group[0].from===order.departure.station&&group.at(-1).to===order.arrival.station):null;
   const fixedKeys=new Set((fixedParts||[]).map(part=>RailDepartures.keyFor(leg,part)));
   const keys=RailDepartures.keysFor(leg).filter(key=>!fixedKeys.has(key));
   const fixed=isKTX(leg)?`<div class="plan-fixed-service"><small>KTX · 계획편 참고</small><strong>${h(leg.summary)}</strong><p data-plan-fixed-service>계획편 시각 확인 중…</p></div>`:'';
-  const travel=leg.travel,type=travel?transportLabels[groups[0][0].mode]:null;
+  const travel=leg.travel,type=travel?transportLabels[groups.find(group=>!isPedestrianPart(group[0]))?.[0].mode]:null;
   const plannedBus=leg.busTimetable?.trips?.[0];
   const plannedTimes=travel?[travel.depart,travel.arrive]:plannedBus;
   const clocks=plannedTimes?`<div class="plan-transport-clock">${plannedBus?'계획 버스 · ':''}${h(plannedTimes[0])} 출발 <span>→</span> ${h(plannedTimes[1])} 도착</div>`:'';

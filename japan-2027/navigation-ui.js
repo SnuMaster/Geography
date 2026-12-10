@@ -190,37 +190,40 @@
  function steps(){
   const list=$('#navigationSteps');list.replaceChildren();
   for(const p of active.plan.parts){
-   const li=document.createElement('li');li.textContent=p.walkPath?`${stationLabel(p.from||active.plan.from)} → ${stationLabel(p.to||active.plan.to)} · 도보`:p.mode==='transfer'?`${stationLabel(p.to)} · 현장 표지판 확인`:`${p.line||p.mode} · ${stationLabel(p.from)} → ${stationLabel(p.to)}`;list.append(li);
+   const step=isPedestrianPart(p)?pedestrianStep(active.plan,p):null;
+   const li=document.createElement('li');li.textContent=step?[step.title,[...new Set([step.from,step.to])].map(stationLabel).join(' → '),step.notes].filter(Boolean).join(' · '):`${p.line||p.mode} · ${stationLabel(p.from)} → ${stationLabel(p.to)}`;list.append(li);
    for(const cue of active.plan.cues.filter(c=>c.partIndex===p.index)){const item=document.createElement('li');item.textContent=metres(cue.atM-p.startM)+' 지점 · '+cue.text;item.className='navigation-step-turn';list.append(item);}
   }
  }
  function transitSteps(leg){
   const rows=[];
   for(const part of leg.parts){
-   const walking=part.mode==='walk'||part.mode==='transfer';
+   const walking=isPedestrianPart(part);
    const last=rows.at(-1);
    const previous=last?.parts.at(-1);
    const sameLine=isRail(part)&&previous?.mode===part.mode&&previous.lineId===part.lineId&&previous.line===part.line&&previous.serviceName===part.serviceName&&previous.to===part.from;
-   if((walking&&last?.walking)||sameLine||isThroughRailContinuation(previous,part)){
+   if(sameLine||isThroughRailContinuation(previous,part)){
     last.parts.push(part);continue;
    }
    rows.push({walking,parts:[part]});
   }
   const list=$('#transitSteps');
-  list.replaceChildren(...rows.map(({walking,parts},index)=>{
+  list.replaceChildren(...rows.map(({walking,parts})=>{
    const li=document.createElement('li'),first=parts[0],last=parts.at(-1);
    const from=parts.find(part=>part.from)?.from,to=parts.findLast(part=>part.to)?.to;
-   const label=walking?(index>0&&index<rows.length-1?'환승':parts.some(part=>part.mode==='walk')?'도보':'역내 이동'):
+   const step=walking?pedestrianStep(leg,first):null;
+   const label=walking?step.title:
     parts.some((part,i)=>isThroughRailContinuation(parts[i-1],part))?(first.serviceName||first.line)+' · 직통':first.line;
    li.className=walking?'transit-connection':'transit-boarding';
-   if(!walking){
-    const badge=document.createElement('span');badge.className='transit-badge';badge.innerHTML=railLineBadge(first);li.append(badge);
-   }
+   li.dataset.movementPart=first.mode;
+   const badge=document.createElement('span');badge.className='transit-badge';badge.innerHTML=walking?icon('walk'):railLineBadge(first);li.append(badge);
    const details=document.createElement('span'),title=document.createElement('strong'),endpoints=document.createElement('span');
    title.textContent=label;
    if(isRail(first))endpoints.innerHTML=RailDepartures.stationPair(first,last);
-   else endpoints.textContent=[...new Set([from,to].filter(Boolean).map(stationLabel))].join(' → ');
-   details.append(title,endpoints);li.append(details);
+   else endpoints.textContent=[...new Set((step?[step.from,step.to]:[from,to]).filter(Boolean).map(stationLabel))].join(' → ');
+   details.append(title,endpoints);
+   if(step?.notes){const note=document.createElement('small');note.textContent=step.notes;details.append(note);}
+   li.append(details);
    return li;
   }));
  }
@@ -267,7 +270,7 @@
   setText('#transitMode',mode==='walking'?'도보 경로':mode==='driving'?'차량 경로':leg.parts.some(isRail)?'전철 경로':'버스 경로');
   setText('#transitTitle',stopLabel(variant.stops[index]));
   const date=TripData.date(day.n).slice(5).replace('-','/');
-  transit.savedSummary=[date+' 일정',leg.durationLabel||leg.summary,fare,service,leg.parts.some(part=>part.coords?.length>1&&!mapPartVisible(part))?'점선은 역내 연결':null].filter(Boolean).join(' · ');
+  transit.savedSummary=[date+' 일정',leg.durationLabel||leg.summary,fare,service,leg.parts.some(part=>hasRouteLine(part)&&isReferenceConnection(part))?'점선은 참고 연결':null].filter(Boolean).join(' · ');
   const scheduled=service?'신청 열차 '+service:leg.travel?.depart?`${leg.travel.operator} ${leg.travel.depart} → ${leg.travel.arrive}`:null;
   transit.googleSummary=[stopLabel(variant.stops[index-1])+' 출발',scheduled].filter(Boolean).join(' · ');
   setText('#transitSummary',transit.savedSummary);
@@ -395,7 +398,7 @@
   const strokes=parts.map(part=>({part,...routeLineStyles(part)}));
   for(const {part,casing} of strokes)L.polyline(part.coords,casing).addTo(preview);
   for(const {part,line} of strokes)L.polyline(part.coords,{
-   ...line,interactive:false,className:!mapPartVisible(part)?'transit-station-connector':'transit-route-line'
+   ...line,interactive:false,className:isReferenceConnection(part)?'transit-station-connector':'transit-route-line'
   }).addTo(preview);
   for(const [point,color] of [[parts[0].coords[0],'#277966'],[parts.at(-1).coords.at(-1),'#9b4831']]){
    L.circleMarker(point,{radius:5,weight:2,color:'#fff',fillColor:color,fillOpacity:1,interactive:false}).addTo(preview);
