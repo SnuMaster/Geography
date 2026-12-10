@@ -287,7 +287,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(!date.includes('1/12'))throw Error('Wrong visible Fuji date '+date);
    const next=[...document.querySelectorAll('#bookingNextActions [data-booking-review]')].map(el=>el.dataset.bookingReview);
    if(next.slice(0,3).join(',')!=='matsumotoro,fuji-excursion,nikko-express'||next.includes('shibuya-sky'))throw Error('Dated booking actions out of order: '+next);
-   if(new Set(next).size!==next.length||['flight-tw251-20270108','flight-mm809-20270120','airport-bus-back-0650','travel-insurance','japan-travel-sim','bistrotAbientot','ginzakashiwa','kurofunetei'].some(key=>!next.includes(key)))throw Error('Wrong incomplete bookings in next actions: '+next);
+   if(new Set(next).size!==next.length||['flight-tw251-20270108','flight-mm809-20270120','airport-bus-back-0650','travel-insurance','japan-travel-sim','bistrotAbientot','kurofunetei'].some(key=>!next.includes(key))||next.includes('ginzakashiwa'))throw Error('Wrong incomplete bookings in next actions: '+next);
    if(document.querySelectorAll('[data-booking-item="fuji-excursion"]').length!==1)throw Error('Fuji booking is duplicated');
    const show=document.querySelector('[data-booking-item="shelter-start-here-again"]');
    if(!show?.textContent.includes('18:00 입장 · 18:30 공연')||!/3,840(?:엔|\s*JP¥) 결제 완료/.test(show.textContent)||!show.querySelector('a[href="https://livepocket.jp/mytickets"]')||!show.querySelector('[data-booking-complete]').checked)throw Error('Missing paid SHELTER concert ticket');
@@ -384,14 +384,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    const arrivalDinner=[...diningTable.tBodies[0].rows].find(row=>row.cells[0].textContent==='01/08'&&row.cells[1].textContent==='저녁');
    if(!arrivalDinner?.cells[2].textContent.includes('오모이데 요코초')||arrivalDinner.cells[4].textContent!=='현장 방문')throw Error('Missing arrival-day walk-in dinner');
    if(arrivalDinner.previousElementSibling?.cells[1].textContent!=='점심')throw Error('Arrival-day meals out of order');
-   const previous=document.querySelector('[data-booking-item="ginzakashiwa"]');
-   if(by.ginzakashiwa.confirmed||by.ginzakashiwa.status!=='기존 예약 · 취소 확인'||!previous.textContent.includes('1/13까지 권장')||!previous.textContent.includes('샐러드 + 차완무시'))throw Error('Previous Ginza reservation still needs a cancellation follow-up');
-   const cancellation=()=>document.querySelector('[data-booking-item="ginzakashiwa"]');
-   cancellation().querySelector('[data-booking-complete]').click();
-   if(cancellation().querySelector('.booking-kind').textContent!=='취소 확인 완료'||!cancellation().querySelector('.booking-content>p').textContent.includes('취소를 확인했어요'))throw Error('Cancellation status and instructions contradict each other');
-   cancellation().querySelector('[data-booking-complete]').click();
-   const oldPhoto=previous.querySelector('[data-reservation-photos]');
-   if(!oldPhoto||!ReservationUI.photoOwners(oldPhoto.dataset.reservationPhotos).includes('booking:ginzakashiwa'))throw Error('Previous reservation photos were disconnected');
+   if(by.ginzakashiwa||document.querySelector('[data-booking-item="ginzakashiwa"], [data-booking-item^="winter-cancelled-"]'))throw Error('A retired booking is still in the reservation list');
    const confirmedDetails=[
     ['fugetsu','츠루하시 후게츠 오다이바점',['금연 테이블석','당일 현장 결제','최대 2시간 이용']],
     ['sushiden','긴자 스시 덴',['【上】 덴 오마카세 코스','카운터석']],
