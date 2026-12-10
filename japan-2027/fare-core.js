@@ -69,7 +69,13 @@
  }
  function japanRail(leg){return leg?.fare?.currency==='JPY'&&leg.parts?.some(p=>['rail','metro'].includes(p.mode))&&leg.parts.every(p=>['rail','metro','walk','transfer'].includes(p.mode)&&(!p.country||p.country==='JP')&&!/^KORAIL[.]/i.test(p.lineId||''));}
  // Keep operator OD fares together: changing trains does not always mean paying a second fare.
- function groupParts(g,parts){const from=g.from||g.from_,candidates=[];for(let a=0;a<parts.length;a++)if(parts[a].from===from)for(let b=a;b<parts.length;b++)if(parts[b].to===g.to){const range=parts.slice(a,b+1);if(!g.lineIds||g.lineIds.length&&g.lineIds.every(id=>range.some(p=>p.lineId===id))&&range.every(p=>g.lineIds.includes(p.lineId)))candidates.push(range);}return candidates.length===1?candidates[0]:null;}
+ function fareLinesMatch(ids,parts){
+  if(!ids)return true;
+  // A through ride can use a different line at its endpoint within a single mapped part.
+  return parts.every(p=>ids.includes(p.lineId))&&ids.every(id=>parts.some(p=>
+   id===p.lineId||id===p.fromStationLineId||id===p.toStationLineId));
+ }
+ function groupParts(g,parts){const from=g.from||g.from_,candidates=[];for(let a=0;a<parts.length;a++)if(parts[a].from===from)for(let b=a;b<parts.length;b++)if(parts[b].to===g.to){const range=parts.slice(a,b+1);if(fareLinesMatch(g.lineIds,range))candidates.push(range);}return candidates.length===1?candidates[0]:null;}
  function railItems(legs){return legs.flatMap((leg,index)=>{
   if(!japanRail(leg))return [];
   const parts=leg.parts.filter(p=>['rail','metro'].includes(p.mode)),fare=leg.fare,groups=Array.isArray(fare.breakdown)?fare.breakdown:[];

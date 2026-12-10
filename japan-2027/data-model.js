@@ -33,6 +33,18 @@
   if(/OSRM|도로|보행|N02|선형|Mini Tokyo|OpenStreetMap|고속선/i.test(src))return {kind:'map-reference',label:'지도 복원 참고 경로'};
   return {kind:'map-reference',label:'지도 복원 참고 경로 · 출입구 확인 필요'};
  }
+ // Older itineraries store these through rides under the line they start on.
+ const throughStationLines={
+  'Odakyu.Enoshima':{ja:/^新宿駅?$/,ko:/^신주쿠\s*역?$/,lineId:'Odakyu.Odawara'},
+  'JR-East.ShonanShinjuku':{ja:/^鎌倉駅?$/,ko:/^가마쿠라\s*역?$/,lineId:'JR-East.Yokosuka'}
+ };
+ function restoreStationLines(part){
+  const station=throughStationLines[part.lineId];if(!station)return;
+  for(const side of ['from','to']){
+   const ja=part[side+'Ja'];
+   if(!part[side+'StationLineId']&&(ja?station.ja.test(ja):station.ko.test(part[side]||'')))part[side+'StationLineId']=station.lineId;
+  }
+ }
  function prepare(data,routes){
   for(const d of data.days)for(const v of d.variants){
    v.stops.forEach((s,i)=>{const t=interval(s);s.start=t.start;s.end=t.end;if(!s.time&&t.start)setTime(s,t.start,t.end);s.uid=s.uid||s.id||`d${d.n}-${v.id}-${i}`;s.mapQuery=s.kind==='home'?'':`${s.lat},${s.lng}`;});
@@ -49,7 +61,7 @@
     l.departureTimeKnown=!!departure;
     l.departureAt=departure?Date.parse(departure+':00+09:00'):null;
     l.arrivalAt=arrival.start?Date.parse(toDate+'T'+arrival.start+':00+09:00'):null;
-    for(const p of l.parts||[])p.geometry=geometry(p);
+    for(const p of l.parts||[]){restoreStationLines(p);p.geometry=geometry(p);}
    });
    v.schedule=v.stops.map(s=>[s.time,s.name,s.description]);
   }

@@ -4,7 +4,8 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const {routes}=require('../japan-2027/trip-update.json');
+const {data,routes}=require('../japan-2027/trip-update.json');
+const TripData=require('../japan-2027/data-model');
 
 const context={
  URL,URLSearchParams,DepartureCore:require('../japan-2027/departure-core'),
@@ -136,4 +137,21 @@ test('Romancecar and Narita Express display a service mark alongside their stati
  const ordinary={mode:'rail',lineId:'Odakyu.Enoshima',line:'오다큐 에노시마선'};
  assert.doesNotMatch(context.railLineBadge(ordinary),/operator-romancecar/);
  assert.match(context.railLineBadge(ordinary),/>OE<\/span>/);
+});
+
+test('loading a saved Romancecar route restores its Shinjuku station sign and fare split',()=>{
+ const savedDay=structuredClone(data.days.find(day=>day.n===6));
+ const savedLegs=structuredClone(routes.days['6-main']);
+ const leg=savedLegs[14],morning=savedLegs[1];
+ for(const saved of [leg,morning]){
+  const ride=saved.parts.find(part=>part.mode==='rail');
+  delete ride.toStationLineId;
+  delete ride.toCode;
+ }
+ TripData.prepare({days:[savedDay]},{days:{'6-main':savedLegs}});
+ const html=api.html(6,leg,null,{},true);
+ assert.match(html,/departure-origin.*aria-label="역 번호 OE16"/);
+ assert.match(html,/departure-destination.*aria-label="역 번호 OH01"/);
+ assert.match(html,/<small>IC 649엔 \+ 특급권 700엔<\/small><b>1,349 JP¥<\/b>/);
+ assert.match(api.html(6,morning,null,{},true),/departure-destination.*aria-label="역 번호 JO07"/);
 });

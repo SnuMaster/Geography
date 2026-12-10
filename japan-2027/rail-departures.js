@@ -211,8 +211,12 @@ const RailDepartures = (() => {
    if(q){
     const reserved=q.rows.some(r=>r.reservedSurchargeYen>0),ticket=q.rows.some(r=>r.ticketRequired);
     const separateLimitedExpress=q.rows.some(r=>r.baseTicketYen!=null&&r.reservedSurchargeYen>0);
+    const [fareRow]=q.rows;
+    const icAndExpress=q.rows.length===1&&fareRow.baseIcYen!=null&&fareRow.reservedSurchargeYen>0;
     selected={...selected,fare:money(q.amount),
-     fareLabel:separateLimitedExpress?'일반 승차권 + 자유석 특급권 별도 구매':q.joined?'환승 포함 운임':ticket?'승차권·별도 티켓 기준':reserved?'기본 + 특급·지정석':planned?'선택 구간 IC 요금':'이 방향 단독 IC 운임'};
+     fareLabel:separateLimitedExpress?'일반 승차권 + 자유석 특급권 별도 구매':q.joined?'환승 포함 운임':
+      icAndExpress?`IC ${fareRow.baseIcYen.toLocaleString('ko-KR')}엔 + 특급권 ${fareRow.reservedSurchargeYen.toLocaleString('ko-KR')}엔`:
+      ticket?'승차권·별도 티켓 기준':reserved?'기본 + 특급·지정석':planned?'선택 구간 IC 요금':'이 방향 단독 IC 운임'};
    }
    if(p.country==='KR'&&part&&Number.isFinite(leg.fare?.min))selected={...metrics,fareLabel:'저장된 계획 운임'};
    selected.plannedServiceName=[...new Set(leg.parts.filter(s=>railPart(s)&&keyFor(leg,s)===key).map(s=>s.serviceName).filter(Boolean))].join(' / ');
