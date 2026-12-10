@@ -44,6 +44,53 @@ const getStops=()=>getVariant().stops;
 const getLeg=i=>state.routeData?.days?.[`${state.day}-${getVariant().id}`]?.[i-1]||null;
 const hasDetailedRoutes=()=>!!state.routeData?.days?.[`${state.day}-${getVariant().id}`];
 const distanceText=m=>m>=1000?`${(m/1000).toFixed(1)} km`:`${Math.round(m)} m`;
+function summarizeDayDistance(legs,stops,isPrivate){
+ const by={walk:0,transfer:0,rail:0,metro:0,bus:0,taxi:0,flight:0,ferry:0,other:0};
+ let total=0,missing=0,excluded=0,known=0,approximate=0;
+ const count=Math.max(legs.length,Math.max(0,stops.length-1));
+ for(let i=0;i<count;i++){
+  const leg=legs[i];
+  if(leg?.private||[stops[i],stops[i+1]].some(s=>s?.kind==='home'||s?.privateLocation)||leg&&isPrivate(leg)){excluded++;continue;}
+  if(!leg||!Array.isArray(leg.parts)||!leg.parts.length){missing++;continue;}
+  let incomplete=false;
+  for(const part of leg.parts){
+   if(!part||!Number.isFinite(part.distanceM)||part.distanceM<0){incomplete=true;continue;}
+   const mode=Object.prototype.hasOwnProperty.call(by,part.mode)?part.mode:'other';
+   by[mode]+=part.distanceM;total+=part.distanceM;known++;
+   if(part.geometryAccuracy==='schematic')approximate++;
+  }
+  if(incomplete)missing++;
+ }
+ return {by,total,walk:by.walk+by.transfer,missing,excluded,known,approximate,count};
+}
+function dailyDistanceSummary(n,id){
+ const d=state.data.days.find(day=>day.n===Number(n)),v=d?.variants.find(a=>a.id===id)||d?.variants[0];
+ return summarizeDayDistance(state.routeData?.days?.[`${n}-${v?.id}`]||[],v?.stops||[],leg=>!!window.CommandCore?.privateLeg(leg,state.data.days));
+}
+function distanceTotalLabel(s){
+ return s.known||s.count===0?'약 '+distanceText(s.total):'미확인';
+}
+function dailyDistanceCaption(n,id){
+ const s=dailyDistanceSummary(n,id);
+ return '총 이동 '+distanceTotalLabel(s)+(s.known?' · 도보·환승 약 '+distanceText(s.walk):'')+(s.missing||s.excluded?' · 일부 구간 제외':'');
+}
+function dailyDistanceContent(n,id){
+ const s=dailyDistanceSummary(n,id),labels={rail:'철도',metro:'지하철',bus:'버스',taxi:'택시',flight:'항공',ferry:'선박',other:'기타'};
+ const parts=Object.entries(labels).filter(([mode])=>s.by[mode]>0).map(([mode,label])=>label+' '+distanceText(s.by[mode]));
+ const notices=['일정에 등록된 경로의 예상 거리','관광·쇼핑 중 추가 도보 제외'];
+ if(s.approximate)notices.push('개략 경로 포함');
+ if(s.by.flight)notices.push('항공 참고 항로 포함');
+ if(s.excluded)notices.push('비공개 '+s.excluded+'구간 제외');
+ if(s.missing)notices.push('거리 미확인 '+s.missing+'구간 제외');
+ return `<small>하루 총 이동 거리 · ${s.missing||s.excluded?'확인된 구간':'예상'}</small><strong>${esc(distanceTotalLabel(s))}</strong>${s.known?`<small>도보·환승 약 ${esc(distanceText(s.walk))} (도보 ${esc(distanceText(s.by.walk))} · 환승 연결 ${esc(distanceText(s.by.transfer))})</small>${parts.length?`<small>${esc(parts.join(' · '))}</small>`:''}`:''}<small>${esc(notices.join(' · '))}</small>`;
+}
+function dailyDistanceCard(n,id){
+ return `<div data-day-distance-card="${Number(n)}" data-distance-variant="${esc(id)}">${dailyDistanceContent(n,id)}</div>`;
+}
+function refreshDistanceSummaries(){
+ for(const node of $('[data-day-distance-card]'))node.innerHTML=dailyDistanceContent(Number(node.dataset.dayDistanceCard),node.dataset.distanceVariant);
+ for(const node of $('[data-day-distance-caption]'))node.textContent=dailyDistanceCaption(Number(node.dataset.dayDistanceCaption),node.dataset.distanceVariant);
+}
 const fareOptions=(enabled=state.passEnabled)=>({pass:{...state.pass,enabled},day:state.day,priceDisplay:state.data?.priceDisplay});
 const fareText=(f,leg)=>FareCore.format(f,leg,fareOptions());
 function movementFareText(leg){
@@ -227,7 +274,7 @@ function renderHeader(){
  $('#nightBtn').setAttribute('aria-pressed',state.night);$('#nightBtn').disabled=state.view==='overview';$('#nightSetting').disabled=state.view==='overview';$('#nightSetting').setAttribute('aria-pressed',String(state.night));$('#dailyView').setAttribute('aria-pressed',String(state.view==='daily'));$('#overviewView').setAttribute('aria-pressed',String(state.view==='overview'));
  $('#mapTitle').innerHTML=`<div class="map-kicker">${esc(d.date)} ${d.weekday} · ${esc(MapPlan.label(d,v).city)}</div>`;
  const railTotal=FareCore.totalLabel(dailyRailCost(state.day,v.id,false));
- $('#dayHeader').innerHTML=`<div class="detail-date-row"><span class="detail-date">2027.${d.date.replace('/','.')} · ${d.weekday}요일</span><span class="detail-badge">DAY ${String(d.n).padStart(2,'0')}</span></div><h2>${esc(v.title||d.shortTitle)}</h2>${d.variants.length>1?`<div class="variant-tabs" role="group" aria-label="${esc(d.date)} 일정 선택">${d.variants.map(a=>`<button data-variant="${a.id}" class="${state.variant===a.id?'active':''}" aria-pressed="${state.variant===a.id}">${esc(a.label||a.title||a.id)}</button>`).join('')}</div>`:''}<div class="day-glance"><div><small>일본 내 철도 총액</small><strong>${esc(railTotal)}</strong></div></div><details class="day-tools"><summary>철도 요금 계산·노선 보기</summary>${dailyRailFareHtml(railTotal)}</details>`;
+ $('#dayHeader').innerHTML=`<div class="detail-date-row"><span class="detail-date">2027.${d.date.replace('/','.')} · ${d.weekday}요일</span><span class="detail-badge">DAY ${String(d.n).padStart(2,'0')}</span></div><h2>${esc(v.title||d.shortTitle)}</h2>${d.variants.length>1?`<div class="variant-tabs" role="group" aria-label="${esc(d.date)} 일정 선택">${d.variants.map(a=>`<button data-variant="${a.id}" class="${state.variant===a.id?'active':''}" aria-pressed="${state.variant===a.id}">${esc(a.label||a.title||a.id)}</button>`).join('')}</div>`:''}<div class="day-glance"><div><small>일본 내 철도 총액</small><strong>${esc(railTotal)}</strong></div>${dailyDistanceCard(d.n,v.id)}</div><details class="day-tools"><summary>철도 요금 계산·노선 보기</summary>${dailyRailFareHtml(railTotal)}</details>`;
 
  $$('#dayHeader [data-variant]').forEach(b=>b.addEventListener('click',()=>setVariant(b.dataset.variant)));
  if(d.publicHoliday){const notice=document.createElement('p');notice.className='day-public-holiday';notice.innerHTML=`<a href="${esc(d.publicHoliday.source)}" target="_blank" rel="noopener noreferrer">${esc(d.publicHoliday.name)} ↗</a> · ${esc(d.publicHoliday.timetable)}`;$('#dayHeader .day-glance').before(notice);}
@@ -471,8 +518,8 @@ function renderOverviewTimetable(){
    return itineraryTransport(stop,stops[i-1],getLeg(i),i)+`<div class="stop-row" data-itinerary-stop="${i}">${row}</div>`;
   }).join(''));
   return `<details class="overview-timetable-day" data-overview-timetable-day="${day.n}" data-overview-timetable-variant="${esc(variant.id)}">
-   <summary class="overview-timetable-heading"><strong>${esc(day.date)} ${esc(day.weekday)}</strong><span>${esc(label.city)}<small>${esc(stops.length?label.places:'등록된 일정 없음')}</small></span></summary>
-   ${rows?`${itineraryColumns}${rows}<button type="button" class="overview-timetable-open" data-overview-timetable-open>이 날짜 전체 일정 열기</button>`:'<p class="overview-timetable-empty">이날은 비워뒀어요.</p>'}
+   <summary class="overview-timetable-heading"><strong>${esc(day.date)} ${esc(day.weekday)}</strong><span>${esc(label.city)}<small>${esc(stops.length?label.places:'등록된 일정 없음')}</small><small data-day-distance-caption="${day.n}" data-distance-variant="${esc(variant.id)}">${esc(dailyDistanceCaption(day.n,variant.id))}</small></span></summary>
+   ${rows?`<div class="day-glance">${dailyDistanceCard(day.n,variant.id)}</div>${itineraryColumns}${rows}<button type="button" class="overview-timetable-open" data-overview-timetable-open>이 날짜 전체 일정 열기</button>`:'<p class="overview-timetable-empty">이날은 비워뒀어요.</p>'}
   </details>`;
  }).join('');
  $('#stopList').innerHTML=`<details class="overview-region"><summary>지도에서 지역 찾기</summary><div id="overviewRegionContent"></div></details><div id="overviewTimetable">${dates}</div>`;
@@ -779,7 +826,7 @@ async function main(){
  window.CommandCenter.init(window.__routebook);
  document.documentElement.removeAttribute('data-startup');
  $('#mapLoading').remove();
- window.PersonalSync?.init(window.__routebook);loadFlightRouteReferences().then(references=>{if(references){flightRouteReferences=references;applyFlightRouteReferences(state.routeData,references);preparePersonalTrip();if(!state.playing&&!DetailView.isOpen()&&!window.FlightPlayback?.isActive())renderMap(false);}});}
+ window.PersonalSync?.init(window.__routebook);loadFlightRouteReferences().then(references=>{if(references){flightRouteReferences=references;applyFlightRouteReferences(state.routeData,references);preparePersonalTrip();refreshDistanceSummaries();if(!state.playing&&!DetailView.isOpen()&&!window.FlightPlayback?.isActive())renderMap(false);}});}
  catch(e){
   if(document.documentElement.dataset.startup){
    $('#startupErrorMessage').textContent=e.message||'KISEKI를 불러오지 못했어요.';

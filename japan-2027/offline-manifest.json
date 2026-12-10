@@ -1,6 +1,6 @@
 {
-  "revision": "20261210-kiseki-train-summary-1",
-  "totalBytes": 88013308,
+  "revision": "20261211-kiseki-daily-distance-1",
+  "totalBytes": 88016818,
   "files": [
     {
       "path": "account-ui.css",
@@ -17,8 +17,8 @@
     {
       "path": "app.js",
       "kind": "shell",
-      "bytes": 102647,
-      "sha256": "5a65dbad3f79866245967bb49013d6e3ceab8df9bc651315eafaf158c4f331e2"
+      "bytes": 106154,
+      "sha256": "0b4336905f4e28d89f357c1f3113c19a20bcb300dce8eea8d95e53417449fac7"
     },
     {
       "path": "assets/airlines/ana.svg",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38113,
-      "sha256": "ab372cc77f01fa7e8a36bd420a93b0ef554030ffdf6526dd03dbb2cc18f6a53e"
+      "bytes": 38115,
+      "sha256": "0b8adefbed71c9c7c213982209407ebef9c1bf0f50bd8652425fe5e608f36ca2"
     },
     {
       "path": "interaction-ui.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9841,
-      "sha256": "8d441587020059b46460b65da7d04db8e0788b509d1e0296ac864eecf742e264"
+      "bytes": 9842,
+      "sha256": "2e903385331589db841f1af1c21f8c696f26a86d3807b688d5a90754e688a2cb"
     },
     {
       "path": "offline-roads.js",
