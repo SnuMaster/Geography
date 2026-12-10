@@ -1,6 +1,6 @@
 {
-  "revision": "20261210-kiseki-suzu-cafe-ginza-7",
-  "totalBytes": 87999530,
+  "revision": "20261210-kiseki-harajuku-bakery-1",
+  "totalBytes": 87981890,
   "files": [
     {
       "path": "account-ui.css",
@@ -558,7 +558,7 @@
       "path": "index.html",
       "kind": "shell",
       "bytes": 38136,
-      "sha256": "3612a871013930aca3bf9c7ec0b5872d4e49447e64268a59500bf0a7b54adb76"
+      "sha256": "4546704a74315e9de8f4573ab3fd8aa4958374093941293ae378e36e9a4b33b2"
     },
     {
       "path": "interaction-ui.js",
@@ -654,7 +654,7 @@
       "path": "offline-pack.js",
       "kind": "shell",
       "bytes": 9843,
-      "sha256": "47a24695ecd9a63019cc05e6fae425d0247a247bc80ecb6a831b60e5f40eef3d"
+      "sha256": "46d5a3d6cecead49f87b093a95c79e1b97e112e3403154d0ee4fac287e7f83e9"
     },
     {
       "path": "offline-roads.js",
@@ -737,8 +737,8 @@
     {
       "path": "reservation-plan.js",
       "kind": "shell",
-      "bytes": 34363,
-      "sha256": "6c84a0945b0768fa811aea1b3c41690f11caf2f1fe274519e5c964af9946ce57"
+      "bytes": 34338,
+      "sha256": "f5062943ad0aee392d8d65b2cc5ec55107f715fd46b9a0494b6963c18d8ad295"
     },
     {
       "path": "reservations.js",
@@ -1757,8 +1757,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1410482,
-      "sha256": "dec57aad69c62f7a1f0cd4337fd7a3231bf842d3ce24bd0c9015998dd1eef174"
+      "bytes": 1392867,
+      "sha256": "db78e3356dfdf72661b94b4676ad800146fcfdb5c229535a97c409737d3865c4"
     },
     {
       "path": "west-data.json",

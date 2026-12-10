@@ -211,38 +211,28 @@ test('budget meal changes retain the bus departures and the confirmed Ginza dinn
  assert.equal(ginza[2].diningBooking,undefined);
  assert.equal(ginza.find(stop=>stop.planKey==='sushiden').diningBooking.arrival,'2027-01-16T18:00');
 });
-test('Fender, Human Made and Shibuya gift shopping leave time for the confirmed BEBU-YA dinner',()=>{
- const day=b.data.days[9];
- assert.equal(day.variants[0].stops.find(stop=>stop.planKey==='omotesandoHills').time,'13:15~13:45');
- const fenderIndex=day.variants[0].stops.findIndex(stop=>stop.planKey==='fenderFlagshipTokyo');
- const afternoon=day.variants[0].stops.slice(fenderIndex-1,fenderIndex+4);
- const [hills,fender,catStreet,flagship,harakado]=afternoon;
- assert.deepEqual([hills.end,fender.time,catStreet.time,flagship.time,harakado.start],['13:45','14:00~14:40','14:48~14:51','15:00~15:35','15:55']);
- assert.equal(flagship.planKey,'humanMadeTokyo');
- assert.match(flagship.address,/神宮前6-25-10/);
- const afternoonLegs=b.routes.days['10-main'].slice(fenderIndex-1,fenderIndex+3);
- for(const [index,leg] of afternoonLegs.entries()){
-  assert.equal(leg.fromUid,afternoon[index].uid);
-  assert.equal(leg.toUid,afternoon[index+1].uid);
-  assert.ok(leg.durationMinutes<=10&&leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped'));
+test('Jan 17 Harajuku shopping reaches bakery reception before the planned entry',()=>{
+ const day=b.data.days.find(day=>day.n===10),stops=day.variants[0].stops,legs=b.routes.days['10-main'];
+ const [lunch,fender,teras,bakery,parco,dinner,hotel]=stops.slice(2);
+ assert.deepEqual(stops.slice(2).map(stop=>stop.planKey),['negishi','fenderFlagshipTokyo','terasHarakado','chiikawaBakery','pokemonCenterShibuya','bebuya','hotel']);
+ assert.deepEqual([lunch.end,fender.start,teras.start,bakery.start,parco.start],['12:20','12:45','13:11','13:45','15:15']);
+ assert.match(teras.address,/ハラカド.*3F/);
+ assert.match(bakery.address,/オモカド.*3F/);
+ assert.match(bakery.details.reservationNote,/13:45.*13:30/);
+ assert.equal(bakery.timeConfidence,'target');
+ assert(T.minutes(teras.end)+legs[4].durationMinutes<=T.minutes('13:30'));
+ for(const [index,leg] of legs.entries()){
+  assert.deepEqual([leg.fromUid,leg.toUid],[stops[index].uid,stops[index+1].uid]);
+  assert(leg.durationMinutes<=T.minutes(stops[index+1].start)-T.minutes(stops[index].end));
  }
- const [centerGai,dinner,hotel]=day.variants[0].stops.slice(-3);
- const [toDinner,toHotel]=b.routes.days['10-main'].slice(-2);
- const pokemon=day.variants[0].stops.at(-4);
- assert.equal(pokemon.planKey,'pokemonCenterShibuya');
- assert.equal(pokemon.time,'16:45~17:35');
- assert.match(pokemon.address,/渋谷PARCO 6F/);
- assert.match(pokemon.description,/친구에게 줄 포켓몬 선물/);
- assert.match(pokemon.details.hours,/10:00~21:00/);
- assert.equal(b.routes.days['10-main'].at(-3).fromUid,pokemon.uid);
- assert.deepEqual([centerGai.planKey,dinner.planKey,hotel.planKey],['shibuya','bebuya','hotel']);
- assert.match(centerGai.name,/선택/);
- assert.match(centerGai.description,/PARCO에서 베부야로 바로/);
+ assert.ok([legs[3],legs[4],legs[6]].every(leg=>leg.parts[0].geometryAccuracy==='mapped'));
+ assert.match(parco.address,/渋谷PARCO 6F/);
+ assert.match(parco.description,/친구에게 줄 포켓몬 선물/);
  assert.equal(dinner.time,'18:45~20:15');
- assert.equal(dinner.details.costMin,4000);
+ assert.equal(dinner.diningBooking.status,'confirmed');
+ assert.equal(dinner.diningBooking.partySize,3);
  assert(day.meals.includes(dinner.name));
- assert.equal(toDinner.parts[0].geometryAccuracy,'mapped');
- assert.equal(toDinner.durationMinutes,6);
+ const toHotel=legs.at(-1);
  assert.deepEqual(toHotel.parts[0].coords.at(-1),toHotel.parts[1].coords[0]);
  assert.equal(hotel.start,'21:15');
  assert.equal(b.data.nightRows.find(row=>row[0]===day.date)[2],hotel.time);

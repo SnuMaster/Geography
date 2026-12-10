@@ -346,7 +346,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.waitForFunction(()=>window.__routebook.state.day===5);
   await page.locator('#bookingChecklistBtn').evaluate(el=>el.click());
   const result=await page.evaluate(()=>{const r=window.__routebook,b=r.state;
-   if(b.data.version!=='20261207-kiseki-kikuchi-lunch-1')throw Error('Old snapshot loaded');
+   if(b.data.version!=='20261210-kiseki-harajuku-bakery-1')throw Error('Old snapshot loaded');
    const bookings=ReservationUI.getAssistantBookings(),by=Object.fromEntries(bookings.map(x=>[x.key,x]));
    if(by['fuji-excursion']?.day!==5||by['nikko-express']?.day!==8)throw Error('Wrong booking dates');
    if(by['fuji-excursion'].status!=='공식 판매 대기 중'||by['nikko-express'].status!=='공식 판매 대기 중')throw Error('Wrong rail request status');
@@ -445,7 +445,8 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(lunchRide?.lineId!=='JR-East.Yamanote'||lunchRide.fromCode!=='JY04'||lunchRide.toCode!=='JY03')throw Error('Wrong direct train from Ueno lunch');
    if(!/18:40.*19:30.*비어 펍 카무덴/s.test(uenoDay)||!museumPin('비어 펍 카무덴')||museumPin('포켓몬센터 메가 도쿄'))throw Error('Ikebukuro evening is missing from the itinerary or map');
    r.setDay(10);
-   if(!/13:15.*오모테산도 힐스.*14:00.*펜더 플래그십 도쿄.*14:48.*캣스트리트.*18:45.*BEBU-YA/s.test(document.querySelector('#stopList').textContent)||!museumPin('펜더 플래그십 도쿄'))throw Error('Fender visit is missing from the itinerary or map');
+   if(!/12:45.*펜더 플래그십 도쿄.*13:11.*TERAS 하라카도점.*13:45.*치이카와 베이커리.*13:30.*15:15.*시부야 PARCO.*18:45.*BEBU-YA/s.test(document.querySelector('#stopList').textContent))throw Error('Wrong Harajuku itinerary before BEBU-YA');
+   if(!['펜더 플래그십 도쿄','TERAS 하라카도점','치이카와 베이커리'].every(museumPin))throw Error('Missing Harajuku itinerary marker');
    r.setDay(12);
    const lastDay=document.querySelector('#stopList')?.textContent||'';
    if(!/아트레 우에노.*11:22.*시타마치 뮤지엄.*12:15.*우나기노 키쿠치.*14:20.*시부야 스트림.*14:55.*빈티지 JAM 시부야점.*16:05.*이케베 악기 시부야.*17:30.*Bistrot À bientôt.*20:00.*도쿄도청 북쪽 전망대.*21:45부터 호텔 프런트.*22:15.*23:20.*하네다.*23:25/s.test(lastDay)||/SOMPO 미술관|보관함|시부야 스카이|신주쿠 미나미루미/.test(lastDay))throw Error('Wrong last city day or airport timing');
@@ -546,8 +547,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
     }
     if(d.n===9&&(!/이토야.*14:25.*MUJI 긴자.*15:35.*마쓰모토키요시.*16:00.*GINZA SIX 옥상정원 또는 긴자 츠타야 서점.*6층.*17:05.*도버 스트리트 마켓 긴자.*18:00.*긴자 스시 덴/s.test(document.querySelector('#stopList').textContent)||ss.some(s=>['artAquarium','kabukizaTsuchigumo'].includes(s.planKey))))throw Error('Wrong Ginza shopping, GINZA SIX choices or dinner order');
     if(d.n===10){
-     if(!/캣스트리트.*15:00.*휴먼메이드 도쿄 본점.*15:55.*하라카도 잡지 도서관 COVER.*16:45.*시부야 PARCO 6층 · 포켓몬센터.*친구에게 줄 포켓몬 선물.*18:45.*BEBU-YA/s.test(document.querySelector('#stopList').textContent))throw Error('Wrong afternoon shopping schedule before BEBU-YA');
-     if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="휴먼메이드 도쿄 본점"]'))throw Error('Missing Human Made Tokyo map marker');
+     if(!/13:45.*치이카와 베이커리.*15:15.*시부야 PARCO 6층 · 포켓몬센터.*친구에게 줄 포켓몬 선물.*18:45.*BEBU-YA/s.test(document.querySelector('#stopList').textContent))throw Error('Wrong afternoon shopping schedule before BEBU-YA');
      if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="포켓몬센터"]'))throw Error('Missing Pokémon Center map marker');
     }
     out.push({day:d.n,stops:ss.length,legs:legs.length});

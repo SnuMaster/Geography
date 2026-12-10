@@ -221,7 +221,18 @@
    push(skytree);
   }
   const bakery=find('chiikawaBakery');
-  if(bakery)push({key:'chiikawa-bakery-ticket',group:'visit',kind:'입장권 구매 확인',action:'confirm',name:'치이카와 베이커리 우선입장권',day:bakery.day.n,variant:bakery.variant.id,stop:bakery.stop.name,date:date(bakery.day)+' · 13:45 방문 · 13:30 접수',note:'1/17 임시 배치 · 티켓 날짜·구매 및 인원 확인 필요',url:'https://chiikawabakery.jp/reservation/',source:'https://chiikawabakery.jp/information/',details:['오모카도 3층 · 13:30부터 접수, 14:00까지 미도착 시 취소 가능','QR 코드·신분증 준비 · 전원 함께 도착','1,000엔 쇼핑권 포함 우선입장권 · 구매 후 날짜 변경 및 개인 사유 환불 불가','구매 화면을 확인하기 전에는 결제 완료로 표시하지 않음']});
+  if(bakery){
+   const {stop,day,variant}=bakery;
+   const arrival=stop.time.split('~')[0],{ticketGuide,ticketUrl,reservationNote}=stop.details;
+   push({
+    key:'chiikawa-bakery-ticket',group:'visit',kind:'예약 예정',action:'reserve',
+    name:'치이카와 베이커리 우선입장권',day:day.n,variant:variant.id,stop:stop.name,
+    date:date(day)+' · '+arrival+' 입장 목표',note:reservationNote,
+    url:ticketGuide,source:stop.source,bookingUrl:ticketUrl,bookingLabel:'JapanTicket 우선입장권',
+    details:[stop.address,'회차 15분 전부터 접수 · 회차 시작 후 15분 동안 미도착 시 예약 취소',
+     '티켓 QR과 신분증 준비 · 전원 함께 도착','우선입장권에 1,000엔 쇼핑권 포함']
+   });
+  }
   const concert=find('shelterStartHereAgain');
   if(concert?.stop.eventBooking){
    const {title,venue,doors,starts,priceYen,ticketUrl,source,payment,myTicketsUrl,drinkNote}=concert.stop.eventBooking;
