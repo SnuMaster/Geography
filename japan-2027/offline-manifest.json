@@ -1,6 +1,6 @@
 {
-  "revision": "20261211-kiseki-verified-walking-1",
-  "totalBytes": 88052546,
+  "revision": "20261211-kiseki-audit-fixes-1",
+  "totalBytes": 88054925,
   "files": [
     {
       "path": "account-ui.css",
@@ -17,8 +17,8 @@
     {
       "path": "app.js",
       "kind": "shell",
-      "bytes": 106088,
-      "sha256": "a036889f03c32a23dc79eaeba6dc06d6a81b9873256fbee1c6d4fe27b94654e9"
+      "bytes": 106303,
+      "sha256": "d6d3666da580c2eccf81dc41b735583f8fbfe368485f8ce2ec7f3821dff1e912"
     },
     {
       "path": "assets/airlines/ana.svg",
@@ -443,8 +443,8 @@
     {
       "path": "assistant-core.js",
       "kind": "shell",
-      "bytes": 16731,
-      "sha256": "5477fd7f6a05397062b24ff89e7c0c9843c4a2e07b1a45da2ced72160acd3679"
+      "bytes": 17005,
+      "sha256": "11eac9d3ff5f52ff655e4902c8d4c187c3f7627606eb60287fde2d5f252a1271"
     },
     {
       "path": "assistant-models.js",
@@ -491,8 +491,8 @@
     {
       "path": "command-core.js",
       "kind": "shell",
-      "bytes": 10351,
-      "sha256": "08b5c487b0d53aeddc4ecbb7d2d0808bc425ad8f3667cc12f74d7eaa064e25e5"
+      "bytes": 10842,
+      "sha256": "0abfbe2685cd5cb40070c11ee8cdeb60816adf13d3418a9279289ac0a6e67d4d"
     },
     {
       "path": "connection-core.js",
@@ -545,8 +545,8 @@
     {
       "path": "fare-core.js",
       "kind": "shell",
-      "bytes": 9535,
-      "sha256": "844dd37583ce5f61530f36af26a5f5e8e5eec4d58b3ecfff4e6dc0c61a2299cf"
+      "bytes": 9914,
+      "sha256": "50e9e79b67ee94b0320aad5382ebdb682edaec34f2b6c593164328a250c9189b"
     },
     {
       "path": "flight-playback.css",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38096,
-      "sha256": "f8d4a5fd3f217f8ecccc01e38e33bb2befad44344a8f984569f49ecdaf6258ad"
+      "bytes": 38084,
+      "sha256": "d8515a8e615f660cb068756a5fc17c2ada9177562dcfd571c5ca9a3819b06eaf"
     },
     {
       "path": "interaction-ui.js",
@@ -659,8 +659,8 @@
     {
       "path": "navigation-ui.js",
       "kind": "shell",
-      "bytes": 35749,
-      "sha256": "00c457756786bd594ac6d0c64d4f7feca9355defc8e0064a4c70d3b57e51ee80"
+      "bytes": 35694,
+      "sha256": "afc0661e9ced7607c31c468b008e920d326049fa5d9f84f75ab62207526c09e2"
     },
     {
       "path": "offline-map.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9844,
-      "sha256": "f91d8ab39ed4eb04167b48dd40cea33151309f3517db182cfa2fc428c30ec2cb"
+      "bytes": 9839,
+      "sha256": "e643d6531cfe37887c619d74a3cb273c39ba58395d115dfb2dc65e623875c749"
     },
     {
       "path": "offline-roads.js",
@@ -695,8 +695,8 @@
     {
       "path": "original-sidebar.js",
       "kind": "shell",
-      "bytes": 17111,
-      "sha256": "c4349f29b0e0c22c12830c18f5dc15defbaf6acf4d7ce3610ae1da7c62283a7d"
+      "bytes": 17115,
+      "sha256": "ab94390112f9caf6c539635e7767c43f46f851db26048254709d42f50d3c7e67"
     },
     {
       "path": "personal-sync.js",
@@ -707,8 +707,8 @@
     {
       "path": "personal-trip.js",
       "kind": "shell",
-      "bytes": 12106,
-      "sha256": "de09ee2040ec1a88fce3cb038c35347204b591f15f7fb2fb2bf5b8d874c64856"
+      "bytes": 12528,
+      "sha256": "0255237abe7fb08fd512daf88aed62e60989b4e287a5525673f13adf752483c7"
     },
     {
       "path": "planner-theme.css",
@@ -725,8 +725,8 @@
     {
       "path": "rail-departures.js",
       "kind": "shell",
-      "bytes": 52048,
-      "sha256": "14238fe625f7677cd7287bccc70819016960d8993d79066f18837baf52410752"
+      "bytes": 52097,
+      "sha256": "0ec2303058962c9c061d46ef05d0380607b650218386f24b7ef05390de87ade7"
     },
     {
       "path": "rail-station-departures.js",
@@ -737,8 +737,8 @@
     {
       "path": "rail-ui.js",
       "kind": "shell",
-      "bytes": 53625,
-      "sha256": "a49b39e5e6f29f5a93a73bea4f6b9c4798201ae027c375161dd398e1bd96fe6e"
+      "bytes": 53677,
+      "sha256": "d06fa19681f72d39a31ade6bc62c81d4812cf594a3be3c527ca34cd26d99b581"
     },
     {
       "path": "reservation-core.js",
@@ -1775,8 +1775,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1436450,
-      "sha256": "cf40198986fc37bc5d80e789edf56a1d8b28b1df317b191fad063f65c480a343"
+      "bytes": 1437015,
+      "sha256": "442da98cef6fe67837652f142beac3dc2fb12aece808d44e305bf9173021bec2"
     },
     {
       "path": "west-data.json",

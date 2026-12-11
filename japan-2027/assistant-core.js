@@ -1,5 +1,5 @@
 'use strict';
-(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./data-model'):root.TripData);if(typeof module==='object'&&module.exports)module.exports=api;else root.TravelAssistantCore=api;})(globalThis,function(T){
+(function(root,factory){const common=typeof module==='object'&&module.exports;const api=factory(common?require('./data-model'):root.TripData,common?require('./personal-trip'):root.TripPersonal);if(common)module.exports=api;else root.TravelAssistantCore=api;})(globalThis,function(T,Personal){
  const STORE='routebook-assistant-v1',categories=['식비','교통비','입장료','쇼핑','기타','항공료','숙박비','선박료'];
  const preparationCategory='여행 준비용품';
  const packing=['여권','교통권','충전기','보조배터리','예약 확인','필수 서류','Visit Japan Web 입국 절차 확인','eSIM·로밍 개통 확인','결제 카드·현금 확인','여행 보험','상비약','겨울 외투'];
@@ -45,7 +45,13 @@
     const fare=leg.fare,purchase=fare?.purchase,uid=leg.expenseUid||leg.legId;
     const paymentKey='route:'+day.n+':'+variant+':'+uid;
     const record=findRecord(day.n,variant,uid)||findRecord(day.n,variant,leg.legId);
-    if(record){if(purchase&&!paymentRecords.has(record.id))paymentRecords.set(record.id,{paymentKey,keepWon:purchase.keepWon});continue;}
+    if(record){
+     if(!paymentRecords.has(record.id)){
+      if(purchase)paymentRecords.set(record.id,{paymentKey,keepWon:purchase.keepWon});
+      else if(fare?.purchaseQuote?.keepWon)paymentRecords.set(record.id,{keepWon:true});
+     }
+     continue;
+    }
     if(purchase){
      if(!removed.has(paymentKey))paid.push({id:'trip-paid-'+leg.legId,day:day.n,amount:purchase.amount,currency:purchase.currency,category:purchase.category,memo:purchase.label,tripPayment:true,paymentKey,itinerary:{variant,type:'leg',uid},...(purchase.keepWon?{keepWon:true}:{})});
     }
@@ -55,7 +61,7 @@
   return {items:[...paid,...recorded.map(item=>{
    const payment=paymentRecords.get(item.id);
    if(!payment)return item;
-   return {...item,tripPayment:true,paymentKey:payment.paymentKey,...(payment.prepaidSourceId?{prepaidSourceId:payment.prepaidSourceId}:{}),...(payment.keepWon?{keepWon:true}:{})};
+   return {...item,...(payment.paymentKey?{tripPayment:true,paymentKey:payment.paymentKey}:{}),...(payment.prepaidSourceId?{prepaidSourceId:payment.prepaidSourceId}:{}),...(payment.keepWon?{keepWon:true}:{})};
   })],estimates};
  }
  // Store the source key so removing a payment also suppresses its imported copy.
@@ -102,7 +108,7 @@
  function uberOptions(stop){if(!stop||stop.kind==='home'||!Number.isFinite(stop.lat)||!Number.isFinite(stop.lng)||Math.abs(stop.lat)>90||Math.abs(stop.lng)>180)return null;const app=new URL('uber://riderequest');app.searchParams.set('pickup','my_location');app.searchParams.set('dropoff[latitude]',String(stop.lat));app.searchParams.set('dropoff[longitude]',String(stop.lng));app.searchParams.set('dropoff[nickname]',stop.name);return {app:app.href};}
  // Maps URLs have no flight/ferry mode. Use named public endpoints, never a device/home origin.
  function googleMapsOptions(from,to,leg,label=s=>s.name){
-  const query=s=>{if(!s||s.kind==='home'||!String(s.name||'').trim())return null;const name=String(label(s)||s.name),ja=name.match(/[（(]([^()（）]*[\u3040-\u30ff\u3400-\u9fff][^()（）]*)[)）]/)?.[1];return [ja&&!/[가-힣]/.test(ja)?(s.kind==='station'?ja.replace(/駅$/,'')+'駅':ja):name,s.area].filter(Boolean).join(' ');};
+  const query=s=>{if(!s||s.kind==='home'||s.privateLocation||!String(s.name||'').trim())return null;if(s.googleMapsNamed)return Personal.directionsPoint(s);const name=String(label(s)||s.name),ja=name.match(/[（(]([^()（）]*[\u3040-\u30ff\u3400-\u9fff][^()（）]*)[)）]/)?.[1];return [ja&&!/[가-힣]/.test(ja)?(s.kind==='station'?ja.replace(/駅$/,'')+'駅':ja):name,s.area].filter(Boolean).join(' ');};
   const destination=query(to);if(!destination)return null;
   const modes=(leg?.parts||[]).map(p=>p.mode),special=modes.includes('flight')?'flight':modes.includes('ferry')?'ferry':null,origin=query(from);
   const mode=modes.some(m=>['rail','metro','bus'].includes(m))?'transit':modes.includes('taxi')?'driving':modes.length&&modes.every(m=>['walk','transfer'].includes(m))?'walking':null;

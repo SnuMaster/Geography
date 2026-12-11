@@ -223,15 +223,15 @@ const RailDepartures = (() => {
    byProfile[key]=selected;
   }
   if(leg.fare?.displayBlank){for(const key of Object.keys(byProfile))byProfile[key]={...byProfile[key],displayBlank:true,fare:''};metrics={...metrics,displayBlank:true,fare:''};}
-  const purchase=leg.fare?.purchase;
-  if(purchase||leg.fare?.coveredByRoundTrip){
+  const ticket=leg.fare?.purchase||leg.fare?.purchaseQuote;
+  const ticketLabel=ticket?.scope==='express'?`${FareCore.farePartLabel(leg.fare)} · 기본 운임 별도`:null;
+  if(ticket||leg.fare?.coveredByRoundTrip){
    const fare=metrics.fare||FareCore.format(leg.fare,leg);
-   const paidMetrics={fare,displayBlank:false,
-    fareLabel:purchase?.scope==='express'?'특급권 결제 · 기본 운임 별도':'결제액'};
-   for(const key of keys)if(purchase?.scope!=='express'||profileByKey[key]?.lineId.startsWith('Tobu.'))byProfile[key]={...byProfile[key],...paidMetrics};
-   metrics={...metrics,...paidMetrics};
+   const ticketMetrics={fare,displayBlank:false,fareLabel:ticketLabel||(ticket?FareCore.farePartLabel(leg.fare):'결제액')};
+   for(const key of keys)if(ticket?.scope!=='express'||profileByKey[key]?.lineId.startsWith('Tobu.'))byProfile[key]={...byProfile[key],...ticketMetrics};
+   metrics={...metrics,...ticketMetrics};
   }
-  metrics={...metrics,byProfile,planFare:(purchase||Number.isFinite(leg.fare?.min)&&!leg.fare?.displayBlank)?metrics.fare:null,planFareLabel:purchase?.scope==='express'?'특급권 결제액 · 기본 운임 별도':null,planDistance:formatDistance(leg.distanceM)};
+  metrics={...metrics,byProfile,planFare:(ticket||Number.isFinite(leg.fare?.min)&&!leg.fare?.displayBlank)?metrics.fare:null,planFareLabel:ticketLabel,planDistance:formatDistance(leg.distanceM)};
   const section=(item,scope)=>item.unscheduled?unscheduledSection(item.profile,byProfile[item.key],day):sectionHtml(item.key,scope,day);
   if(keys.length===1)return `${preference}<div class="departure-panel">${section(items[0],metrics)}</div>`;
   // A shared operator OD fare belongs to the whole ride, not to each displayed timetable.

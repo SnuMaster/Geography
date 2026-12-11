@@ -13,7 +13,26 @@
  function timelineMinutes(time,stop){const value=T.minutes(time);return value===null?null:value+1440*(stop?.dayOffset||0);}
  function approve(stops,legs,rows){const result=plan(stops,rows);for(let i=0;i<stops.length;i++)if(fixed(stops[i],legs)&&(result[i].uid!==stops[i].uid||result[i].time!==stops[i].time))throw Error('고정 일정의 순서와 시각은 변경할 수 없습니다.');let previous=null;for(const r of result){const times=r.time.match(/\d{1,2}:\d{2}/g)||[];if(!times.length||times.some(t=>T.minutes(t)===null))throw Error('시각이 확인된 조정안만 적용할 수 있습니다.');const stop=stops.find(s=>s.uid===r.uid),start=timelineMinutes(times[0],stop),end=timelineMinutes(times.at(-1),stop);if(end<start||previous&&start<previous.start)throw Error('시간순 일정과 자정 이후 날짜를 확인하세요.');const leg=previous&&legs.find(l=>l?.fromUid===previous.uid&&l.toUid===r.uid);if(previous&&fixed(stop,legs)&&Number.isFinite(leg?.durationMinutes)&&previous.end+leg.durationMinutes>start)throw Error('고정 예약·교통 시각까지 도착할 수 없습니다. 앞 일정과 이동시간을 조정하세요.');previous={uid:r.uid,start,end};}return result;}
  function stay(stop){const t=T.interval(stop),a=T.minutes(t.start),b=T.minutes(t.end);return a!==null&&b!==null&&b>=a?b-a:null;}
- function warnings(stops,legs,rows){const ordered=plan(stops,rows),result=[];for(let i=1;i<ordered.length;i++){const before=ordered[i-1],row=ordered[i],a=T.interval({time:before.time}),b=T.interval({time:row.time}),end=timelineMinutes(a.end,stops.find(s=>s.uid===before.uid)),start=timelineMinutes(b.start,stops.find(s=>s.uid===row.uid)),leg=legs.find(l=>l?.fromUid===before.uid&&l.toUid===row.uid),stop=stops.find(s=>s.uid===row.uid),label=stop?.kind==='home'?'비공개 장소':stop?.name||'다음 일정';if(end===null||start===null)continue;if(start<end)result.push({uid:row.uid,type:'overlap',message:label+' 일정 중복 '+(end-start)+'분'});else if(Number.isFinite(leg?.durationMinutes)&&start-end<leg.durationMinutes)result.push({uid:row.uid,type:'travel',message:label+' 이동시간 '+(leg.durationMinutes-(start-end))+'분 부족'});if(leg?.parts?.some(p=>p.mode==='transfer'&&Number.isFinite(p.durationMinutes)&&p.durationMinutes>0&&p.durationMinutes<3))result.push({uid:row.uid,type:'transfer',message:label+' 환승 계획 3분 미만 · 역별 공식 최소시간은 현장 확인'});}return result;}
+ function shortTransfer(parts=[]){
+  let boarded=false,transfer=false,minutes=0;
+  for(const part of parts){
+   if(['rail','metro','bus'].includes(part.mode)){
+    if(boarded&&transfer&&minutes>0&&minutes<3)return true;
+    boarded=true;
+    transfer=false;
+    minutes=0;
+   }else if(boarded&&['walk','transfer'].includes(part.mode)){
+    transfer ||= part.mode==='transfer'&&part.line!=='출입구 참고 연결';
+    if(Number.isFinite(part.durationMinutes))minutes+=part.durationMinutes;
+   }else{
+    boarded=false;
+    transfer=false;
+    minutes=0;
+   }
+  }
+  return false;
+ }
+ function warnings(stops,legs,rows){const ordered=plan(stops,rows),result=[];for(let i=1;i<ordered.length;i++){const before=ordered[i-1],row=ordered[i],a=T.interval({time:before.time}),b=T.interval({time:row.time}),end=timelineMinutes(a.end,stops.find(s=>s.uid===before.uid)),start=timelineMinutes(b.start,stops.find(s=>s.uid===row.uid)),leg=legs.find(l=>l?.fromUid===before.uid&&l.toUid===row.uid),stop=stops.find(s=>s.uid===row.uid),label=stop?.kind==='home'?'비공개 장소':stop?.name||'다음 일정';if(end===null||start===null)continue;if(start<end)result.push({uid:row.uid,type:'overlap',message:label+' 일정 중복 '+(end-start)+'분'});else if(Number.isFinite(leg?.durationMinutes)&&start-end<leg.durationMinutes)result.push({uid:row.uid,type:'travel',message:label+' 이동시간 '+(leg.durationMinutes-(start-end))+'분 부족'});if(shortTransfer(leg?.parts))result.push({uid:row.uid,type:'transfer',message:label+' 환승 계획 3분 미만 · 역별 공식 최소시간은 현장 확인'});}return result;}
  function next(stops,rows,visits,day,variant,selected){const order=plan(stops,rows),index=order.findIndex(r=>r.uid===selected);return order.slice(Math.max(0,index+1)).find(r=>!visits[`${day}|${variant}|${r.uid}`])||null;}
  function due(stops,rows,day,variant,visits,reminders,now=Date.now(),legs=[]){
   const events=[];const ordered=plan(stops,rows);for(const [index,row]of ordered.entries()){const stop=stops.find(s=>s.uid===row.uid);if(visits[`${day}|${variant}|${row.uid}`])continue;const time=T.interval({...stop,time:row.time}).start;if(!time)continue;const previous=ordered[index-1],leg=previous&&legs.find(l=>l?.fromUid===previous.uid&&l.toUid===row.uid),end=previous&&T.interval({time:previous.time}).end,departure=leg?.departureLocal?Date.parse(leg.departureLocal+':00+09:00'):end&&leg?Date.parse(T.date(day,stops.find(s=>s.uid===previous.uid)?.dayOffset||0)+'T'+end+':00+09:00'):null;if(departure!==null&&departure-now>0&&departure-now<=15*60000)events.push({id:`leave|${day}|${variant}|${row.uid}`,title:`15분 이내 출발 예정 · ${stop.kind==='home'?'비공개 장소':stop.name}`,at:departure});const at=Date.parse(T.date(day,stop.dayOffset||0)+'T'+time+':00+09:00');if(at-now>0&&at-now<=15*60000)events.push({id:`depart|${day}|${variant}|${row.uid}`,title:`15분 이내 방문 예정 · ${stop.kind==='home'?'비공개 장소':stop.name}`,at});else if(now-at>=0&&now-at<=15*60000)events.push({id:`late|${day}|${variant}|${row.uid}`,title:`방문 예정 시각 경과 · ${stop.kind==='home'?'비공개 장소':stop.name}`,at});}

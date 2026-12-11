@@ -469,10 +469,10 @@ test('active routes retain continuous public endpoints and explicit reference-on
 test('recorded payments and the reference bus fare use separate totals',()=>{
  const Core=require('../japan-2027/assistant-core'),Fare=require('../japan-2027/fare-core'),Currency=require('../japan-2027/currency-display');
  const {items,estimates}=Core.tripExpenses(b.data,b.routes,[],()=> 'main');
- assert.deepEqual(Core.expenses(items,1).total,{KRW:550777,JPY:32070});
+ assert.deepEqual(Core.expenses(items,1).total,{KRW:529077,JPY:32070});
  const display=items.map(entry=>Currency.expense(entry,b.data.priceDisplay));
- assert.deepEqual(display.filter(entry=>entry.currency==='KRW').map(entry=>entry.amount),[359000,29767,21000,21700,38295,38295]);
- assert.deepEqual(Core.expenses(display,1).total,{KRW:508057,JPY:37254});
+ assert.deepEqual(display.filter(entry=>entry.currency==='KRW').map(entry=>entry.amount),[359000,29767,21000,38295,38295]);
+ assert.deepEqual(Core.expenses(display,1).total,{KRW:486357,JPY:37254});
  assert.equal(estimates.length,1);
  assert.equal(estimates[0].amount,45200);
  assert.equal(estimates[0].currency,'KRW');
@@ -487,6 +487,14 @@ test('recorded payments and the reference bus fare use separate totals',()=>{
  assert.deepEqual(Core.expenses(Core.tripExpenses(b.data,b.routes,express,()=> 'main').items,1).total,Core.expenses(items,1).total);
  assert.equal(Fare.summarize([out],{scope:'japan-rail'}).ic,1989);
  assert.equal(Fare.format(out.fare,out),'특급권 결제 · 21,000원');
+ const back=b.routes.days[nikko.n+'-main'].at(-1),planned=Fare.summarize([back],{scope:'japan-rail'});
+ assert.equal(Fare.format(back.fare,back),'특급권 기록 금액 · 21,700원');
+ assert.deepEqual([planned.krw,planned.ic,planned.prepaid.KRW],[21700,1989,0]);
+ const correction=Core.itineraryExpense([],{day:nikko.n,variant:'main',type:'leg',uid:back.legId},'KRW',21700,'교통비');
+ const actual=Core.tripExpenses(b.data,b.routes,correction,()=> 'main').items.find(item=>item.id===correction[0].id);
+ assert.equal(actual.tripPayment,undefined);
+ assert.equal(actual.paymentKey,undefined);
+ assert.equal(Currency.expense(actual,b.data.priceDisplay).currency,'KRW');
  const fuji=b.routes.days['5-main'];
  assert.equal(Fare.format(fuji[1].fare,fuji[1]),'결제액 · 38,295원');
  assert.equal(Fare.format(fuji[6].fare,fuji[6]),'결제액 · 38,295원');

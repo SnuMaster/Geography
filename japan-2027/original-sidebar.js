@@ -15,8 +15,8 @@
   const index=Number(row.dataset.expenseLeg),from=c.stops[index-1],to=c.stops[index];
   if(!from||!to)return null;
   const leg=c.legs[index-1],modes=leg?.parts.map(part=>part.mode)||[to.modeFromPrevious];
-  const keepWon=leg?.fare?.purchase?.keepWon===true;
-  const currency=policy?(keepWon?'KRW':'JPY'):leg?.fare?.purchase?.currency||
+  const ticket=leg?.fare?.purchase||leg?.fare?.purchaseQuote;
+  const currency=policy?(ticket?.keepWon?'KRW':'JPY'):ticket?.currency||
    (leg?.fare?.currency==='KRW'||(localCurrency(from)==='KRW'&&localCurrency(to)==='KRW')?'KRW':'JPY');
   const category=modes.includes('flight')?'항공료':modes.includes('ferry')?'선박료':'교통비';
   return {type:'leg',uid:leg?.expenseUid||leg?.legId||'d'+c.day.n+'-'+c.variant.id+'-leg-'+index,name:costName(from)+' → '+costName(to),currency,category};

@@ -19,8 +19,8 @@
   return {currency,baseAmount,amount,maxAmount:finite(f.max)?f.max:amount,variable,simulation:applied&&simulation,passEligible:eligible,passUncertain:eligible&&!!pass.enabled&&boundaryUncertain,passApplied:applied,paymentStatus:prepaid?'prepaid':'unconfirmed',status};
  }
  function format(fare,leg,options={}){
-  const purchase=fare?.purchase;
-  if(purchase)return `${farePartLabel(purchase)} · ${Currency.money(purchase.amount,purchase.currency,options.priceDisplay,purchase.keepWon)}`;
+  const ticket=fare?.purchase||fare?.purchaseQuote;
+  if(ticket)return `${farePartLabel(fare)} · ${Currency.money(ticket.amount,ticket.currency,options.priceDisplay,ticket.keepWon)}`;
   if(fare?.coveredByRoundTrip)return '왕복 결제에 포함';
   if(fare?.displayBlank===true)return '';
   const q=quote(fare,leg,options),unit=q.currency==='KRW'?'원':q.currency==='JPY'?'엔':q.currency?` ${q.currency}`:'';
@@ -35,17 +35,23 @@
   if(fare?.status==='publishedTariff')return '공개 운임 · '+amount;
   return (q.passUncertain?'패스 경계 · 승차 시각 확인 필요 · ':'')+(converted?amount:fare?.label||amount);
  }
- function farePartLabel(purchase){return purchase.scope==='express'?'특급권 결제':purchase.roundTrip?'왕복 결제액':'결제액';}
+ function farePartLabel(fare){
+  const purchase=fare.purchase;
+  if(!purchase)return fare.purchaseQuote?.scope==='express'?'특급권 기록 금액':'승차권 기록 금액';
+  return purchase.scope==='express'?'특급권 결제':purchase.roundTrip?'왕복 결제액':'결제액';
+ }
  function summarize(legs,options={}){
   const sum={ic:0,paper:0,krw:0,unknown:0,extras:[],prepaid:{JPY:0,KRW:0},variableJPY:{min:0,max:0},variableKRW:{min:0,max:0},passCost:0};
   for(const l of legs){if(!l)continue;const f=l.fare,parts=l.parts||[];
    // The sidebar's Japanese rail subtotal counts each railway OD fare once, including its walking transfers.
    if(options.scope==='japan-rail'&&!japanRail(l))continue;
-   const purchase=f?.purchase;
+   const purchase=f?.purchase,estimate=f?.purchaseQuote,ticket=purchase||estimate;
    if(purchase)sum.prepaid[purchase.currency]+=purchase.amount;
-   if(purchase?.scope==='full'||f?.coveredByRoundTrip)continue;
-   // A purchased express ticket leaves the base operator fare and local rail payable.
-   const remaining=purchase?.scope==='express'?f.breakdown.reduce((total,row)=>total+(row.baseIcYen??row.icYen),0):null;
+   else if(estimate?.currency==='KRW')sum.krw+=estimate.amount;
+   else if(estimate?.currency==='JPY'){sum.ic+=estimate.amount;sum.paper+=estimate.amount;}
+   if(ticket?.scope==='full'||f?.coveredByRoundTrip)continue;
+   // A separately priced express ticket leaves the base operator fare and local rail payable.
+   const remaining=ticket?.scope==='express'?f.breakdown.reduce((total,row)=>total+(row.baseIcYen??row.icYen),0):null;
    const difference=remaining===null?0:f.min-remaining;
    const payable=remaining===null?f:{...f,min:remaining,max:remaining,icYen:remaining,
     paperTicketYen:Math.max(0,(f.paperTicketYen??f.min)-difference),
@@ -87,5 +93,5 @@
  });}
  // Match the station board to actual itinerary parts; reverse boards do not inherit a forward fare.
  function boardingFare(leg,profile){const parts=(leg?.parts||[]).filter(p=>['rail','metro'].includes(p.mode)),matches=profile.throughParts||profile.matches||[profile.match||profile],selected=parts.filter(p=>matches.some(m=>m.lineId===p.lineId&&m.from===p.from&&m.to===p.to));if(!selected.length)return null;const rows=railItems([leg]),groups=rows.map(r=>({row:r,parts:groupParts(r,parts)})).filter(g=>g.parts?.some(p=>selected.includes(p)));if(!groups.length||!selected.every(p=>groups.some(g=>g.parts.includes(p)))||groups.some(g=>!finite(g.row.icYen)))return null;const joined=groups.some(g=>g.parts.some(p=>!selected.includes(p)));return {amount:groups.reduce((sum,g)=>sum+g.row.icYen,0),joined,rows:groups.map(g=>g.row),distanceM:selected.every(p=>finite(p.distanceM))?selected.reduce((sum,p)=>sum+p.distanceM,0):null};}
- return Object.freeze({quote,format,summarize,totalLabel,passWindow,PASS_PRICE,railItems,boardingFare});
+ return Object.freeze({quote,format,farePartLabel,summarize,totalLabel,passWindow,PASS_PRICE,railItems,boardingFare});
 });

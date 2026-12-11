@@ -68,8 +68,8 @@ test('all active train cards and reverse directions have measured distances and 
    const {byProfile}=JSON.parse(data.replace(/&quot;|&lt;|&gt;|&amp;|&#39;/g,c=>({'&quot;':'"','&lt;':'<','&gt;':'>','&amp;':'&','&#39;':"'"}[c])));
    for(const [key,quote] of Object.entries(byProfile)){
     assert.match(quote.distance,/^\d+\.\d km$/,key);
-    const payment=leg.fare.purchase;
-    if(ctx.api.keysFor(leg).includes(key)&&(leg.fare.coveredByRoundTrip||payment&&(payment.scope==='full'||manifest.profiles[key]?.lineId.startsWith('Tobu.'))))assert.equal(quote.fare,F.format(leg.fare,leg),key);
+    const ticket=leg.fare.purchase||leg.fare.purchaseQuote;
+    if(ctx.api.keysFor(leg).includes(key)&&(leg.fare.coveredByRoundTrip||ticket&&(ticket.scope==='full'||manifest.profiles[key]?.lineId.startsWith('Tobu.'))))assert.equal(quote.fare,F.format(leg.fare,leg),key);
     else if(leg.fare.displayBlank){assert.equal(quote.fare,'');assert.equal(quote.displayBlank,true);}
     else if(quote.fare===undefined){
      const reverse=manifest.profiles[key]?.reverseKey;

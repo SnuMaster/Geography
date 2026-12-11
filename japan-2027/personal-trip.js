@@ -85,6 +85,14 @@
   const region=String(stop.address||stop.area||'').split(/\s*\/\s*/)[0].trim(),query=[name,region,korean?'대한민국':'日本'].filter(Boolean).join(' ');
   url.searchParams.set('query',query);return url.href;
  }
+ function directionsPoint(stop,{preferName=false}={}){
+  if(!stop||stop.kind==='home'||stop.privateLocation)return null;
+  if(preferName||stop.googleMapsNamed){
+   const place=placeMapUrl(stop);
+   if(place)return new URL(place).searchParams.get('query');
+  }
+  return Number.isFinite(stop.lat)&&Number.isFinite(stop.lng)&&Math.abs(stop.lat)<=90&&Math.abs(stop.lng)<=180?`${stop.lat},${stop.lng}`:null;
+ }
  function distance(a,b){
   const rad=Math.PI/180,dl=(b.lat-a.lat)*rad,dn=(b.lng-a.lng)*rad;
   const q=Math.sin(dl/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dn/2)**2;
@@ -124,5 +132,5 @@
   function scrub(value){if(!value||typeof value!=='object')return;for(const key of Object.keys(value)){if(typeof value[key]==='string'){for(const text of privateStrings)value[key]=value[key].split(text).join(HOME.name);}else scrub(value[key]);}}
   scrub(data);scrub(routes);return {data,routes};
  }
- return {HOME,station,stopName,japanese,registerStations,placeMapUrl,patch,distance,displayParts};
+ return {HOME,station,stopName,japanese,registerStations,placeMapUrl,directionsPoint,patch,distance,displayParts};
 });

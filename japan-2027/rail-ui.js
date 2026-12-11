@@ -444,7 +444,7 @@ function dailyRailFareHtml(total){
  const amount=n=>n===null?'IC 요금 확인 필요':CurrencyDisplay.money(n,'JPY');
  const displayedPayments=new Set();
  const rows=items.map(row=>{
-  const fare=legs[row.legIndex-1].fare,purchase=fare.purchase;
+  const fare=legs[row.legIndex-1].fare,purchase=fare.purchase,ticket=purchase||fare.purchaseQuote;
   let charge=row.displayBlank?'':amount(row.icYen);
   let breakdown=row.reservedSurchargeYen==null?'':`${row.baseTicketYen!=null?'승차권':'IC 기본'} ${amount(row.baseTicketYen??row.baseIcYen)} + ${row.baseTicketYen!=null?'자유석 특급권':'특급·지정석권'} ${amount(row.reservedSurchargeYen)}`;
   let ticketNote=row.ticketRequired?(row.ticketLabel||'별도 티켓 필요')+(row.baseIcYen!=null||row.baseTicketYen!=null?' · IC 잔액만으로 승차 불가':''):'';
@@ -454,11 +454,11 @@ function dailyRailFareHtml(total){
    breakdown='';
    ticketNote=included?'':purchase.label||'승차권 결제액';
    displayedPayments.add(row.legIndex);
-  }else if(purchase?.scope==='express'&&row.reservedSurchargeYen!=null&&!displayedPayments.has(row.legIndex)){
+  }else if(ticket?.scope==='express'&&row.reservedSurchargeYen!=null&&!displayedPayments.has(row.legIndex)){
    const basic=row.baseIcYen??row.baseTicketYen;
-   const paid=CurrencyDisplay.money(purchase.amount,purchase.currency);
-   charge=purchase.currency==='KRW'?CurrencyDisplay.total({KRW:purchase.amount,JPY:basic}):amount(basic+purchase.amount);
-   breakdown=`IC 기본 ${amount(basic)} + 특급권 결제액 ${paid}`;
+   const ticketAmount=CurrencyDisplay.money(ticket.amount,ticket.currency);
+   charge=ticket.currency==='KRW'?CurrencyDisplay.total({KRW:ticket.amount,JPY:basic}):amount(basic+ticket.amount);
+   breakdown=`IC 기본 ${amount(basic)} + ${FareCore.farePartLabel(fare)} ${ticketAmount}`;
    displayedPayments.add(row.legIndex);
   }
   return `<li data-rail-fare-leg="${row.legIndex}"><div><strong class="daily-rail-line">${dailyRailFareLogos(row,legs)}<span class="daily-rail-name">${esc(row.lines.join(' → ')||'철도')}</span></strong><span>${esc(TripPersonal.station(row.from,row.fromJa))} → ${esc(TripPersonal.station(row.to,row.toJa))}</span>${row.combined?'<small>환승 포함 · 중복 합산 없음</small>':''}${breakdown?`<small>${esc(breakdown)}</small>`:''}${ticketNote?`<small>${esc(ticketNote)}</small>`:''}<small>확인 ${esc(row.checkedAt||'필요')}</small>${row.sources.length?`<details class="daily-rail-evidence"><summary>요금 기준</summary>${row.fareBasis?`<small>${esc(row.fareBasis)}</small>`:''}${row.sources.map((s,i)=>`<a href="${esc(s)}" target="_blank" rel="noopener noreferrer">근거 ${i+1} ↗</a>`).join(' · ')}</details>`:''}</div><b>${esc(charge)}</b></li>`;

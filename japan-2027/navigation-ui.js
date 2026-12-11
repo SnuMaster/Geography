@@ -38,7 +38,7 @@
   const target=mapsDestination(context,index);
   if(!target)return null;
   const {destination,mode}=target;
-  const params=new URLSearchParams({api:'1',destination:`${destination.lat},${destination.lng}`,travelmode:mode,dir_action:'navigate'});
+  const params=new URLSearchParams({api:'1',destination:TripPersonal.directionsPoint(destination),travelmode:mode,dir_action:'navigate'});
   return `https://www.google.com/maps/dir/?${params}`;
  }
  function androidWalkingUrl(context,index){
@@ -76,10 +76,7 @@
   const stops=context.variant.stops.slice(index-1,index+1);
   const target=mapsDestination(context,index,{allowTransit:true});
   if(!target||stops.length!==2||!stops.every(publicMapPoint))return null;
-  const [saddr,daddr]=stops.map(s=>{
-   const url=googleFirst()?null:mapUrl(s);
-   return url?new URL(url).searchParams.get('query'):`${s.lat},${s.lng}`;
-  });
+  const [saddr,daddr]=stops.map(stop=>TripPersonal.directionsPoint(stop,{preferName:!googleFirst()}));
   const dirflg={walking:'w',driving:'d',transit:'r'}[target.mode];
   return 'https://www.google.com/maps?'+new URLSearchParams({saddr,daddr,dirflg,output:'embed',hl:'ko'});
  }

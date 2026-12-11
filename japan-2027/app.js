@@ -95,14 +95,14 @@ const fareOptions=(enabled=state.passEnabled)=>({pass:{...state.pass,enabled},da
 const fareText=(f,leg)=>FareCore.format(f,leg,fareOptions());
 function movementFareText(leg){
  const options={...fareOptions(),day:leg.dayNumber||state.day},fare=leg.fare;
- if(fare?.purchase?.scope==='express'){
+ if((fare?.purchase||fare?.purchaseQuote)?.scope==='express'){
   const total=FareCore.summarize([leg],{...options,scope:'japan-rail'});
-  if(!total.unknown&&(total.ic||total.prepaid.JPY||total.prepaid.KRW))return FareCore.totalLabel(total);
+  if(!total.unknown&&(total.ic||total.krw||total.prepaid.JPY||total.prepaid.KRW))return FareCore.totalLabel(total);
  }
  return FareCore.format(fare,leg,options);
 }
-const movementFareSummary=leg=>leg.fare?.purchase?.scope==='express'?
- `<p class="departure-plan-total">전체 이동 · ${esc(movementFareText(leg))}</p>`:'';
+const movementFareSummary=leg=>(leg.fare?.purchase||leg.fare?.purchaseQuote)?.scope==='express'?
+ `<p class="departure-plan-total">${leg.fare.purchaseQuote?'전체 예상 이동':'전체 이동'} · ${esc(movementFareText(leg))}</p>`:'';
 function dailyCost(n=state.day,id=null,pass=state.passEnabled){return FareCore.summarize(state.routeData?.days?.[`${n}-${id||JourneyState.chosen(state.data.days.find(d=>d.n===n),state.selectedVariantByDay)}`]||[],{...fareOptions(pass),day:n});}
 function dailyRailLegs(n=state.day,id=null){
  const variant=id||JourneyState.chosen(state.data.days.find(day=>day.n===n),state.selectedVariantByDay);
@@ -244,7 +244,8 @@ const modesIn=stops=>[...new Set(stops.slice(1).map(s=>s.modeFromPrevious))];
 const kindLabel=k=>({hotel:'숙소',sight:'관광',food:'식사',cafe:'카페',event:'공연',locker:'짐 보관',station:'역·환승',airport:'공항',port:'항구'}[k]||'방문');
 function mapUrl(s){return window.TripPersonal?.placeMapUrl(s)||null;}
 function directionsUrl(a,b,mode=['walk','transfer'].includes(b.modeFromPrevious)?'walking':b.modeFromPrevious==='taxi'?'driving':'transit'){
- return `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lng}&destination=${b.lat},${b.lng}&travelmode=${mode}`;
+ const origin=TripPersonal.directionsPoint(a),destination=TripPersonal.directionsPoint(b);
+ return origin&&destination?'https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',origin,destination,travelmode:mode}):null;
 }
 function announce(t){const el=$('#toast');el.textContent=t;el.classList.add('visible');clearTimeout(announce.timer);announce.timer=setTimeout(()=>el.classList.remove('visible'),2500);}
 function cleanDesc(s){if(s.kind==='home')return '비공개 출발·도착지 · 정확한 주소는 화면에 표시하지 않습니다.';return String(s.description??s.details?.feature??'').replace(/지도상 대표 지점\. 실제 출입구는 현장 안내를 확인한다\.?/g,'').replace(/지도점은 주소 기준점으로 실제 출입구와 다를 수 있다\.?/g,'').replace(/주소의 블록 대표 좌표이며 실제 매장 입구와 다를 수 있음\.?/g,'').trim();}
