@@ -310,7 +310,12 @@
   const open=()=>{renderChecklist();if(!dialog.open)RouteUI.showDialog(dialog);};
   const applyFilters=()=>{renderChecklist();dialog.scrollTop=0;dialog.querySelector('.booking-dialog-body').scrollTop=0;};
   function showNumberImport(){
-   if(location.hash!=='#booking-numbers')return;
+   const transfer=location.hash.match(/^#booking-numbers(?:=([A-Za-z0-9_-]{1,3072}))?$/);
+   if(!transfer)return;
+   if(transfer[1]){
+    numberInput.value=transfer[1];
+    history.replaceState(history.state,'',location.pathname+location.search);
+   }
    checklistFilter='food';
    statusFilter='all';
    importer.open=true;

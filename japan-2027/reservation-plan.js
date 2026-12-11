@@ -129,7 +129,7 @@
   }
   const diningBookings=[
    ['luvfish','https://www.hotpepper.jp/strJ003560007/','성인의 날 점심 · 카이센동은 현장에서 주문.'],
-   ['matsumotoro','https://www.tablecheck.com/en/shops/matsumotoro-grill/reserve','1층 그릴 저녁 일정 · 미예약. 12/11부터 TableCheck에서 1인 실내 좌석 확인.'],
+   ['ninoyaShimbashi','https://www.hotpepper.jp/strJ003648133/','신바시 시오도메점 · 18:30 금연 카운터 1인 · 오뎅 저녁.'],
    ['cafeZukke','https://www.hotpepper.jp/strJ004025966/','신주쿠산초메역 근처 아코드 신주쿠 빌딩 2층 · 음료·디저트.'],
    ['kurofunetei','https://www.hotpepper.jp/strJ000012146/course_cnod41/','핫페퍼에서 매장 승인 알림을 확인하세요.'],
    ['ikinoya','https://www.tablecheck.com/ja/uogashi-ikinoya','도요스 시장 수산중도매동 3층 · 생선조림 정식.'],

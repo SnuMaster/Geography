@@ -286,7 +286,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    const item=document.querySelector('[data-booking-item="fuji-excursion"]'),date=item?.querySelector('.booking-date')?.textContent||'';
    if(!date.includes('1/12'))throw Error('Wrong visible Fuji date '+date);
    const next=[...document.querySelectorAll('#bookingNextActions [data-booking-review]')].map(el=>el.dataset.bookingReview);
-   if(next.slice(0,3).join(',')!=='matsumotoro,fuji-excursion,nikko-express'||next.includes('shibuya-sky'))throw Error('Dated booking actions out of order: '+next);
+   if(next.slice(0,2).join(',')!=='fuji-excursion,nikko-express'||['shibuya-sky','ninoyaShimbashi','matsumotoro'].some(key=>next.includes(key)))throw Error('Dated booking actions out of order: '+next);
    if(new Set(next).size!==next.length||['flight-tw251-20270108','flight-mm809-20270120','airport-bus-back-0650','travel-insurance','japan-travel-sim','bistrotAbientot','kurofunetei'].some(key=>!next.includes(key))||next.includes('ginzakashiwa'))throw Error('Wrong incomplete bookings in next actions: '+next);
    if(document.querySelectorAll('[data-booking-item="fuji-excursion"]').length!==1)throw Error('Fuji booking is duplicated');
    const show=document.querySelector('[data-booking-item="shelter-start-here-again"]');

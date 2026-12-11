@@ -498,6 +498,56 @@
         "Weekday": 30,
         "SaturdayHoliday": 30
       }
+    },
+    {
+      "key": "tokyo27-86fd9c0362e621",
+      "from": "아카바네바시",
+      "to": "시오도메",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 212,
+        "SaturdayHoliday": 182
+      }
+    },
+    {
+      "key": "tokyo27-337d08dbc4a4cd",
+      "from": "신바시",
+      "to": "아카사카미쓰케",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 326,
+        "SaturdayHoliday": 248
+      }
+    },
+    {
+      "key": "tokyo27-02cfc34d2f2f3e",
+      "from": "아카사카미쓰케",
+      "to": "신주쿠산초메",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 313,
+        "SaturdayHoliday": 214
+      }
+    },
+    {
+      "key": "tokyo27-224a4527673118",
+      "from": "히가시긴자",
+      "to": "롯폰기",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 282,
+        "SaturdayHoliday": 207
+      }
+    },
+    {
+      "key": "tokyo27-8012e7c05d01a6",
+      "from": "롯폰기",
+      "to": "니시신주쿠 고초메",
+      "sourceClass": "public-reference",
+      "counts": {
+        "Weekday": 211,
+        "SaturdayHoliday": 181
+      }
     }
   ],
   "unavailable": [

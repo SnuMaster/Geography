@@ -162,7 +162,7 @@ test('public map stops have unique new IDs, sources and one connected leg per in
 test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
-  ['restaurantNikko','tsumikko'],['tarekatsu','mintei'],['luvfish','matsumotoro','cafeZukke'],['fudoEkimae','mentsudan'],
+  ['restaurantNikko','tsumikko'],['tarekatsu','mintei'],['luvfish','ninoyaShimbashi','cafeZukke'],['fudoEkimae','mentsudan'],
   ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','kukuru','fugetsu','haidilaoShinjuku'],['okomeOkazu','suzuCafeGinza','sushiden'],
   ['santon','nabegoya2027'],['negishi','bebuya'],['shaoyangchunAkiba','aona','camdenIkebukuroEast'],['unagiKikuchi','bistrotAbientot']
  ];
@@ -311,7 +311,7 @@ test('the Gundam shop and revised restaurant pins have connected routes',()=>{
  assert.equal(gundam.name,'건담 베이스 도쿄');
  assert.match(gundam.address,/7F/);
  assert.doesNotMatch(JSON.stringify([odaiba,b.routes.days['7-main']]),/유니콘 건담|15:00 변신/);
- for(const [day,expectedName] of [[nikko,'레스토랑 닛코'],[tower,'히비야 마츠모토로 본점']]){
+ for(const [day,expectedName] of [[nikko,'레스토랑 닛코'],[tower,'니노야 신바시 시오도메점']]){
   const stops=day.variants[0].stops,index=stops.findIndex(stop=>stop.name===expectedName),meal=stops[index];
   const [inbound,outbound]=b.routes.days[day.n+'-main'].slice(index-1,index+1);
   assert(day.meals.includes(expectedName));
@@ -321,9 +321,22 @@ test('the Gundam shop and revised restaurant pins have connected routes',()=>{
   assert(T.minutes(meal.start)-T.minutes(stops[index-1].end)>=inbound.durationMinutes);
   assert(T.minutes(stops[index+1].start)-T.minutes(meal.end)>=outbound.durationMinutes);
  }
- const matsumotoro=tower.variants[0].stops.find(stop=>stop.planKey==='matsumotoro');
- assert.equal(matsumotoro.time,'18:15~19:10');
- assert(b.routes.days['4-main'].find(leg=>leg.fromUid===matsumotoro.uid).parts.some(part=>part.mode==='metro'&&part.from==='가스미가세키'&&part.geometryAccuracy==='mapped'));
+ const ninoya=tower.variants[0].stops.find(stop=>stop.planKey==='ninoyaShimbashi');
+ assert.equal(ninoya.time,'18:30~19:30');
+ const outbound=b.routes.days['4-main'].find(leg=>leg.fromUid===ninoya.uid);
+ assert.deepEqual(outbound.parts.filter(part=>part.mode==='metro').map(part=>[part.from,part.to]),[['신바시','아카사카미쓰케'],['아카사카미쓰케','신주쿠산초메']]);
+});
+test('Midtown illumination fits after the Ginza sushi booking and before the hotel return',()=>{
+ const day=dayFor('01/15'),[sushi,light,hotel]=day.variants[0].stops.slice(-3),[inbound,outbound]=b.routes.days['8-main'].slice(-2);
+ assert.deepEqual([sushi.planKey,light.planKey,hotel.planKey],['sushiden','midtownGardenIllumination','hotel']);
+ assert.equal(sushi.diningBooking.arrival,'2027-01-15T18:00');
+ assert.equal(light.time,'20:40~21:05');
+ assert.match(light.details.hours,/2027\/2\/23까지 17:00~23:00/);
+ assert(T.minutes(light.start)-T.minutes(sushi.end)>=inbound.durationMinutes);
+ assert(T.minutes(hotel.start)-T.minutes(light.end)>=outbound.durationMinutes);
+ assert.deepEqual(inbound.parts.at(-1).coords.at(-1),[light.lat,light.lng]);
+ assert.deepEqual(outbound.parts[0].coords[0],[light.lat,light.lng]);
+ assert.equal(outbound.parts.find(p=>p.mode==='metro').lineId,'Toei.Oedo');
 });
 test('Ginza has rooftop and indoor choices and a clothing stop before the confirmed sushi dinner',()=>{
  const day=dayFor('01/15'),stops=day.variants[0].stops,index=stops.findIndex(s=>s.planKey==='ginzaSixGarden');
