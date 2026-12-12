@@ -463,6 +463,8 @@ test('active routes retain continuous public endpoints and explicit reference-on
  assert.equal(b.data.days[4].variants[0].stops[1].end,"09:30");
  const fuji=b.data.days[4],returnOrder=fuji.railOrders.find(order=>order.departure.time==='17:41');
  assert(!fuji.variants[0].stops.some(s=>s.planKey==='ropeway'));
+ assert.match(fuji.variants[0].stops[1].description,/10번 승강장.*1호차 2A.*QR로 종이 승차권 수령/);
+ assert.match(fuji.variants[0].stops[6].description,/48호 17:41 출발.*2호차 1A/);
  assert.equal(fuji.variants[0].stops[returnOrder.leg-1].end,'17:41');
  assert.match(b.routes.days['5-main'][returnOrder.leg-1].summary,/후지회유 48호/);
  const nikko=b.data.days.find(day=>day.date==='01/09'),nikkoStops=nikko.variants[0].stops,nikkoLegs=b.routes.days[nikko.n+'-main'];

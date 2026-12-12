@@ -425,7 +425,9 @@ function railOrderDetails(leg,day=state.data?.days.find(d=>d.n===leg.dayNumber))
  const {service,departure,arrival,seat,shownKrw,roundTripPayment,includedInRoundTrip,source,status}=booking;
  const details=[seat,departure.platform&&`출발 승강장 ${departure.platform}번`,arrival.platform&&`도착 승강장 ${arrival.platform}번`,
   includedInRoundTrip?'왕복 결제에 포함':Number.isFinite(shownKrw)&&`${status==='pending'?'기록 금액':roundTripPayment?'왕복 결제액':'결제액'} ${shownKrw.toLocaleString('ko-KR')}원`].filter(Boolean).join(' · ');
- return `<aside class="departure-route-choice" data-rail-order><b>${status==='confirmed'?'예약 확인':'계획편 · 발권 확인'} · ${esc(service)}</b><p>${esc(departure.station)} ${esc(departure.time)} → ${esc(arrival.station)} ${esc(arrival.time)}</p><small>${esc(details)}</small><a href="${esc(source)}" target="_blank" rel="noopener noreferrer">공식 안내 ↗</a></aside>`;
+ const pickup=status==='confirmed'?day.railTicketPickup:undefined;
+ const label=pickup?`${pickup.provider} 예약 완료`:status==='confirmed'?'예약 확인':'계획편 · 발권 확인';
+ return `<aside class="departure-route-choice" data-rail-order><b>${esc(label)} · ${esc(service)}</b><p>${esc(departure.station)} ${esc(departure.time)} → ${esc(arrival.station)} ${esc(arrival.time)}</p><small>${esc(details)}</small>${pickup?`<p>${esc(pickup.instructions)}</p>`:''}<a href="${esc(source)}" target="_blank" rel="noopener noreferrer">공식 안내 ↗</a></aside>`;
 }
 
 function uniqueRailParts(legs){const seen=new Set();return legs.filter(Boolean).flatMap(railParts).filter(p=>{const info=railInfo(p);if(!info)return false;const key=namedTrainLogo(p)||info.code+'|'+info.color+'|'+(info.vehicle||'');if(seen.has(key))return false;seen.add(key);return true;});}

@@ -38,11 +38,19 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(bus.date,'1/20 06:50 → 10:56');
  assert.match(bus.details.join(' '),/10B-3.*직통 07:20편 또는 08:00편/);
  assert.match(bus.details.at(-1),/경북고속.*06:50 공개 배차/);
- assert.equal(by['fuji-excursion'].day,5);assert.match(by['fuji-excursion'].date,/1\/12/);assert.match(by['fuji-excursion'].milestones[0][0],/^2026-12-12T10:00/);
- assert.equal(by['fuji-excursion'].group,'rail');assert.match(by['fuji-excursion'].details.join(' '),/11호.*09:30.*11:28.*48호.*17:41.*19:48/);
- assert.equal(by['fuji-excursion'].kind,'공식 판매 대기 중');assert.match(by['fuji-excursion'].note,/결제 화면 합계 76,590원/);
- assert.match(by['fuji-excursion'].details.at(1),/가는 편.*38,295원/);
- assert.match(by['fuji-excursion'].details.at(2),/돌아오는 편.*38,295원.*도착 승강장 9번/);
+ const fuji=by['fuji-excursion'];
+ assert.equal(fuji.day,5);assert.match(fuji.date,/1\/12/);assert.deepEqual(fuji.milestones,[]);
+ assert.equal(fuji.group,'rail');assert.equal(fuji.kind,'클룩 예약 완료 · 종이 승차권 수령 필요');
+ assert.equal(fuji.bookingUrl,'https://www.klook.com/ko/bookings/');
+ assert.match(fuji.note,/왕복 결제액 76,590원.*매표기.*QR 코드.*종이 승차권/);
+ const [outbound,inbound]=fuji.railTickets;
+ assert.match(outbound.detail,/11호.*09:30.*11:28.*1호차 2A.*38,295원.*출발 승강장 10번/);
+ assert.match(inbound.detail,/48호.*17:41.*19:48.*2호차 1A.*38,295원.*도착 승강장 9번/);
+ assert.equal(inbound.departure.platform,undefined);
+ for(const ticket of fuji.railTickets){
+  assert(ticket.confirmed);
+  assert.equal(JSON.parse(ticket.selection).at(-1),'일반 객차 지정석 · 창가 희망');
+ }
  assert.equal(by['nikko-express'].day,2);assert.match(by['nikko-express'].date,/1\/9/);assert.match(by['nikko-express'].details.join(' '),/5호.*10:12.*11:49.*콕핏 라운지.*12호.*17:44.*19:21.*프리미엄/);
  assert.equal(by['nikko-express'].kind,'예약 확인 · 귀경편 발권 확인 필요');assert.match(by['nikko-express'].note,/42,700원/);
  assert.equal(by['nikko-express'].group,'rail');assert.equal(by['nikko-express'].milestones[0][0],'2026-12-09T09:00:00+09:00');

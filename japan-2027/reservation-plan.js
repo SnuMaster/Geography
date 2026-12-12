@@ -18,10 +18,11 @@
  const krw=value=>value.toLocaleString('ko-KR')+'원';
  const jrBooking='https://www.eki-net.com/en/jreast-train-reservation/Top/Index';
  const tobuBooking='https://tobu-japantrip-tickets.com/';
- function railTicket({date,service,departure,arrival,seat,shownKrw,status},tripStart,showPrice=true){
+ function railTicket({date,service,departure,arrival,seat,bookingSeatKey=seat,shownKrw,status},tripStart,showPrice=true){
   const [startYear,startMonth]=tripStart.split('-').map(Number);
   const rideDate=(startYear+Number(Number(date.split('/')[0])<startMonth))+'-'+date.replace('/','-');
-  const selection=JSON.stringify([rideDate,service,departure.station,departure.time,arrival.station,arrival.time,seat]);
+  // Keep existing booking numbers linked when a seat request is replaced by its assignment.
+  const selection=JSON.stringify([rideDate,service,departure.station,departure.time,arrival.station,arrival.time,bookingSeatKey]);
   const scheduleLabel=`${date} · ${service} ${departure.time} → ${arrival.time}`;
   return {service,departure,arrival,seat,selection,scheduleLabel,confirmed:status==='confirmed',price:showPrice&&Number.isFinite(shownKrw)?krw(shownKrw):null};
  }
@@ -30,7 +31,10 @@
   if(!orders.length)return null;
   const prices=orders.map(order=>order.shownKrw).filter(Number.isFinite);
   const roundTrip=orders.find(order=>order.roundTripPayment);
-  const payment=roundTrip?' · 왕복 결제액 '+krw(roundTrip.shownKrw):prices.length===orders.length?' · 결제 화면 합계 '+krw(prices.reduce((sum,price)=>sum+price,0)):'';
+  const allConfirmed=orders.length===2&&orders.every(order=>order.status==='confirmed');
+  const ticketPickup=allConfirmed?day.railTicketPickup:undefined;
+  const totalLabel=allConfirmed?'왕복 결제액':'결제 화면 합계';
+  const payment=roundTrip?' · 왕복 결제액 '+krw(roundTrip.shownKrw):prices.length===orders.length?` · ${totalLabel} ${krw(prices.reduce((sum,price)=>sum+price,0))}`:'';
   const tickets=orders.map((order,index)=>{
    const ticket=railTicket(order,tripStart,!roundTrip),{service,departure,arrival,seat,price}=ticket;
    const direction=index===0?'가는 편':'돌아오는 편';
@@ -40,13 +44,17 @@
     +(arrival.platform?` 도착 승강장 ${arrival.platform}번.`:'');
    return {...ticket,slot:index===0?'outbound':'return',direction,detail};
   });
+  const kind=ticketPickup?`${ticketPickup.provider} 예약 완료 · 종이 승차권 수령 필요`
+   :allConfirmed?'왕복 예약 확인':orders.some(order=>order.status==='confirmed')?'예약 확인 · 귀경편 발권 확인 필요':'공식 판매 대기 중';
+  const confirmedNote=ticketPickup?`왕복 예약 완료${payment}. ${ticketPickup.instructions}`:'왕복 발권 확인 완료'+payment;
   return {
-   kind:orders.some(order=>order.status==='confirmed')?'예약 확인 · 귀경편 발권 확인 필요':'공식 판매 대기 중',url:orders[0].source,
+   kind,url:orders[0].source,ticketPickup,
    orderSelection:JSON.stringify(orders.map(({date,service,departure,arrival,seat})=>[date,service,departure.time,arrival.time,seat])),
-   note:orders.some(order=>order.status==='confirmed')?'가는 편 예약 내역 확인 · 귀경편 최종 발권 확인 필요'+payment:`왕복 ${orders.length}편 신청${payment} · 발권 확인`,
-   confirmedNote:'왕복 발권 확인 완료'+payment,
+   note:allConfirmed?confirmedNote:orders.some(order=>order.status==='confirmed')?'가는 편 예약 내역 확인 · 귀경편 최종 발권 확인 필요'+payment:`왕복 ${orders.length}편 신청${payment} · 발권 확인`,
+   confirmedNote,
    tickets,
-   instructions:['신청처의 발권 완료 메일과 좌석 정보를 확인하세요. 미확인 귀경편은 최종 발권을 확인한 뒤 체크하세요.',recommendation]
+   instructions:ticketPickup?['클룩 MY여행의 각 승차권 바우처에서 수령 가능 역과 매표기를 확인하세요.']
+    :['신청처의 발권 완료 메일과 좌석 정보를 확인하세요. 미확인 귀경편은 최종 발권을 확인한 뒤 체크하세요.',recommendation]
   };
  }
 
@@ -273,17 +281,18 @@
   const fuji=find('fujiStation');
   if(fuji){
    const opening=saleOpening(fuji.day,start,10);
-   const pending=orderDetails(fuji.day,start,'창가 좌석은 희망 사항이에요. 발권 메일에서 배정 좌석과 표 수령·탑승 방법을 확인하세요.');
+   const order=orderDetails(fuji.day,start,'발권 메일에서 배정 좌석과 표 수령·탑승 방법을 확인하세요.');
+   const pickup=order?.ticketPickup;
    push({
-    key:'fuji-excursion',group:'rail',kind:pending?.kind||'사전 예매 권장',name:'후지회유 왕복 지정석',
+    key:'fuji-excursion',group:'rail',kind:order?.kind||'사전 예매 권장',name:'후지회유 왕복 지정석',
     day:fuji.day.n,variant:fuji.variant.id,stop:fuji.stop.name,date:date(fuji.day)+' · 신주쿠 ↔ 가와구치코',
-    orderSelection:pending?.orderSelection,roundTrip:true,confirmedNote:pending?.confirmedNote,
-    note:pending?.note||'전 좌석 지정석 · JR 동일본 에키넷에서 왕복 2편 예매',
-    url:pending?.url||jrBooking,bookingUrl:jrBooking,bookingLabel:'JR 동일본 예약',railTickets:pending?.tickets||[],
+    orderSelection:order?.orderSelection,roundTrip:true,confirmedNote:order?.confirmedNote,ticketPickup:pickup,
+    note:order?.note||'전 좌석 지정석 · JR 동일본 에키넷에서 왕복 2편 예매',
+    url:order?.url||jrBooking,bookingUrl:pickup?.bookingUrl||jrBooking,bookingLabel:pickup?`${pickup.provider} 예약 내역`:'JR 동일본 예약',railTickets:order?.tickets||[],
     source:'https://www.jreast.co.jp/kippu/02.html',
-    details:[opening[1],...(pending?.tickets.map(ticket=>ticket.detail)||[]),...(pending?.instructions||
+    details:[...(pickup?[]:[opening[1]]),...(order?.tickets.map(ticket=>ticket.detail)||[]),...(order?.instructions||
      ['왕복 각각 신주쿠–가와구치코 전 구간의 승차권과 특급권을 확인하세요.'])],
-    milestones:[opening]
+    milestones:pickup?[]:[opening]
    });
   }
   const nikko=find('nikkoStation');

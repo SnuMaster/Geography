@@ -1,6 +1,6 @@
 {
-  "revision": "20261211-kiseki-ninoya-midtown-1",
-  "totalBytes": 90887416,
+  "revision": "20261212-kiseki-fuji-klook-1",
+  "totalBytes": 90889410,
   "files": [
     {
       "path": "account-ui.css",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38087,
-      "sha256": "cbdf3b5e52b24895bf02dac4434da074e28a65457fa253bb3a21a3aa5c2617d6"
+      "bytes": 38073,
+      "sha256": "a151e1049da5a01eb2949be6c526dbe38a91875efc4ace28908cc338a54f3823"
     },
     {
       "path": "interaction-ui.js",
@@ -659,8 +659,8 @@
     {
       "path": "navigation-ui.js",
       "kind": "shell",
-      "bytes": 35694,
-      "sha256": "afc0661e9ced7607c31c468b008e920d326049fa5d9f84f75ab62207526c09e2"
+      "bytes": 35740,
+      "sha256": "1f543a5664ab5ad8a9292f37bfea62ce072c8bb8008e59b7e3dbdfbb3bf75153"
     },
     {
       "path": "offline-map.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9842,
-      "sha256": "d21164d3e51662a003945a4556f9c395c80affb36ed6e7de80859d3b0c0f354f"
+      "bytes": 9838,
+      "sha256": "f362f224262ec6414042518c42cd21d46950f66966782851b2198a5f7ae39dfa"
     },
     {
       "path": "offline-roads.js",
@@ -737,8 +737,8 @@
     {
       "path": "rail-ui.js",
       "kind": "shell",
-      "bytes": 53677,
-      "sha256": "d06fa19681f72d39a31ade6bc62c81d4812cf594a3be3c527ca34cd26d99b581"
+      "bytes": 53860,
+      "sha256": "9e1a6c7aa9152407478ee36c13e8b99c2cc61efa2c1c0ae0718b2f652446539f"
     },
     {
       "path": "reservation-core.js",
@@ -755,14 +755,14 @@
     {
       "path": "reservation-plan.js",
       "kind": "shell",
-      "bytes": 33582,
-      "sha256": "307e8563536b077ce7eb96fd5098cf9f4773fd47ad81e4aaa757cb6f1bca97e0"
+      "bytes": 34420,
+      "sha256": "04e4b704c3f6644580ff03bb46cbefafc572f6a02f550dcfcc2e733c380ce7b6"
     },
     {
       "path": "reservations.js",
       "kind": "shell",
-      "bytes": 50209,
-      "sha256": "702148d4d98b7a338952fb0ad8f393d9084937488b544ac7db7fb532a5da5c01"
+      "bytes": 50341,
+      "sha256": "7160cd6fa4fa45c042eb760d89dc21078dfe4a5ce8c770fb8b4efb26f124a0a0"
     },
     {
       "path": "ride-core.js",
@@ -1805,8 +1805,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1447582,
-      "sha256": "e6203f5776fcbd9610697f114d20d98080b24fd1d0743d4657fc7d93e1adc0dc"
+      "bytes": 1448395,
+      "sha256": "15657d51ae3c2d9b5dbe68fedd1fe36f50bc58301c4cdcf6724da7df7d03eb8b"
     },
     {
       "path": "west-data.json",

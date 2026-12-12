@@ -130,6 +130,7 @@
   if(item.paymentStatus==='paid')return item.kind;
   if(isComplete(item)){
    if(item.replacedDiningUid)return '취소 확인 완료';
+   if(item.ticketPickup)return item.kind;
    if(item.railTickets?.length||item.orderSelection)return '발권 확인 완료';
    if(item.group==='prep')return '준비 완료';
    return item.action==='purchase'?'구매 확인 완료':'예약 완료';
@@ -167,11 +168,12 @@
  function railTickets(item){
   if(!item.railTickets?.length)return '';
   const station=({station,time,platform})=>`<span><time>${h(time)}</time> ${h(station)}${platform?` <small>${h(platform)}번 승강장</small>`:''}</span>`;
+  const checkLabel=item.ticketPickup?'예약 확인':'발권 확인';
   return `<ul class="booking-train-list" aria-label="열차별 승차 정보">${item.railTickets.map(ticket=>`<li>
    <div><strong>${h(ticket.direction?ticket.direction+' · '+ticket.service:ticket.service)}</strong>${ticket.price?`<b>${h(ticket.price)}</b>`:''}</div>
    <div class="booking-train-route">${station(ticket.departure)}<span aria-label="에서">→</span>${station(ticket.arrival)}</div>
    <small>${h(ticket.seat)}</small>
-   ${item.roundTrip?`<label class="booking-ticket-check"><input type="checkbox" id="booking-ticket-${item.key}-${ticket.slot}" data-booking-ticket="${ticket.slot}" data-booking-ticket-item="${item.key}" data-booking-ticket-schedule="${h(ticket.selection)}" aria-label="${h(ticket.direction+' '+ticket.service)} 발권 확인" ${ticketComplete(item,ticket)?'checked':''} ${ticket.confirmed?'disabled':''}>발권 확인</label>`:''}
+   ${item.roundTrip?`<label class="booking-ticket-check"><input type="checkbox" id="booking-ticket-${item.key}-${ticket.slot}" data-booking-ticket="${ticket.slot}" data-booking-ticket-item="${item.key}" data-booking-ticket-schedule="${h(ticket.selection)}" aria-label="${h(ticket.direction+' '+ticket.service+' '+checkLabel)}" ${ticketComplete(item,ticket)?'checked':''} ${ticket.confirmed?'disabled':''}>${checkLabel}</label>`:''}
   </li>`).join('')}</ul>`;
  }
  function checklistRow(item,context,alternative=false){
@@ -433,7 +435,7 @@
   return checklistModel().active.map(item=>{
    const record=records[item.key];
    const done=isComplete(item);
-   const status=item.replacedDiningUid||item.paymentStatus==='paid'?bookingKind(item)
+   const status=item.replacedDiningUid||item.paymentStatus==='paid'||item.ticketPickup?bookingKind(item)
     :record?.status||(done?'사용자 예약 확인':item.orderSelection||item.action||item.diningStatus?bookingKind(item):'미확인');
    return {key:item.key,day:item.day,name:item.name,status,time:record?.time||item.diningArrival||null,
     confirmed:done&&!item.replacedDiningUid};

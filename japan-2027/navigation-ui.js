@@ -268,7 +268,7 @@
   setText('#transitTitle',stopLabel(variant.stops[index]));
   const date=TripData.date(day.n).slice(5).replace('-','/');
   transit.savedSummary=[date+' 일정',leg.durationLabel||leg.summary,fare,service,leg.parts.some(part=>hasRouteLine(part)&&isReferenceConnection(part))?'점선은 참고 연결':null].filter(Boolean).join(' · ');
-  const scheduled=service?'신청 열차 '+service:leg.travel?.depart?`${leg.travel.operator} ${leg.travel.depart} → ${leg.travel.arrive}`:null;
+  const scheduled=service?(order.status==='confirmed'?'예약 열차 ':'신청 열차 ')+service:leg.travel?.depart?`${leg.travel.operator} ${leg.travel.depart} → ${leg.travel.arrive}`:null;
   transit.googleSummary=[stopLabel(variant.stops[index-1])+' 출발',scheduled].filter(Boolean).join(' · ');
   setText('#transitSummary',transit.savedSummary);
   transitSteps(leg);
