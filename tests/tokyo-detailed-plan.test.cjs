@@ -321,9 +321,22 @@ test('the Gundam shop and revised restaurant pins have connected routes',()=>{
   assert(T.minutes(meal.start)-T.minutes(stops[index-1].end)>=inbound.durationMinutes);
   assert(T.minutes(stops[index+1].start)-T.minutes(meal.end)>=outbound.durationMinutes);
  }
- const ninoya=tower.variants[0].stops.find(stop=>stop.planKey==='ninoyaShimbashi');
- assert.equal(ninoya.time,'18:30~19:30');
- const outbound=b.routes.days['4-main'].find(leg=>leg.fromUid===ninoya.uid);
+ const towerStops=tower.variants[0].stops,photoIndex=towerStops.findIndex(stop=>stop.planKey==='shibaSevenElevenTower');
+ const [view,photo,ninoya,cafe]=towerStops.slice(photoIndex-1,photoIndex+3);
+ assert.deepEqual([view.planKey,photo.planKey,ninoya.planKey,cafe.planKey],
+  ['tower','shibaSevenElevenTower','ninoyaShimbashi','cafeZukke']);
+ assert.equal(photo.time,'17:45~18:00');
+ assert.equal(photo.address,'東京都港区芝3丁目15-9');
+ assert.equal(ninoya.diningBooking.arrival,'2027-01-11T18:30');
+ assert.equal(cafe.diningBooking.arrival,'2027-01-11T20:30');
+ const [photoWalk,toDinner,outbound]=b.routes.days['4-main'].slice(photoIndex-1,photoIndex+2);
+ assert.equal(photoWalk.routePreference,'google-maps-live-walking');
+ assert.equal(photoWalk.fare.icYen,0);
+ assert(T.minutes(photo.start)-T.minutes(view.end)>=photoWalk.durationMinutes);
+ assert.deepEqual(photoWalk.parts.at(-1).coords.at(-1),[photo.lat,photo.lng]);
+ assert.deepEqual(toDinner.parts[0].coords[0],[photo.lat,photo.lng]);
+ assert.deepEqual(toDinner.parts.filter(part=>part.mode==='metro').map(p=>[p.lineId,p.from,p.to]),
+  [['Toei.Oedo','아카바네바시','시오도메']]);
  assert.deepEqual(outbound.parts.filter(part=>part.mode==='metro').map(part=>[part.from,part.to]),[['신바시','아카사카미쓰케'],['아카사카미쓰케','신주쿠산초메']]);
 });
 test('Midtown illumination fits after the Ginza sushi booking and before the hotel return',()=>{
