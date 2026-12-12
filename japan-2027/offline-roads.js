@@ -1,11 +1,13 @@
 (function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./location-core'):root.RouteMatch);if(typeof module==='object'&&module.exports)module.exports=api;else root.OfflineRoads=api;})(typeof globalThis!=='undefined'?globalThis:this,function(GPS){
  'use strict';
- const CACHE='trip-street-data-v1',ENDPOINTS=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter'],RADIUS=800;
+ const CACHE='trip-street-data-v1',BUNDLE='assets/offline-streets/tokyo-12/',ENDPOINTS=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter'],RADIUS=800;
  const validPoint=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180;
  const pointKey=p=>p.map(n=>n.toFixed(2)).join(',');
+ const hasRoads=elements=>Array.isArray(elements)&&elements.some(item=>item?.type==='way'&&item.tags?.highway&&Array.isArray(item.geometry)&&item.geometry.length>1);
  function covers(data,points){
   if(!Array.isArray(data?.points)||!Array.isArray(points)||data.points.some(p=>!validPoint(p))||points.some(p=>!validPoint(p)))return false;
-  const stored=new Set(data.points.map(pointKey));return stored.size===points.length&&points.every(p=>stored.has(pointKey(p)));
+  // Saved maps can still cover the whole day after a stop is removed.
+  const stored=new Set(data.points.map(pointKey));return points.every(p=>stored.has(pointKey(p)));
  }
  function centres(day,routeData){
   const result=[];function add(p){if(!validPoint(p))return;const coarse=p.map(x=>Math.round(x*100)/100);if(!result.some(q=>q[0]===coarse[0]&&q[1]===coarse[1]))result.push(coarse);}
@@ -15,6 +17,7 @@
     if(part.mode!=='walk')continue;let last=null;for(const p of part.coords||[])if(validPoint(p)&&(!last||GPS.distance(last,p)>500)){add(p);last=p;}
    }
   }
+  if(!result.length)add(day?.mapCenter);
   if(result.length>45)throw Error('지도 범위가 너무 넓어요. 구간별로 저장해야 합니다.');
   return result;
  }
@@ -24,10 +27,15 @@
   return `[out:json][timeout:90][maxsize:134217728];(${clauses});out body geom;`;
  }
  function id(day){return new URL('offline-streets/day-'+Number(day)+'.json',document.baseURI).href;}
- async function get(day){try{const cache=await caches.open(CACHE),r=await cache.match(id(day));if(!r)return null;const value=await r.json();return value?.version===1&&value.day===Number(day)&&Array.isArray(value.elements)&&value.elements.length?value:null;}catch(_){return null;}}
+ async function get(day,routeData){
+  if(!day)return null;
+  try{const cache=await caches.open(CACHE),r=await cache.match(id(day.n));if(!r)return null;
+   const value=await r.json();return value?.version===1&&value.day===day.n&&covers(value,centres(day,routeData))&&hasRoads(value.elements)?value:null;
+  }catch(_){return null;}
+ }
  let bundleManifest=null;
  async function getBundleManifest(signal){
-  if(!bundleManifest){const response=await fetch(new URL('assets/offline-streets/manifest.json',document.baseURI),{signal,cache:'no-cache'});if(!response.ok)return null;const manifest=await response.json();if(manifest?.version!==1||typeof manifest.days!=='object')return null;bundleManifest=manifest;}
+  if(!bundleManifest){const response=await fetch(new URL(BUNDLE+'manifest.json',document.baseURI),{signal,cache:'no-cache'});if(!response.ok)return null;const manifest=await response.json();if(manifest?.version!==1||typeof manifest.days!=='object')return null;bundleManifest=manifest;}
   return bundleManifest;
  }
  async function bundleInfo(){
@@ -42,13 +50,13 @@
   try{
    const manifest=await getBundleManifest(signal),entry=manifest?.days?.[String(day.n)];
    if(!entry||entry.path!==`day-${Number(day.n)}.json.gz`||!/^[a-f0-9]{64}$/.test(entry.sha256)||!covers(entry,points))return null;
-   const url=new URL('assets/offline-streets/'+entry.path,document.baseURI);url.searchParams.set('v',entry.sha256.slice(0,16));
+   const url=new URL(BUNDLE+entry.path,document.baseURI);url.searchParams.set('v',entry.sha256.slice(0,16));
    const response=await fetch(url,{signal,cache:'no-cache'});if(!response.ok)return null;
    const bytes=await response.arrayBuffer(),digest=await crypto.subtle.digest('SHA-256',bytes);
    if([...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('')!==entry.sha256)return null;
    const stream=new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'));
    const value=await new Response(stream).json();
-   if(value?.version!==1||value.day!==Number(day.n)||!covers(value,points)||!Array.isArray(value.elements)||!value.elements.some(e=>e.type==='way'&&e.tags?.highway&&Array.isArray(e.geometry)))return null;
+   if(value?.version!==1||value.day!==Number(day.n)||!covers(value,points)||!hasRoads(value.elements))return null;
    return {...value,savedAt:Date.now()};
   }catch(error){if(signal?.aborted)throw new DOMException('중단','AbortError');return null;}
  }
