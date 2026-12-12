@@ -52,13 +52,23 @@ test('booking checklist follows the actual itinerary dates and removes retired t
   assert.equal(JSON.parse(ticket.selection).at(-1),'일반 객차 지정석 · 창가 희망');
  }
  assert.equal(by['nikko-express'].day,2);assert.match(by['nikko-express'].date,/1\/9/);assert.match(by['nikko-express'].details.join(' '),/5호.*10:12.*11:49.*콕핏 라운지.*12호.*17:44.*19:21.*프리미엄/);
- assert.equal(by['nikko-express'].kind,'예약 확인 · 귀경편 발권 확인 필요');assert.match(by['nikko-express'].note,/42,700원/);
+ assert.equal(by['nikko-express'].kind,'예약 확인 · 귀경편 발권 확인 필요');
+ assert.match(by['nikko-express'].note,/가는 편 결제액 21,000원.*돌아오는 편 참고 금액 21,700원/);
  assert.equal(by['nikko-express'].group,'rail');assert.equal(by['nikko-express'].milestones[0][0],'2026-12-09T09:00:00+09:00');
- assert.deepEqual(by['nikko-express'].railTickets.map(ticket=>[ticket.direction,ticket.price,ticket.confirmed]),[['가는 편','21,000원',true],['돌아오는 편','21,700원',false]]);
+ assert.deepEqual(by['nikko-express'].railTickets.map(ticket=>[ticket.direction,ticket.priceLabel,ticket.price,ticket.confirmed]),[
+  ['가는 편','결제액','21,000원',true],['돌아오는 편','참고 금액','21,700원',false]
+ ]);
  assert.equal(by['nikko-express'].bookingUrl,'https://tobu-japantrip-tickets.com/');
  assert.equal(by['nikko-maas-chuzenji-kegon'],undefined);
  assert.equal(by['nikko-pass-all-area'],undefined);
  assert.doesNotMatch(by['nikko-express'].details.join(' '),/프리패스|NIKKO MaaS/);
+ const romancecar=by['odakyu-romancecar-enoshima-6'];
+ assert.equal(romancecar.kind,'특급권 미구매');
+ assert.equal(romancecar.milestones[0][0],'2026-12-13T10:00:00+09:00');
+ const bakery=by['chiikawa-bakery-ticket'];
+ assert.equal(bakery.kind,'우선입장권 잔여석 확인');
+ assert.match(bakery.note,/11\/25 17:00 판매 시작.*1\/17 13:45 잔여석/);
+ assert.match(bakery.details.join(' '),/13:30.*14:50.*15:00 이후 디지털 정리권/);
  assert.equal(by.ibuki,undefined);
  const confirmed={luvfish:['1/11 · 12:45','핫페퍼'],ikinoya:['1/14 · 13:00','TableCheck'],fugetsu:['1/14 · 18:00','타베로그'],sushiden:['1/15 · 18:00','이큐'],'bebuya-shibuya':['1/17 · 18:45','타베로그',3]};
  for(const [key,[start,provider,partySize=1]] of Object.entries(confirmed)){

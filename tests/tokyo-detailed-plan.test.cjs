@@ -221,6 +221,7 @@ test('Jan 17 Harajuku shopping reaches bakery reception before the planned entry
  const [lunch,fender,teras,bakery,parco,dinner,hotel]=stops.slice(2);
  assert.deepEqual(stops.slice(2).map(stop=>stop.planKey),['negishi','fenderFlagshipTokyo','terasHarakado','chiikawaBakery','pokemonCenterShibuya','bebuya','hotel']);
  assert.deepEqual([lunch.end,fender.start,teras.start,bakery.start,parco.start],['12:20','12:45','13:11','13:45','15:15']);
+ assert.equal(fender.modeFromPrevious,'rail');
  assert.match(teras.address,/ハラカド.*3F/);
  assert.match(bakery.address,/オモカド.*3F/);
  assert.match(bakery.details.reservationNote,/13:45.*13:30/);

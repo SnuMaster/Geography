@@ -29,28 +29,30 @@
  function orderDetails(day,tripStart,recommendation){
   const orders=(day.railOrders||[]).filter(o=>o.date===day.date);
   if(!orders.length)return null;
-  const prices=orders.map(order=>order.shownKrw).filter(Number.isFinite);
   const roundTrip=orders.find(order=>order.roundTripPayment);
+  const anyConfirmed=orders.some(order=>order.status==='confirmed');
   const allConfirmed=orders.length===2&&orders.every(order=>order.status==='confirmed');
   const ticketPickup=allConfirmed?day.railTicketPickup:undefined;
-  const totalLabel=allConfirmed?'왕복 결제액':'결제 화면 합계';
-  const payment=roundTrip?' · 왕복 결제액 '+krw(roundTrip.shownKrw):prices.length===orders.length?` · ${totalLabel} ${krw(prices.reduce((sum,price)=>sum+price,0))}`:'';
   const tickets=orders.map((order,index)=>{
    const ticket=railTicket(order,tripStart,!roundTrip),{service,departure,arrival,seat,price}=ticket;
    const direction=index===0?'가는 편':'돌아오는 편';
+   const priceLabel=ticket.confirmed?'결제액':'참고 금액';
    const detail=`${direction} · ${service} · ${departure.station} ${departure.time} → ${arrival.station} ${arrival.time} · ${seat}.`
-    +(price?` 결제 화면 ${price}.`:'')
+    +(price?` ${priceLabel} ${price}.`:'')
     +(departure.platform?` 출발 승강장 ${departure.platform}번.`:'')
     +(arrival.platform?` 도착 승강장 ${arrival.platform}번.`:'');
-   return {...ticket,slot:index===0?'outbound':'return',direction,detail};
+   return {...ticket,slot:index===0?'outbound':'return',direction,priceLabel,detail};
   });
+  const payment=roundTrip?' · 왕복 결제액 '+krw(roundTrip.shownKrw)
+   :allConfirmed&&tickets.every(ticket=>ticket.price)?' · 왕복 결제액 '+krw(orders.reduce((sum,order)=>sum+order.shownKrw,0))
+   :tickets.filter(ticket=>ticket.price).map(({direction,priceLabel,price})=>` · ${direction} ${priceLabel} ${price}`).join('');
   const kind=ticketPickup?`${ticketPickup.provider} 예약 완료 · 종이 승차권 수령 필요`
-   :allConfirmed?'왕복 예약 확인':orders.some(order=>order.status==='confirmed')?'예약 확인 · 귀경편 발권 확인 필요':'공식 판매 대기 중';
+   :allConfirmed?'왕복 예약 확인':anyConfirmed?'예약 확인 · 귀경편 발권 확인 필요':'공식 판매 대기 중';
   const confirmedNote=ticketPickup?`왕복 예약 완료${payment}. ${ticketPickup.instructions}`:'왕복 발권 확인 완료'+payment;
   return {
    kind,url:orders[0].source,ticketPickup,
    orderSelection:JSON.stringify(orders.map(({date,service,departure,arrival,seat})=>[date,service,departure.time,arrival.time,seat])),
-   note:allConfirmed?confirmedNote:orders.some(order=>order.status==='confirmed')?'가는 편 예약 내역 확인 · 귀경편 최종 발권 확인 필요'+payment:`왕복 ${orders.length}편 신청${payment} · 발권 확인`,
+   note:allConfirmed?confirmedNote:anyConfirmed?'가는 편 예약 내역 확인 · 귀경편 최종 발권 확인 필요'+payment:`왕복 ${orders.length}편 신청${payment} · 발권 확인`,
    confirmedNote,
    tickets,
    instructions:ticketPickup?['클룩 MY여행의 각 승차권 바우처에서 수령 가능 역과 매표기를 확인하세요.']
@@ -213,7 +215,7 @@
   if(romance){
    const opening=saleOpening(romance.day,start,10),order=romance.day.railOrders?.find(o=>o.service.includes('로망스카'));
    const ticket=order?{...railTicket(order,start,false),slot:'return',direction:'돌아오는 편',price:'특급권 700엔 (미구매)'}:null;
-   push({key:'odakyu-romancecar-enoshima-6',group:'rail',day:romance.day.n,variant:romance.variant.id,leg:order?.leg,stop:romance.stop.name,name:'특급 로망스카 에노시마 6호',kind:'12/13 10:00 판매 대기',action:'reserve',date:date(romance.day)+' · 19:39 → 20:48',note:'가타세에노시마 → 신주쿠 직통 · 후지사와 19:49 경유 · 온라인 특급권 700엔 미구매',url:'https://odakyu-global.com/korean/passes/romancecar/',bookingUrl:'https://www.web-odakyu.com/e-romancecar/',bookingLabel:'로망스카 공식 예매',source:'https://www.odakyu.jp/romancecar/booking/',railTickets:ticket?[ticket]:[],details:[opening[1],'PASMO 기본운임 649엔 별도 · 총 1,349엔','차량·좌석 미확정 · 판매 개시 후 지정석 구매','매진 시 20:12 일반열차 → 후지사와 환승'],milestones:[opening]});
+   push({key:'odakyu-romancecar-enoshima-6',group:'rail',day:romance.day.n,variant:romance.variant.id,leg:order?.leg,stop:romance.stop.name,name:'특급 로망스카 에노시마 6호',kind:'특급권 미구매',action:'reserve',date:date(romance.day)+' · 19:39 → 20:48',note:'가타세에노시마 → 신주쿠 직통 · 후지사와 19:49 경유 · 온라인 특급권 700엔 미구매',url:'https://odakyu-global.com/korean/passes/romancecar/',bookingUrl:'https://www.web-odakyu.com/e-romancecar/',bookingLabel:'로망스카 공식 예매',source:'https://www.odakyu.jp/romancecar/booking/',railTickets:ticket?[ticket]:[],details:[opening[1],'PASMO 기본운임 649엔 별도 · 총 1,349엔','차량·좌석 미확정 · 판매 개시 후 지정석 구매','매진 시 20:12 일반열차 → 후지사와 환승'],milestones:[opening]});
   }
   const nikkoPass=find('nikkoStation');
   if(nikkoPass)push({key:'nikko-chuzenji-bus-pass',group:'rail',day:nikkoPass.day.n,variant:nikkoPass.variant.id,stop:nikkoPass.stop.name,name:'닛코 주젠지온천 버스 패스',kind:'온라인 또는 현장 구매 예정',action:'purchase',date:date(nikkoPass.day)+' · 12/9부터 온라인 구매 가능',note:'2일권 2,300엔 · NIKKO MaaS 또는 도부닛코역 관광안내센터 8:20~16:20',url:'https://www.tobu-maas.jp/',source:'https://www.tobu-bus.com/pc/service/ticket/nikko.html',details:['스페이시아 X 특급권·도부 기본 승차권 별도','기존 닛코 패스에 버스 구간이 포함되면 중복 구매하지 않기','도부닛코역 도착 뒤 발매처 및 적용 범위 확인']});
@@ -230,11 +232,11 @@
    const {stop,day,variant}=bakery;
    const arrival=stop.time.split('~')[0],{ticketGuide,ticketUrl,reservationNote}=stop.details;
    push({
-    key:'chiikawa-bakery-ticket',group:'visit',kind:'예약 예정',action:'reserve',
+    key:'chiikawa-bakery-ticket',group:'visit',kind:'우선입장권 잔여석 확인',action:'reserve',
     name:'치이카와 베이커리 우선입장권',day:day.n,variant:variant.id,stop:stop.name,
     date:date(day)+' · '+arrival+' 입장 목표',note:reservationNote,
     url:ticketGuide,source:stop.source,bookingUrl:ticketUrl,bookingLabel:'JapanTicket 우선입장권',
-    details:[stop.address,'회차 15분 전부터 접수 · 회차 시작 후 15분 동안 미도착 시 예약 취소',
+    details:[stop.address,...(stop.details.thingsToDo||[]),'회차 시작 후 15분 동안 미도착 시 예약 취소',
      '티켓 QR과 신분증 준비 · 전원 함께 도착','우선입장권에 1,000엔 쇼핑권 포함']
    });
   }

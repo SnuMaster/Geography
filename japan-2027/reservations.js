@@ -170,7 +170,7 @@
   const station=({station,time,platform})=>`<span><time>${h(time)}</time> ${h(station)}${platform?` <small>${h(platform)}번 승강장</small>`:''}</span>`;
   const checkLabel=item.ticketPickup?'예약 확인':'발권 확인';
   return `<ul class="booking-train-list" aria-label="열차별 승차 정보">${item.railTickets.map(ticket=>`<li>
-   <div><strong>${h(ticket.direction?ticket.direction+' · '+ticket.service:ticket.service)}</strong>${ticket.price?`<b>${h(ticket.price)}</b>`:''}</div>
+   <div><strong>${h(ticket.direction?ticket.direction+' · '+ticket.service:ticket.service)}</strong>${ticket.price?`<span>${ticket.priceLabel?`<small>${h(ticket.priceLabel)}</small> `:''}<b>${h(ticket.price)}</b></span>`:''}</div>
    <div class="booking-train-route">${station(ticket.departure)}<span aria-label="에서">→</span>${station(ticket.arrival)}</div>
    <small>${h(ticket.seat)}</small>
    ${item.roundTrip?`<label class="booking-ticket-check"><input type="checkbox" id="booking-ticket-${item.key}-${ticket.slot}" data-booking-ticket="${ticket.slot}" data-booking-ticket-item="${item.key}" data-booking-ticket-schedule="${h(ticket.selection)}" aria-label="${h(ticket.direction+' '+ticket.service+' '+checkLabel)}" ${ticketComplete(item,ticket)?'checked':''} ${ticket.confirmed?'disabled':''}>${checkLabel}</label>`:''}
