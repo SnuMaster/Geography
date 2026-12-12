@@ -12,8 +12,9 @@ test('every planned Japanese rail and bus movement has source-backed reference f
  assert(priced>25);assert.equal(blank,0);assert.equal(bundle.data.metadata.unpricedPublicTransport,0);
 });
 test('independent operators retain separate IC components',()=>{
- const l=bundle.routes.days['4-main'][0];assert.equal(l.fare.icYen,431);
- assert.deepEqual(l.fare.breakdown.map(r=>r.operator),['Toei','JR-East']);
+ const morning=legsFor('01/11').slice(0,2);
+ assert.deepEqual(morning.map(l=>l.fare.icYen),[178,253]);
+ assert.deepEqual(morning.map(l=>l.fare.breakdown.map(r=>r.operator)),[['Toei'],['JR-East']]);
 });
 test('Spacia X return includes one whole-OD base fare and one express ticket',()=>{
  const nikko=legsFor('01/09'),l=nikko.at(-1),t=l.fare.breakdown.find(r=>r.operator==='TobuNikko');

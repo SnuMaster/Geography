@@ -322,6 +322,25 @@ test('the Gundam shop and revised restaurant pins have connected routes',()=>{
   assert(T.minutes(stops[index+1].start)-T.minutes(meal.end)>=outbound.durationMinutes);
  }
  const towerStops=tower.variants[0].stops,photoIndex=towerStops.findIndex(stop=>stop.planKey==='shibaSevenElevenTower');
+ const [hotel,mocha,gift,lunch,character,stamp,kitte,marunouchi]=towerStops;
+ assert.equal(hotel.end,'09:20');
+ assert.equal(mocha.planKey,'mochaShinjuku');
+ assert.equal(mocha.time,'10:00~11:15');
+ assert.match(mocha.details.hours,/밥 시간 10:30/);
+ assert.equal(gift.time,'11:55~12:25');
+ assert.equal(lunch.diningBooking.arrival,'2027-01-11T12:45');
+ assert.equal(character.planKey,'character');
+ assert.equal(character.time,'14:00~15:00');
+ assert.equal(stamp.planKey,'tokyoStationStamp');
+ assert.match(kitte.name,/KITTE/);
+ assert.equal(kitte.time,'15:30~15:50');
+ assert.equal(marunouchi.planKey,'marunouchi');
+ const jan11Legs=b.routes.days['4-main'];
+ assert.deepEqual(jan11Legs.slice(0,2).map(l=>l.parts.find(p=>p.lineId).lineId),['Toei.Oedo','JR-East.ChuoRapid']);
+ assert.equal(jan11Legs.reduce((sum,l)=>sum+l.fare.icYen,0),1282);
+ for(const [i,leg] of jan11Legs.entries()){
+  assert(T.minutes(towerStops[i+1].start)-T.minutes(towerStops[i].end)>=leg.durationMinutes,leg.from+' → '+leg.to);
+ }
  const [view,photo,ninoya,cafe]=towerStops.slice(photoIndex-1,photoIndex+3);
  assert.deepEqual([view.planKey,photo.planKey,ninoya.planKey,cafe.planKey],
   ['tower','shibaSevenElevenTower','ninoyaShimbashi','cafeZukke']);
