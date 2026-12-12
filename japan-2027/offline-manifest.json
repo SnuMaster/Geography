@@ -1,6 +1,6 @@
 {
-  "revision": "20261212-kiseki-mocha-tokyo-day-1",
-  "totalBytes": 90901432,
+  "revision": "20261212-kiseki-mocha-visit-guide-1",
+  "totalBytes": 90901948,
   "files": [
     {
       "path": "account-ui.css",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38078,
-      "sha256": "ca5e42dd37759f780304b1f814d0edf0effff67c75428afb5dcb5d3b8832e7ff"
+      "bytes": 38080,
+      "sha256": "a9ce7880bda386e7c4c2030d40d8f7281e22cc8848770ce8e5016037c1bb24fd"
     },
     {
       "path": "interaction-ui.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9843,
-      "sha256": "f1e01aee4ef60fa2eaf94a321a93a7c692409c68effc49af940e249ae6bfaefe"
+      "bytes": 9845,
+      "sha256": "48b2cc0b3078fc665ac9d3fb948e6199cb27bbfa639046d3699766041ef99a26"
     },
     {
       "path": "offline-roads.js",
@@ -1805,8 +1805,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1460407,
-      "sha256": "0f6accd6860be6838085b078e694ff5fb94c8ac79b68e2f434851f4305b3488f"
+      "bytes": 1460919,
+      "sha256": "7c11871784625a4e4fd280ac24a5671378471eb12249d9896232186b7ddfc806"
     },
     {
       "path": "west-data.json",

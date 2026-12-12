@@ -327,6 +327,10 @@ test('the Gundam shop and revised restaurant pins have connected routes',()=>{
  assert.equal(mocha.planKey,'mochaShinjuku');
  assert.equal(mocha.time,'10:00~11:15');
  assert.match(mocha.details.hours,/밥 시간 10:30/);
+ assert.match(mocha.description,/09:45~09:50.*현장 대기.*11:15/);
+ assert.match(mocha.details.reservationNote,/현장 도착 순서/);
+ assert.equal(mocha.details.costLabel,'공휴일 10분당 407엔');
+ assert.match(mocha.details.costNote,/80분 3,256엔.*클룩 24,600원.*30분/);
  assert.equal(gift.time,'11:55~12:25');
  assert.equal(lunch.diningBooking.arrival,'2027-01-11T12:45');
  assert.equal(character.planKey,'character');
