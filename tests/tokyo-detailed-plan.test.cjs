@@ -216,7 +216,7 @@ test('budget meal changes retain the bus departures and the confirmed Ginza dinn
  assert.equal(ginza[2].diningBooking,undefined);
  assert.equal(ginza.find(stop=>stop.planKey==='sushiden').diningBooking.arrival,'2027-01-15T18:00');
 });
-test('Jan 17 Harajuku shopping reaches bakery reception before the planned entry',()=>{
+test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed entry',()=>{
  const day=b.data.days.find(day=>day.n===10),stops=day.variants[0].stops,legs=b.routes.days['10-main'];
  const [lunch,fender,teras,bakery,parco,dinner,hotel]=stops.slice(2);
  assert.deepEqual(stops.slice(2).map(stop=>stop.planKey),['negishi','fenderFlagshipTokyo','terasHarakado','chiikawaBakery','pokemonCenterShibuya','bebuya','hotel']);
@@ -225,7 +225,8 @@ test('Jan 17 Harajuku shopping reaches bakery reception before the planned entry
  assert.match(teras.address,/ハラカド.*3F/);
  assert.match(bakery.address,/オモカド.*3F/);
  assert.match(bakery.details.reservationNote,/13:45.*13:30/);
- assert.equal(bakery.timeConfidence,'target');
+ assert.equal(bakery.timeConfidence,'user-confirmed-start');
+ assert.equal(bakery.visitBooking.status,'confirmed');
  assert(T.minutes(teras.end)+legs[4].durationMinutes<=T.minutes('13:30'));
  for(const [index,leg] of legs.entries()){
   assert.deepEqual([leg.fromUid,leg.toUid],[stops[index].uid,stops[index+1].uid]);

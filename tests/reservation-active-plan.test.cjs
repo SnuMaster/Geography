@@ -74,9 +74,13 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(JSON.parse(enoshimaTicket.selection).at(-1),'지정석 · 차량·좌석 미확정');
  assert.match(romancecar.details.join(' '),/PASMO 기본운임 649엔 별도/);
  const bakery=by['chiikawa-bakery-ticket'];
- assert.equal(bakery.kind,'우선입장권 잔여석 확인');
- assert.match(bakery.note,/11\/25 17:00 판매 시작.*1\/17 13:45 잔여석/);
- assert.match(bakery.details.join(' '),/13:30.*14:50 공식 X 정리권.*15:15 PARCO/);
+ assert.equal(bakery.kind,'예약 완료');
+ assert.equal(bakery.visitStatus,'confirmed');
+ assert.equal(bakery.date,'1/17 · 13:45 입장');
+ assert.equal(bakery.confirmDate,'2027-01-17T13:45');
+ assert.equal(bakery.action,undefined);
+ assert.match(bakery.note,/13:45 우선입장 예약 완료.*13:30/);
+ assert.match(bakery.details.join(' '),/13:30.*QR/);
  assert.equal(by.ibuki,undefined);
  const confirmed={luvfish:['1/11 · 12:45','핫페퍼'],ikinoya:['1/14 · 13:00','TableCheck'],fugetsu:['1/14 · 18:00','타베로그'],sushiden:['1/15 · 18:00','이큐'],'bebuya-shibuya':['1/17 · 18:45','타베로그',3]};
  for(const [key,[start,provider,partySize=1]] of Object.entries(confirmed)){

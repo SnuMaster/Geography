@@ -73,7 +73,7 @@
   if(definitions[item.key])return r.status===(item.key==='zutomayo'?'티켓 확보':'예약완료');
   if(item.roundTrip&&item.railTickets?.length)return item.railTickets.length===2&&item.railTickets.every(ticket=>ticketComplete(item,ticket));
   if(r.orderSelection===item.orderSelection&&(!item.confirmDate||r.confirmDate===item.confirmDate)&&typeof r.complete==='boolean')return r.complete;
-  return item.diningStatus==='confirmed';
+  return item.diningStatus==='confirmed'||item.visitStatus==='confirmed';
  }
  function checklistContext(){return checklistConfig?.context?.()||{days:[],preferences:{}};}
  function itemVariant(item,context){const day=context.days.find(d=>d.n===item.day);return item.variant||(day?JourneyState.chosen(day,context.preferences):'main');}
@@ -140,6 +140,7 @@
    if(item.diningOpensOn&&Date.now()>=Date.parse(item.diningOpensOn+'T00:00:00+09:00'))return '미예약 · 좌석 확인';
    return item.kind;
   }
+  if(item.visitStatus==='confirmed')return '예약 확인 필요';
   if(item.roundTrip&&item.railTickets.length){
    const checked=item.railTickets.filter(ticket=>ticketComplete(item,ticket)).length;
    if(checked)return '발권 '+checked+'/2 확인';
@@ -189,7 +190,7 @@
   const numbers=slots.map(slot=>numberButton(slot,item.name)).join('');
   const review=slots.find(slot=>window.CommandCenter?.bookingNumberNeedsReview?.(slot.key,slot.scheduleKey));
   const note=timing.error?'입력한 예약 시각을 확인해 주세요'
-   :done&&!paid&&item.diningStatus!=='confirmed'?(item.confirmedNote||(replaced?'기존 예약의 취소를 확인했어요.':kind+'로 저장했어요.')):item.note;
+   :done&&!paid&&item.diningStatus!=='confirmed'&&item.visitStatus!=='confirmed'?(item.confirmedNote||(replaced?'기존 예약의 취소를 확인했어요.':kind+'로 저장했어요.')):item.note;
   const detailRows=item.details.filter(text=>!item.railTickets?.some(ticket=>ticket.detail===text||text==='승차권 결제액 '+ticket.price));
   const link=(url,label,style='')=>url?`<a class="${style}" href="${h(url)}" target="_blank" rel="noopener noreferrer">${h(label)} ↗</a>`:'';
   return `<li id="booking-item-${item.key}" class="booking-item${done?' is-complete':''}" data-booking-item="${item.key}">
@@ -435,9 +436,9 @@
   return checklistModel().active.map(item=>{
    const record=records[item.key];
    const done=isComplete(item);
-   const status=item.replacedDiningUid||item.paymentStatus==='paid'||item.ticketPickup?bookingKind(item)
+   const status=item.replacedDiningUid||item.paymentStatus==='paid'||item.ticketPickup||item.visitStatus==='confirmed'?bookingKind(item)
     :record?.status||(done?'사용자 예약 확인':item.orderSelection||item.action||item.diningStatus?bookingKind(item):'미확인');
-   return {key:item.key,day:item.day,name:item.name,status,time:record?.time||item.diningArrival||null,
+   return {key:item.key,day:item.day,name:item.name,status,time:record?.time||item.diningArrival||item.visitArrival||null,
     confirmed:done&&!item.replacedDiningUid};
   });
  }

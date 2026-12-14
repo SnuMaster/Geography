@@ -249,12 +249,16 @@
   const bakery=find('chiikawaBakery');
   if(bakery){
    const {stop,day,variant}=bakery;
-   const arrival=stop.time.split('~')[0],{ticketGuide,ticketUrl,reservationNote}=stop.details;
+   const booking=stop.visitBooking,confirmed=booking?.status==='confirmed';
+   const arrival=booking?.arrival?.split('T')[1]||stop.time.split('~')[0];
+   const {ticketGuide,ticketUrl,reservationNote}=stop.details;
    push({
-    key:'chiikawa-bakery-ticket',group:'visit',kind:'우선입장권 잔여석 확인',action:'reserve',
+    key:'chiikawa-bakery-ticket',group:'visit',kind:confirmed?'예약 완료':'우선입장권 잔여석 확인',
+    action:confirmed?undefined:'reserve',visitStatus:booking?.status,visitArrival:booking?.arrival,
+    confirmDate:confirmed?booking.arrival:undefined,
     name:'치이카와 베이커리 우선입장권',day:day.n,variant:variant.id,stop:stop.name,
-    date:date(day)+' · '+arrival+' 입장 목표',note:reservationNote,
-    url:ticketGuide,source:stop.source,bookingUrl:ticketUrl,bookingLabel:'JapanTicket 우선입장권',
+    date:date(day)+' · '+arrival+(confirmed?' 입장':' 입장 목표'),note:reservationNote,
+    url:ticketGuide,source:stop.source,bookingUrl:confirmed?undefined:ticketUrl,bookingLabel:'JapanTicket 우선입장권',
     details:[stop.address,...(stop.details.thingsToDo||[]),'회차 시작 후 15분 동안 미도착 시 예약 취소',
      '티켓 QR과 신분증 준비 · 전원 함께 도착','우선입장권에 1,000엔 쇼핑권 포함']
    });
