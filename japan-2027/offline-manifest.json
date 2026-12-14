@@ -1,6 +1,6 @@
 {
-  "revision": "20261214-kiseki-chiikawa-confirmed",
-  "totalBytes": 90912320,
+  "revision": "20261214-kiseki-audit-followup",
+  "totalBytes": 90922863,
   "files": [
     {
       "path": "account-ui.css",
@@ -17,8 +17,8 @@
     {
       "path": "app.js",
       "kind": "shell",
-      "bytes": 106369,
-      "sha256": "a17aa14df0dfb647612d148ce956c4aababa1d5f74db8317a3c93ea2ed0550d1"
+      "bytes": 108621,
+      "sha256": "852b56e556f504a730c9846f825afeea244d4c9519f46aa028c092e06b99c802"
     },
     {
       "path": "assets/airlines/ana.svg",
@@ -503,14 +503,14 @@
     {
       "path": "currency-display.js",
       "kind": "shell",
-      "bytes": 3090,
-      "sha256": "7b6fc553373232d8d9aed4d1ae15b4286c8710aaa6f4210116bc221ffdb57d07"
+      "bytes": 3109,
+      "sha256": "a6b8b4003200471669a41395d57e2e0aead972f7b3141d6922056dd0c1a5651e"
     },
     {
       "path": "daily-exchange.css",
       "kind": "shell",
-      "bytes": 2902,
-      "sha256": "dfab8f44587b6b09b8500825efff7d8aeb32294a1fe7257dd1f162b8e6b0cf87"
+      "bytes": 5851,
+      "sha256": "933be2593a0fa323c1dc5a17bb9944e951c5c56b8764443edd82e47195c8ed54"
     },
     {
       "path": "daily-exchange.js",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38088,
-      "sha256": "b4fbfb7f2c6dcca1e03a4976efa3e534e0aff1327acf8d329bd64847e9eed7bf"
+      "bytes": 38083,
+      "sha256": "97dfd653f9b6bb25b7900c7f88d297d1eecf621591ee82590b28d04e48e990ef"
     },
     {
       "path": "interaction-ui.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9844,
-      "sha256": "e781bfac6445c92204b67ec1cd3274e51d1492152519e73025d03148edb9e1d3"
+      "bytes": 9840,
+      "sha256": "fb3b4f0b2df640b67272320b26ed8c6e44f66a85093896aaac688533f8ccb44e"
     },
     {
       "path": "offline-roads.js",
@@ -1805,8 +1805,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1469215,
-      "sha256": "14dcc29b9b89e1af2bebc3c94271fcee0895b0ad3fe8a61371fbe1fee238cbd4"
+      "bytes": 1474547,
+      "sha256": "aad57313d5c141d727b9f9804446d1c5f219db7f4f4f5a980002e41485125a7c"
     },
     {
       "path": "west-data.json",

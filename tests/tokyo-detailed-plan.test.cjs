@@ -107,7 +107,7 @@ test('the two days swap while the 1/11 holiday stays on the calendar',()=>{
  assert.match(shibuya.title,/시부야/);
  assert.equal(shibuya.publicHoliday,undefined);
  assert.equal(day.publicHoliday.name,'성년의 날');
- assert.equal(garden.start,'10:00');
+ assert.equal(garden.start,'09:20');
  assert.match(garden.details.hours,/일요일 09:00~16:30/);
  require('../japan-2027/rail-departure-profiles');
  assert(globalThis.RailDepartureProfiles.holidays.includes(T.date(day.n)));
@@ -211,6 +211,11 @@ test('budget meal changes retain the bus departures and the confirmed Ginza dinn
  assert.equal(bus.fromUid,fuji[3].uid);
  assert.equal(bus.toUid,fuji[4].uid);
  assert.deepEqual(bus.busTimetable.trips.slice(0,2),[['12:45','13:12'],['13:00','13:27']]);
+ assert.equal(bus.connectionBackup.options[0].depart,'13:00');
+ assert.equal(bus.connectionBackup.options[0].arrive,'13:27');
+ assert.equal(bus.connectionBackup.options[0].visitStart,'13:31');
+ assert.equal(fuji[4].end,'14:32');
+ assert.match(fuji[4].description,/14:42.*13:31~14:32/);
  const ginza=dayFor('01/15').variants[0].stops;
  assert.equal(ginza[2].details.costMin,1265);
  assert.equal(ginza[2].diningBooking,undefined);
@@ -218,21 +223,23 @@ test('budget meal changes retain the bus departures and the confirmed Ginza dinn
 });
 test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed entry',()=>{
  const day=b.data.days.find(day=>day.n===10),stops=day.variants[0].stops,legs=b.routes.days['10-main'];
- const [lunch,fender,teras,bakery,parco,dinner,hotel]=stops.slice(2);
- assert.deepEqual(stops.slice(2).map(stop=>stop.planKey),['negishi','fenderFlagshipTokyo','terasHarakado','chiikawaBakery','pokemonCenterShibuya','bebuya','hotel']);
- assert.deepEqual([lunch.end,fender.start,teras.start,bakery.start,parco.start],['12:20','12:45','13:11','13:45','15:15']);
- assert.equal(fender.modeFromPrevious,'rail');
+ const [lunch,humanMade,fender,teras,bakery,parco,dinner,hotel]=stops.slice(2);
+ assert.deepEqual(stops.slice(2).map(stop=>stop.planKey),['negishi','humanMadeTokyo','fenderFlagshipTokyo','terasHarakado','chiikawaBakery','pokemonCenterShibuya','bebuya','hotel']);
+ assert.deepEqual([lunch.end,humanMade.time,fender.start,teras.start,bakery.start,parco.start],['11:42','12:15~12:34','12:43','13:10','13:45','15:15']);
+ assert.equal(humanMade.modeFromPrevious,'rail');
+ assert.equal(fender.modeFromPrevious,'walk');
+ assert.match(humanMade.address,/神宮前6-25-10/);
  assert.match(teras.address,/ハラカド.*3F/);
  assert.match(bakery.address,/オモカド.*3F/);
  assert.match(bakery.details.reservationNote,/13:45.*13:30/);
  assert.equal(bakery.timeConfidence,'user-confirmed-start');
  assert.equal(bakery.visitBooking.status,'confirmed');
- assert(T.minutes(teras.end)+legs[4].durationMinutes<=T.minutes('13:30'));
+ assert(T.minutes(teras.end)+legs[5].durationMinutes<=T.minutes('13:30'));
  for(const [index,leg] of legs.entries()){
   assert.deepEqual([leg.fromUid,leg.toUid],[stops[index].uid,stops[index+1].uid]);
   assert(leg.durationMinutes<=T.minutes(stops[index+1].start)-T.minutes(stops[index].end));
  }
- assert.ok([legs[3],legs[4],legs[6]].every(leg=>leg.parts[0].geometryAccuracy==='mapped'));
+ assert.ok([legs[3],legs[4],legs[5],legs[7]].every(leg=>leg.parts[0].geometryAccuracy==='mapped'));
  assert.match(parco.address,/渋谷PARCO 6F/);
  assert.match(parco.description,/친구에게 줄 포켓몬 선물/);
  assert.equal(dinner.time,'18:45~20:15');
@@ -526,8 +533,8 @@ test('recorded payments and the reference bus fare use separate totals',()=>{
  const {items,estimates}=Core.tripExpenses(b.data,b.routes,[],()=> 'main');
  assert.deepEqual(Core.expenses(items,1).total,{KRW:529077,JPY:32770});
  const display=items.map(entry=>Currency.expense(entry,b.data.priceDisplay));
- assert.deepEqual(display.filter(entry=>entry.currency==='KRW').map(entry=>entry.amount),[359000,29767,21000,38295,38295]);
- assert.deepEqual(Core.expenses(display,1).total,{KRW:486357,JPY:37954});
+ assert.deepEqual(display.filter(entry=>entry.currency==='KRW').map(entry=>entry.amount),[26320,16400,359000,29767,21000,38295,38295]);
+ assert.deepEqual(Core.expenses(display,1).total,{KRW:529077,JPY:32770});
  assert.equal(estimates.length,1);
  assert.equal(estimates[0].amount,45200);
  assert.equal(estimates[0].currency,'KRW');

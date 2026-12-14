@@ -12,7 +12,7 @@
  function travelExpenses({items,estimates},recorded,policy){
   const recordedIds=new Set(recorded.map(entry=>entry.id));
   return {
-   items:items.map(entry=>recordedIds.has(entry.id)?entry:expense(entry,policy)),
+   items:items.map(entry=>entry.tripPayment||recordedIds.has(entry.id)?entry:expense(entry,policy)),
    estimates:estimates.map(entry=>expense(entry,policy))
   };
  }

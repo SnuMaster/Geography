@@ -14,7 +14,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(by['narita-skyliner-outbound'],undefined);
  assert.equal(by['hotel-tokyo'],undefined);
  assert.match(by['hotel-apa-nishishinjuku'].note,/약 129,723엔/);
- assert.match(insurance.details.join(' '),/약 3,194엔/);
+ assert.match(insurance.details.join(' '),/26,320원/);
  assert.equal(by['art-aquarium-ginza'],undefined);
  assert(!rows.some(item=>/GINZA SIX 옥상정원|긴자 츠타야 서점/.test(item.stop??item.name)));
  const show=by['shelter-start-here-again'];

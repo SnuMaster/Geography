@@ -159,6 +159,15 @@ function railGoogleLink(leg){
  return url?`<a class="leg-direction" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Google 지도 대중교통 길찾기 ↗</a>`:'';
 }
 const connectionChoices=new Map();
+function connectionVisitTime(leg,stop){
+ const depart=leg&&connectionChoices.get(leg.fromUid);
+ const option=leg?.connectionBackup?.options?.find(item=>item.depart===depart);
+ return option?.visitStart&&stop.end?option.visitStart+'~'+stop.end:stop.time;
+}
+function connectionTimeAttribute(leg,format){
+ return leg?.connectionBackup?.options?.some(option=>option.visitStart)?
+  ` data-connection-visit-${format}="${esc(leg.fromUid)}"`:'';
+}
 function connectionImpact(leg,depart){
  const backup=leg.connectionBackup,service=backup.options?.find(option=>option.depart===depart);
  if(!service)return '';
@@ -166,8 +175,10 @@ function connectionImpact(leg,depart){
  const checkpoints=backup.checkpoints.map(uid=>stops.find(stop=>stop.uid===uid)).filter(Boolean);
  const timing=service.arrive?'예정 도착 '+service.arrive:'예상 도착은 해당 편 발권 화면에서 확인';
  return `<p><strong>${esc(service.label)}</strong> · ${esc(timing)}</p><ul>${checkpoints.map(stop=>{
+  if(service.visitStart&&stop.uid===leg.toUid)return `<li>${esc(stop.name)} ${esc(connectionVisitTime(leg,stop))} · 하차 후 방문 시각</li>`;
   if(!stop.start)return `<li>${esc(stop.name)} · ${esc(stop.time)}</li>`;
   const passed=service.arrive&&TripData.minutes(stop.start)<TripData.minutes(service.arrive);
+  if(service.visitStart&&!passed)return `<li>${esc(stop.name)} ${esc(stop.time)} · 기존 일정 유지</li>`;
   return `<li>${esc(stop.name)} ${esc(stop.start)} 기준 · ${passed?'열차 도착 전이므로 다시 잡기':'시각 다시 확인'}</li>`;
  }).join('')}</ul>`;
 }
@@ -335,14 +346,14 @@ function renderStops(){
   const f=state.data.food[s.foodKey];const hour=Number(s.time.match(/^(\d{1,2}):/)?.[1]);const period=Number.isFinite(hour)?hour<12?'오전':hour<18?'오후':'저녁':'';const section=period&&period!==previousPeriod?`<div class="timeline-period">${period}</div>`:'';if(period)previousPeriod=period;
   const route=getLeg(i),prev=stops[i-1],gap=prev&&s.start&&prev.end?TripData.minutes(s.start)-TripData.minutes(prev.end):0,plannedTravel=route?.durationMinutes??0;
   const buffer=gap-plannedTravel>=60?`<div class="schedule-buffer">${gap}분 간격 · 이동 및 ${['airport','port','station'].includes(s.kind)?'수속·승차 여유':'자유시간·주변 산책·대기·지연 흡수'} (새 방문지 추가 없음)</div>`:'';
-  const transport=itineraryTransport(s,prev,route,i);
+  const transport=itineraryTransport(s,prev,route,i),time=connectionVisitTime(route,s);
   return section+buffer+transport+`<div class="stop-row" id="stop-${i}" data-itinerary-stop="${i}">
-   <div class="stop-card ${i===state.selected?'active':''} ${state.night&&isNight(s)?'night-focus':''}" data-stop="${i}" tabindex="0" role="button" aria-label="${i+1}. ${esc(s.time)} ${esc(stopLabel(s))} 지도에서 보기" aria-pressed="${i===state.selected}">
-    <div class="stop-time">${itineraryClock(s.time)}</div>
+   <div class="stop-card ${i===state.selected?'active':''} ${state.night&&isNight(s)?'night-focus':''}" data-stop="${i}" tabindex="0" role="button" aria-label="${i+1}. ${esc(time)} ${esc(stopLabel(s))} 지도에서 보기" aria-pressed="${i===state.selected}">
+    <div class="stop-time"${connectionTimeAttribute(route,'clock')}>${itineraryClock(time)}</div>
     <div class="stop-content">
      <div class="stop-name">${esc(stopLabel(s))}</div>
      ${s.reservationTiming?.applied||isNight(s)?`<div class="stop-status">${s.reservationTiming?.applied?'<span class="reservation-time-pill">사용자 확인 시각</span>':''}${isNight(s)?'<span class="night-pill">노을·야경</span>':''}</div>`:''}
-     <div class="stop-desc">${esc(cleanDesc(s))}</div>${s.kind!=='hotel'?placeFacts(s,true):''}
+     <div class="stop-desc">${esc(cleanDesc(s))}</div>${s.kind!=='hotel'?placeFacts({...s,time},true):''}
      <div class="stop-links">${mapUrl(s)?`<a href="${mapUrl(s)}" target="_blank" rel="noopener noreferrer" class="place-map">장소 보기 ${icon('arrowUpRight')}</a>`:''}${eventTicketLink(s)}${f?`<a href="${esc(f.url)}" target="_blank" rel="noopener">매장 안내 ${icon('arrowUpRight')}</a>`:''}</div>
      ${d.n===1&&['donkiShinjukuSoutheast','megaDonkiShibuya'].includes(s.planKey)?'<button type="button" class="shopping-memo-open" data-shopping-memo-open aria-haspopup="dialog" aria-controls="shoppingMemo">쇼핑 메모장</button>':''}
      ${s.kind==='food'?ReservationPhotos.button(s):''}
@@ -352,7 +363,11 @@ function renderStops(){
  }).join('');
  $$('#stopList [data-stop]').forEach(el=>{el.addEventListener('click',e=>{if(e.target.closest('a,button,details'))return;selectStop(Number(el.dataset.stop),true,false);});el.addEventListener('keydown',e=>{if(e.target.closest('a,button,details'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();selectStop(Number(el.dataset.stop),true,false);}});});
  $$('#stopList [data-leg]').forEach(b=>b.addEventListener('click',()=>selectLeg(Number(b.dataset.leg),{showGoogle:true})));
- $('#routeDetails').innerHTML=`<details><summary>이동 메모·시간표 전체</summary><h3>${icon('rail')} 오늘의 이동 메모</h3>${(v.routes||d.routes).map(s=>`<p>${esc(s)}</p>`).join('')}<p>${esc(v.note||d.note)}</p><details class="full-schedule"><summary>시간표 전체 보기</summary>${v.stops.map(s=>[s.time,stopLabel(s),cleanDesc(s)]).map(r=>`<div class="schedule-row"><b>${esc(r[0])}</b><div><strong>${esc(r[1])}</strong><br>${esc(r[2])}</div></div>`).join('')}</details></details>`;
+ const schedule=stops.map((stop,i)=>{
+  const leg=getLeg(i),time=connectionVisitTime(leg,stop);
+  return `<div class="schedule-row"><b${connectionTimeAttribute(leg,'time')}>${esc(time)}</b><div><strong>${esc(stopLabel(stop))}</strong><br>${esc(cleanDesc(stop))}</div></div>`;
+ }).join('');
+ $('#routeDetails').innerHTML=`<details><summary>이동 메모·시간표 전체</summary><h3>${icon('rail')} 오늘의 이동 메모</h3>${(v.routes||d.routes).map(s=>`<p>${esc(s)}</p>`).join('')}<p>${esc(v.note||d.note)}</p><details class="full-schedule"><summary>시간표 전체 보기</summary>${schedule}</details></details>`;
 }
 
 function initMap(){
@@ -382,7 +397,7 @@ function setTiles(provider,{temporary=false,force=false}={}){
  if(previousProvider!==tileProvider)window.dispatchEvent(new Event('routebook:map-provider'));
 }
 function eventTicketLink(stop){const ticket=stop.eventBooking,url=ticket?.myTicketsUrl||ticket?.ticketUrl;return /^https:\/\//.test(url||'')?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">LivePocket ${ticket.myTicketsUrl?'마이티켓':'예매'} ${icon('arrowUpRight')}</a>`:'';}
-function popupHtml(s,i){if(s.kind==='home')return '<div class="popup-title">비공개 출발·도착지</div><p>정확한 주소·위치의 화면 표시와 외부 길찾기 전송을 제한합니다.</p>';const f=state.data.food[s.foodKey];return `<div class="popup-time">${i+1}. ${esc(s.time)} · ${kindLabel(s.kind)}</div><div class="popup-title">${esc(stopLabel(s))}</div>${placeFacts(s)}<div class="popup-address">${esc(s.address||s.area)}</div>${s.details?detailHtml(s,true):`<div class="popup-desc">${esc(cleanDesc(s))}</div>`}<div class="popup-links"><a href="${mapUrl(s)}" target="_blank" rel="noopener noreferrer">장소 보기 ↗</a>${eventTicketLink(s)}${f?`<a href="${esc(f.url)}" target="_blank" rel="noopener">매장 안내 ↗</a>`:''}</div>`;}
+function popupHtml(s,i){if(s.kind==='home')return '<div class="popup-title">비공개 출발·도착지</div><p>정확한 주소·위치의 화면 표시와 외부 길찾기 전송을 제한합니다.</p>';const f=state.data.food[s.foodKey],time=connectionVisitTime(getLeg(i),s);return `<div class="popup-time">${i+1}. ${esc(time)} · ${kindLabel(s.kind)}</div><div class="popup-title">${esc(stopLabel(s))}</div>${placeFacts({...s,time})}<div class="popup-address">${esc(s.address||s.area)}</div>${s.details?detailHtml(s,true):`<div class="popup-desc">${esc(cleanDesc(s))}</div>`}<div class="popup-links"><a href="${mapUrl(s)}" target="_blank" rel="noopener noreferrer">장소 보기 ↗</a>${eventTicketLink(s)}${f?`<a href="${esc(f.url)}" target="_blank" rel="noopener">매장 안내 ↗</a>`:''}</div>`;}
 
 function pathPoints(a,b){
  // These lines communicate visit order; they are intentionally not a navigation trace.
@@ -527,10 +542,10 @@ function renderOverviewTimetable(){
   const variant=MapPlan.variant(day,state.selectedVariantByDay),label=MapPlan.label(day,variant);
   const {stops}=variant;
   const rows=withDayContext(day.n,variant.id,()=>stops.map((stop,i)=>{
-   const privatePlace=stop.kind==='home'||stop.privateLocation;
-   const timeAndPlace=`<span class="stop-time">${itineraryClock(stop.time)}</span><span class="stop-name">${esc(privatePlace?'비공개 출발·도착지':stopLabel(stop))}</span>`;
+   const privatePlace=stop.kind==='home'||stop.privateLocation,leg=getLeg(i);
+   const timeAndPlace=`<span class="stop-time"${connectionTimeAttribute(leg,'clock')}>${itineraryClock(connectionVisitTime(leg,stop))}</span><span class="stop-name">${esc(privatePlace?'비공개 출발·도착지':stopLabel(stop))}</span>`;
    const row=privatePlace?`<div class="stop-card overview-timetable-stop">${timeAndPlace}</div>`:`<button type="button" class="stop-card overview-timetable-stop" data-overview-timetable-place="${i}">${timeAndPlace}</button>`;
-   return itineraryTransport(stop,stops[i-1],getLeg(i),i)+`<div class="stop-row" data-itinerary-stop="${i}">${row}</div>`;
+   return itineraryTransport(stop,stops[i-1],leg,i)+`<div class="stop-row" data-itinerary-stop="${i}">${row}</div>`;
   }).join(''));
   return `<details class="overview-timetable-day" data-overview-timetable-day="${day.n}" data-overview-timetable-variant="${esc(variant.id)}">
    <summary class="overview-timetable-heading"><strong>${esc(day.date)} ${esc(day.weekday)}</strong><span>${esc(label.city)}<small>${esc(stops.length?label.places:'등록된 일정 없음')}</small><small data-day-distance-caption="${day.n}" data-distance-variant="${esc(variant.id)}">${esc(dailyDistanceCaption(day.n,variant.id))}</small></span></summary>
@@ -570,7 +585,12 @@ function renderOverviewPreview(focus){
   preview.querySelectorAll('[data-overview-city]').forEach(button=>button.addEventListener('click',()=>{const city=overviewCities()[Number(button.dataset.overviewCity)];overviewFocus=city.n;map.setView([city.lat,city.lng],12,{animate:false});renderOverviewMap(false);}));return;
  }
  const {day,variant}=focus,label=MapPlan.label(day,variant);
- preview.innerHTML=`<div class="overview-preview-heading"><small>${esc(day.date+' · '+label.city)}</small><h3>${esc(label.places)}</h3><button type="button" class="outline-button" data-open-day="${day.n}">이 날짜 전체 일정 보기</button></div>`+variant.stops.map((s,i)=>`<button type="button" class="stop-card overview-timetable-stop overview-stop-row" data-overview-place="${i}"${s.kind==='home'||s.privateLocation?' disabled':''}><span class="stop-time">${itineraryClock(s.time)}</span><strong class="stop-name">${esc(s.privateLocation?'비공개 출발·도착지':stopLabel(s))}</strong></button>`).join('');
+ const legs=state.routeData.days[`${day.n}-${variant.id}`]||[];
+ const rows=variant.stops.map((stop,i)=>{
+  const leg=legs[i-1],time=connectionVisitTime(leg,stop);
+  return `<button type="button" class="stop-card overview-timetable-stop overview-stop-row" data-overview-place="${i}"${stop.kind==='home'||stop.privateLocation?' disabled':''}><span class="stop-time"${connectionTimeAttribute(leg,'clock')}>${itineraryClock(time)}</span><strong class="stop-name">${esc(stop.privateLocation?'비공개 출발·도착지':stopLabel(stop))}</strong></button>`;
+ }).join('');
+ preview.innerHTML=`<div class="overview-preview-heading"><small>${esc(day.date+' · '+label.city)}</small><h3>${esc(label.places)}</h3><button type="button" class="outline-button" data-open-day="${day.n}">이 날짜 전체 일정 보기</button></div>`+rows;
  preview.querySelector('[data-open-day]').addEventListener('click',()=>navigateScreen({day:day.n,variant:variant.id,view:'daily'}));
  preview.querySelectorAll('[data-overview-place]').forEach(button=>button.addEventListener('click',()=>openOverviewPlace(day,variant,Number(button.dataset.overviewPlace))));
 }
@@ -634,7 +654,11 @@ function renderTripPlan({preserveScroll=false}={}){
   const sections=days.map(day=>{
    const variant=day.variants.find(v=>v.id===JourneyState.chosen(day,state.selectedVariantByDay)),label=MapPlan.label(day,variant);
    const legs=state.routeData.days[`${day.n}-${variant.id}`]||[];
-   const rows=variant.stops.map((stop,index)=>(index?window.TripPlanTransport?.html(day,variant,legs[index-1],index-1)||'':'')+`<li class="trip-plan-stop" data-plan-stop="${index}"><span class="trip-plan-time">${esc(stop.time)}</span><div><strong>${esc(stopLabel(stop))}</strong>${stop.reservationTiming?.applied?'<small class="trip-plan-confirmed">확정 예약 시각 반영</small>':''}<div class="trip-plan-description">${index&&stop.transportFromPrevious?`<p class="trip-plan-transfer">이동 · ${esc(stop.transportFromPrevious)}</p>`:''}<p>${esc(cleanDesc(stop))}</p></div></div></li>`).join('');
+   const rows=variant.stops.map((stop,index)=>{
+    const leg=legs[index-1],time=connectionVisitTime(leg,stop);
+    const movement=index?window.TripPlanTransport?.html(day,variant,leg,index-1)||'':'';
+    return movement+`<li class="trip-plan-stop" data-plan-stop="${index}"><span class="trip-plan-time"${connectionTimeAttribute(leg,'time')}>${esc(time)}</span><div><strong>${esc(stopLabel(stop))}</strong>${stop.reservationTiming?.applied?'<small class="trip-plan-confirmed">확정 예약 시각 반영</small>':''}<div class="trip-plan-description">${index&&stop.transportFromPrevious?`<p class="trip-plan-transfer">이동 · ${esc(stop.transportFromPrevious)}</p>`:''}<p>${esc(cleanDesc(stop))}</p></div></div></li>`;
+   }).join('');
    return `<section class="trip-plan-day" id="trip-plan-day-${day.n}" data-plan-day="${day.n}" data-plan-variant="${esc(variant.id)}"><header><div><small>DAY ${String(day.n).padStart(2,'0')}</small><h3>${esc(day.date)} ${esc(day.weekday)} <span>${esc(label.city)}</span></h3><p>${esc(variant.title||day.shortTitle)}${day.variants.length>1?` · ${esc(variant.label||'선택한 일정')}`:''}</p></div><button type="button" data-plan-map="${day.n}">지도에서 보기</button></header><ol>${rows}</ol>${variant.note||day.note?`<p class="trip-plan-description trip-plan-note">${esc(variant.note||day.note)}</p>`:''}${reservationWarningsHtml(variant)}</section>`;
   }).join('');
   $('#tripPlanDay').innerHTML='<option value="">날짜 선택</option>'+days.map(day=>`<option value="${day.n}">${esc(day.date)} ${esc(day.weekday)} · ${esc(MapPlan.label(day,day.variants.find(v=>v.id===JourneyState.chosen(day,state.selectedVariantByDay))).city)}</option>`).join('');
@@ -684,6 +708,20 @@ function bindEvents(){
    section.querySelector('[data-connection-choice]').value=depart;
    section.querySelector('[data-connection-impact]').innerHTML=connectionImpact(leg,depart);
   }
+  if(!leg.connectionBackup.options?.some(option=>option.visitStart))return;
+  const stops=state.data.days.find(day=>day.n===leg.dayNumber)?.variants.find(variant=>variant.id===leg.variant)?.stops||[];
+  const index=stops.findIndex(stop=>stop.uid===leg.toUid);
+  if(index<0)return;
+  const stop=stops[index],time=connectionVisitTime(leg,stop);
+  for(const clock of $$('[data-connection-visit-clock]'))if(clock.dataset.connectionVisitClock===key){
+   clock.innerHTML=itineraryClock(time);
+   const card=clock.closest('[data-stop]');
+   if(!card)continue;
+   card.setAttribute('aria-label',`${index+1}. ${time} ${stopLabel(stop)} 지도에서 보기`);
+   const stay=card.querySelector('.place-facts span');
+   if(stay)stay.textContent='체류 '+stayText({...stop,time});
+  }
+  for(const label of $$('[data-connection-visit-time]'))if(label.dataset.connectionVisitTime===key)label.textContent=time;
  });
  bindTripPlan();
  bindRouteFocus();
