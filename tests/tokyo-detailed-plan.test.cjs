@@ -107,7 +107,7 @@ test('the two days swap while the 1/11 holiday stays on the calendar',()=>{
  assert.match(shibuya.title,/시부야/);
  assert.equal(shibuya.publicHoliday,undefined);
  assert.equal(day.publicHoliday.name,'성년의 날');
- assert.equal(garden.start,'09:20');
+ assert.equal(garden.start,'09:05');
  assert.match(garden.details.hours,/일요일 09:00~16:30/);
  require('../japan-2027/rail-departure-profiles');
  assert(globalThis.RailDepartureProfiles.holidays.includes(T.date(day.n)));
@@ -225,9 +225,13 @@ test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed ent
  const day=b.data.days.find(day=>day.n===10),stops=day.variants[0].stops,legs=b.routes.days['10-main'];
  const [lunch,humanMade,fender,teras,bakery,parco,dinner,hotel]=stops.slice(2);
  assert.deepEqual(stops.slice(2).map(stop=>stop.planKey),['negishi','humanMadeTokyo','fenderFlagshipTokyo','terasHarakado','chiikawaBakery','pokemonCenterShibuya','bebuya','hotel']);
- assert.deepEqual([lunch.end,humanMade.time,fender.start,teras.start,bakery.start,parco.start],['11:42','12:15~12:34','12:43','13:10','13:45','15:15']);
- assert.equal(humanMade.modeFromPrevious,'rail');
+ assert.deepEqual([lunch.time,humanMade.time,fender.time,teras.time,bakery.time,parco.start],['10:30~11:05','11:15~12:00','12:08~12:43','12:50~13:20','13:45~14:45','15:15']);
+ assert.match(lunch.address,/神宮前4-32-13.*3F/);
+ assert.equal(humanMade.modeFromPrevious,'walk');
  assert.equal(fender.modeFromPrevious,'walk');
+ const subway=legs[1].parts.find(part=>part.lineId==='TokyoMetro.Fukutoshin');
+ assert.deepEqual([subway.fromJa,subway.toJa,subway.geometryAccuracy],['新宿三丁目','明治神宮前〈原宿〉','mapped']);
+ assert.equal(legs[1].fare.passEligible,true);
  assert.match(humanMade.address,/神宮前6-25-10/);
  assert.match(teras.address,/ハラカド.*3F/);
  assert.match(bakery.address,/オモカド.*3F/);
@@ -239,7 +243,7 @@ test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed ent
   assert.deepEqual([leg.fromUid,leg.toUid],[stops[index].uid,stops[index+1].uid]);
   assert(leg.durationMinutes<=T.minutes(stops[index+1].start)-T.minutes(stops[index].end));
  }
- assert.ok([legs[3],legs[4],legs[5],legs[7]].every(leg=>leg.parts[0].geometryAccuracy==='mapped'));
+ assert.ok([legs[2],legs[3],legs[4],legs[5],legs[7]].every(leg=>leg.parts[0].geometryAccuracy==='mapped'));
  assert.match(parco.address,/渋谷PARCO 6F/);
  assert.match(parco.description,/친구에게 줄 포켓몬 선물/);
  assert.equal(dinner.time,'18:45~20:15');

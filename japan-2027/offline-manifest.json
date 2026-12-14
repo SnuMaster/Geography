@@ -1,6 +1,6 @@
 {
-  "revision": "20261214-kiseki-audit-followup-2",
-  "totalBytes": 90922915,
+  "revision": "20261215-kiseki-harajuku-shopping",
+  "totalBytes": 90918373,
   "files": [
     {
       "path": "account-ui.css",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38089,
-      "sha256": "c578c114c3150357c778d499264985b89dd58ddee1b7997f76f70e294b85c228"
+      "bytes": 38098,
+      "sha256": "d66f7f0414ef23c81d4ada3d0dca76244d3077fd42495137691fdc65dc25ab07"
     },
     {
       "path": "interaction-ui.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9842,
-      "sha256": "722ed07632f067c0e5e01bcebf33784d0a3a8325b4d220d21840696ecea2b735"
+      "bytes": 9843,
+      "sha256": "201032fda163965d50b628e010ce844b1024c56797e007877034e0957a6e9384"
     },
     {
       "path": "offline-roads.js",
@@ -737,8 +737,8 @@
     {
       "path": "rail-ui.js",
       "kind": "shell",
-      "bytes": 54109,
-      "sha256": "5974a3732c8bbe2ced017bc6176397d1bdf71268c54887b5ae99eb4b38a8f30f"
+      "bytes": 54156,
+      "sha256": "3d021eab9337f6201273da1abe8eb093fe646d3b0488ce1c5999b6fed695ab88"
     },
     {
       "path": "reservation-core.js",
@@ -1805,8 +1805,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1474553,
-      "sha256": "5ef6f6d12b8f633e0280db10f7bfcf8ca5d87d363ceec3dd82e94abda211d415"
+      "bytes": 1469954,
+      "sha256": "6c86eeeaca1cf1fbb4451f22b9e3effa9571dcb5d7deaa76bc9425d908fb1ff0"
     },
     {
       "path": "west-data.json",

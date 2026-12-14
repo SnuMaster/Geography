@@ -43,7 +43,9 @@ test('every active rail part has a timetable profile, booked service or official
   }
   const lookup=(leg.dayNumber===12&&[3,4].includes(leg.legIndex)&&lunchRouteLookups[part.fromCode])||
    (leg.dayNumber===6&&kamakuraLookups[leg.legIndex])||
-   (leg.dayNumber===4&&cafeLookups[part.fromCode]);
+   (leg.dayNumber===4&&cafeLookups[part.fromCode])||
+   (leg.dayNumber===10&&leg.legIndex===2&&part.fromCode==='F13'&&
+    ['https://www.tokyometro.jp/station/shinjuku-sanchome/timetable/index.html#fukutoshin','후쿠토신선 공식 시간표']);
   if(lookup){
    assert.equal(part.departureInfo?.kind,'official-lookup');
    assert.equal(part.departureInfo.source,lookup[0]);
