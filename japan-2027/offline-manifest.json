@@ -1,6 +1,6 @@
 {
-  "revision": "20261215-kiseki-harajuku-shopping",
-  "totalBytes": 90918373,
+  "revision": "20261215-kiseki-harajuku-full-visits",
+  "totalBytes": 90921091,
   "files": [
     {
       "path": "account-ui.css",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38098,
-      "sha256": "d66f7f0414ef23c81d4ada3d0dca76244d3077fd42495137691fdc65dc25ab07"
+      "bytes": 38101,
+      "sha256": "569a412e36949bdeed23a24a3266305df0a9dd9c01d359eeddc3848a1c626363"
     },
     {
       "path": "interaction-ui.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9843,
-      "sha256": "201032fda163965d50b628e010ce844b1024c56797e007877034e0957a6e9384"
+      "bytes": 9846,
+      "sha256": "1f7fd5d390034b225207ee7255d50eb41b35f4c449c65f06607aa2878077097c"
     },
     {
       "path": "offline-roads.js",
@@ -1805,8 +1805,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1469954,
-      "sha256": "6c86eeeaca1cf1fbb4451f22b9e3effa9571dcb5d7deaa76bc9425d908fb1ff0"
+      "bytes": 1472666,
+      "sha256": "e0bf7b42d80104b6446d70fa8e829fdc2f117bf6a7f36e1a2d98b2f297e7eabf"
     },
     {
       "path": "west-data.json",
