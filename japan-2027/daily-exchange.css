@@ -17,7 +17,8 @@ body.command-center.travel-shell .topbar #dailyExchange:hover{background:none;bo
  body.command-center.travel-shell[data-viewport=cover] .topbar>#ccSidebarToggle{width:44px;min-width:44px;padding:7px}
  body.command-center.travel-shell[data-viewport=cover] .topbar #shellTools{display:flex;grid-area:1 / 4}
  body.command-center.travel-shell[data-viewport=cover] .topbar>.header-actions{grid-area:2 / 1 / 3 / -1;width:calc(100% - 49px);min-width:0;justify-content:flex-start}
- body.command-center.travel-shell[data-viewport=cover] .topbar .header-actions>#dailyExchange{flex:0 0 110px;width:110px;margin-right:0}
+ body.command-center.travel-shell[data-viewport=cover] .topbar .header-actions>#dailyExchange{flex:0 0 110px;width:110px;margin-right:0;padding:0 3px}
+ #dailyExchange strong{font-size:11px}
  body.command-center.travel-shell[data-viewport=cover] .topbar>#ccSidebarToggle>span,
  body.command-center.travel-shell[data-viewport=cover] .topbar .header-actions>button:not(#dailyExchange)>span{display:none}
  body.command-center.travel-shell[data-viewport=cover] .topbar .header-actions>button:not(#dailyExchange)>svg{display:block}

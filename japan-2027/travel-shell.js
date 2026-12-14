@@ -5,7 +5,11 @@
  let api,lastDay=0;
  const icons={map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',calendar:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 11h16"/>',book:'<path d="M8 5H5v16h14V5h-3M9 3h6v4H9zM8 12h8m-8 4h6"/>',wallet:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 8h18m-5 5h5m-4 0v3"/>',records:'<path d="M3 6h7l2 2h9v12H3zM7 14l3-3 4 4 3-2"/>',settings:'<path d="m12 3 2 3 4-1 1 4 3 3-3 2-1 4-4-1-2 4-2-4-4 1-1-4-3-2 3-3 1-4 4 1z"/><circle cx="12" cy="12" r="3"/>'};
  const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[k]||icons.map}</svg>`;
- function title(button,text,key){button.innerHTML=icon(key)+`<span>${text}</span>`;}
+ function title(button,text,key){
+  button.innerHTML=icon(key)+`<span>${text}</span>`;
+  button.setAttribute('aria-label',text);
+  button.title=text;
+ }
  function selectTab(id){for(const b of document.querySelectorAll('[data-shell-tab]')){const selected=b.dataset.shellTab===id;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;}for(const p of document.querySelectorAll('[data-shell-pane]'))p.hidden=p.dataset.shellPane!==id;}
  function init(value){
   api=value;document.body.classList.add('travel-shell');document.querySelector('meta[name=theme-color]').content='#10202e';
@@ -16,7 +20,7 @@
   title($('#ccSidebarToggle'),'여행 일정','calendar');title($('#bookingChecklistBtn'),'예약 체크','book');title($('#ccRecords'),'기록·백업','records');
   const offline=$('#offlinePackBtn'),settings=$('#settingsBtn'),alerts=$('#ccAlertsToggle');
   offline.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>');
-  title(settings,'지도 설정','settings');settings.setAttribute('aria-label','지도 설정');settings.setAttribute('aria-controls','mapSettings');settings.title='지도 설정';
+  title(settings,'지도 설정','settings');settings.setAttribute('aria-controls','mapSettings');
   const tools=document.createElement('div');tools.id='shellTools';tools.setAttribute('role','group');tools.setAttribute('aria-label','지도 도구');tools.append(offline,settings);
   const parking=document.createElement('div');parking.id='originalLegacyControls';parking.hidden=true;document.body.append(parking);
   for(const id of ['tripPlanBtn','itineraryToggle','rideToggle','ccInstall','aboutBtn','shareBtn']){const button=$('#'+id);button.hidden=true;parking.append(button);}

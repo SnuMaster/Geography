@@ -1,6 +1,6 @@
 {
-  "revision": "20261214-kiseki-audit-followup",
-  "totalBytes": 90922863,
+  "revision": "20261214-kiseki-audit-followup-2",
+  "totalBytes": 90922915,
   "files": [
     {
       "path": "account-ui.css",
@@ -509,8 +509,8 @@
     {
       "path": "daily-exchange.css",
       "kind": "shell",
-      "bytes": 5851,
-      "sha256": "933be2593a0fa323c1dc5a17bb9944e951c5c56b8764443edd82e47195c8ed54"
+      "bytes": 5904,
+      "sha256": "3aeebb159f0a9c2021df9c2114b358a4e7d7468bcce96ecb9c22e721975cefe6"
     },
     {
       "path": "daily-exchange.js",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38083,
-      "sha256": "97dfd653f9b6bb25b7900c7f88d297d1eecf621591ee82590b28d04e48e990ef"
+      "bytes": 38089,
+      "sha256": "c578c114c3150357c778d499264985b89dd58ddee1b7997f76f70e294b85c228"
     },
     {
       "path": "interaction-ui.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9840,
-      "sha256": "fb3b4f0b2df640b67272320b26ed8c6e44f66a85093896aaac688533f8ccb44e"
+      "bytes": 9842,
+      "sha256": "722ed07632f067c0e5e01bcebf33784d0a3a8325b4d220d21840696ecea2b735"
     },
     {
       "path": "offline-roads.js",
@@ -815,8 +815,8 @@
     {
       "path": "travel-shell.js",
       "kind": "shell",
-      "bytes": 10430,
-      "sha256": "18df957af074ffea0e0d4363d0ed2fae4677425a72662b0b0d8b8c419db34a94"
+      "bytes": 10415,
+      "sha256": "ea97deb0de089c6ab7a9b978c710070c58a0ce979711b1d4e73e131908a91270"
     },
     {
       "path": "ui-core.js",
@@ -1805,8 +1805,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1474547,
-      "sha256": "aad57313d5c141d727b9f9804446d1c5f219db7f4f4f5a980002e41485125a7c"
+      "bytes": 1474553,
+      "sha256": "5ef6f6d12b8f633e0280db10f7bfcf8ca5d87d363ceec3dd82e94abda211d415"
     },
     {
       "path": "west-data.json",
