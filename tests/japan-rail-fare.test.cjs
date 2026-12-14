@@ -7,6 +7,10 @@ test('rail totals count full payments and express surcharges once in their payme
  assert.equal(total('01/09'),'42,700원 + 3,978엔');
  assert.equal(total('01/10'),'0원 + 1,417엔');
  assert.equal(total('01/12'),'76,590원 + 356엔');
+ const enoshima=F.summarize([routes.days['6-main'][14]],{scope:'japan-rail'});
+ assert.equal(enoshima.prepaid.JPY,700);
+ assert.equal(enoshima.ic,649);
+ assert.equal(F.totalLabel(enoshima),'0원 + 1,349엔');
 });
 test('station-board fares distinguish individual operators, joint JR fares and reserved surcharges',()=>{const {routes}=load(),tokyo=routes.days['3-main'][0],osaka=routes.days['15-main'][0],profile=p=>({...p});assert.equal(F.boardingFare(tokyo,profile(tokyo.parts.find(p=>p.lineId==='TokyoMetro.Hibiya'))).amount,178);const jr=F.boardingFare(tokyo,profile(tokyo.parts.find(p=>p.lineId==='JR-East.ChuoSobuLocal')));assert.equal(jr.amount,528);assert.equal(jr.joined,true);assert.equal(jr.rows[0].to,'무사시코가네이');assert.deepEqual(F.railItems([osaka]).map(r=>r.icYen),[240,320]);for(const part of osaka.parts.filter(p=>['rail','metro'].includes(p.mode))){assert.ok([240,320].includes(F.boardingFare(osaka,part).amount));assert.equal(F.boardingFare(osaka,{...part,from:part.to,to:part.from}),null);}const sky=F.railItems(routes.days['1-main']).find(r=>r.reservedSurchargeYen);assert.equal(sky.baseIcYen,1267);assert.equal(sky.reservedSurchargeYen,1300);assert.equal(sky.icYen,2567);const fuji=F.railItems(routes.days['8-main']).find(r=>r.reservedSurchargeYen);assert.equal(fuji.baseIcYen+fuji.reservedSurchargeYen,fuji.icYen);});
 test('Japanese railway subtotal excludes air, ferry, road, Korean rail and unrelated unknown segments',()=>{

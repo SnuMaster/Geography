@@ -63,12 +63,20 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(by['nikko-pass-all-area'],undefined);
  assert.doesNotMatch(by['nikko-express'].details.join(' '),/프리패스|NIKKO MaaS/);
  const romancecar=by['odakyu-romancecar-enoshima-6'];
- assert.equal(romancecar.kind,'특급권 미구매');
- assert.equal(romancecar.milestones[0][0],'2026-12-13T10:00:00+09:00');
+ assert.equal(romancecar.kind,'특급권 구매 완료');
+ assert.equal(romancecar.paymentStatus,'paid');
+ assert.equal(romancecar.date,'1/13 · 19:39 → 20:48');
+ assert.deepEqual(romancecar.milestones,[]);
+ const [enoshimaTicket]=romancecar.railTickets;
+ assert.equal(enoshimaTicket.seat,'EXE6 · 6호차 8D 창가');
+ assert.equal(enoshimaTicket.price,'700엔');
+ assert.equal(enoshimaTicket.confirmed,true);
+ assert.equal(JSON.parse(enoshimaTicket.selection).at(-1),'지정석 · 차량·좌석 미확정');
+ assert.match(romancecar.details.join(' '),/PASMO 기본운임 649엔 별도/);
  const bakery=by['chiikawa-bakery-ticket'];
  assert.equal(bakery.kind,'우선입장권 잔여석 확인');
  assert.match(bakery.note,/11\/25 17:00 판매 시작.*1\/17 13:45 잔여석/);
- assert.match(bakery.details.join(' '),/13:30.*14:50.*15:00 이후 디지털 정리권/);
+ assert.match(bakery.details.join(' '),/13:30.*14:50 공식 X 정리권.*15:15 PARCO/);
  assert.equal(by.ibuki,undefined);
  const confirmed={luvfish:['1/11 · 12:45','핫페퍼'],ikinoya:['1/14 · 13:00','TableCheck'],fugetsu:['1/14 · 18:00','타베로그'],sushiden:['1/15 · 18:00','이큐'],'bebuya-shibuya':['1/17 · 18:45','타베로그',3]};
  for(const [key,[start,provider,partySize=1]] of Object.entries(confirmed)){

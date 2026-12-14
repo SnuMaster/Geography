@@ -323,7 +323,7 @@ test('the Gundam shop and revised restaurant pins have connected routes',()=>{
   assert(T.minutes(stops[index+1].start)-T.minutes(meal.end)>=outbound.durationMinutes);
  }
  const towerStops=tower.variants[0].stops,photoIndex=towerStops.findIndex(stop=>stop.planKey==='shibaSevenElevenTower');
- const [hotel,mocha,gift,lunch,character,stamp,kitte,marunouchi]=towerStops;
+ const [hotel,mocha,gift,lunch,mini,character,stamp,kitte,marunouchi]=towerStops;
  assert.equal(hotel.end,'09:20');
  assert.equal(mocha.planKey,'mochaShinjuku');
  assert.equal(mocha.time,'10:00~11:15');
@@ -334,8 +334,10 @@ test('the Gundam shop and revised restaurant pins have connected routes',()=>{
  assert.match(mocha.details.costNote,/80분 3,256엔.*클룩 24,600원.*30분/);
  assert.equal(gift.time,'11:55~12:25');
  assert.equal(lunch.diningBooking.arrival,'2027-01-11T12:45');
+ assert.equal(mini.planKey,'chiikawaBakeryMini');
+ assert.equal(mini.time,'14:00~14:25');
  assert.equal(character.planKey,'character');
- assert.equal(character.time,'14:00~15:00');
+ assert.equal(character.time,'14:30~15:00');
  assert.equal(stamp.planKey,'tokyoStationStamp');
  assert.match(kitte.name,/KITTE/);
  assert.equal(kitte.time,'15:30~15:50');
@@ -521,10 +523,10 @@ test('active routes retain continuous public endpoints and explicit reference-on
 test('recorded payments and the reference bus fare use separate totals',()=>{
  const Core=require('../japan-2027/assistant-core'),Fare=require('../japan-2027/fare-core'),Currency=require('../japan-2027/currency-display');
  const {items,estimates}=Core.tripExpenses(b.data,b.routes,[],()=> 'main');
- assert.deepEqual(Core.expenses(items,1).total,{KRW:529077,JPY:32070});
+ assert.deepEqual(Core.expenses(items,1).total,{KRW:529077,JPY:32770});
  const display=items.map(entry=>Currency.expense(entry,b.data.priceDisplay));
  assert.deepEqual(display.filter(entry=>entry.currency==='KRW').map(entry=>entry.amount),[359000,29767,21000,38295,38295]);
- assert.deepEqual(Core.expenses(display,1).total,{KRW:486357,JPY:37254});
+ assert.deepEqual(Core.expenses(display,1).total,{KRW:486357,JPY:37954});
  assert.equal(estimates.length,1);
  assert.equal(estimates[0].amount,45200);
  assert.equal(estimates[0].currency,'KRW');

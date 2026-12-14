@@ -1,6 +1,6 @@
 {
-  "revision": "20261212-kiseki-trip-review-1",
-  "totalBytes": 90902988,
+  "revision": "20261214-kiseki-enoshima6",
+  "totalBytes": 90912435,
   "files": [
     {
       "path": "account-ui.css",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38076,
-      "sha256": "fd5bfde7a45c1dde91a4d3ffbf51595e4638c2b11d84cae89cfe948981b3b494"
+      "bytes": 38065,
+      "sha256": "9a804de7f4c333a768c9b3647aa01c81e88dd65a92fc324bb386f356038a1ca7"
     },
     {
       "path": "interaction-ui.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9839,
-      "sha256": "55f2929b9417cfc89b9f0faf01b80e6e5706efaf013839d237edc4ff86915cb9"
+      "bytes": 9835,
+      "sha256": "e705f67e7774ddff0cbed1146471559cb36d2dcb1229006905557943115f102a"
     },
     {
       "path": "offline-roads.js",
@@ -737,8 +737,8 @@
     {
       "path": "rail-ui.js",
       "kind": "shell",
-      "bytes": 53860,
-      "sha256": "9e1a6c7aa9152407478ee36c13e8b99c2cc61efa2c1c0ae0718b2f652446539f"
+      "bytes": 54109,
+      "sha256": "5974a3732c8bbe2ced017bc6176397d1bdf71268c54887b5ae99eb4b38a8f30f"
     },
     {
       "path": "reservation-core.js",
@@ -755,8 +755,8 @@
     {
       "path": "reservation-plan.js",
       "kind": "shell",
-      "bytes": 34522,
-      "sha256": "2f0e1b577a179e57ff93bd9681c7d1f12a5110cf30fb2e5e524a7ad53892242d"
+      "bytes": 35353,
+      "sha256": "dc583f513779c9912cbb9888fa45d4ecafcd854a06c4019ec0dd1d1ca974c33f"
     },
     {
       "path": "reservations.js",
@@ -1805,8 +1805,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1461485,
-      "sha256": "191b319a3c5ddca3c6e83b778311520074eb297365a936552b6b681b47fa694b"
+      "bytes": 1469867,
+      "sha256": "b41cd08da39fbfb8df084ac81e058136f40006428cf42ede0909551a21b75b7f"
     },
     {
       "path": "west-data.json",

@@ -214,8 +214,27 @@
   const romance=find('romancecarEnoshima');
   if(romance){
    const opening=saleOpening(romance.day,start,10),order=romance.day.railOrders?.find(o=>o.service.includes('로망스카'));
-   const ticket=order?{...railTicket(order,start,false),slot:'return',direction:'돌아오는 편',price:'특급권 700엔 (미구매)'}:null;
-   push({key:'odakyu-romancecar-enoshima-6',group:'rail',day:romance.day.n,variant:romance.variant.id,leg:order?.leg,stop:romance.stop.name,name:'특급 로망스카 에노시마 6호',kind:'특급권 미구매',action:'reserve',date:date(romance.day)+' · 19:39 → 20:48',note:'가타세에노시마 → 신주쿠 직통 · 후지사와 19:49 경유 · 온라인 특급권 700엔 미구매',url:'https://odakyu-global.com/korean/passes/romancecar/',bookingUrl:'https://www.web-odakyu.com/e-romancecar/',bookingLabel:'로망스카 공식 예매',source:'https://www.odakyu.jp/romancecar/booking/',railTickets:ticket?[ticket]:[],details:[opening[1],'PASMO 기본운임 649엔 별도 · 총 1,349엔','차량·좌석 미확정 · 판매 개시 후 지정석 구매','매진 시 20:12 일반열차 → 후지사와 환승'],milestones:[opening]});
+   const selected=Boolean(order?.bookingSeatKey);
+   const confirmed=order?.status==='confirmed';
+   const yen=order?.paidYen??order?.plannedYen;
+   const price=Number.isFinite(yen)?`${yen.toLocaleString('ko-KR')}엔`:null;
+   const ticket=order?{...railTicket(order,start,false),slot:'return',direction:'돌아오는 편',price,priceLabel:confirmed?'특급권 결제액':'특급권'}:null;
+   push({
+    key:'odakyu-romancecar-enoshima-6',group:'rail',day:romance.day.n,variant:romance.variant.id,leg:order?.leg,stop:romance.stop.name,
+    name:'특급 로망스카 에노시마 6호',kind:confirmed?'특급권 구매 완료':selected?'구매 확인 필요':'특급권 미구매',
+    action:confirmed?undefined:selected?'confirm':'reserve',paymentStatus:confirmed?'paid':undefined,
+    date:date(romance.day)+(order?` · ${order.departure.time} → ${order.arrival.time}`:''),
+    note:'가타세에노시마 → 신주쿠 직통 · 후지사와 19:49 경유'+(selected&&!confirmed?' · e-Romancecar 구입 완료 화면이나 메일 확인':''),
+    confirmedNote:'특급권 구매 확인 완료 · PASMO 기본운임 649엔 별도',
+    url:'https://odakyu-global.com/korean/passes/romancecar/',bookingUrl:'https://www.web-odakyu.com/e-romancecar/',
+    bookingLabel:'로망스카 공식 예매·조회',source:'https://www.odakyu.jp/romancecar/booking/',railTickets:ticket?[ticket]:[],
+    details:[
+     'PASMO 기본운임 649엔 별도 · 총 1,349엔',
+     ...(selected||confirmed?['탑승 때 e-Romancecar에서 구입한 전자 특급권을 표시할 수 있도록 준비하세요.']:[opening[1],'차량·좌석 미확정 · 판매 개시 후 지정석 구매']),
+     ...(!confirmed?['매진 시 20:12 일반열차 → 후지사와 환승']:[])
+    ],
+    milestones:selected||confirmed?[]:[opening]
+   });
   }
   const nikkoPass=find('nikkoStation');
   if(nikkoPass)push({key:'nikko-chuzenji-bus-pass',group:'rail',day:nikkoPass.day.n,variant:nikkoPass.variant.id,stop:nikkoPass.stop.name,name:'닛코 주젠지온천 버스 패스',kind:'온라인 또는 현장 구매 예정',action:'purchase',date:date(nikkoPass.day)+' · 12/9부터 온라인 구매 가능',note:'2일권 2,300엔 · NIKKO MaaS 또는 도부닛코역 관광안내센터 8:20~16:20',url:'https://www.tobu-maas.jp/',source:'https://www.tobu-bus.com/pc/service/ticket/nikko.html',details:['스페이시아 X 특급권·도부 기본 승차권 별도','기존 닛코 패스에 버스 구간이 포함되면 중복 구매하지 않기','도부닛코역 도착 뒤 발매처 및 적용 범위 확인']});
