@@ -112,12 +112,15 @@ test('the two days swap while the 1/11 holiday stays on the calendar',()=>{
  require('../japan-2027/rail-departure-profiles');
  assert(globalThis.RailDepartureProfiles.holidays.includes(T.date(day.n)));
 });
-test('Jan 18 visits Ameyoko and Akihabara for shopping, with one lunch',()=>{
+test('Jan 18 fits Jimbocho between Ameyoko and the reserved Akihabara lunch',()=>{
  const day=dayFor('01/18'),stops=day.variants[0].stops,legs=b.routes.days[day.n+'-main'];
- const [hotel,market,lunch,radio,shops]=stops;
+ const [hotel,market,shosen,lunch,radio,shops]=stops;
  assert.equal(day.date,'01/18');
- assert.equal(hotel.end,'09:50');
- assert.equal(market.time,'10:40~11:20');
+ assert.equal(hotel.end,'09:00');
+ assert.equal(market.time,'09:50~10:25');
+ assert.equal(shosen.planKey,'shosenGrande');
+ assert.equal(shosen.time,'11:00~11:25');
+ assert.match(shosen.details.hours,/11:00~20:00/);
  assert.equal(market.details.costKind,'shopping');
  assert.doesNotMatch(JSON.stringify(market),/점심|런치|소바·정식/);
  assert.deepEqual(stops.filter(stop=>stop.details?.mealSlot==='점심').map(stop=>stop.planKey),['shaoyangchunAkiba']);
@@ -130,12 +133,19 @@ test('Jan 18 visits Ameyoko and Akihabara for shopping, with one lunch',()=>{
  assert.equal(radio.planKey,'radio');
  assert.equal(radio.time,'13:00~13:35');
  assert.equal(shops.time,'13:45~16:25');
- const direct=legs[2];
+ const direct=legs[3];
  assert.deepEqual([direct.fromUid,direct.toUid],[lunch.uid,radio.uid]);
  assert(direct.parts.every(p=>p.mode==='walk'||p.mode==='transfer'));
  assert.equal(direct.fare.icYen,0);
- assert.deepEqual(legs[1].parts.filter(p=>['rail','metro'].includes(p.mode)).map(p=>[p.lineId,p.fromCode,p.toCode]),[['JR-East.Yamanote','JY04','JY03']]);
- assert.equal(legs[1].fare.icYen,155);
+ for(const [leg,from,to] of [[legs[1],market,shosen],[legs[2],shosen,lunch]]){
+  assert.deepEqual([leg.fromUid,leg.toUid],[from.uid,to.uid]);
+  assert.deepEqual(leg.parts[0].coords[0],[from.lat,from.lng]);
+  assert.deepEqual(leg.parts.at(-1).coords.at(-1),[to.lat,to.lng]);
+  assert.equal(leg.parts[0].mode,'walk');
+  assert.equal(leg.fare.icYen,0);
+  assert.ok(leg.durationMinutes<=T.minutes(to.start)-T.minutes(from.end));
+ }
+ assert.equal(T.minutes(lunch.start)-T.minutes(shosen.end)-legs[2].durationMinutes,5);
  assert.ok(direct.durationMinutes <= T.minutes(radio.start) - T.minutes(lunch.end));
  const [dinner,pub,returnHotel]=stops.slice(-3);
  assert.deepEqual([dinner.end,pub.time,returnHotel.start],['18:40','19:30~20:30','21:20']);

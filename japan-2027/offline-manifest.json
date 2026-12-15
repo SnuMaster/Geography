@@ -1,6 +1,6 @@
 {
-  "revision": "20261215-kiseki-ichiran-nishi-shinjuku",
-  "totalBytes": 90928848,
+  "revision": "20261215-kiseki-jimbocho-morning",
+  "totalBytes": 90936153,
   "files": [
     {
       "path": "account-ui.css",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38103,
-      "sha256": "146ba0bfc5e09697ef6e9fbe2c93819b01eb912626d989432a01e8fa6d99b46a"
+      "bytes": 38097,
+      "sha256": "f80e79861c76d0f093361846845daec72a3fb1d20343a58557adbd4b28c52fb7"
     },
     {
       "path": "interaction-ui.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9848,
-      "sha256": "cbdfa5a1ad08c24eec0bbe6bfc5996140eb4ee0a06fe5ce0b90e36bfcb5af455"
+      "bytes": 9842,
+      "sha256": "5c4f4777cfd78c5eacb0b3fcdc656e16d1b89f1492ae8647778468ea0f1a5118"
     },
     {
       "path": "offline-roads.js",
@@ -1805,8 +1805,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1480419,
-      "sha256": "1e04bbc88636cea61f3e855d8ae459fcfa4e09dfb1d9c10c31fcb9b68ffdd629"
+      "bytes": 1487736,
+      "sha256": "8e36208836e7dc525973f7d97bfae0e4993ced57429bc170e8eea1e0d57741bf"
     },
     {
       "path": "west-data.json",
