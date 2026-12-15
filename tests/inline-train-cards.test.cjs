@@ -63,7 +63,7 @@ vm.runInContext(appSource.slice(appSource.indexOf('function movementFareText('),
 test('the Nikko timetable summary lists each boarding once and shows the named train',()=>{
  const active=require('../japan-2027/trip-update.json');
  const day=active.data.days.find(day=>day.date==='01/09');
- const [outbound,inbound]=[0,6].map(i=>active.routes.days['2-main'][i]);
+ const [outbound,inbound,hotelReturn]=[0,6,7].map(i=>active.routes.days['2-main'][i]);
  vm.runInContext(appSource.slice(appSource.indexOf('function routeServiceNames('),appSource.indexOf('const itineraryColumns=')),ctx);
  const state=ctx.state;
  ctx.state={...state,data:active.data};
@@ -71,7 +71,8 @@ test('the Nikko timetable summary lists each boarding once and shows the named t
   const names=leg=>Array.from(ctx.routeServiceNames({...leg,dayNumber:day.n}));
   const local=['도에이 오에도선','JR 주오·소부선 각역정차','히비야선'];
   assert.deepEqual(names(outbound),[...local,'스페이시아 X 5호']);
-  assert.deepEqual(names(inbound),['스페이시아 X 12호',...local.slice().reverse()]);
+  assert.deepEqual(names(inbound),['스페이시아 X 12호',...local.slice(1).reverse()]);
+  assert.deepEqual(names(hotelReturn),[local[0]]);
   const details=ctx.movementPartsHtml({...outbound,dayNumber:day.n});
   assert.equal((details.match(/스페이시아 X 5호/g)||[]).length,1);
   assert.match(details,/스페이시아 X 5호<\/b><span>기타센주 → 도부닛코<\/span><small>직통/);
@@ -97,8 +98,8 @@ test('the active trip transport window shows plan fares, buses and operator look
  assert.match(outbound,/스페이시아 X 5호.*기타센주 10:12 → 도부닛코 11:49/s);
  assert.match(outbound,/21,000원 \+ 1,989엔/);
  assert.match(inbound,/계획편 · 발권 확인 · 스페이시아 X 12호.*도부닛코 17:44 → 기타센주 19:21/s);
- for(const html of [outbound,inbound]){
-  assert.equal((html.match(/class="compact-station-pair"/g)||[]).length,4);
+ for(const [html,boardings] of [[outbound,4],[inbound,3],[panel(2,8),1]]){
+  assert.equal((html.match(/class="compact-station-pair"/g)||[]).length,boardings);
   assert.match(html,/data-movement-part="walk"/);
   assert.match(html,/data-movement-part="transfer".*참고 연결/s);
  }

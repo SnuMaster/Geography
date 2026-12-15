@@ -17,8 +17,8 @@ test('independent operators retain separate IC components',()=>{
  assert.deepEqual(morning.map(l=>l.fare.breakdown.map(r=>r.operator)),[['Toei'],['JR-East']]);
 });
 test('Spacia X return includes one whole-OD base fare and one express ticket',()=>{
- const nikko=legsFor('01/09'),l=nikko.at(-1),t=l.fare.breakdown.find(r=>r.operator==='TobuNikko');
- assert.equal(l.fare.icYen,4509);assert.equal(t.baseIcYen,1393);assert.equal(t.reservedSurchargeYen,2520);assert.equal(t.icYen,3913);assert.equal(t.travelDate,'2027-01-09');assert.equal(t.season,'normal');assert(t.ticketRequired);assert.match(t.ticketLabel,/스페이시아 X 프리미엄/);
+ const nikko=legsFor('01/09'),[l,hotelReturn]=nikko.slice(-2),t=l.fare.breakdown.find(r=>r.operator==='TobuNikko');
+ assert.equal(l.fare.icYen+hotelReturn.fare.icYen,4509);assert.equal(t.baseIcYen,1393);assert.equal(t.reservedSurchargeYen,2520);assert.equal(t.icYen,3913);assert.equal(t.travelDate,'2027-01-09');assert.equal(t.season,'normal');assert(t.ticketRequired);assert.match(t.ticketLabel,/스페이시아 X 프리미엄/);
  assert(l.parts.some(p=>/Spacia.?X|스페이시아.?X|スペーシア.?X/i.test(p.serviceName||'')));
  const out=nikko[0],cockpit=out.fare.breakdown.find(r=>r.operator==='TobuNikko');
  assert.equal(out.fare.icYen,4429);assert.equal(cockpit.reservedSurchargeYen,2440);assert.match(cockpit.ticketLabel,/콕핏 라운지/);
