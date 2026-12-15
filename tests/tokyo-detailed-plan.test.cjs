@@ -172,7 +172,7 @@ test('public map stops have unique new IDs, sources and one connected leg per in
 test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
-  ['restaurantNikko','tsumikko','ichiranNishiShinjuku'],['tarekatsu','mintei'],['luvfish','ninoyaShimbashi','cafeZukke'],['fudoEkimae','mentsudan'],
+  ['restaurantNikko','tsumikko','ichiranNishiShinjuku'],['tarekatsu','mintei'],['luvfish','ninoyaShimbashi','cafeZukke'],['fudoEkimae','spontiniShinjuku'],
   ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','kukuru','fugetsu','haidilaoShinjuku'],['okomeOkazu','suzuCafeGinza','sushiden'],
   ['santon','nabegoya2027'],['negishi','bebuya'],['shaoyangchunAkiba','aona','camdenIkebukuroEast'],['unagiKikuchi','bistrotAbientot']
  ];
