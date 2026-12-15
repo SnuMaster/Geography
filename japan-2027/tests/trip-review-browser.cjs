@@ -472,7 +472,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(!taxiCard?.querySelector('.stop-time')?.textContent.includes('버스 도착·짐 수령 후')||!taxiCard?.textContent.includes('도보 약 10분'))throw Error('Missing relative taxi pickup and walk on the itinerary');
    const station=r.getStops().at(-1),walk=b.routeData.days['13-main'].at(-1);
    if(station.name!=='동대구역 택시 승강장'||station.dayOffset!==0||walk.parts[0].mode!=='walk')throw Error('Private destination remains in the public itinerary');
-   for(const [day,name,place] of [[7,'건담 베이스 도쿄','7층'],[8,'레스토랑 닛코','유바 소바'],[4,'히비야 마츠모토로 본점','카츠카레']]){
+   for(const [day,name,place] of [[7,'오다이바 덱스 해변 전망 데크','3층'],[8,'레스토랑 닛코','유바 소바'],[4,'히비야 마츠모토로 본점','카츠카레']]){
     r.setDay(day);
     const index=r.getStops().findIndex(stop=>stop.name===name);
     const card=document.querySelector('#stopList [data-stop="'+index+'"]');

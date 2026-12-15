@@ -1,6 +1,6 @@
 {
-  "revision": "20261215-kiseki-spontini-shinjuku",
-  "totalBytes": 90936775,
+  "revision": "20261215-kiseki-odaiba-coast",
+  "totalBytes": 90932990,
   "files": [
     {
       "path": "account-ui.css",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38098,
-      "sha256": "376f4cf600e52e3400bbb00113335648fefc2c1b41a4464d8c2b8ad24abf885f"
+      "bytes": 38093,
+      "sha256": "ec95b43f477ef412b88f37106013ac362ac55f43c83497f1b22ed674f941371e"
     },
     {
       "path": "interaction-ui.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9843,
-      "sha256": "8a9368c40e171cc1690898c404b2273fbabb1d39dc37fe61802b3818d182b3e3"
+      "bytes": 9838,
+      "sha256": "02b156729cf6bd3eba2b8b5ac9feb9d9df77f9b948e6664fa9fdfdc4fefcde53"
     },
     {
       "path": "offline-roads.js",
@@ -1805,8 +1805,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1488356,
-      "sha256": "1898cddcb5c883efd193d7ea67fa29c3a5d8e66653aa2fd07c09d9888042c0fd"
+      "bytes": 1484581,
+      "sha256": "f80e06694c8f16733b9f6dcd806960fc78f223a6a21d8cdbeeb983c185750641"
     },
     {
       "path": "west-data.json",

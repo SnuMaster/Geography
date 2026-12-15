@@ -328,12 +328,17 @@ test('single Nishishinjuku stay, daily breakfasts and lakeshore scenery',()=>{
  assert(nikko.some(s=>s.planKey==='kegon'));assert(nikko.some(s=>s.planKey==='chuzenji'));assert(!nikko.some(s=>s.planKey==='sanbon'));
  assert(!nikko.some(s=>/도쇼구/.test(s.name)));
 });
-test('the Gundam shop and revised restaurant pins have connected routes',()=>{
+test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  const [odaiba,nikko,tower]=['01/14','01/09','01/11'].map(dayFor);
- const gundam=odaiba.variants[0].stops.find(stop=>stop.planKey==='diver');
- assert.equal(gundam.name,'건담 베이스 도쿄');
- assert.match(gundam.address,/7F/);
- assert.doesNotMatch(JSON.stringify([odaiba,b.routes.days['7-main']]),/유니콘 건담|15:00 변신/);
+ const stops=odaiba.variants[0].stops,deckIndex=stops.findIndex(stop=>stop.planKey==='odaibaDecksSea');
+ const [ikinoya,deck]=stops.slice(deckIndex-1,deckIndex+1);
+ const deckLeg=b.routes.days['7-main'][deckIndex-1];
+ assert.equal(ikinoya.planKey,'ikinoya');
+ assert.equal(deck.time,'16:00~16:18');
+ assert.deepEqual([deckLeg.fromUid,deckLeg.toUid],[ikinoya.uid,deck.uid]);
+ assert.equal(deckLeg.parts.at(-1).mode,'walk');
+ assert.deepEqual(deckLeg.parts.at(-1).coords.at(-1),[deck.lat,deck.lng]);
+ assert.doesNotMatch(JSON.stringify([odaiba,b.routes.days['7-main']]),/건담 베이스|gundam-base\.net|유니콘 건담|15:00 변신/);
  for(const [day,expectedName] of [[nikko,'레스토랑 닛코'],[tower,'니노야 신바시 시오도메점']]){
   const stops=day.variants[0].stops,index=stops.findIndex(stop=>stop.name===expectedName),meal=stops[index];
   const [inbound,outbound]=b.routes.days[day.n+'-main'].slice(index-1,index+1);
