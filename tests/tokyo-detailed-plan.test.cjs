@@ -230,8 +230,8 @@ test('budget meal changes retain the bus departures and the confirmed Ginza dinn
 });
 test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed entry',()=>{
  const day=b.data.days.find(day=>day.n===10),stops=day.variants[0].stops,legs=b.routes.days['10-main'];
- const [lunch,humanMade,fender,bakery,teras,cafe,parco,dinner,hotel]=stops.slice(2);
- assert.deepEqual(stops.slice(2).map(stop=>stop.planKey),['negishi','humanMadeTokyo','fenderFlagshipTokyo','chiikawaBakery','terasHarakado','sweetCheckOmotesando','pokemonCenterShibuya','bebuya','hotel']);
+ const [lunch,humanMade,fender,bakery,teras,cafe,parco,dinner,tower,hotel]=stops.slice(2);
+ assert.deepEqual(stops.slice(2).map(stop=>stop.planKey),['negishi','humanMadeTokyo','fenderFlagshipTokyo','chiikawaBakery','terasHarakado','sweetCheckOmotesando','pokemonCenterShibuya','bebuya','towerRecordsShibuya','hotel']);
  assert.deepEqual([lunch.time,humanMade.time,fender.time,bakery.time,teras.time,cafe.time,parco.time],['10:30~11:05','11:15~12:15','12:23~13:23','13:45~14:45','14:55~15:25','15:45~16:15','16:50~18:10']);
  assert.match(lunch.address,/神宮前4-32-13.*3F/);
  assert.equal(humanMade.modeFromPrevious,'walk');
@@ -267,7 +267,13 @@ test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed ent
  assert(day.meals.includes(dinner.name));
  const toHotel=legs.at(-1);
  assert.deepEqual(toHotel.parts[0].coords.at(-1),toHotel.parts[1].coords[0]);
- assert.equal(hotel.start,'21:15');
+ assert.equal(tower.time,'20:30~21:30');
+ assert.match(tower.details.hours,/11:00~22:00/);
+ assert.equal(tower.jp,'タワーレコード 渋谷店');
+ assert.ok(legs[9].walkDistanceM<550);
+ assert.equal(toHotel.parts[0].from,tower.name);
+ assert.equal(toHotel.parts[0].to,'시부야');
+ assert.equal(hotel.start,'22:15');
  assert.equal(b.data.nightRows.find(row=>row[0]===day.date)[2],hotel.time);
 });
 test('PASMO estimates and walking summaries agree with the active trip',()=>{
