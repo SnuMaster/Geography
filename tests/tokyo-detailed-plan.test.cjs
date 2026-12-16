@@ -252,7 +252,7 @@ test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed ent
  }
  assert.ok([legs[2],legs[3],legs[4],legs[5],legs[6],legs[7],legs[8]].every(leg=>leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped')));
  assert.equal(cafe.diningBooking,undefined);
- assert.match(cafe.details.reservationNote,/1월 메뉴 제공/);
+ assert.match(cafe.details.reservationNote,/케이크 단품 예약 미표시.*1월 라클렛 메뉴 제공은 현장에서 확인/);
  assert.match(parco.address,/渋谷PARCO 6F/);
  assert.match(parco.description,/친구에게 줄 포켓몬 선물/);
  assert.equal(dinner.time,'18:45~20:15');
@@ -263,6 +263,26 @@ test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed ent
  assert.deepEqual(toHotel.parts[0].coords.at(-1),toHotel.parts[1].coords[0]);
  assert.equal(hotel.start,'21:15');
  assert.equal(b.data.nightRows.find(row=>row[0]===day.date)[2],hotel.time);
+});
+test('PASMO estimates and walking summaries agree with the active trip',()=>{
+ const plan=b.data.metadata.transportPlan.pasmo;
+ for(const row of plan.days){
+  const day=b.data.days.find(d=>d.n===row.day);
+  const notedAmount=day.note.match(/PASMO 예상 ([\d,]+)엔/);
+  if(notedAmount)assert.equal(row.amount,Number(notedAmount[1].replaceAll(',','')),day.date);
+ }
+ for(const date of ['01/11','01/15']){
+  const day=dayFor(date);
+  const fares=b.routes.days[day.n+'-main'].reduce((yen,leg)=>yen+(leg.fare.icYen??0),0);
+  assert.equal(plan.days.find(row=>row.day===day.n).amount,fares,date);
+ }
+ assert.equal(plan.total,plan.days.reduce((yen,row)=>yen+row.amount,0));
+ assert.equal(plan.totalWithSeaBass,plan.total+plan.seaBass);
+ assert(plan.note.includes(plan.totalWithSeaBass.toLocaleString('ko-KR')+'엔'));
+ for(const leg of b.routes.days['6-main']){
+  const minutes=leg.summary.match(/^도보 · 약 (\d+)분$/);
+  if(minutes)assert.equal(Number(minutes[1]),leg.durationMinutes,leg.to);
+ }
 });
 test('Narita Express and airport movements retain the correct local dates and fares',()=>{
  const nex=b.routes.days['1-main'][2];
