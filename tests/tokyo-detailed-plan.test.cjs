@@ -230,9 +230,9 @@ test('budget meal changes retain the bus departures and the confirmed Ginza dinn
 });
 test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed entry',()=>{
  const day=b.data.days.find(day=>day.n===10),stops=day.variants[0].stops,legs=b.routes.days['10-main'];
- const [lunch,humanMade,fender,bakery,cafe,parco,teras,dinner,hotel]=stops.slice(2);
- assert.deepEqual(stops.slice(2).map(stop=>stop.planKey),['negishi','humanMadeTokyo','fenderFlagshipTokyo','chiikawaBakery','sweetCheckOmotesando','pokemonCenterShibuya','terasHarakado','bebuya','hotel']);
- assert.deepEqual([lunch.time,humanMade.time,fender.time,bakery.time,cafe.time,parco.time,teras.time],['10:30~11:05','11:15~12:15','12:23~13:23','13:45~14:45','15:05~15:30','16:05~17:25','17:45~18:15']);
+ const [lunch,humanMade,fender,bakery,teras,cafe,parco,dinner,hotel]=stops.slice(2);
+ assert.deepEqual(stops.slice(2).map(stop=>stop.planKey),['negishi','humanMadeTokyo','fenderFlagshipTokyo','chiikawaBakery','terasHarakado','sweetCheckOmotesando','pokemonCenterShibuya','bebuya','hotel']);
+ assert.deepEqual([lunch.time,humanMade.time,fender.time,bakery.time,teras.time,cafe.time,parco.time],['10:30~11:05','11:15~12:15','12:23~13:23','13:45~14:45','14:55~15:25','15:45~16:15','16:50~18:10']);
  assert.match(lunch.address,/神宮前4-32-13.*3F/);
  assert.equal(humanMade.modeFromPrevious,'walk');
  assert.equal(fender.modeFromPrevious,'walk');
@@ -254,7 +254,13 @@ test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed ent
  assert.equal(cafe.diningBooking,undefined);
  assert.match(cafe.details.reservationNote,/케이크 단품 예약 미표시.*1월 라클렛 메뉴 제공은 현장에서 확인/);
  assert.match(parco.address,/渋谷PARCO 6F/);
- assert.match(parco.description,/친구에게 줄 포켓몬 선물/);
+ assert.match(parco.description,/혼자 쇼핑.*친구에게 줄 포켓몬 선물/);
+ assert.match(bakery.details.thingsToDo.join(' '),/14:45.*TERAS/);
+ assert.doesNotMatch(JSON.stringify(stops.slice(5,9)),/친구 합류|친구 약속|15:15|17:25/);
+ assert.match(dinner.details.reservationNote,/18:45 식당에서 친구 합류/);
+ assert.deepEqual(day.rows,stops.map(s=>[s.time,s.name,s.description]));
+ assert.ok(legs[8].walkDistanceM<350);
+ assert.ok(T.minutes(dinner.start)-T.minutes(parco.end)-legs[8].durationMinutes>=20);
  assert.equal(dinner.time,'18:45~20:15');
  assert.equal(dinner.diningBooking.status,'confirmed');
  assert.equal(dinner.diningBooking.partySize,3);
