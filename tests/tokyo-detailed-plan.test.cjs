@@ -126,7 +126,7 @@ test('Jan 18 keeps lunch and two hours of shopping before an open-ended Akihabar
  assert.equal(lunch.diningBooking.status,'confirmed');
  assert.equal(lunch.diningBooking.partySize,1);
  assert.deepEqual(day.meals,[lunch.name]);
- assert.deepEqual(day.mealNotes.at(-1),{slot:'저녁',name:'미정'});
+ assert.deepEqual(day.mealNotes,[{slot:'저녁',name:'미정'}]);
  assert.equal(radio.time,'13:00~13:35');
  assert.equal(shops.time,'13:45~15:10');
  assert.equal(meet.start,'15:30');

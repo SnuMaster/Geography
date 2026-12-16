@@ -1,6 +1,6 @@
 {
-  "revision": "20261216-kiseki-akihabara-meet",
-  "totalBytes": 90894177,
+  "revision": "20261216-kiseki-akihabara-open",
+  "totalBytes": 90894058,
   "files": [
     {
       "path": "account-ui.css",
@@ -576,7 +576,7 @@
       "path": "index.html",
       "kind": "shell",
       "bytes": 38091,
-      "sha256": "7e782309999db3446389f14f9b35156793888f889842578ddebfa08dd0a93688"
+      "sha256": "d01a0f91433259a013696b924573385d1536d444c5800d0443416f59db419dbd"
     },
     {
       "path": "interaction-ui.js",
@@ -672,7 +672,7 @@
       "path": "offline-pack.js",
       "kind": "shell",
       "bytes": 9840,
-      "sha256": "f573610ed668b8e2c804a3f8bc8231474727a6fcdf8abdc6102c9f5e18513c09"
+      "sha256": "81c72fa69a6b58b3bce147ff160a7c97ce5afe276eead4a5b1147dba9fc0da83"
     },
     {
       "path": "offline-roads.js",
@@ -1805,8 +1805,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1445838,
-      "sha256": "7d6bcb9fb0ddecb921d2b7b4064148d94526df3195e99a0ef8f319b1330f774b"
+      "bytes": 1445719,
+      "sha256": "36c205f69c93088b146586419b4904e3c2e0989f9583e4185f17247a72e92b37"
     },
     {
       "path": "west-data.json",
