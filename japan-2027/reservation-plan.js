@@ -138,6 +138,7 @@
    push(ibuki);
   }
   const diningBookings=[
+   ['newHaloShimokitazawa','https://www.hotpepper.jp/strJ004536765/yoyaku/','시모키타자와에서 공연 전 저녁 · 16:45 자리만 예약.'],
    ['luvfish','https://www.hotpepper.jp/strJ003560007/','성인의 날 점심 · 카이센동은 현장에서 주문.'],
    ['ninoyaShimbashi','https://www.hotpepper.jp/strJ003648133/','신바시 시오도메점 · 18:30 금연 카운터 1인 · 오뎅 저녁.'],
    ['cafeZukke','https://www.hotpepper.jp/strJ004025966/','신주쿠산초메역 근처 아코드 신주쿠 빌딩 2층 · 음료·디저트.'],
@@ -376,7 +377,6 @@
   dining('coco','코코이찌방야 선샤인시티점','알파 지하 1층에서 현장 주문해요.','https://sunshinecity.jp/restaurant/restaurant_list/entry-549.html');
   dining('mutekiya','멘소보 무테키야','이케부쿠로 남동쪽 라멘점에서 현장 주문해요.','https://www.mutekiya.com/en/about/index.html');
   dining('rakkan','락칸 시모키타자와점','미칸 시모키타 D202. 소금라멘은 메뉴에서 시오(塩) 또는 신주(真珠)를 확인하세요.','https://mikanshimokita.jp/areaguide/detail/?cd=000100');
-  dining('mintei','민테이 시모키타자와','17:00 현장 저녁. 17:10까지 착석이 어려우면 역 근처에서 간단히 먹고 공연장으로 이동하세요.','https://shimokitazawa-east.com/archives/properties/%E7%8F%89%E4%BA%AD');
   dining('oyama','니쿠노오야마 우에노점','멘치카츠는 매장 앞에서 주문해요.','https://tabelog.com/tokyo/A1311/A131101/13016728/');
   dining('kukuru','쿠쿠루 오다이바점','덱스 도쿄 비치 4층에서 타코야키를 현장 주문해요.','https://dotonbori-kukuru.com/shop/');
   dining('restaurantNikko','레스토랑 닛코','유바 소바 점심은 현장 방문. 휴점 시 주젠지 관광센터에서 유바 요리를 먹을 수 있어요.','https://www.nikko-kankou.org/product/1445');

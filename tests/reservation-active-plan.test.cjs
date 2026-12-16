@@ -26,6 +26,10 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(show.myTicketsUrl,'https://livepocket.jp/mytickets');
  assert.match(show.note,/시모키타자와 SHELTER.*3,840엔 결제 완료/);
  assert.match(show.details.join(' '),/3,500엔.*175엔.*165엔.*음료비.*600엔.*미확인/);
+ const newHalo=by.newHaloShimokitazawa;
+ assert.equal(newHalo.date,'1/10 · 16:45 · 1인 · 핫페퍼');
+ assert.equal(newHalo.diningStatus,'planned');
+ assert.equal(newHalo.action,'reserve');
  assert.equal(by['shibuya-sky'],undefined);
  assert(!P.onSite(context()).some(item=>item.name==='도쿄국립박물관 본관'));
  assert(!P.onSite(context()).some(item=>item.name==='에도도쿄박물관'));
@@ -219,7 +223,7 @@ test('the arrival IC card and local buses are listed as on-site purchases for th
  const chinatownSnack=dining.find(x=>x.name==='요코하마 차이나타운 간식 (선택)');
  assert.equal(chinatownSnack.date,'1/16');
  assert.match(chinatownSnack.note,/왕푸징.*에도세이.*하나만/);
- assert.equal(dining.find(x=>x.name.includes('민테이')).date,'1/10');
+ assert(!dining.some(x=>x.name.includes('민테이')));
  assert(dining.some(x=>x.name.includes('츠밋코')));
  assert.equal(dining.find(x=>x.name==='레스토랑 닛코').date,'1/9');
  assert(!dining.some(x=>/무테키야|가야시마|포니피리카|호토 후도 가와구치코 북본점/.test(x.name)));

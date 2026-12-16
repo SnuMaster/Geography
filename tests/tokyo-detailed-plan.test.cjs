@@ -37,26 +37,23 @@ test('approved calendar has four excursions and the Yokohama waterfront itinerar
 });
 test('January 10 has enough time for dinner before the SHELTER show and a flexible return',()=>{
  const day=b.data.days[2],stops=day.variants[0].stops;
- const [bonus,locker,dinner,show,hotel]=stops.slice(-5);
+ const [locker,bonus,dinner,show,hotel]=stops.slice(-5);
  const legs=b.routes.days['3-main'];
- const [toLocker,toDinner,toShow,toHotel]=legs.slice(-4);
+ const [toShop,toLocker,toBonus,toDinner,toShow,toHotel]=legs.slice(-6);
  const [entry,shop]=stops.slice(-7,-5);
  assert.deepEqual([entry.planKey,shop.planKey,shop.time],['shimokita','shimokitazawaTrefacEast','15:35~16:05']);
  assert(!stops.some(stop=>/VintageJam$/.test(stop.planKey||'')));
- const [toShop,toBonus]=legs.slice(-6,-4);
- for(const [from,to,leg] of [[entry,shop,toShop],[shop,bonus,toBonus]]){
+ for(const [from,to,leg] of [[entry,shop,toShop],[shop,locker,toLocker],[locker,bonus,toBonus],[bonus,dinner,toDinner]]){
   assert.deepEqual([leg.fromUid,leg.toUid],[from.uid,to.uid]);
   assert.ok(leg.durationMinutes<=T.minutes(to.start)-T.minutes(from.end));
  }
- assert.equal(bonus.end,'16:35');
+ assert.equal(bonus.time,'16:23~16:38');
  assert.equal(locker.planKey,'shimokitazawaLocker');
- assert.equal(locker.time,'16:45~16:50');
+ assert.equal(locker.time,'16:09~16:15');
  assert.match(locker.description,/중앙구 개찰구 밖 자동발매기 옆/);
- assert.equal(dinner.planKey,'mintei');
- assert.equal(dinner.time,'17:00~17:35');
- assert.match(dinner.description,/17:10까지 착석/);
- assert.ok(T.minutes(locker.start)-T.minutes(bonus.end)>=toLocker.durationMinutes);
- assert.ok(T.minutes(dinner.start)-T.minutes(locker.end)>=toDinner.durationMinutes);
+ assert.equal(dinner.planKey,'newHaloShimokitazawa');
+ assert.equal(dinner.time,'16:45~17:30');
+ assert.equal(dinner.diningBooking.status,'planned');
  assert.equal(show.planKey,'shelterStartHereAgain');
  assert.equal(show.eventBooking.doors,'18:00');
  assert.equal(show.eventBooking.starts,'18:30');
@@ -67,7 +64,7 @@ test('January 10 has enough time for dinner before the SHELTER show and a flexib
  assert.equal(show.details.costMin,payment.amountYen);
  assert.equal(show.eventBooking.ticketUrl,'https://livepocket.jp/e/r7wil');
  assert.equal(show.eventBooking.myTicketsUrl,'https://livepocket.jp/mytickets');
- assert.ok(T.minutes('17:50')-T.minutes(dinner.end)>=toShow.durationMinutes);
+ assert.ok(T.minutes('17:40')-T.minutes(dinner.end)>=toShow.durationMinutes);
  assert.equal(toShow.toUid,show.uid);
  assert.equal(T.interval(show).end,null);
  assert.equal(hotel.time,'공연 종료 후');
@@ -172,7 +169,7 @@ test('public map stops have unique new IDs, sources and one connected leg per in
 test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
-  ['restaurantNikko','tsumikko','ichiranNishiShinjuku'],['tarekatsu','mintei'],['luvfish','ninoyaShimbashi','cafeZukke'],['fudoEkimae','spontiniShinjuku'],
+  ['restaurantNikko','tsumikko','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','ninoyaShimbashi','cafeZukke'],['fudoEkimae','spontiniShinjuku'],
   ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','kukuru','fugetsu','haidilaoShinjuku'],['okomeOkazu','suzuCafeGinza','sushiden'],
   ['santon','nabegoya2027'],['negishi','bebuya'],['shaoyangchunAkiba','aona','camdenIkebukuroEast'],['unagiKikuchi','bistrotAbientot']
  ];

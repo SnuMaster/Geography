@@ -1,6 +1,6 @@
 {
-  "revision": "20261215-kiseki-odaiba-coast",
-  "totalBytes": 90932990,
+  "revision": "20261216-kiseki-newhalo-shimokitazawa",
+  "totalBytes": 90930528,
   "files": [
     {
       "path": "account-ui.css",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38093,
-      "sha256": "ec95b43f477ef412b88f37106013ac362ac55f43c83497f1b22ed674f941371e"
+      "bytes": 38105,
+      "sha256": "4120fd9dcf0566da96c1d8b43721d960ceafe3102461f4b23adff0c82c30de43"
     },
     {
       "path": "interaction-ui.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9838,
-      "sha256": "02b156729cf6bd3eba2b8b5ac9feb9d9df77f9b948e6664fa9fdfdc4fefcde53"
+      "bytes": 9847,
+      "sha256": "941e5448d4ac01911acdf55faf5ac617390f10ac9f729a0594f1c89e2c1499a1"
     },
     {
       "path": "offline-roads.js",
@@ -755,8 +755,8 @@
     {
       "path": "reservation-plan.js",
       "kind": "shell",
-      "bytes": 35676,
-      "sha256": "e117a206cdcd83f09a966320dd32024e9a6a93186d21d2a6ad93bb4edca2944d"
+      "bytes": 35578,
+      "sha256": "599a6b2f7d6d7561d60f31798e33ff4a991fc053e2eab9fc370a4ce8b63d5dfe"
     },
     {
       "path": "reservations.js",
@@ -1805,8 +1805,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1484581,
-      "sha256": "f80e06694c8f16733b9f6dcd806960fc78f223a6a21d8cdbeeb983c185750641"
+      "bytes": 1482196,
+      "sha256": "40ab034d25f62fa7fe3aa06c76d55213debf09e85ccdf3678839af3ed9d0bb58"
     },
     {
       "path": "west-data.json",
