@@ -42,6 +42,8 @@ test('every active rail part has a timetable profile, booked service or official
    continue;
   }
   const lookup=(leg.dayNumber===12&&[3,4].includes(leg.legIndex)&&lunchRouteLookups[part.fromCode])||
+   (leg.dayNumber===11&&part.lineId==='Toei.Shinjuku'&&['S01','S06'].includes(part.fromCode)&&
+    ['https://www.kotsu.metro.tokyo.jp/subway/timetable/','도에이 신주쿠선 공식 시간표'])||
    (leg.dayNumber===6&&kamakuraLookups[leg.legIndex])||
    (leg.dayNumber===4&&cafeLookups[part.fromCode])||
    (leg.dayNumber===10&&leg.legIndex===2&&part.fromCode==='F13'&&
