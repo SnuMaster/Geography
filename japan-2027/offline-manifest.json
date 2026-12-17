@@ -1,6 +1,6 @@
 {
-  "revision": "20261217-kiseki-marunouchi-butter",
-  "totalBytes": 90902850,
+  "revision": "20261217-kiseki-butter-open",
+  "totalBytes": 90903459,
   "files": [
     {
       "path": "account-ui.css",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38097,
-      "sha256": "6f0169e92fba3fae5013b69530d26616a09ed5d91433be27878818f638ce692a"
+      "bytes": 38085,
+      "sha256": "ed2eb398ff8461c26d466a4e2b41dab58cddbf1831946d85a1952601a111f89f"
     },
     {
       "path": "interaction-ui.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9843,
-      "sha256": "924dda6133dbb79395a5b6d6ce799d4a4f88ce00d7fe4110a537ccd7349e3213"
+      "bytes": 9837,
+      "sha256": "e9b6e948dd7b624ed51de53fc8bfb209bbe87e4d170aaaf838307c27aef0615b"
     },
     {
       "path": "offline-roads.js",
@@ -1805,8 +1805,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1454502,
-      "sha256": "e1cc49ed1f76f25b5d523909b072d25fb894545787f668fbe7b01924d0a32635"
+      "bytes": 1455129,
+      "sha256": "4d6468b3e976688335c548fae518b5b53bfc994c610020fe85f39b1fe72fdd0c"
     },
     {
       "path": "west-data.json",

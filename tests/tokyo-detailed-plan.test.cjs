@@ -11,12 +11,12 @@ test('approved calendar has four excursions and the Yokohama waterfront itinerar
  assert.deepEqual(['01/09','01/12','01/13','01/16'].map(date=>dayFor(date).cityLabel),['닛코','가와구치코','가마쿠라·에노시마','요코하마']);
  const day=dayFor('01/16'),stops=day.variants[0].stops;
  assert.equal(day.title,'요코하마 차이나타운·나베 축제·항구 야경');
- assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['motomachiChukagai','santon','yokohamaChinatownWalk','osanbashi','zonohanaHarborView','nabegoya2027','yokohamaMarineWalk','yokohamaSeaBassPier','yokohamaSeaBassBayQuarter']);
+ assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['motomachiChukagai','santon','yokohamaChinatownWalk','osanbashi','zonohanaHarborView','nabegoya2027','yokohamaMarineWalk','yokohamaSeaBassPier','yokohamaSeaBassBayQuarter','mochaShinjuku']);
  assert.deepEqual(stops.filter(stop=>stop.kind==='food').map(stop=>stop.planKey),['santon','nabegoya2027']);
  assert.match(stops.find(stop=>stop.planKey==='yokohamaChinatownWalk').description,/배고프면.*왕푸징.*에도세이.*하나만/);
  const marineIndex=stops.findIndex(s=>s.planKey==='yokohamaMarineWalk');
- const [marine,pier,bay,hotel]=stops.slice(marineIndex);
- const [walk,ferry,homeward]=b.routes.days[day.n+'-main'].slice(marineIndex);
+ const [marine,pier,bay,mocha,hotel]=stops.slice(marineIndex);
+ const [walk,ferry,toMocha,homeward]=b.routes.days[day.n+'-main'].slice(marineIndex);
  assert.deepEqual([walk.fromUid,walk.toUid],[marine.uid,pier.uid]);
  assert.ok(walk.parts.some(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped'));
  assert.ok(walk.durationMinutes<=T.minutes(pier.start)-T.minutes(marine.end));
@@ -27,8 +27,15 @@ test('approved calendar has four excursions and the Yokohama waterfront itinerar
  const backup=new URL(ferry.connectionBackup.source);
  assert.equal(backup.searchParams.get('travelmode'),'transit');
  assert.match(backup.searchParams.get('origin'),/馬車道駅/);
- assert.deepEqual([homeward.fromUid,homeward.toUid],[bay.uid,hotel.uid]);
- assert.equal(homeward.parts[0].from,bay.name);
+ assert.deepEqual([toMocha.fromUid,toMocha.toUid],[bay.uid,mocha.uid]);
+ assert.deepEqual([homeward.fromUid,homeward.toUid],[mocha.uid,hotel.uid]);
+ assert.equal(toMocha.parts[0].from,bay.name);
+ assert.equal(mocha.time,'19:40~20:55');
+ assert.match(mocha.details.hours,/최종 입장 20:30/);
+ assert.match(mocha.details.reservationNote,/현장 도착 순서/);
+ assert.equal(mocha.details.costLabel,'토요일 10분당 407엔');
+ assert.match(mocha.details.costNote,/80분 3,256엔.*클룩 24,600원.*30분/);
+ assert.equal(toMocha.fare.icYen+homeward.fare.icYen,794);
  assert.equal(b.data.nightRows.find(row=>row[0]===day.date)[1],day.title);
  const parks=b.data.days.flatMap(d=>d.variants[0].stops).filter(stop=>stop.kind==='sight'&&/공원|교엔|은사정원/.test(stop.name));
  assert.deepEqual(parks.map(s=>s.name),['이노카시라공원','오이시공원','신주쿠교엔']);
@@ -159,7 +166,7 @@ test('public map stops have unique new IDs, sources and one connected leg per in
 test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
-  ['restaurantNikko','tsumikko','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','ninoyaShimbashi','cafeZukke'],['fudoEkimae','spontiniShinjuku'],
+  ['restaurantNikko','tsumikko','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['butterBieiMarunouchi','luvfish','ninoyaShimbashi','cafeZukke'],['fudoEkimae','spontiniShinjuku'],
   ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','kukuru','fugetsu','haidilaoShinjuku'],['okomeOkazu','suzuCafeGinza','sushiden'],
   ['santon','nabegoya2027'],['negishi','sweetCheckOmotesando','bebuya'],['shaoyangchunAkiba'],['unagiKikuchi','bistrotAbientot']
  ];
@@ -371,15 +378,8 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
   assert(T.minutes(stops[index+1].start)-T.minutes(meal.end)>=outbound.durationMinutes);
  }
  const towerStops=tower.variants[0].stops,photoIndex=towerStops.findIndex(stop=>stop.planKey==='shibaSevenElevenTower');
- const [hotel,mocha,gift,lunch,mini,character,stamp,kitte,marunouchi,butter]=towerStops;
- assert.equal(hotel.end,'09:20');
- assert.equal(mocha.planKey,'mochaShinjuku');
- assert.equal(mocha.time,'10:00~11:15');
- assert.match(mocha.details.hours,/밥 시간 10:30/);
- assert.match(mocha.description,/09:45~09:50.*현장 대기.*11:15/);
- assert.match(mocha.details.reservationNote,/현장 도착 순서/);
- assert.equal(mocha.details.costLabel,'공휴일 10분당 407엔');
- assert.match(mocha.details.costNote,/80분 3,256엔.*클룩 24,600원.*30분/);
+ const [hotel,butter,gift,lunch,mini,character,stamp,kitte,marunouchi]=towerStops;
+ assert.equal(hotel.end,'09:55');
  assert.equal(gift.time,'11:55~12:25');
  assert.equal(lunch.diningBooking.arrival,'2027-01-11T12:45');
  assert.equal(mini.planKey,'chiikawaBakeryMini');
@@ -391,11 +391,11 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  assert.equal(kitte.time,'15:30~15:50');
  assert.equal(marunouchi.planKey,'marunouchi');
  assert.equal(butter.planKey,'butterBieiMarunouchi');
- assert.equal(butter.time,'16:05~16:35');
- assert.match(butter.description,/16:10.*16:35.*포장/);
+ assert.equal(butter.time,'11:00~11:45');
+ assert.match(butter.description,/11:00 개점 때 바로 앉을 수 있으면.*대기가 필요하면.*포장/);
  assert.equal(butter.diningBooking,undefined);
  const jan11Legs=b.routes.days['4-main'];
- assert.deepEqual(jan11Legs.slice(0,2).map(l=>l.parts.find(p=>p.lineId).lineId),['Toei.Oedo','JR-East.ChuoRapid']);
+ assert.deepEqual(jan11Legs[0].parts.filter(p=>p.lineId).map(p=>p.lineId),['Toei.Oedo','JR-East.ChuoRapid']);
  assert.equal(jan11Legs.reduce((sum,l)=>sum+l.fare.icYen,0),1282);
  for(const [i,leg] of jan11Legs.entries()){
   assert(T.minutes(towerStops[i+1].start)-T.minutes(towerStops[i].end)>=leg.durationMinutes,leg.from+' → '+leg.to);
@@ -403,7 +403,7 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  const [view,photo,ninoya,cafe]=towerStops.slice(photoIndex-1,photoIndex+3);
  assert.deepEqual([view.planKey,photo.planKey,ninoya.planKey,cafe.planKey],
   ['tower','shibaSevenElevenTower','ninoyaShimbashi','cafeZukke']);
- assert.equal(view.time,'17:10~17:30');
+ assert.equal(view.time,'16:50~17:30');
  assert.equal(photo.time,'17:45~18:00');
  assert.equal(photo.address,'東京都港区芝3丁目15-9');
  assert.equal(ninoya.diningBooking.arrival,'2027-01-11T18:30');
