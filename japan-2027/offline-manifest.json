@@ -1,6 +1,6 @@
 {
-  "revision": "20261217-kiseki-akihabara-friends",
-  "totalBytes": 90883393,
+  "revision": "20261217-kiseki-jan18-shrine-market",
+  "totalBytes": 90897447,
   "files": [
     {
       "path": "account-ui.css",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38097,
-      "sha256": "b957dd1d2881a33b7db8260e7de95e32ab9b00815af4dcba2ff6c12a84326d47"
+      "bytes": 38101,
+      "sha256": "f13aa30ea4f271e7e91aafe8836c38b24abac3b91b8b225c19a0f8725bc79ace"
     },
     {
       "path": "interaction-ui.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9843,
-      "sha256": "529c0fa257c52a249ae6c6e4590fd8070771284eeffc5e6a2eb57b8e010d9181"
+      "bytes": 9845,
+      "sha256": "693afaf54be75af06eae99c0c332c13d67480aa62e6b73679502dd90aa582edd"
     },
     {
       "path": "offline-roads.js",
@@ -1805,8 +1805,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1435045,
-      "sha256": "4c5427813b6d8e17b3f0fa401bbb057f103ec2a7b6ea75485eebbabe246e5add"
+      "bytes": 1449093,
+      "sha256": "02f01750c321dad99839990b0ac3ffe4af3d87de3d86a9a9e1b7577120bb36bb"
     },
     {
       "path": "west-data.json",
