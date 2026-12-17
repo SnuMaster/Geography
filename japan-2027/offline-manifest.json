@@ -1,6 +1,6 @@
 {
-  "revision": "20261217-kiseki-butter-open",
-  "totalBytes": 90903459,
+  "revision": "20261217-kiseki-restore-mocha",
+  "totalBytes": 90902826,
   "files": [
     {
       "path": "account-ui.css",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38085,
-      "sha256": "ed2eb398ff8461c26d466a4e2b41dab58cddbf1831946d85a1952601a111f89f"
+      "bytes": 38089,
+      "sha256": "926973dd9b618e98795a044cc1a98c52f8b0ba5359996aa440726af202313969"
     },
     {
       "path": "interaction-ui.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9837,
-      "sha256": "e9b6e948dd7b624ed51de53fc8bfb209bbe87e4d170aaaf838307c27aef0615b"
+      "bytes": 9839,
+      "sha256": "fa2307b49af5071c7a456e9f473ed7bf133aa41ff97a8b152fc2c796644e1189"
     },
     {
       "path": "offline-roads.js",
@@ -1805,8 +1805,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1455129,
-      "sha256": "4d6468b3e976688335c548fae518b5b53bfc994c610020fe85f39b1fe72fdd0c"
+      "bytes": 1454490,
+      "sha256": "f7f2579c96957c056ee7454774c3d360661c0963e830cbe9a6a58bc488fbb931"
     },
     {
       "path": "west-data.json",
