@@ -109,10 +109,10 @@ test('the two days swap while the 1/11 holiday stays on the calendar',()=>{
  require('../japan-2027/rail-departure-profiles');
  assert(globalThis.RailDepartureProfiles.holidays.includes(T.date(day.n)));
 });
-test('Jan 18 keeps lunch and two hours of shopping before an open-ended Akihabara meetup',()=>{
+test('Jan 18 keeps the lunch reservation and leaves Akihabara shopping to the 15:00 meetup',()=>{
  const day=dayFor('01/18'),stops=day.variants[0].stops,legs=b.routes.days[day.n+'-main'];
- const [hotel,street,shosen,lunch,radio,shops,meet]=stops;
- assert.deepEqual(stops.map(s=>s.planKey),['hotel','jimbochoBookStreet','shosenGrande','shaoyangchunAkiba','radio','mandarake','akihabaraMeet']);
+ const [hotel,street,shosen,lunch,meet]=stops;
+ assert.deepEqual(stops.map(s=>s.planKey),['hotel','jimbochoBookStreet','shosenGrande','shaoyangchunAkiba','akihabaraMeet']);
  assert.equal(hotel.end,'09:50');
  assert.equal(street.time,'10:35~10:55');
  assert.equal(shosen.time,'11:00~11:20');
@@ -121,20 +121,19 @@ test('Jan 18 keeps lunch and two hours of shopping before an open-ended Akihabar
   ['니시신주쿠 고초메','신주쿠'],['신주쿠','진보초'],['진보초','이와모토초']
  ]);
  assert.equal(b.data.metadata.transportPlan.pasmo.days.find(r=>r.day===day.n).amount,0);
- assert.deepEqual(legs.map(l=>l.fare.passEligible?l.fare.passExtraMin:l.fare.icYen),[0,0,0,0,0,0]);
+ assert.deepEqual(legs.map(l=>l.fare.passEligible?l.fare.passExtraMin:l.fare.icYen),[0,0,0,0]);
  assert.equal(lunch.diningBooking.arrival,'2027-01-18T12:00');
  assert.equal(lunch.diningBooking.status,'confirmed');
  assert.equal(lunch.diningBooking.partySize,1);
  assert.deepEqual(day.meals,[lunch.name]);
  assert.deepEqual(day.mealNotes,[{slot:'저녁',name:'미정'}]);
- assert.equal(radio.time,'13:00~13:35');
- assert.equal(shops.time,'13:45~15:10');
- assert.equal(meet.start,'15:30');
+ assert.equal(meet.start,'15:00');
  assert.equal(T.interval(meet).end,null);
- assert.equal(T.minutes(meet.start)-T.minutes(shops.end),20);
+ assert.match(day.note,/점심 후 자유 시간/);
+ assert.match(legs.at(-1).note,/거리 참고용/);
  assert.match(meet.description,/아키하바라.*친구/);
  assert.match(meet.coordinateNote,/참고 지점/);
- assert.doesNotMatch(JSON.stringify({day,legs}),/아메요코|간다묘진|아오나|카무덴|이케부쿠로|도쿄국립박물관|에도도쿄박물관/);
+ assert.doesNotMatch(JSON.stringify({day,legs}),/라디오회관|만다라케|스루가야|아메요코|간다묘진|아오나|카무덴|이케부쿠로|도쿄국립박물관|에도도쿄박물관/);
  assert.equal(b.data.nightRows.find(row=>row[0]===day.date)[2],'귀가 시간 미정');
  for(const [i,leg] of legs.entries()){
   const from=stops[i],to=stops[i+1];
