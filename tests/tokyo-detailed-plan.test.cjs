@@ -159,7 +159,7 @@ test('public map stops have unique new IDs, sources and one connected leg per in
 test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
-  ['restaurantNikko','tsumikko','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','ninoyaShimbashi','cafeZukke'],['fudoEkimae','spontiniShinjuku'],
+  ['restaurantNikko','tsumikko','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','ninoyaShimbashi','cafeZukke'],['fudoEkimae','spontiniShinjuku'],
   ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','kukuru','fugetsu','haidilaoShinjuku'],['okomeOkazu','suzuCafeGinza','sushiden'],
   ['santon','nabegoya2027'],['negishi','sweetCheckOmotesando','bebuya'],['shaoyangchunAkiba'],['unagiKikuchi','bistrotAbientot']
  ];
@@ -371,7 +371,7 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
   assert(T.minutes(stops[index+1].start)-T.minutes(meal.end)>=outbound.durationMinutes);
  }
  const towerStops=tower.variants[0].stops,photoIndex=towerStops.findIndex(stop=>stop.planKey==='shibaSevenElevenTower');
- const [hotel,mocha,gift,lunch,mini,character,stamp,kitte,marunouchi]=towerStops;
+ const [hotel,mocha,gift,lunch,mini,character,stamp,kitte,marunouchi,butter]=towerStops;
  assert.equal(hotel.end,'09:20');
  assert.equal(mocha.planKey,'mochaShinjuku');
  assert.equal(mocha.time,'10:00~11:15');
@@ -390,6 +390,10 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  assert.match(kitte.name,/KITTE/);
  assert.equal(kitte.time,'15:30~15:50');
  assert.equal(marunouchi.planKey,'marunouchi');
+ assert.equal(butter.planKey,'butterBieiMarunouchi');
+ assert.equal(butter.time,'16:05~16:35');
+ assert.match(butter.description,/16:10.*16:35.*포장/);
+ assert.equal(butter.diningBooking,undefined);
  const jan11Legs=b.routes.days['4-main'];
  assert.deepEqual(jan11Legs.slice(0,2).map(l=>l.parts.find(p=>p.lineId).lineId),['Toei.Oedo','JR-East.ChuoRapid']);
  assert.equal(jan11Legs.reduce((sum,l)=>sum+l.fare.icYen,0),1282);
@@ -399,6 +403,7 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  const [view,photo,ninoya,cafe]=towerStops.slice(photoIndex-1,photoIndex+3);
  assert.deepEqual([view.planKey,photo.planKey,ninoya.planKey,cafe.planKey],
   ['tower','shibaSevenElevenTower','ninoyaShimbashi','cafeZukke']);
+ assert.equal(view.time,'17:10~17:30');
  assert.equal(photo.time,'17:45~18:00');
  assert.equal(photo.address,'東京都港区芝3丁目15-9');
  assert.equal(ninoya.diningBooking.arrival,'2027-01-11T18:30');

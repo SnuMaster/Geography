@@ -1,6 +1,6 @@
 {
-  "revision": "20261217-kiseki-jan18-shrine-market",
-  "totalBytes": 90897447,
+  "revision": "20261217-kiseki-marunouchi-butter",
+  "totalBytes": 90902850,
   "files": [
     {
       "path": "account-ui.css",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38101,
-      "sha256": "f13aa30ea4f271e7e91aafe8836c38b24abac3b91b8b225c19a0f8725bc79ace"
+      "bytes": 38097,
+      "sha256": "6f0169e92fba3fae5013b69530d26616a09ed5d91433be27878818f638ce692a"
     },
     {
       "path": "interaction-ui.js",
@@ -671,8 +671,8 @@
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9845,
-      "sha256": "693afaf54be75af06eae99c0c332c13d67480aa62e6b73679502dd90aa582edd"
+      "bytes": 9843,
+      "sha256": "924dda6133dbb79395a5b6d6ce799d4a4f88ce00d7fe4110a537ccd7349e3213"
     },
     {
       "path": "offline-roads.js",
@@ -1805,8 +1805,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1449093,
-      "sha256": "02f01750c321dad99839990b0ac3ffe4af3d87de3d86a9a9e1b7577120bb36bb"
+      "bytes": 1454502,
+      "sha256": "e1cc49ed1f76f25b5d523909b072d25fb894545787f668fbe7b01924d0a32635"
     },
     {
       "path": "west-data.json",
