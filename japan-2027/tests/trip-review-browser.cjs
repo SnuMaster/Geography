@@ -518,10 +518,10 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
     if(d.n===5&&!ss.some(s=>s.planKey==='mentsudan'))throw Error('Missing Shinjuku dinner');
     if(d.n===3){
      const itinerary=document.querySelector('#stopList').textContent;
-     if(!/14:00.*고토쿠지.*14:35.*세타가야선 고양이 전차.*15:35.*트레팩스타일.*16:09.*코인로커.*16:23.*BONUS TRACK.*16:45.*뉴헤이로/s.test(itinerary)||itinerary.includes('빈티지 JAM'))throw Error('Wrong Gotokuji or Shimokitazawa shopping itinerary');
+     if(!/14:00.*고토쿠지.*14:35.*세타가야선 고양이 전차.*15:20.*트레팩스타일.*15:54.*코인로커.*16:12.*BONUS TRACK.*16:45.*뉴헤이로/s.test(itinerary)||itinerary.includes('빈티지 JAM'))throw Error('Wrong Gotokuji or Shimokitazawa shopping itinerary');
      if(!r.map.getContainer().querySelector('.leaflet-marker-icon[title*="트레팩스타일"]'))throw Error('Missing Trefac shop pin');
     }
-    if(d.n===4&&!/12:45.*Luv.Fish\?.*14:05.*JR 도쿄역 종이 스탬프.*교코도리/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Tokyo Station stamp after lunch');
+    if(d.n===4&&!/12:45.*Luv.Fish\?.*14:00.*치이카와 베이커리 mini.*15:12.*JR 도쿄역 종이 스탬프.*교코도리.*16:05.*BUTTER/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Tokyo Station stamp after lunch');
     if(d.n===5&&(ss.some(s=>s.planKey==='ropeway')||!document.querySelector('#dayNote')?.textContent.includes('15:50 레드라인 → 가와구치코역 16:09')))throw Error('Wrong Kawaguchiko return itinerary');
     if(d.n===7&&!/12:20.*도요스 8층 바다 전망 족욕 정원.*13:00.*이키노야.*16:00.*오다이바 덱스 해변 전망 데크.*17:25.*오다이바 레인보우브리지 야경.*18:00.*츠루하시 후게츠/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Toyosu and Odaiba waterfront stops');
     if(d.n===8){

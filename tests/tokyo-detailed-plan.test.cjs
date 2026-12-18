@@ -41,15 +41,19 @@ test('January 10 has enough time for dinner before the SHELTER show and a flexib
  const legs=b.routes.days['3-main'];
  const [toShop,toLocker,toBonus,toDinner,toShow,toHotel]=legs.slice(-6);
  const [entry,shop]=stops.slice(-7,-5);
- assert.deepEqual([entry.planKey,shop.planKey,shop.time],['shimokita','shimokitazawaTrefacEast','15:35~16:05']);
+ assert.deepEqual([entry.planKey,shop.planKey,shop.time],['shimokita','shimokitazawaTrefacEast','15:20~15:50']);
  assert(!stops.some(stop=>/VintageJam$/.test(stop.planKey||'')));
  for(const [from,to,leg] of [[entry,shop,toShop],[shop,locker,toLocker],[locker,bonus,toBonus],[bonus,dinner,toDinner]]){
   assert.deepEqual([leg.fromUid,leg.toUid],[from.uid,to.uid]);
   assert.ok(leg.durationMinutes<=T.minutes(to.start)-T.minutes(from.end));
  }
- assert.equal(bonus.time,'16:23~16:38');
+ assert.equal(bonus.time,'16:12~16:27');
+ assert.equal(stops[5].time,'14:35~14:39');
+ assert.equal(entry.time,'15:10~15:15');
+ assert.match(day.important,/14:40.*16:33.*16:45/);
+ assert.equal(T.minutes(dinner.start)-T.minutes(bonus.end)-toDinner.durationMinutes,12);
  assert.equal(locker.planKey,'shimokitazawaLocker');
- assert.equal(locker.time,'16:09~16:15');
+ assert.equal(locker.time,'15:54~16:04');
  assert.match(locker.description,/중앙구 개찰구 밖 자동발매기 옆/);
  assert.equal(dinner.planKey,'newHaloShimokitazawa');
  assert.equal(dinner.time,'16:45~17:30');
@@ -393,6 +397,9 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  assert.equal(butter.planKey,'butterBieiMarunouchi');
  assert.equal(butter.time,'16:05~16:35');
  assert.match(butter.description,/16:10.*16:35.*포장/);
+ assert.match(mini.description,/14:25.*캐릭터스트리트/);
+ assert.match(butter.description,/포장 줄도 길면 바로 이동/);
+ assert.match(dayFor('01/11').note,/11:55.*정리권.*14:25.*16:10.*16:35 출발/);
  assert.equal(butter.diningBooking,undefined);
  const jan11Legs=b.routes.days['4-main'];
  assert.deepEqual(jan11Legs.slice(0,2).map(l=>l.parts.find(p=>p.lineId).lineId),['Toei.Oedo','JR-East.ChuoRapid']);
