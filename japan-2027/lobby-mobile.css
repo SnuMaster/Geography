@@ -9,8 +9,9 @@
 
  /* Masthead: ivory lobby desk instead of the navy bar */
  body.command-center.travel-shell .topbar{background:linear-gradient(#fffdf8,#f6f0e4);color:var(--lobby-ink);border-bottom:1px solid var(--lobby-rule);box-shadow:inset 0 -3px 0 #f4ede0}
- body.command-center.travel-shell .topbar .brand{color:var(--lobby-ink);font-family:var(--lobby-serif);letter-spacing:.32em}
- body.command-center.travel-shell .topbar .brand>span:last-child:after{content:'軌\A跡';white-space:pre;display:inline-flex;align-items:center;justify-content:center;width:16px;height:22px;margin-left:6px;vertical-align:middle;border:1.2px solid var(--lobby-seal);border-radius:3px;color:var(--lobby-seal);font:500 8px/1.05 var(--lobby-jp);letter-spacing:0;text-align:center}
+ body.command-center.travel-shell .topbar .brand{color:var(--lobby-ink);font-family:var(--lobby-serif);letter-spacing:.2em}
+ body.command-center.travel-shell .topbar .brand>span:last-child{position:relative}
+ body.command-center.travel-shell .topbar .brand>span:last-child:after{content:'軌\A跡';white-space:pre;position:absolute;top:1px;right:-24px;display:flex;align-items:center;justify-content:center;width:16px;height:22px;border:1.2px solid var(--lobby-seal);border-radius:3px;color:var(--lobby-seal);font:500 8px/1.05 var(--lobby-jp);letter-spacing:0;text-align:center}
  body.command-center.travel-shell .topbar .brand-year{color:var(--lobby-soft);font-family:var(--lobby-jp);letter-spacing:.2em}
  body.command-center.travel-shell .topbar .brandmark img{filter:sepia(.35) saturate(.8)}
  body.command-center.travel-shell .topbar :where(button){color:var(--lobby-ink)}
@@ -92,7 +93,7 @@
  /* Date dock: brass-ruled key cards */
  body.command-center.travel-shell #shellDateDock{background:#fffdf9;border-top:1px solid var(--lobby-rule);box-shadow:inset 0 3px 0 #f4ede0}
  body.command-center.travel-shell #shellDateDock .shell-dock-title span{color:var(--lobby-brass-text);letter-spacing:.2em}
- body.command-center.travel-shell #shellDateDock .shell-dock-title span:after{content:'全行程';display:block;font:400 10px var(--lobby-jp);letter-spacing:.3em;color:var(--lobby-soft)}
+ body.command-center.travel-shell #shellDateDock .shell-dock-title span:after{content:'全行程';display:block;font:400 9px var(--lobby-jp);letter-spacing:.2em;color:var(--lobby-soft);white-space:nowrap}
  body.command-center.travel-shell #shellDateDock .shell-dock-title strong{font-family:var(--lobby-serif);font-weight:500;letter-spacing:.2em;color:var(--lobby-ink)}
  body.command-center.travel-shell #dayList .day-item{background:#fffdf9;border-color:var(--lobby-rule);border-radius:2px}
  body.command-center.travel-shell #dayList .day-item.active{background:var(--lobby-ink);border-color:var(--lobby-ink);box-shadow:none;color:var(--lobby-paper)}
