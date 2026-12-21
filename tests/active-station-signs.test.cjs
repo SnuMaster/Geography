@@ -26,7 +26,7 @@ const verified={
  'JR-East.KeihinTohokuNegishi':{'桜木町':'JK11','横浜':'JK12'},
  'JR-East.ShonanShinjuku':{'新宿':'JS20','横浜':'JS13'},
  'JR-East.Yokosuka':{'鎌倉':'JO07'},
- 'JR-East.Yamanote':{'新宿':'JY17','渋谷':'JY20','原宿':'JY19','秋葉原':'JY03','御徒町':'JY04','上野':'JY05','池袋':'JY13'},
+ 'JR-East.Yamanote':{'新宿':'JY17','新橋':'JY29','渋谷':'JY20','原宿':'JY19','秋葉原':'JY03','御徒町':'JY04','上野':'JY05','池袋':'JY13'},
  'Keio.Inokashira':{'吉祥寺':'IN17','下北沢':'IN05'},
  'Minatomirai.Minatomirai':{'横浜':'MM01','元町・中華街':'MM06'},
  'Odakyu.Odawara':{'下北沢':'OH07','豪徳寺':'OH10','新宿':'OH01'},
