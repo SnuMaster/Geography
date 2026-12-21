@@ -218,7 +218,7 @@ test('the arrival IC card and local buses are listed as on-site purchases for th
  assert.equal(nikkoBus.date,'1/9');
  assert.doesNotMatch(nikkoBus.note,/프리패스|NIKKO MaaS/);
  const dining=rows.filter(x=>x.group==='food');
- assert.equal(dining.find(x=>x.name.includes('오모이데 요코초')).date,'1/8');
+ assert(!dining.some(x=>/오모이데 요코초|규카츠 아오나/.test(x.name)));
  assert(!dining.some(x=>/무기토로|요로이야|미즈마치/.test(x.name)));
  const chinatownSnack=dining.find(x=>x.name==='요코하마 차이나타운 간식 (선택)');
  assert.equal(chinatownSnack.date,'1/16');
