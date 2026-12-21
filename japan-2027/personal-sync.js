@@ -81,7 +81,7 @@
    const all=store.getAll();
    all.onsuccess=()=>{
     if(u!==user)return abort(Error('계정이 변경되어 첨부를 중단했어요.'));
-    if(all.result.length>=30||all.result.reduce((sum,f)=>sum+f.data.length,data.length)>28*1024*1024)return abort(Error('첨부 보관 한도를 초과했어요.'));
+    if(all.result.length>=80||all.result.reduce((sum,f)=>sum+f.data.length,data.length)>60*1024*1024)return abort(Error('첨부 보관 한도를 초과했어요.'));
     writeGeneration++;
     store.add({id:crypto.randomUUID(),owner,name:attachment.name.slice(0,200),data});
    };

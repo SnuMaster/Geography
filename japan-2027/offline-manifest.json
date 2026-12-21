@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 90971122,
+  "totalBytes": 90971108,
   "files": [
     {
       "path": "account-ui.css",
@@ -485,14 +485,14 @@
     {
       "path": "command-center.js",
       "kind": "shell",
-      "bytes": 32894,
-      "sha256": "fd7f3f70935363f03a1d291259d6f83b8ab6c167b8dcc66fb1b9cac4c6520b8d"
+      "bytes": 32898,
+      "sha256": "3ce5325d333cc6d4b90f698f98a91ba0208587fbfc76c8a76477dfe2eab4de30"
     },
     {
       "path": "command-core.js",
       "kind": "shell",
       "bytes": 10842,
-      "sha256": "0abfbe2685cd5cb40070c11ee8cdeb60816adf13d3418a9279289ac0a6e67d4d"
+      "sha256": "e9ab9bda490faa9d0524d32df22d88f82356c4ff675ac2f2635e36162d8ab1bd"
     },
     {
       "path": "connection-core.js",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38127,
-      "sha256": "f9c480c6c2c8d88b7052cd59a940bc07115f084f40b5d9c0aec7c6ca65b5fd7e"
+      "bytes": 38109,
+      "sha256": "d807d6575c4c04befe25a7b90cf00771ee6fdfc33b839b3601548fdb4bb7338c"
     },
     {
       "path": "interaction-ui.js",
@@ -702,7 +702,7 @@
       "path": "personal-sync.js",
       "kind": "shell",
       "bytes": 15313,
-      "sha256": "2dea9f694018d19c70a10e1cd631d8e64fc59260987e1cff35e8a1fa5e226884"
+      "sha256": "7037e4d6ccf75ca4262621da0ca6fec6962afe0602931787d8fe4ff659d15c63"
     },
     {
       "path": "personal-trip.js",
