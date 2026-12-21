@@ -1,5 +1,5 @@
-/* U · 밝은 호텔 로비 — phone screens only. Presentation only: data, transport colours and map tiles are untouched. */
-@media (max-width:699px){
+/* U · 밝은 호텔 로비 — phones and unfolded foldables (≤1100px, same breakpoint as fold-layout.js). Presentation only. */
+@media (max-width:1100px){
  body.command-center.travel-shell{
   --lobby-paper:#f8f4ec;--lobby-card:#fffdf9;--lobby-ink:#2a2219;--lobby-muted:#6d6253;--lobby-soft:#7d6c52;
   --lobby-rule:#e2d7c4;--lobby-rule-soft:#ece4d6;--lobby-brass:#9c7a45;--lobby-brass-text:#8c6b3a;--lobby-seal:#b5452f;
