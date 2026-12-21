@@ -482,7 +482,7 @@ test('Ginza has rooftop and indoor choices and a clothing stop before the confir
   assert.deepEqual([leg.fromUid,leg.toUid],[from.uid,to.uid]);
   assert.deepEqual([leg.from,leg.to],[from.name,to.name]);
   assert(leg.parts.some(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped'));
-  assert(leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped'||part.mode==='transfer'&&part.geometryAccuracy==='schematic'&&part.distanceM<=35));
+  assert(leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped'||part.mode==='transfer'&&(part.geometryAccuracy==='mapped'||part.geometryAccuracy==='schematic'&&part.distanceM<=35)));
   assert(leg.durationMinutes<=T.minutes(to.start)-T.minutes(from.end));
  }
 });

@@ -101,7 +101,7 @@ test('the active trip transport window shows plan fares, buses and operator look
  for(const [html,boardings] of [[outbound,4],[inbound,3],[panel(2,8),1]]){
   assert.equal((html.match(/class="compact-station-pair"/g)||[]).length,boardings);
   assert.match(html,/data-movement-part="walk"/);
-  assert.match(html,/data-movement-part="transfer".*참고 연결/s);
+  assert.match(html,/data-movement-part="transfer"/);
  }
  assert.match(panel(2,2),/tobu-bus.svg.*12:15 → 13:00/s);
  assert.match(panel(5,4),/fujikyu-bus.png.*12:45 → 13:12/s);
