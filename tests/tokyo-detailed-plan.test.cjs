@@ -236,7 +236,7 @@ test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed ent
  const day=b.data.days.find(day=>day.n===10),stops=day.variants[0].stops,legs=b.routes.days['10-main'];
  const [lunch,humanMade,fender,bakery,teras,cafe,parco,union,dinner,tower,hotel]=stops.slice(2);
  assert.deepEqual(stops.slice(2).map(stop=>stop.planKey),['negishi','humanMadeTokyo','fenderFlagshipTokyo','chiikawaBakery','terasHarakado','sweetCheckOmotesando','pokemonCenterShibuya','unionRecordShibuya','bebuya','towerRecordsShibuya','hotel']);
- assert.deepEqual([lunch.time,humanMade.time,fender.time,bakery.time,teras.time,cafe.time,parco.time,union.time],['10:30~11:05','11:15~12:15','12:23~13:23','13:45~14:45','14:55~15:25','15:45~16:15','16:50~17:50','17:52~18:12']);
+ assert.deepEqual([lunch.time,humanMade.time,fender.time,bakery.time,teras.time,cafe.time,parco.time,union.time],['10:30~11:05','11:15~12:15','12:23~13:23','13:45~14:45','14:55~15:25','15:45~16:15','16:50~17:50','17:54~18:12']);
  assert.match(union.address,/渋谷PARCO B1F/);
  assert.match(lunch.address,/神宮前4-32-13.*3F/);
  assert.equal(humanMade.modeFromPrevious,'walk');
