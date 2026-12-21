@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),F=require('
 test('rail totals count full payments and express surcharges once in their payment currency',()=>{
  const {data,routes}=require('../japan-2027/trip-update.json');
  const total=date=>F.totalLabel(F.summarize(routes.days[data.days.find(day=>day.date===date).n+'-main'],{scope:'japan-rail'}));
- assert.equal(total('01/08'),'29,767원 + 534엔');
+ assert.equal(total('01/08'),'29,767원 + 932엔');
  assert.equal(total('01/09'),'42,700원 + 3,978엔');
  assert.equal(total('01/10'),'0원 + 1,417엔');
  assert.equal(total('01/12'),'76,590원 + 356엔');

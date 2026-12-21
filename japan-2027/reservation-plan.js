@@ -138,7 +138,6 @@
    push(ibuki);
   }
   const diningBookings=[
-   ['gyukatsuAona','https://www.hotpepper.jp/strJ001164536/','세이부신주쿠역 앞 · 1/8 19:00 1인 · 핫페퍼 리퀘스트 예약(RB0000167) · 매장 승인 대기.'],
    ['newHaloShimokitazawa','https://www.hotpepper.jp/strJ004536765/yoyaku/','시모키타자와에서 공연 전 저녁 · 16:45 금연 테이블석 1인 · 핫페퍼 예약 확정(SEC430609).'],
    ['luvfish','https://www.hotpepper.jp/strJ003560007/','성인의 날 점심 · 카이센동은 현장에서 주문.'],
    ['ninoyaShimbashi','https://www.hotpepper.jp/strJ003648133/','신바시 시오도메점 · 18:30 금연 카운터 1인 · 오뎅 저녁.'],
@@ -380,6 +379,7 @@
   add('nikkoStation','닛코 주젠지온센 방면 버스','일반 도부 노선버스는 지정석 없이 정류장에서 탑승해요. 개별 승차는 겨울 공표 운임 기준 성인 편도 1,250엔이에요.','https://www.tobu-bus.com/pc/assets/pdf/nikko_rosen_winter_en.pdf?20261118=');
   add('kegon','게곤폭포 엘리베이터','현장에서 표를 살 수 있어요.','https://www.kegon.jp/info/');
   add('sunshineAquarium','이케부쿠로 선샤인 수족관','날짜별 가격과 입장권 잔여는 공식 달력에서 확인하세요. 온라인 입장권과 현장권을 안내해요.','https://sunshinecity.jp/aquarium/ticket/');
+  dining('uobeiShibuya','우오베이 시부야 도겐자카점','예약 없이 현장 대기. 터치패널로 주문하는 회전초밥이에요.','https://www.uobei.info/');
   dining('kayashima','가야시마 점심','예약은 16:00 이후에 받는다고 안내돼 있어요. 점심은 현장 방문이에요.','https://tabelog.com/tokyo/A1320/A132001/13040521/');
   dining('poni','포니피리카 저녁','매장 안내 기준으로 토·일·공휴일은 예약을 받지 않아요. 일요일 저녁은 현장에서 줄을 서면 돼요.','https://tabelog.com/tokyo/A1318/A131802/13164953/');
   dining('acacia','아카시아 신주쿠 본점','전 좌석 자유석이라 현장에서 이용해요.','https://www.restaurant-acacia.com/%E3%82%A2%E3%82%AB%E3%82%B7%E3%82%A2shinjuku-honten/');
