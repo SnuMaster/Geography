@@ -95,7 +95,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.match(bakery.note,/13:45 우선입장 예약 완료.*13:30/);
  assert.match(bakery.details.join(' '),/13:30.*QR/);
  assert.equal(by.ibuki,undefined);
- const confirmed={luvfish:['1/11 · 12:45','핫페퍼'],ikinoya:['1/14 · 13:00','TableCheck'],fugetsu:['1/14 · 18:00','타베로그'],sushiden:['1/15 · 18:00','이큐'],'bebuya-shibuya':['1/17 · 18:45','타베로그',3]};
+ const confirmed={luvfish:['1/11 · 12:45','핫페퍼'],ikinoya:['1/14 · 14:00','TableCheck'],fugetsu:['1/14 · 18:00','타베로그'],sushiden:['1/15 · 18:00','이큐'],'bebuya-shibuya':['1/17 · 18:45','타베로그',3]};
  for(const [key,[start,provider,partySize=1]] of Object.entries(confirmed)){
   assert.equal(by[key].date,`${start} · ${partySize}인 · ${provider}`);
   assert.equal(by[key].diningStatus,'confirmed');
@@ -137,7 +137,7 @@ test('the eight dining reservations match the latest reservation lists',()=>{
  const by=Object.fromEntries(P.build(context(),legacy).map(item=>[item.key,item]));
  const confirmed={
   kamakuraShokudo:'1/13 · 12:45 · 1인 · 타베로그',enoshimaOsakana:'1/13 · 17:30 · 1인 · 타베로그',
-  ikinoya:'1/14 · 13:00 · 1인 · TableCheck',fugetsu:'1/14 · 18:00 · 1인 · 타베로그',
+  ikinoya:'1/14 · 14:00 · 1인 · TableCheck',fugetsu:'1/14 · 18:00 · 1인 · 타베로그',
   haidilaoShinjuku:'1/16 · 20:00 · 1인 · 타베로그','bebuya-shibuya':'1/17 · 18:45 · 3인 · 타베로그',
   unagiKikuchi:'1/19 · 12:15 · 1인 · 타베로그',bistrotAbientot:'1/19 · 17:30 · 1인 · 타베로그'
  };

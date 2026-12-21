@@ -37,7 +37,7 @@ test('Yurikamome amounts follow their exact station pairs',()=>{
  const legs=legsFor('01/14');
  const fares=legs.flatMap(leg=>leg.fare.breakdown.filter(row=>row.operator==='Yurikamome'));
  assert.deepEqual(fares.map(({fromJa,toJa,icYen})=>[fromJa,toJa,icYen]),[
-  ['豊洲','市場前',189],['市場前','東京国際クルーズターミナル',325],['お台場海浜公園','汐留',325]
+  ['新橋','市場前',388],['市場前','東京国際クルーズターミナル',325],['お台場海浜公園','汐留',325]
  ]);
 });
 test('applying fare evidence preserves the current airport train and selected flights',()=>{

@@ -46,7 +46,7 @@ const verified={
  'TokyoMetro.Marunouchi':{'霞ケ関':'M15','新宿':'M08','新宿三丁目':'M09','新宿御苑前':'M10','赤坂見附':'M13'},
  'TokyoMetro.Yurakucho':{'月島':'Y21','豊洲':'Y22'},
  'TokyoMonorail.HanedaAirport':{'モノレール浜松町':'MO01','羽田空港第3ターミナル':'MO08'},
- 'Yurikamome.Yurikamome':{'豊洲':'U16','市場前':'U14','東京国際クルーズターミナル':'U08','お台場海浜公園':'U06','汐留':'U02'}
+ 'Yurikamome.Yurikamome':{'新橋':'U01','豊洲':'U16','市場前':'U14','東京国際クルーズターミナル':'U08','お台場海浜公園':'U06','汐留':'U02'}
 };
 function expected(part,side){
  const edge=side==='to'?part.throughParts?.at(-1):part.throughParts?.[0];

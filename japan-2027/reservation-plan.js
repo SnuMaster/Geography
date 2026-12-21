@@ -280,6 +280,20 @@
     details:[stop.address,...(stop.details.thingsToDo||[]),stop.details.costLabel]
    });
   }
+  const kart=find('streetKartAkiba2');
+  if(kart){
+   const {stop,day,variant}=kart;
+   const booking=stop.visitBooking,confirmed=booking?.status==='confirmed';
+   push({
+    key:'streetKartAkiba2',group:'visit',kind:confirmed?'예약 완료':'예약 전',
+    action:confirmed?undefined:'reserve',visitStatus:booking?.status,visitArrival:booking?.arrival,
+    confirmDate:confirmed?booking.arrival:undefined,
+    name:'스트리트 카트 시부야·황궁 2시간 코스',day:day.n,variant:variant.id,stop:stop.name,
+    date:date(day)+' · 09:30 집합 · 10:00 출발',note:stop.details.reservationNote,url:stop.source,source:stop.source,
+    bookingUrl:confirmed?undefined:booking?.ticketUrl,bookingLabel:'Klook',
+    details:[stop.address,...(stop.details.thingsToDo||[]),'국제운전면허증(제네바 1949, 종이 수첩)은 출국 전 한국에서 발급',stop.details.costLabel]
+   });
+  }
   const concert=find('shelterStartHereAgain');
   if(concert?.stop.eventBooking){
    const {title,venue,doors,starts,priceYen,ticketUrl,source,payment,myTicketsUrl,drinkNote}=concert.stop.eventBooking;
