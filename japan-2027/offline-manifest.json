@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91035269,
+  "totalBytes": 91056064,
   "files": [
     {
       "path": "account-ui.css",
@@ -17,8 +17,8 @@
     {
       "path": "app.js",
       "kind": "shell",
-      "bytes": 108621,
-      "sha256": "852b56e556f504a730c9846f825afeea244d4c9519f46aa028c092e06b99c802"
+      "bytes": 109248,
+      "sha256": "0c1f005f1bf670f513429adaab641c4e9158a547ead5eef31ad26e9cc594df26"
     },
     {
       "path": "assets/airlines/ana.svg",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38105,
-      "sha256": "3f5167d39488285d5a5aba6ec846062382c9d4abc22fc83dc37e170d45c6b2e7"
+      "bytes": 38100,
+      "sha256": "1d0b3271d1536d5efdef17bb8994409082916e2f1cc6dfaf3025ee5629e0b600"
     },
     {
       "path": "interaction-ui.js",
@@ -1811,8 +1811,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1555549,
-      "sha256": "a74518e984245ee0d002f5765b7ffdffd0f8c89c71626e1419f1cbdc274362ab"
+      "bytes": 1575722,
+      "sha256": "17eb1c5ed6f47cac522e0ada1b94e2e212ef8e3b4b741aec1a0b833bbb263911"
     },
     {
       "path": "west-data.json",
