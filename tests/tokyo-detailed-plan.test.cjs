@@ -61,7 +61,7 @@ test('January 10 has enough time for dinner before the SHELTER show and a flexib
  assert.match(locker.description,/중앙구 개찰구 밖 자동발매기 옆/);
  assert.equal(dinner.planKey,'newHaloShimokitazawa');
  assert.equal(dinner.time,'16:45~17:30');
- assert.equal(dinner.diningBooking.status,'planned');
+ assert.equal(dinner.diningBooking.status,'confirmed');
  assert.equal(show.planKey,'shelterStartHereAgain');
  assert.equal(show.eventBooking.doors,'18:00');
  assert.equal(show.eventBooking.starts,'18:30');

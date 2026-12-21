@@ -28,8 +28,8 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.match(show.details.join(' '),/3,500엔.*175엔.*165엔.*음료비.*600엔.*미확인/);
  const newHalo=by.newHaloShimokitazawa;
  assert.equal(newHalo.date,'1/10 · 16:45 · 1인 · 핫페퍼');
- assert.equal(newHalo.diningStatus,'planned');
- assert.equal(newHalo.action,'reserve');
+ assert.equal(newHalo.diningStatus,'confirmed');
+ assert.equal(newHalo.action,undefined);
  assert.equal(by['shibuya-sky'],undefined);
  assert(!P.onSite(context()).some(item=>item.name==='도쿄국립박물관 본관'));
  assert(!P.onSite(context()).some(item=>item.name==='에도도쿄박물관'));
