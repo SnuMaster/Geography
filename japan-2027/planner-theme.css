@@ -213,6 +213,7 @@ body.command-center.travel-shell .booking-item.is-complete .booking-item-title{c
 .booking-number-import textarea{display:block;width:100%;margin:.35rem 0;font:inherit}
 .booking-numbers{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.35rem}
 .booking-number{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.25rem .45rem;padding:.35rem .5rem;min-height:2.25rem;max-width:100%;border:1px solid #d8cbbb;border-radius:5px;background:#fcfaf5;color:#235747;text-align:left;font-size:.8125rem}
+.booking-number-edit{margin-top:.35rem}.booking-number-edit summary{cursor:pointer;font-size:.8125rem;color:#805221;min-height:2rem;display:flex;align-items:center}.booking-number-edit-row{display:flex;gap:.35rem;margin-top:.3rem}.booking-number-edit-row input{flex:1;min-width:0;min-height:2.5rem;padding:.3rem .5rem;border:1px solid #d8cbbb;border-radius:5px;font:inherit;font-variant-numeric:tabular-nums;text-transform:uppercase}.booking-number-edit-row button{min-height:2.5rem;padding:.3rem .8rem;border:1px solid #235747;border-radius:5px;background:#235747;color:#fff;font-size:.8125rem}
 .booking-number b{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .dining-reservation .booking-number{margin-top:.35rem}
 @media(max-width:560px){.dining-status-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.dining-table{min-width:29rem}}
