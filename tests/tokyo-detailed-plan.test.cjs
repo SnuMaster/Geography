@@ -334,7 +334,7 @@ test('Narita Express and airport movements retain the correct local dates and fa
  assert.equal(flightBack.departureAt,Date.parse('2027-01-20T01:55:00+09:00'));
  assert.equal(flightBack.arrivalAt,Date.parse('2027-01-20T04:40:00+09:00'));
  assert.equal(busBack.departureAt,Date.parse('2027-01-20T06:50:00+09:00'));
- assert.equal(busBack.arrivalAt,Date.parse('2027-01-20T10:56:00+09:00'));
+ assert.equal(busBack.arrivalAt,Date.parse('2027-01-20T11:02:00+09:00'));
  assert.equal(busBack.fare.min,45200);
  assert.match(busBack.travel.notice,/10B-3.*동대구터미널 1층 하차장.*중간 승하차 정류장 없음/);
  assert.match(busBack.travel.notice,/동대구 직통 07:20편 또는 08:00편.*이용일 운행과 좌석은 예매 화면에서 확인/);

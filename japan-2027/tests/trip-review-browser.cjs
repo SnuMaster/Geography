@@ -462,12 +462,12 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(!r.map.getContainer().querySelector('.bus-company-symbol .operator-kyungbuk-express'))throw Error('Missing Kyungbuk Express logo on the map');
    if(!r.map._popup?.getElement()?.querySelector('.bus-popup-logo.operator-kyungbuk-express'))throw Error('Missing Kyungbuk Express logo in bus details');
    const busPopup=r.map._popup?.getElement()?.textContent||'';
-   if(!busPopup.includes('06:50')||!busPopup.includes('10:56')||!busPopup.includes('10B-3')||!busPopup.includes('동대구터미널 1층 하차장'))throw Error('Wrong return bus timetable or stops');
+   if(!busPopup.includes('06:50')||!busPopup.includes('11:02')||!busPopup.includes('10B-3')||!busPopup.includes('동대구터미널 1층 하차장'))throw Error('Wrong return bus timetable or stops');
    if(!busPopup.includes('07:20편 또는 08:00편'))throw Error('Missing airport bus map backups');
    const busPicker=r.map._popup.getElement().querySelector('[data-connection-choice]');
    busPicker.value='08:00';busPicker.dispatchEvent(new Event('change',{bubbles:true}));
    const busImpact=document.querySelector('#stopList [data-connection-impact]').textContent;
-   if(!busImpact.includes('08:00 동대구 직통')||!busImpact.includes('발권 화면')||!busImpact.includes('10:56')||!busImpact.includes('버스 도착·짐 수령 후')||busImpact.includes('11:10'))throw Error('Return backup did not distinguish the relative taxi time');
+   if(!busImpact.includes('08:00 동대구 직통')||!busImpact.includes('발권 화면')||!busImpact.includes('11:02')||!busImpact.includes('버스 도착·짐 수령 후')||busImpact.includes('11:10'))throw Error('Return backup did not distinguish the relative taxi time');
    const taxiCard=document.querySelector('#stopList [data-stop="3"]');
    if(!taxiCard?.querySelector('.stop-time')?.textContent.includes('버스 도착·짐 수령 후')||!taxiCard?.textContent.includes('도보 약 10분'))throw Error('Missing relative taxi pickup and walk on the itinerary');
    const station=r.getStops().at(-1),walk=b.routeData.days['13-main'].at(-1);

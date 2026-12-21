@@ -43,7 +43,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(flight.kind,'전자항공권 발권 완료');
  assert.equal(flight.paymentStatus,'paid');
  assert.match(flight.note,/전자항공권.*11:10.*13:20/);
- assert.equal(bus.date,'1/20 06:50 → 10:56');
+ assert.equal(bus.date,'1/20 06:50 → 11:02');
  assert.match(bus.details.join(' '),/10B-3.*직통 07:20편 또는 08:00편/);
  assert.match(bus.details.at(-1),/경북고속.*06:50 공개 배차/);
  const fuji=by['fuji-excursion'];
