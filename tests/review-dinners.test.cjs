@@ -4,8 +4,10 @@ const test=require('node:test'),assert=require('node:assert/strict'),b=require('
 test('Kawaguchiko and Nikko both stop for dinner in Shinjuku before returning to the hotel',()=>{
  const [fuji,nikko]=['01/12','01/09'].map(date=>b.data.days.find(d=>d.date===date));
  const fujiStops=fuji.variants[0].stops,nikkoStops=nikko.variants[0].stops;
- const dinner=fujiStops.at(-2),fujiLegs=b.routes.days[fuji.n+'-main'],nikkoLegs=b.routes.days[nikko.n+'-main'];
- const [toDinner,toHotel]=fujiLegs.slice(-2);
+ const dinner=fujiStops.at(-3),fujiLegs=b.routes.days[fuji.n+'-main'],nikkoLegs=b.routes.days[nikko.n+'-main'];
+ const [toDinner,fromDinner,toHotel]=fujiLegs.slice(-3);
+ assert.equal(fujiStops.at(-2).planKey,'heavenTokyo');
+ assert.deepEqual([fromDinner.fromUid,fromDinner.toUid,toHotel.fromUid],[dinner.uid,fujiStops.at(-2).uid,fujiStops.at(-2).uid]);
  assert.equal(dinner.planKey,'spontiniShinjuku');
  assert.equal(dinner.time,'20:05~20:50');
  assert.match(dinner.details.hours,/라스트오더 21:30/);
@@ -17,8 +19,7 @@ test('Kawaguchiko and Nikko both stop for dinner in Shinjuku before returning to
  assert.equal(toDinner.parts[0].mode,'walk');
  assert(G.distance([dinner.lat,dinner.lng],toDinner.parts.at(-1).coords.at(-1))<2);
  assert(toHotel.parts.some(p=>p.mode==='metro'));
- assert.equal(toHotel.fromUid,dinner.uid);
- assert(G.distance([dinner.lat,dinner.lng],toHotel.parts[0].coords[0])<2);
+ assert(G.distance([dinner.lat,dinner.lng],fromDinner.parts[0].coords[0])<2);
  const ichiran=nikkoStops.at(-2),[toIchiran,fromIchiran]=nikkoLegs.slice(-2);
  assert.equal(ichiran.planKey,'ichiranNishiShinjuku');
  assert(nikko.meals.includes(ichiran.name));

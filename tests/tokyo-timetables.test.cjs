@@ -43,6 +43,8 @@ test('every active rail part has a timetable profile, booked service or official
   const lookup=(leg.dayNumber===12&&[3,4].includes(leg.legIndex)&&lunchRouteLookups[part.fromCode])||
    (leg.dayNumber===11&&part.lineId==='Toei.Shinjuku'&&['S01','S06'].includes(part.fromCode)&&
     ['https://www.kotsu.metro.tokyo.jp/subway/timetable/','도에이 신주쿠선 공식 시간표'])||
+   (part.lineId==='Toei.Oedo'&&part.from==='신주쿠니시구치'&&part.to==='도초마에'&&
+    ['https://www.kotsu.metro.tokyo.jp/subway/timetable/','도에이 오에도선 공식 시간표'])||
    (leg.dayNumber===6&&kamakuraLookups[leg.legIndex])||
    (leg.dayNumber===4&&cafeLookups[part.fromCode])||
    (leg.dayNumber===10&&leg.legIndex===2&&part.fromCode==='F13'&&
