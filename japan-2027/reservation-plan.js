@@ -264,6 +264,22 @@
      '티켓 QR과 신분증 준비 · 전원 함께 도착','우선입장권에 1,000엔 쇼핑권 포함']
    });
   }
+  const maid=find('maidreaminHonten');
+  if(maid){
+   const {stop,day,variant}=maid;
+   const booking=stop.visitBooking,confirmed=booking?.status==='confirmed';
+   const arrival=booking?.arrival?.split('T')[1]||stop.time.split('~')[0];
+   push({
+    key:'maidreaminHonten',group:'visit',kind:confirmed?'예약 완료':'예약 확인',
+    action:confirmed?undefined:'reserve',visitStatus:booking?.status,visitArrival:booking?.arrival,
+    confirmDate:confirmed?booking.arrival:undefined,
+    name:'메이드리밍 본점 마지컬 디저트 플랜',day:day.n,variant:variant.id,stop:stop.name,
+    date:date(day)+' · '+arrival+' · '+(booking?.partySize||1)+'인 · '+(booking?.provider||'액티비티재팬'),
+    note:stop.details.reservationNote,url:booking?.ticketUrl||stop.source,source:stop.source,
+    bookingUrl:confirmed?undefined:booking?.ticketUrl,bookingLabel:'액티비티재팬',
+    details:[stop.address,...(stop.details.thingsToDo||[]),stop.details.costLabel]
+   });
+  }
   const concert=find('shelterStartHereAgain');
   if(concert?.stop.eventBooking){
    const {title,venue,doors,starts,priceYen,ticketUrl,source,payment,myTicketsUrl,drinkNote}=concert.stop.eventBooking;
