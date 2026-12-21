@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 90992054,
+  "totalBytes": 90992800,
   "files": [
     {
       "path": "account-ui.css",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38112,
-      "sha256": "66b44d67d87455653382ba610df6b8c16f811992424b44282efa443d1a824358"
+      "bytes": 38108,
+      "sha256": "6f6f325cfa699ab1072c782563efb2a6ab2eff7ec97e45c3812c95dc85f67b00"
     },
     {
       "path": "interaction-ui.js",
@@ -761,8 +761,8 @@
     {
       "path": "reservation-plan.js",
       "kind": "shell",
-      "bytes": 37451,
-      "sha256": "ed9a511cb9edcf63c13e208cb1c0d2365066e429d3293b63bcd4b8d8f927a5a0"
+      "bytes": 38201,
+      "sha256": "dee8c2405bedf1ea19c2da2c51587051fa79f391451b634c3b02007f67c8cbb3"
     },
     {
       "path": "reservations.js",

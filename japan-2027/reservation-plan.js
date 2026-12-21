@@ -83,6 +83,12 @@
     url:'https://www.japan.travel/en/plan/wifi-and-connectivity/',
     source:'https://www.japan.travel/en/plan/airport-access/narita-airport/',
     details:['eSIM은 기기 지원 여부와 유효기간이 시작되는 조건을 확인한 뒤 판매처 안내에 따라 설치·활성화하세요.','실물 유심은 잠금이 해제된 휴대폰에서 사용할 수 있어요. 나리타 공항 도착층에서도 구매할 수 있어요.']
+   },{
+    key:'international-driving-permit',group:'prep',kind:'등기 수령 확인',name:'국제운전면허증 (1/14 스트리트 카트)',day:departure.n,
+    date:'12/22 온라인 신청 · 12/29~1/5 등기 도착 예정',note:'부산남부 시험장 접수 · 발송 당일 문자 안내 · 1/5까지 안 오면 051-610-8077 문의',
+    url:'https://www.safedriving.or.kr/main.do',
+    source:'https://www.safedriving.or.kr/main.do',
+    details:['등기우편은 본인 수령 · 부재 시 안내 쪽지의 우체국에서 찾기','받으면 표지의 1949 제네바 협약 표기 확인','카트 당일 국제운전면허증·한국 운전면허증·여권 3가지 모두 지참','카트는 1/13 10:00(일본 시간)까지 무료 취소']
    });
    const airportTrain=departure.railOrders?.find(order=>order.airportTransfer);
    if(airportTrain)items.push({
