@@ -113,10 +113,10 @@ test('the two days swap while the 1/11 holiday stays on the calendar',()=>{
  require('../japan-2027/rail-departure-profiles');
  assert(globalThis.RailDepartureProfiles.holidays.includes(T.date(day.n)));
 });
-test('Jan 18 keeps lunch and restores the shrine and market before the 15:00 meetup',()=>{
+test('Jan 18 keeps lunch, adds the maid cafe and keeps the market before the 15:00 meetup',()=>{
  const day=dayFor('01/18'),stops=day.variants[0].stops,legs=b.routes.days[day.n+'-main'];
- const [hotel,street,shosen,lunch,shrine,market,meet]=stops;
- assert.deepEqual(stops.map(s=>s.planKey),['hotel','jimbochoBookStreet','shosenGrande','shaoyangchunAkiba','myojin','ameyoko','akihabaraMeet']);
+ const [hotel,street,shosen,lunch,cafe,market,meet]=stops;
+ assert.deepEqual(stops.map(s=>s.planKey),['hotel','jimbochoBookStreet','shosenGrande','shaoyangchunAkiba','athomeCafe','ameyoko','akihabaraMeet']);
  assert.equal(hotel.end,'09:50');
  assert.equal(street.time,'10:35~10:55');
  assert.equal(shosen.time,'11:00~11:20');
@@ -133,7 +133,9 @@ test('Jan 18 keeps lunch and restores the shrine and market before the 15:00 mee
  assert.deepEqual(day.mealNotes,[{slot:'저녁',name:'미정'}]);
  assert.equal(meet.start,'15:00');
  assert.equal(T.interval(meet).end,null);
- assert.equal(shrine.time,'13:05~13:30');
+ assert.equal(cafe.time,'12:55~13:40');
+ assert.match(cafe.description,/1시간 이용 제한/);
+ for(const [i,leg] of legs.entries())if(stops[i+1].start)assert(T.minutes(stops[i+1].start)-T.minutes(stops[i].end)>=leg.durationMinutes,leg.from+' → '+leg.to);
  assert.equal(market.time,'14:00~14:25');
  assert.ok(T.minutes(meet.start)-T.minutes(market.end)-legs.at(-1).durationMinutes>=10);
  assert.match(meet.description,/아키하바라.*친구/);
