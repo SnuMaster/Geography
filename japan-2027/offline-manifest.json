@@ -1806,7 +1806,7 @@
       "path": "trip-update.json",
       "kind": "json",
       "bytes": 1459112,
-      "sha256": "7cb474e872732dbbddfc366a6fb67bec43db4e84e5538d039694f79b30e6d3d7"
+      "sha256": "fc03f0a9a2ca7b54fdd29a294d4f2727eb4d38be8bfa9d63ae4f79c2bcdd2662"
     },
     {
       "path": "west-data.json",

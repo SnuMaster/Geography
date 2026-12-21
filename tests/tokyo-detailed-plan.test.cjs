@@ -41,7 +41,7 @@ test('January 10 has enough time for dinner before the SHELTER show and a flexib
  const legs=b.routes.days['3-main'];
  const [toShop,toLocker,toBonus,toDinner,toShow,toHotel]=legs.slice(-6);
  const [entry,record,shop]=stops.slice(-8,-5);
- assert.deepEqual([entry.planKey,record.planKey,shop.planKey,record.time,shop.time],['shimokita','diskunionShimokitazawa','shimokitazawaTrefacEast','15:17~15:30','15:34~15:50']);
+ assert.deepEqual([entry.planKey,record.planKey,shop.planKey,record.time,shop.time],['shimokita','diskunionShimokitazawa','shimokitazawaTrefacEast','14:30~15:15','15:20~15:50']);
  const toRecord=legs.at(-7);
  assert.deepEqual([toRecord.fromUid,toRecord.toUid],[entry.uid,record.uid]);
  assert.ok(toRecord.durationMinutes<=T.minutes(record.start)-T.minutes(entry.end));
@@ -51,13 +51,13 @@ test('January 10 has enough time for dinner before the SHELTER show and a flexib
   assert.deepEqual([leg.fromUid,leg.toUid],[from.uid,to.uid]);
   assert.ok(leg.durationMinutes<=T.minutes(to.start)-T.minutes(from.end));
  }
- assert.equal(bonus.time,'16:12~16:27');
- assert.equal(stops[5].time,'14:35~14:39');
- assert.equal(entry.time,'15:10~15:12');
- assert.match(day.important,/14:40.*16:33.*16:45/);
+ assert.equal(bonus.time,'16:13~16:27');
+ assert.equal(stops[5].time,'13:45~13:49');
+ assert.equal(entry.time,'14:15~14:25');
+ assert.match(day.important,/13:50.*16:33.*16:45/);
  assert.equal(T.minutes(dinner.start)-T.minutes(bonus.end)-toDinner.durationMinutes,12);
  assert.equal(locker.planKey,'shimokitazawaLocker');
- assert.equal(locker.time,'15:54~16:04');
+ assert.equal(locker.time,'15:55~16:05');
  assert.match(locker.description,/중앙구 개찰구 밖 자동발매기 옆/);
  assert.equal(dinner.planKey,'newHaloShimokitazawa');
  assert.equal(dinner.time,'16:45~17:30');
