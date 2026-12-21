@@ -97,7 +97,7 @@ test('the active trip transport window shows plan fares, buses and operator look
  const outbound=panel(2,1),inbound=panel(2,7);
  assert.match(outbound,/스페이시아 X 5호.*기타센주 10:12 → 도부닛코 11:49/s);
  assert.match(outbound,/21,000원 \+ 1,989엔/);
- assert.match(inbound,/계획편 · 발권 확인 · 스페이시아 X 12호.*도부닛코 17:44 → 기타센주 19:21/s);
+ assert.match(inbound,/예약 확인 · 스페이시아 X 12호.*도부닛코 17:44 → 기타센주 19:21/s);
  for(const [html,boardings] of [[outbound,4],[inbound,3],[panel(2,8),1]]){
   assert.equal((html.match(/class="compact-station-pair"/g)||[]).length,boardings);
   assert.match(html,/data-movement-part="walk"/);

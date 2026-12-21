@@ -60,11 +60,11 @@ test('booking checklist follows the actual itinerary dates and removes retired t
   assert.equal(JSON.parse(ticket.selection).at(-1),'일반 객차 지정석 · 창가 희망');
  }
  assert.equal(by['nikko-express'].day,2);assert.match(by['nikko-express'].date,/1\/9/);assert.match(by['nikko-express'].details.join(' '),/5호.*10:12.*11:49.*콕핏 라운지.*12호.*17:44.*19:21.*프리미엄/);
- assert.equal(by['nikko-express'].kind,'예약 확인 · 귀경편 발권 확인 필요');
- assert.match(by['nikko-express'].note,/가는 편 결제액 21,000원.*돌아오는 편 참고 금액 21,700원/);
+ assert.equal(by['nikko-express'].kind,'왕복 예약 확인');
+ assert.match(by['nikko-express'].note,/왕복 발권 확인 완료 · 왕복 결제액 42,700원/);
  assert.equal(by['nikko-express'].group,'rail');assert.equal(by['nikko-express'].milestones[0][0],'2026-12-09T09:00:00+09:00');
  assert.deepEqual(by['nikko-express'].railTickets.map(ticket=>[ticket.direction,ticket.priceLabel,ticket.price,ticket.confirmed]),[
-  ['가는 편','결제액','21,000원',true],['돌아오는 편','참고 금액','21,700원',false]
+  ['가는 편','결제액','21,000원',true],['돌아오는 편','결제액','21,700원',true]
  ]);
  assert.equal(by['nikko-express'].bookingUrl,'https://tobu-japantrip-tickets.com/');
  assert.equal(by['nikko-maas-chuzenji-kegon'],undefined);
