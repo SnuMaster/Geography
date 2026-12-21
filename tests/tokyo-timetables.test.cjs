@@ -18,8 +18,7 @@ test('every active rail part has a timetable profile, booked service or official
   2:['https://timetables.jreast.co.jp/en/timetable/list0866.html','쇼난신주쿠라인 공식 시간표'],
   7:['https://www.enoden.co.jp/train/station/kamakura/time-table/','에노덴 공식 시간표'],
   10:['https://www.enoden.co.jp/train/station/hase/time-table/','에노덴 공식 시간표'],
-  11:['https://www.enoden.co.jp/train/station/kamakurakokomae/time-table/','에노덴 공식 시간표'],
-  15:['https://www.odakyu.jp/romancecar/timetable/','로망스카 공식 시간표']
+  14:['https://www.odakyu.jp/romancecar/timetable/','로망스카 공식 시간표']
  };
  const cafeLookups={
   M15:['https://www.tokyometro.jp/station/kasumigaseki/timetable/index.html','마루노우치선 공식 시간표'],

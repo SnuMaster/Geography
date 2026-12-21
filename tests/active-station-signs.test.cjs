@@ -125,7 +125,7 @@ test('station sign lookups keep JR and subway codes separate at shared stations'
 
 test('Romancecar and Narita Express display a service mark alongside their station numbers',()=>{
  const cases=[
-  {day:6,index:14,asset:'romancecar.svg',codes:['OE16','OH01']},
+  {day:6,index:13,asset:'romancecar.svg',codes:['OE16','OH01']},
   {day:1,index:2,asset:'narita-express.png',codes:['JO36','JS20']}
  ];
  for(const {day,index,asset,codes} of cases){
@@ -143,7 +143,7 @@ test('Romancecar and Narita Express display a service mark alongside their stati
 test('loading a saved Romancecar route restores its Shinjuku station sign and fare split',()=>{
  const savedDay=structuredClone(data.days.find(day=>day.n===6));
  const savedLegs=structuredClone(routes.days['6-main']);
- const leg=savedLegs[14],morning=savedLegs[1];
+ const leg=savedLegs[13],morning=savedLegs[1];
  for(const saved of [leg,morning]){
   const ride=saved.parts.find(part=>part.mode==='rail');
   delete ride.toStationLineId;

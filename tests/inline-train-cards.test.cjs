@@ -105,8 +105,8 @@ test('the active trip transport window shows plan fares, buses and operator look
  }
  assert.match(panel(2,2),/tobu-bus.svg.*12:15 → 13:00/s);
  assert.match(panel(5,4),/fujikyu-bus.png.*12:45 → 13:12/s);
- assert.match(panel(6,10),/EN12.*EN08.*에노덴 공식 시간표/s);
- assert.match(panel(6,15),/19:39.*20:48.*OE16.*OH01/s);
+ assert.match(panel(6,10),/EN12.*EN06.*에노덴 공식 시간표/s);
+ assert.match(panel(6,14),/19:39.*20:48.*OE16.*OH01/s);
  assert.match(panel(13,2),/06:50.*10:56.*kyungbuk-express.png/s);
  const walk=panel(6,8);
  assert.match(walk,/data-movement-part="walk".*하세역.*가마쿠라 대불 고토쿠인.*data-plan-movement="8"/s);
