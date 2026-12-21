@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91056064,
+  "totalBytes": 91055878,
   "files": [
     {
       "path": "account-ui.css",
@@ -17,8 +17,8 @@
     {
       "path": "app.js",
       "kind": "shell",
-      "bytes": 109248,
-      "sha256": "0c1f005f1bf670f513429adaab641c4e9158a547ead5eef31ad26e9cc594df26"
+      "bytes": 109218,
+      "sha256": "ab80089029b7e2709cc419ebf9f0c65d27fd52f100c0b5290aad185bc67f82a1"
     },
     {
       "path": "assets/airlines/ana.svg",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38100,
-      "sha256": "1d0b3271d1536d5efdef17bb8994409082916e2f1cc6dfaf3025ee5629e0b600"
+      "bytes": 38078,
+      "sha256": "e6e282612f218fe19402a9e9574fd216c6fae554c97b5a4c70945fc93ee152fb"
     },
     {
       "path": "interaction-ui.js",
@@ -659,14 +659,14 @@
     {
       "path": "navigation-ui.js",
       "kind": "shell",
-      "bytes": 35740,
-      "sha256": "1f543a5664ab5ad8a9292f37bfea62ce072c8bb8008e59b7e3dbdfbb3bf75153"
+      "bytes": 35728,
+      "sha256": "9cee9ebb13a33c32443d9f6015e9b405f2c6a4ded097d345753a501625c15dde"
     },
     {
       "path": "offline-map.js",
       "kind": "shell",
-      "bytes": 6661,
-      "sha256": "71c30d6f35e2c47491eb1cb84a41562c811e38f02293f1dfa6a699f5945c2ad8"
+      "bytes": 6645,
+      "sha256": "4b68c4614a9cb3cd0004c8bf05e2f990b0ebe6218be81fd174b863b7df23d3e6"
     },
     {
       "path": "offline-pack.js",
@@ -743,8 +743,8 @@
     {
       "path": "rail-ui.js",
       "kind": "shell",
-      "bytes": 54220,
-      "sha256": "32524729090f2751f334fbe74266341f1363b46ed9b1e243dbb90559c06e0e3e"
+      "bytes": 54114,
+      "sha256": "374a9cb310e9e3a8f1f518d06f0955e0d961e766695cd5a3a6fa2da4613aab5d"
     },
     {
       "path": "reservation-core.js",

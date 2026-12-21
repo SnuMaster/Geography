@@ -66,7 +66,7 @@
    for(const item of data.elements||[]){const tags=item.tags||{};
     if(item.type==='way'&&item.geometry?.length>1){const pts=item.geometry.map(p=>[p.lat,p.lon]).filter(p=>p.every(Number.isFinite));if(pts.length<2)continue;
      if(tags.highway)L.polyline(pts,{...roadStyle(tags),pane:'offlineRoads',interactive:false,renderer}).addTo(roads);
-     else if(tags.railway)L.polyline(pts,{color:'#a6a8a0',weight:1.5,dashArray:'3 4',pane:'offlineRoads',interactive:false,renderer}).addTo(roads);
+     else if(tags.railway)L.polyline(pts,{color:'#a6a8a0',weight:1.5,pane:'offlineRoads',interactive:false,renderer}).addTo(roads);
      else if(tags.building)L.polygon(pts,{color:'#dedbd0',fillColor:'#e9e6dc',fillOpacity:.8,weight:.5,pane:'offlineRoads',interactive:false,renderer}).addTo(roads);
     }
     if(item.type==='node'&&tags.name&&Number.isFinite(item.lat)&&Number.isFinite(item.lon)&&labelCount<80&&!labels.some(p=>RouteMatch.distance(p,[item.lat,item.lon])<180)){labels.push([item.lat,item.lon]);labelCount++;

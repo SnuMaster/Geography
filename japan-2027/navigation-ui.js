@@ -127,7 +127,7 @@
    const part={mode:'walk',line:'저장된 도보 도로',from:current.source.from,to:current.source.to,coords:path.coords,geometryAccuracy:'mapped',geometrySource:'OfflineRoads · OpenStreetMap'};
    const plan=TripNavigation.build({from:current.source.from,to:current.source.to,parts:[part]});if(!plan.segments.length)return;
    current.plan=plan;current.rerouted=true;current.offFixes=0;current.previous=null;$('#navigationProgress').max=plan.totalM;steps();
-   if(rerouteLine)map.removeLayer(rerouteLine);rerouteLine=L.polyline(path.coords,{color:'#197962',weight:6,opacity:.95,dashArray:'8 5',interactive:false}).addTo(map);
+   if(rerouteLine)map.removeLayer(rerouteLine);rerouteLine=L.polyline(path.coords,{color:'#197962',weight:6,opacity:.95,interactive:false}).addTo(map);
    announce('저장된 도로에서 도보 경로를 다시 찾았어요. 현장 보행로와 횡단보도를 확인하세요.');
   }catch(_){/* Keep the original route and ask the traveler to return to it. */}
   finally{current.rerouting=false;}
@@ -267,7 +267,7 @@
   setText('#transitMode',mode==='walking'?'도보 경로':mode==='driving'?'차량 경로':leg.parts.some(isRail)?'전철 경로':'버스 경로');
   setText('#transitTitle',stopLabel(variant.stops[index]));
   const date=TripData.date(day.n).slice(5).replace('-','/');
-  transit.savedSummary=[date+' 일정',leg.durationLabel||leg.summary,fare,service,leg.parts.some(part=>hasRouteLine(part)&&isReferenceConnection(part))?'점선은 참고 연결':null].filter(Boolean).join(' · ');
+  transit.savedSummary=[date+' 일정',leg.durationLabel||leg.summary,fare,service,leg.parts.some(part=>hasRouteLine(part)&&isReferenceConnection(part))?'일부 참고 연결 포함':null].filter(Boolean).join(' · ');
   const scheduled=service?(order.status==='confirmed'?'예약 열차 ':'신청 열차 ')+service:leg.travel?.depart?`${leg.travel.operator} ${leg.travel.depart} → ${leg.travel.arrive}`:null;
   transit.googleSummary=[stopLabel(variant.stops[index-1])+' 출발',scheduled].filter(Boolean).join(' · ');
   setText('#transitSummary',transit.savedSummary);

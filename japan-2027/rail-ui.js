@@ -265,7 +265,7 @@ function pedestrianStep(leg,part){
 // schematic connection into an apparently confirmed railway on the map.
 function routeLineStyles(part,{overview=false,local=false,night=false}={}){
  const schematic=part.geometryAccuracy==='schematic'||isReferenceConnection(part),color=railInfo(part)?.color||(part.mode==='transfer'?'#68796e':(MODE[part.mode]||MODE.rail).color);
- const dashArray=schematic?'2 6':part.mode==='flight'?'9 7':part.mode==='transfer'&&part.geometryAccuracy!=='mapped'?'3 5':null;
+ const dashArray=null;
  const weight=schematic?2:overview?(local?4:3):4.5,opacity=schematic?.6:night?.6:1;
  return {line:{color,weight,opacity,lineCap:'round',lineJoin:'round',dashArray},casing:{color:'#fffdf8',weight:weight+3,opacity:schematic?.45:.9,dashArray,lineCap:'round',lineJoin:'round',interactive:false}};
 }
