@@ -10,7 +10,7 @@ test('approved calendar has four excursions and the Yokohama waterfront itinerar
  assert.deepEqual(b.data.days.map(d=>d.n),Array.from({length:13},(_,i)=>i+1));
  assert.deepEqual(['01/09','01/12','01/13','01/16'].map(date=>dayFor(date).cityLabel),['닛코','가와구치코','가마쿠라·에노시마','요코하마']);
  const day=dayFor('01/16'),stops=day.variants[0].stops;
- assert.equal(day.title,'요코하마 차이나타운·나베 축제·항구 야경');
+ assert.equal(day.title,'요코하마');
  assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['motomachiChukagai','santon','yokohamaChinatownWalk','osanbashi','zonohanaHarborView','nabegoya2027','yokohamaMarineWalk','yokohamaSeaBassPier','yokohamaSeaBassBayQuarter','haidilaoShinjuku']);
  assert.deepEqual(stops.filter(stop=>stop.kind==='food').map(stop=>stop.planKey),['santon','nabegoya2027','haidilaoShinjuku']);
  assert.match(stops.find(stop=>stop.planKey==='yokohamaChinatownWalk').description,/배고프면.*왕푸징.*에도세이.*하나만/);
