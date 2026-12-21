@@ -532,8 +532,8 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
     }
     if(d.n===1){
      const firstDay=document.querySelector('#stopList').textContent;
-     if(!/18:30.*우오베이 시부야 도겐자카점.*19:10.*GU 시부야점.*20:05.*MEGA 돈키호테 시부야 본점.*21:00.*마츠모토키요시 시부야 Part1점/s.test(firstDay)||/포켓몬센터|시부야 본점/.test(firstDay))throw Error('Wrong first-day Shinjuku shopping schedule');
-     if(!document.querySelector('#stop-8 [data-shopping-memo-open]'))throw Error('Missing shopping memo at the new Don Quijote');
+     if(!/18:30.*우오베이 시부야 도겐자카점.*19:05.*빅카메라 시부야 하치코구치점.*19:50.*GU 시부야점.*20:40.*MEGA 돈키호테 시부야 본점.*21:30.*마츠모토키요시 시부야 Part1점/s.test(firstDay)||/포켓몬센터|시부야 본점/.test(firstDay))throw Error('Wrong first-day Shinjuku shopping schedule');
+     if(!document.querySelector('#stop-9 [data-shopping-memo-open]'))throw Error('Missing shopping memo at the new Don Quijote');
      for(const [i,code] of [[5,'E01'],[9,'E27'],[9,'E29']]){
       if(!document.querySelector('#stopList [data-itinerary-train-leg="'+i+'"] [aria-label^="역 번호 '+code+'"]'))throw Error('Missing first-day train sign '+code+' in leg '+i);
      }
