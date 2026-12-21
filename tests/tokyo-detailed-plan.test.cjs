@@ -375,7 +375,8 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
   assert(T.minutes(stops[index+1].start)-T.minutes(meal.end)>=outbound.durationMinutes);
  }
  const towerStops=tower.variants[0].stops,photoIndex=towerStops.findIndex(stop=>stop.planKey==='shibaSevenElevenTower');
- const [hotel,mocha,gift,lunch,mini,character,stamp,kitte,marunouchi,butter]=towerStops;
+ const [hotel,mocha,gift,lunch,character,stamp,kitte,marunouchi,butter]=towerStops;
+ assert(!towerStops.some(stop=>stop.planKey==='chiikawaBakeryMini'));
  assert.equal(hotel.end,'09:20');
  assert.equal(mocha.planKey,'mochaShinjuku');
  assert.equal(mocha.time,'10:00~11:15');
@@ -386,20 +387,16 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  assert.match(mocha.details.costNote,/80분 3,256엔.*클룩 24,600원.*30분/);
  assert.equal(gift.time,'11:55~12:25');
  assert.equal(lunch.diningBooking.arrival,'2027-01-11T12:45');
- assert.equal(mini.planKey,'chiikawaBakeryMini');
- assert.equal(mini.time,'14:00~14:25');
  assert.equal(character.planKey,'character');
- assert.equal(character.time,'14:30~15:00');
+ assert.equal(character.time,'14:00~15:00');
  assert.equal(stamp.planKey,'tokyoStationStamp');
  assert.match(kitte.name,/KITTE/);
  assert.equal(kitte.time,'15:30~15:50');
  assert.equal(marunouchi.planKey,'marunouchi');
  assert.equal(butter.planKey,'butterBieiMarunouchi');
  assert.equal(butter.time,'16:05~16:35');
- assert.match(butter.description,/16:10.*16:35.*포장/);
- assert.match(mini.description,/14:25.*캐릭터스트리트/);
- assert.match(butter.description,/포장 줄도 길면 바로 이동/);
- assert.match(dayFor('01/11').note,/11:55.*정리권.*14:25.*16:10.*16:35 출발/);
+ assert.match(butter.description,/구움과자 포장.*시바공원.*16:35 출발/);
+ assert.match(dayFor('01/11').note,/14:00~15:00.*구움과자 포장.*16:35 출발/);
  assert.equal(butter.diningBooking,undefined);
  const jan11Legs=b.routes.days['4-main'];
  assert.deepEqual(jan11Legs.slice(0,2).map(l=>l.parts.find(p=>p.lineId).lineId),['Toei.Oedo','JR-East.ChuoRapid']);

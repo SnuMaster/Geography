@@ -444,3 +444,81 @@ body.command-center.travel-shell[data-viewport]:not(.cc-card-collapsed) #shellCo
 #reservationPhotoImage { display: block; width: 100%; max-height: 65vh; object-fit: contain; margin-top: 12px; }
 #reservationPhotoName { overflow-wrap: anywhere; }
 #reservationPhotoStatus:empty { margin: 0; }
+
+/* 2026-12-21 popup refresh: presentation only. Rounded paper sheets, navy masthead headers, 44px controls. */
+body.command-center.travel-shell :is(dialog.cc-dialog,#accountDialog,#bookingChecklistDialog,#noticeDialog,#offlinePackDialog,#mapSettings,#aboutDialog,#tripPlanDialog,#shoppingMemo,#transitUnfoldNotice){background:#fffdf8;color:#253440;border:0;border-radius:16px;box-shadow:0 24px 60px #10202e59;overflow:hidden}
+body.command-center.travel-shell :is(#mapSettings,#aboutDialog,#tripPlanDialog,#shoppingMemo,#transitUnfoldNotice)::backdrop{background:#10202e70;backdrop-filter:blur(3px)}
+body.command-center.travel-shell :is(.cc-dialog>header,#accountDialog>header,.booking-dialog-header,.trip-plan-header,.shopping-memo-header,:is(#noticeDialog,#offlinePackDialog,#mapSettings,#aboutDialog)>.dialog-header){background:#10202e;color:#faf8f2;border-bottom:0;padding:20px 24px 18px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+body.command-center.travel-shell :is(.cc-dialog>header,#accountDialog>header,.booking-dialog-header,.trip-plan-header,.shopping-memo-header,:is(#noticeDialog,#offlinePackDialog,#mapSettings,#aboutDialog)>.dialog-header) :is(h2,strong){color:#faf8f2;font-family:KisekiMincho,Georgia,serif;font-size:22px;font-weight:400;line-height:1.3;margin:0}
+body.command-center.travel-shell :is(.cc-dialog>header,#accountDialog>header,.booking-dialog-header,.trip-plan-header,.shopping-memo-header) :is(small,p:first-child),body.command-center.travel-shell #aboutDialog .eyebrow{display:block;color:#e6b98f;font-family:Georgia,serif;font-size:12px;letter-spacing:.16em;margin:0 0 4px}
+body.command-center.travel-shell :is(.cc-dialog>header button,#accountClose,.booking-dialog-header button,.trip-plan-header button,.shopping-memo-header button,.dialog-header .icon-button){flex:none;width:40px;height:40px;min-width:40px;border:0;border-radius:9px;background:#22384b;color:#faf8f2;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+body.command-center.travel-shell :is(.cc-dialog>header button,.booking-dialog-header button,.dialog-header .icon-button):hover{background:#2f4a61}
+/* Sheets whose body sits directly in the dialog: give the body its own padding. */
+body.command-center.travel-shell :is(#mapSettings,#offlinePackDialog,#noticeDialog,#aboutDialog){padding:0 0 22px}
+body.command-center.travel-shell :is(#mapSettings,#offlinePackDialog,#noticeDialog,#aboutDialog)>:not(.dialog-header){margin-left:24px;margin-right:24px}
+body.command-center.travel-shell :is(#mapSettings,#offlinePackDialog,#noticeDialog,#aboutDialog)>.dialog-header+*{margin-top:20px}
+body.command-center.travel-shell #transitUnfoldNotice{padding:22px}
+body.command-center.travel-shell #transitUnfoldNotice h2{font-family:KisekiMincho,Georgia,serif;font-weight:400;font-size:20px;margin:0 0 6px}
+body.command-center.travel-shell .cc-dialog-body{padding:20px 24px 24px}
+body.command-center.travel-shell :is(.cc-dialog-body,#mapSettings,#offlinePackDialog,#aboutDialog,#noticeDialog,.shopping-memo-body) p{color:#6f6356;line-height:1.65}
+body.command-center.travel-shell :is(.cc-dialog-body h3,#aboutDialog h2){font-size:14px;letter-spacing:.04em;color:#10202e}
+/* Controls */
+body.command-center.travel-shell :is(dialog.cc-dialog,#accountDialog,#bookingChecklistDialog,#mapSettings,#offlinePackDialog,#tripPlanDialog,#shoppingMemo) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select){min-height:44px;border:1px solid #d8cbbb;border-radius:10px;background:#fffdf8;color:#253440;padding:0 12px;font:inherit}
+body.command-center.travel-shell :is(dialog.cc-dialog,#accountDialog,#bookingChecklistDialog,#shoppingMemo) textarea{border:1px solid #d8cbbb;border-radius:10px;background:#fffdf8;color:#253440;padding:10px 12px;font:inherit;line-height:1.6}
+body.command-center.travel-shell :is(dialog.cc-dialog,#accountDialog,#bookingChecklistDialog,#mapSettings,#offlinePackDialog,#tripPlanDialog) :is(input,select,textarea):focus-visible{outline:2px solid #94613f;outline-offset:1px}
+body.command-center.travel-shell :is(.cc-dialog-body .cc-primary,#accountDialog button[type=submit],#offlinePackStart,#transitUnfoldClose){min-height:44px;padding:0 18px;border:0;border-radius:9px;background:#10202e;color:#faf8f2;font-weight:600}
+body.command-center.travel-shell :is(.cc-dialog-body button:not(.cc-primary):not(.reservation-photo-link):not([type=submit]):not(#accountLogout):not(#reservationPhotoDelete):not([role=tab]),#mapSettings .outline-button,#offlinePackDialog .outline-button,#bookingChecklistDialog .outline-button,#tripPlanDialog .trip-plan-tools button){min-height:44px;padding:0 16px;border:1px solid #d8cbbb;border-radius:9px;background:#fffdf8;color:#253440}
+body.command-center.travel-shell :is(#accountLogout,#reservationPhotoDelete){min-height:44px;border:1px solid #e4b3a6;border-radius:9px;background:#fffdf8;color:#9a3a26}
+body.command-center.travel-shell :is(.cc-dialog-body,#mapSettings,#offlinePackDialog) details{border:1px solid #e3d8c8;border-radius:12px;padding:12px 16px;margin:12px 0;background:#faf6ee}
+body.command-center.travel-shell :is(.cc-dialog-body,#mapSettings,#offlinePackDialog) details>summary{font-weight:600;cursor:pointer;min-height:24px}
+body.command-center.travel-shell :is(#offlinePackDialog progress,#bookingChecklistProgress){appearance:none;width:100%;height:8px;border:0;border-radius:999px;background:#f1ebe0;overflow:hidden}
+body.command-center.travel-shell :is(#offlinePackDialog progress,#bookingChecklistProgress)::-webkit-progress-bar{background:#f1ebe0;border-radius:999px}
+body.command-center.travel-shell :is(#offlinePackDialog progress,#bookingChecklistProgress)::-webkit-progress-value{background:#94613f;border-radius:999px}
+body.command-center.travel-shell :is(#offlinePackDialog progress,#bookingChecklistProgress)::-moz-progress-bar{background:#94613f;border-radius:999px}
+body.command-center.travel-shell :is(#mapSettings,#offlinePackDialog,#noticeDialog,#aboutDialog)>:not(.dialog-header){box-sizing:border-box;max-width:calc(100% - 48px)}
+body.command-center.travel-shell #mapSettings .map-provider-label{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:6px;font-size:13px;font-weight:600;margin-bottom:14px}
+body.command-center.travel-shell #mapSettings .map-provider-label select{width:100%}
+body.command-center.travel-shell #mapSettings .outline-button{display:block;width:calc(100% - 48px);margin-bottom:8px}
+body.command-center.travel-shell #mapSettings .map-asset-credit{font-size:11px;color:#776a5c}
+body.command-center.travel-shell .offline-pack-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+body.command-center.travel-shell #aboutDialog ul{padding-left:18px;line-height:1.7;font-size:14px}
+body.command-center.travel-shell #aboutDialog li{margin-bottom:8px}
+/* Booking checklist */
+body.command-center.travel-shell #bookingChecklistDialog .booking-summary{padding:16px 24px;background:#fffdf8;border-bottom:1px solid #ece3d6}
+body.command-center.travel-shell #bookingChecklistDialog .booking-filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+body.command-center.travel-shell #bookingChecklistDialog .booking-filters{display:flex;flex-wrap:wrap;gap:6px}
+body.command-center.travel-shell #bookingChecklistDialog .booking-filters button{min-height:36px;padding:0 14px;border:1px solid #d8cbbb;border-radius:999px;background:#fffdf8;color:#253440;font-size:13px}
+body.command-center.travel-shell #bookingChecklistDialog .booking-filters button[aria-pressed=true]{background:#10202e;border-color:#10202e;color:#faf8f2}
+body.command-center.travel-shell #bookingChecklistDialog #bookingStatusFilter{margin-left:auto;min-height:36px;border-radius:999px}
+body.command-center.travel-shell #bookingChecklistDialog .booking-dialog-body{padding:16px 24px 24px}
+body.command-center.travel-shell #bookingChecklistDialog .booking-alternatives{border:1px solid #ecd3b3;border-radius:12px;background:#fbf1e4;padding:12px 16px;margin-bottom:16px}
+body.command-center.travel-shell #bookingChecklistDialog .booking-alternatives>summary{color:#94613f;font-weight:700}
+body.command-center.travel-shell #bookingChecklistDialog .booking-group>h3{font-size:13px;letter-spacing:.08em;color:#6f6356;margin:20px 0 4px}
+body.command-center.travel-shell #bookingChecklistDialog .booking-item{border:0;border-bottom:1px solid #f0e8dc;border-radius:0;padding:12px 0;background:transparent;box-shadow:none}
+body.command-center.travel-shell #bookingChecklistDialog .booking-item-title{font-size:16px;font-weight:700;color:#10202e}
+body.command-center.travel-shell #bookingChecklistDialog .booking-date{font-family:Georgia,serif;font-size:13px;color:#6f6356}
+body.command-center.travel-shell #bookingChecklistDialog .booking-kind{display:inline-block;margin-left:6px;font-family:inherit;font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;background:#fbf1e4;color:#8a4f22}
+body.command-center.travel-shell #bookingChecklistDialog .is-complete .booking-kind{background:#eaf1ea;color:#2f6a43}
+body.command-center.travel-shell #bookingChecklistDialog .booking-check input{width:20px;height:20px;accent-color:#2f6a43}
+body.command-center.travel-shell #bookingChecklistDialog .reservation-photo-link{min-height:36px;padding:0 12px;border:1px solid #d8cbbb;border-radius:9px;background:#faf6ee;color:#253440;font-size:13px}
+/* Reservation photos, account, shopping memo */
+body.command-center.travel-shell #reservationPhotoItems{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;padding:0;list-style:none}
+body.command-center.travel-shell #reservationPhotoEmpty{padding:28px 16px;border:2px dashed #cbbda9;border-radius:12px;background:#faf6ee;text-align:center}
+body.command-center.travel-shell #accountDialog .account-avatar{background:#c4573d;color:#faf8f2;border-radius:50%}
+body.command-center.travel-shell #accountDialog .cc-dialog-body{padding-top:20px}
+body.command-center.travel-shell #accountDialog .account-tabs{display:flex;gap:4px;padding:4px;border-radius:11px;background:#f1ebe0}
+body.command-center.travel-shell #accountDialog .account-tabs button{flex:1;min-height:40px;border:0;border-radius:8px;background:transparent;color:#253440}
+body.command-center.travel-shell #accountDialog .account-tabs button:is([aria-selected=true],[aria-pressed=true],.active){background:#10202e;color:#faf8f2}
+body.command-center.travel-shell .shopping-memo-body{padding:20px 24px 24px}
+body.command-center.travel-shell .shopping-memo-header button{width:auto;padding:0 14px;font-size:14px}
+body.command-center.travel-shell .personal-sync{border:1px solid #cfe1d3;border-radius:12px;background:#eef6f0;padding:14px 16px}
+/* Expenses and exchange */
+body.command-center.travel-shell #kisekiCostsDialog .expense-toolbar{padding:14px 24px;border-bottom:1px solid #ece3d6;background:#fffdf8}
+body.command-center.travel-shell #kisekiCostsDialog .expense-tabs button{min-height:36px;padding:0 14px;border:1px solid #d8cbbb;border-radius:999px;background:#fffdf8;color:#253440}
+body.command-center.travel-shell #kisekiCostsDialog .expense-tabs button:is([aria-pressed=true],[aria-selected=true],.active){background:#10202e;border-color:#10202e;color:#faf8f2}
+body.command-center.travel-shell #kisekiCostsDialog .expense-section{border:1px solid #e3d8c8;border-radius:12px;background:#faf6ee;padding:14px 16px}
+body.command-center.travel-shell #dailyExchangeDialog .exchange-detail-value{font-family:Georgia,serif;font-size:36px;color:#253440;text-align:center;margin:6px 0}
+@media (max-width:640px){
+ body.command-center.travel-shell :is(.cc-dialog>header,#accountDialog>header,.booking-dialog-header,.trip-plan-header,.shopping-memo-header,.dialog-header){padding:16px 18px 14px}
+ body.command-center.travel-shell :is(.cc-dialog-body,#bookingChecklistDialog .booking-dialog-body,#bookingChecklistDialog .booking-summary){padding-left:18px;padding-right:18px}
+}
