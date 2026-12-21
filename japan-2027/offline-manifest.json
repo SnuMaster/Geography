@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 90953906,
+  "totalBytes": 90954245,
   "files": [
     {
       "path": "account-ui.css",
@@ -443,8 +443,8 @@
     {
       "path": "assistant-core.js",
       "kind": "shell",
-      "bytes": 17243,
-      "sha256": "76411c8e853264d9c308c90aba45f01f415b22fe8bd3c7998f4ff08f08854410"
+      "bytes": 17290,
+      "sha256": "66165fa1789907edc8619b72c6a2c8a4ed11de8e6527efb200fc5996835916ab"
     },
     {
       "path": "assistant-models.js",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38065,
-      "sha256": "169dc2038ba1f8b5a90021104d4705bd936843ebb3015de875a797d5fc59ea70"
+      "bytes": 38058,
+      "sha256": "400e9c05af589ce80c78609e6bcda0b8c564dd7f5b32db33e4436c8cb5620541"
     },
     {
       "path": "interaction-ui.js",
@@ -1805,8 +1805,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1490411,
-      "sha256": "b174925a8b3f7bba9af1fb77ad297d58901db1832c8a5e00c7f9b1e5a18afbca"
+      "bytes": 1490710,
+      "sha256": "9f0e9cde8b518bc0e58b59fa2515ca089a38846317b4af0d536fd57d889e0852"
     },
     {
       "path": "west-data.json",
