@@ -1,0 +1,107 @@
+/* U · 밝은 호텔 로비 — phone screens only. Presentation only: data, transport colours and map tiles are untouched. */
+@media (max-width:699px){
+ body.command-center.travel-shell{
+  --lobby-paper:#f8f4ec;--lobby-card:#fffdf9;--lobby-ink:#2a2219;--lobby-muted:#6d6253;--lobby-soft:#7d6c52;
+  --lobby-rule:#e2d7c4;--lobby-rule-soft:#ece4d6;--lobby-brass:#9c7a45;--lobby-brass-text:#8c6b3a;--lobby-seal:#b5452f;
+  --lobby-serif:Georgia,'Times New Roman',KisekiMincho,serif;--lobby-jp:KisekiMincho,'Hiragino Mincho ProN','Yu Mincho',serif;
+  color:var(--lobby-ink);background:var(--lobby-paper)
+ }
+
+ /* Masthead: ivory lobby desk instead of the navy bar */
+ body.command-center.travel-shell .topbar{background:linear-gradient(#fffdf8,#f6f0e4);color:var(--lobby-ink);border-bottom:1px solid var(--lobby-rule);box-shadow:inset 0 -3px 0 #f4ede0}
+ body.command-center.travel-shell .topbar .brand{color:var(--lobby-ink);font-family:var(--lobby-serif);letter-spacing:.32em}
+ body.command-center.travel-shell .topbar .brand>span:last-child:after{content:'軌\A跡';white-space:pre;display:inline-flex;align-items:center;justify-content:center;width:16px;height:22px;margin-left:6px;vertical-align:middle;border:1.2px solid var(--lobby-seal);border-radius:3px;color:var(--lobby-seal);font:500 8px/1.05 var(--lobby-jp);letter-spacing:0;text-align:center}
+ body.command-center.travel-shell .topbar .brand-year{color:var(--lobby-soft);font-family:var(--lobby-jp);letter-spacing:.2em}
+ body.command-center.travel-shell .topbar .brandmark img{filter:sepia(.35) saturate(.8)}
+ body.command-center.travel-shell .topbar :where(button){color:var(--lobby-ink)}
+ body.command-center.travel-shell .topbar :where(button):hover{background:#efe7d8;color:var(--lobby-ink)}
+ body.command-center.travel-shell .topbar>#ccSidebarToggle,
+ body.command-center.travel-shell .topbar>#ccSidebarToggle[aria-expanded=false]{background:transparent;color:var(--lobby-ink);border:1px solid var(--lobby-brass);border-radius:2px;letter-spacing:.12em}
+ body.command-center.travel-shell .topbar>#ccSidebarToggle[aria-expanded=true]{background:var(--lobby-ink);color:var(--lobby-paper)}
+ body.command-center.travel-shell .topbar>#ccAlertsToggle[data-alerts-enabled=true]{background:#efe7d8;color:var(--lobby-brass-text);box-shadow:inset 0 0 0 1px var(--lobby-brass)}
+ body.command-center.travel-shell .topbar :is(#accountToggle,#accountToggle:hover){color:var(--lobby-ink)}
+ body.command-center.travel-shell .topbar #accountSignup{background:var(--lobby-ink);color:var(--lobby-paper)}
+ body.command-center.travel-shell :is(#accountActions,.trip-summary){border-color:var(--lobby-rule)}
+ body.command-center.travel-shell .trip-summary{color:var(--lobby-muted);font-family:var(--lobby-serif);letter-spacing:.08em}
+ body.command-center.travel-shell .trip-summary strong{color:var(--lobby-ink);font-family:var(--lobby-serif);font-weight:500;letter-spacing:.24em}
+ body.command-center.travel-shell .topbar #ccClock{color:var(--lobby-muted)}
+ body.command-center.travel-shell .topbar #dailyExchange,
+ body.command-center.travel-shell .topbar #dailyExchange:hover{color:var(--lobby-brass-text);font-family:var(--lobby-serif)}
+ body.command-center.travel-shell .topbar #dailyExchange small{color:var(--lobby-muted)}
+
+ /* Itinerary panel: concierge card */
+ body.command-center.travel-shell :is(.days-sidebar,#ccSidebar){background:linear-gradient(#fffdf9,#faf6ee)}
+ body.command-center.travel-shell :is(.shell-date-select button,.shell-date-select #ccDaySelect){background:transparent;border-color:var(--lobby-rule);color:var(--lobby-ink);border-radius:999px}
+ body.command-center.travel-shell .shell-date-select #ccDaySelect{border-radius:0;border-width:0 0 1px;border-color:var(--lobby-brass);font-family:var(--lobby-serif);letter-spacing:.12em;text-align:center}
+ body.command-center.travel-shell .cc-progress progress{accent-color:var(--lobby-brass)}
+ body.command-center.travel-shell .cc-progress progress::-webkit-progress-value{background:var(--lobby-brass)}
+ body.command-center.travel-shell .cc-progress progress::-moz-progress-bar{background:var(--lobby-brass)}
+ body.command-center.travel-shell .shell-side-tabs{border-color:var(--lobby-rule)}
+ body.command-center.travel-shell .shell-side-tabs button{color:var(--lobby-muted);letter-spacing:.14em}
+ body.command-center.travel-shell .shell-side-tabs button[aria-selected=true]{color:var(--lobby-ink);border-bottom-color:var(--lobby-brass)}
+ body.command-center.travel-shell #shellTabToday:after{content:' 旅程'}
+ body.command-center.travel-shell #shellTabInfo:after{content:' 要点'}
+ body.command-center.travel-shell :is(#shellTabToday,#shellTabInfo):after{font:400 10px var(--lobby-jp);letter-spacing:.2em;color:var(--lobby-soft)}
+
+ body.command-center.travel-shell #dayHeader{border-bottom:1px solid var(--lobby-rule);text-align:center}
+ body.command-center.travel-shell #dayHeader .detail-date-row{justify-content:center;gap:12px}
+ body.command-center.travel-shell #dayHeader .detail-date{font-family:var(--lobby-serif);letter-spacing:.14em;color:var(--lobby-muted)}
+ body.command-center.travel-shell #dayHeader .detail-badge{background:transparent;color:var(--lobby-brass-text);border:0;font-family:var(--lobby-serif);letter-spacing:.4em}
+ body.command-center.travel-shell #dayHeader .detail-badge:before,body.command-center.travel-shell #dayHeader .detail-badge:after{content:'—';margin:0 .4em;color:var(--lobby-brass)}
+ body.command-center.travel-shell #dayHeader h2{font-family:'Noto Serif KR',KisekiMincho,serif;font-weight:500;line-height:1.55;letter-spacing:.01em;color:var(--lobby-ink);text-wrap:balance}
+ body.command-center.travel-shell #dayHeader .day-glance>div{background:transparent;border:0;border-top:1px solid var(--lobby-rule);border-bottom:1px solid var(--lobby-rule);border-radius:0;text-align:left}
+ body.command-center.travel-shell #dayHeader .day-glance strong{font-family:var(--lobby-serif);font-weight:500;color:var(--lobby-ink)}
+
+ body.command-center.travel-shell .day-note{position:relative;background:#fbf6ec;border:1px solid #c9b48c;border-radius:0;box-shadow:inset 0 0 0 4px #fbf6ec,inset 0 0 0 5px #efe6d4;color:#3c3227;padding:18px 18px 16px}
+ body.command-center.travel-shell .day-note strong{display:block;text-align:center;font-family:var(--lobby-serif);font-style:italic;font-weight:500;letter-spacing:.08em;color:var(--lobby-brass-text);margin-bottom:8px}
+ body.command-center.travel-shell .day-note strong svg{display:none}
+ body.command-center.travel-shell .day-note strong:after{content:'コンシェルジュより';display:block;margin-top:2px;font:normal 400 10px var(--lobby-jp);letter-spacing:.3em;color:var(--lobby-soft)}
+
+ /* Itinerary rows: hotel menu card */
+ body.command-center.travel-shell #stopList .timeline-period{font-family:var(--lobby-serif);letter-spacing:.4em;color:var(--lobby-brass-text);text-align:center;border:0;background:none}
+ body.command-center.travel-shell #stopList .stop-card{background:transparent;border:0;border-bottom:1px solid var(--lobby-rule-soft);border-radius:0;box-shadow:none}
+ body.command-center.travel-shell #stopList .stop-card.active{background:#f6efe2;border-color:var(--lobby-rule-soft);box-shadow:inset 2px 0 var(--lobby-brass)}
+ body.command-center.travel-shell #stopList .stop-time{font-family:var(--lobby-serif);font-size:17px;color:var(--lobby-ink)}
+ body.command-center.travel-shell #stopList .stop-time-end{font-family:var(--lobby-serif);color:#968873}
+ body.command-center.travel-shell #stopList .stop-name{font-family:'Noto Serif KR',KisekiMincho,serif;font-weight:500;color:var(--lobby-ink)}
+ body.command-center.travel-shell #stopList .stop-desc{color:#7a6d5c}
+ body.command-center.travel-shell #stopList .stop-card.active .stop-name{color:var(--lobby-ink)}
+ body.command-center.travel-shell #stopList .stop-card.active .stop-number{background:var(--lobby-ink);color:var(--lobby-paper)}
+ body.command-center.travel-shell .original-visit input{accent-color:var(--lobby-brass)}
+ body.command-center.travel-shell #stopList .leg-row{color:#7f725f}
+ body.command-center.travel-shell #stopList .itinerary-train-name{font-family:var(--lobby-serif);font-style:italic;font-weight:400}
+ body.command-center.travel-shell #stopList :is(.itinerary-expense,.itinerary-memo-button){opacity:.72}
+ body.command-center.travel-shell #stopList :is(.itinerary-expense,.itinerary-memo-button):focus-within{opacity:1}
+
+ /* Map controls: lobby signage */
+ body.command-center.travel-shell :is(.shell-view-tabs,.map-title-card,.map-playbar,#shellContextCard,#routeFocusPanel,.location-card,.navigation-card,.ride-panel,.ride-mini){background:#fffdf8f2;color:var(--lobby-ink);border-color:#c9b48c;border-radius:2px;box-shadow:0 14px 34px #3c2d1924}
+ body.command-center.travel-shell .shell-view-tabs button{border-radius:0;letter-spacing:.14em}
+ body.command-center.travel-shell .shell-view-tabs button.active:not([aria-pressed=false]),
+ body.command-center.travel-shell .shell-view-tabs button[aria-pressed=true]{background:var(--lobby-ink)!important;color:var(--lobby-paper)!important}
+ body.command-center.travel-shell .shell-view-tabs button[aria-pressed=false]{color:var(--lobby-muted)!important}
+ body.command-center.travel-shell #overviewView:after{content:'全行程'}
+ body.command-center.travel-shell #dailyView:after{content:'本日'}
+ body.command-center.travel-shell .shell-view-tabs button:is(#overviewView,#dailyView):after{display:block;font:400 9px var(--lobby-jp);letter-spacing:.16em;opacity:.7}
+ body.command-center.travel-shell .map-action{background:#fffdf8;color:var(--lobby-ink);border-color:var(--lobby-rule);border-radius:50%}
+ body.command-center.travel-shell .shell-google-maps{border-color:var(--lobby-rule);border-radius:2px;background:#fffdf8;color:var(--lobby-ink);letter-spacing:.06em}
+ body.command-center.travel-shell #shellContextCard{box-shadow:inset 0 0 0 4px #fffdf8,inset 0 0 0 5px #efe6d4,0 14px 34px #3c2d1924}
+ body.command-center.travel-shell #shellContextCard .cc-next>small{font-family:var(--lobby-serif);letter-spacing:.2em;color:var(--lobby-brass-text)}
+ body.command-center.travel-shell #shellContextCard .cc-next strong{font-family:'Noto Serif KR',KisekiMincho,serif;font-weight:500;color:var(--lobby-ink)}
+ body.command-center.travel-shell #routeGoogleNavigation{background:var(--lobby-ink);color:var(--lobby-paper);border-radius:2px;letter-spacing:.1em}
+
+ /* Date dock: brass-ruled key cards */
+ body.command-center.travel-shell #shellDateDock{background:#fffdf9;border-top:1px solid var(--lobby-rule);box-shadow:inset 0 3px 0 #f4ede0}
+ body.command-center.travel-shell #shellDateDock .shell-dock-title span{color:var(--lobby-brass-text);letter-spacing:.2em}
+ body.command-center.travel-shell #shellDateDock .shell-dock-title span:after{content:'全行程';display:block;font:400 10px var(--lobby-jp);letter-spacing:.3em;color:var(--lobby-soft)}
+ body.command-center.travel-shell #shellDateDock .shell-dock-title strong{font-family:var(--lobby-serif);font-weight:500;letter-spacing:.2em;color:var(--lobby-ink)}
+ body.command-center.travel-shell #dayList .day-item{background:#fffdf9;border-color:var(--lobby-rule);border-radius:2px}
+ body.command-center.travel-shell #dayList .day-item.active{background:var(--lobby-ink);border-color:var(--lobby-ink);box-shadow:none;color:var(--lobby-paper)}
+ body.command-center.travel-shell #dayList .day-item.active :is(.day-caption,.day-city,.day-date,.day-date small){color:var(--lobby-paper)}
+ body.command-center.travel-shell #dayList .day-item.active:after{color:#d8c7a6}
+ body.command-center.travel-shell #dayList .day-date{font-family:var(--lobby-serif);font-weight:500;color:var(--lobby-ink)}
+ body.command-center.travel-shell #dayList .day-date small{color:var(--lobby-soft);letter-spacing:.12em}
+ body.command-center.travel-shell #dayList .day-caption{color:var(--lobby-brass-text);letter-spacing:.12em}
+ body.command-center.travel-shell #shellDateDock :is(#shellDatesPrevious,#shellDatesNext){border-color:var(--lobby-rule);border-radius:50%;background:#fffdf8;color:var(--lobby-brass-text)}
+
+ body.command-center.travel-shell .offline-status{background:#f4ede0;color:var(--lobby-muted);border-color:var(--lobby-rule)}
+}
