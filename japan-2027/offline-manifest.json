@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 90966802,
+  "totalBytes": 90968789,
   "files": [
     {
       "path": "account-ui.css",
@@ -576,7 +576,7 @@
       "path": "index.html",
       "kind": "shell",
       "bytes": 38133,
-      "sha256": "b04726c419be6da28731953cd17ad765963adc30e1a29ef864179bc18ddb5d4c"
+      "sha256": "2130a58e69c425b3f25594bc8faf14bb6dfc119251ad2bbb615b10e400f99634"
     },
     {
       "path": "interaction-ui.js",
@@ -719,8 +719,8 @@
     {
       "path": "lobby-mobile.css",
       "kind": "shell",
-      "bytes": 12432,
-      "sha256": "35f039e05f01401bcab3e9c623e2b8b20c7ec301445647d9e2196fb603c5c02b"
+      "bytes": 14419,
+      "sha256": "ec64e266df77ef25a825bad4f48abcddc20c63cea840d21ccba570aac7aa28a8"
     },
     {
       "path": "rail-departure-profiles.js",

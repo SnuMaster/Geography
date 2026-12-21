@@ -60,20 +60,20 @@
  body.command-center.travel-shell .day-note strong:after{content:'コンシェルジュより';display:block;margin-top:2px;font:normal 400 10px var(--lobby-jp);letter-spacing:.3em;color:var(--lobby-soft)}
 
  /* Itinerary rows: hotel menu card */
- body.command-center.travel-shell #stopList .timeline-period{font-family:var(--lobby-serif);letter-spacing:.4em;color:var(--lobby-brass-text);text-align:center;border:0;background:none}
- body.command-center.travel-shell #stopList .stop-card{background:transparent;border:0;border-bottom:1px solid var(--lobby-rule-soft);border-radius:0;box-shadow:none}
- body.command-center.travel-shell #stopList .stop-card.active{background:#f6efe2;border-color:var(--lobby-rule-soft);box-shadow:inset 2px 0 var(--lobby-brass)}
- body.command-center.travel-shell #stopList .stop-time{font-family:var(--lobby-serif);font-size:17px;color:var(--lobby-ink)}
- body.command-center.travel-shell #stopList .stop-time-end{font-family:var(--lobby-serif);color:#968873}
- body.command-center.travel-shell #stopList .stop-name{font-family:'Noto Serif KR',KisekiMincho,serif;font-weight:500;color:var(--lobby-ink)}
- body.command-center.travel-shell #stopList .stop-desc{color:#7a6d5c}
- body.command-center.travel-shell #stopList .stop-card.active .stop-name{color:var(--lobby-ink)}
- body.command-center.travel-shell #stopList .stop-card.active .stop-number{background:var(--lobby-ink);color:var(--lobby-paper)}
+ body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList .timeline-period{font-family:var(--lobby-serif);letter-spacing:.4em;color:var(--lobby-brass-text);text-align:center;border:0;background:none}
+ body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList .stop-card{background:transparent;border:0;border-bottom:1px solid var(--lobby-rule-soft);border-radius:0;box-shadow:none}
+ body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList .stop-card.active{background:#f6efe2;border-color:var(--lobby-rule-soft);box-shadow:inset 2px 0 var(--lobby-brass)}
+ body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList .stop-time{font-family:var(--lobby-serif);font-size:17px;color:var(--lobby-ink)}
+ body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList .stop-time-end{font-family:var(--lobby-serif);color:#968873}
+ body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList .stop-name{font-family:'Noto Serif KR',KisekiMincho,serif;font-weight:500;color:var(--lobby-ink)}
+ body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList .stop-desc{color:#7a6d5c}
+ body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList .stop-card.active .stop-name{color:var(--lobby-ink)}
+ body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList .stop-card.active .stop-number{background:var(--lobby-ink);color:var(--lobby-paper)}
  body.command-center.travel-shell .original-visit input{accent-color:var(--lobby-brass)}
- body.command-center.travel-shell #stopList .leg-row{color:#7f725f}
- body.command-center.travel-shell #stopList .itinerary-train-name{font-family:var(--lobby-serif);font-style:italic;font-weight:400}
- body.command-center.travel-shell #stopList :is(.itinerary-expense,.itinerary-memo-button){opacity:.72}
- body.command-center.travel-shell #stopList :is(.itinerary-expense,.itinerary-memo-button):focus-within{opacity:1}
+ body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList .leg-row{color:#7f725f}
+ body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList .itinerary-train-name{font-family:var(--lobby-serif);font-style:italic;font-weight:400}
+ body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList :is(.itinerary-expense,.itinerary-memo-button){opacity:.72}
+ body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList :is(.itinerary-expense,.itinerary-memo-button):focus-within{opacity:1}
 
  /* Map controls: lobby signage */
  body.command-center.travel-shell :is(.shell-view-tabs,.map-title-card,.map-playbar,#shellContextCard,#routeFocusPanel,.location-card,.navigation-card,.ride-panel,.ride-mini){background:#fffdf8f2;color:var(--lobby-ink);border-color:#c9b48c;border-radius:2px;box-shadow:0 14px 34px #3c2d1924}
@@ -106,4 +106,15 @@
  body.command-center.travel-shell #shellDateDock :is(#shellDatesPrevious,#shellDatesNext){border-color:var(--lobby-rule);border-radius:50%;background:#fffdf8;color:var(--lobby-brass-text)}
 
  body.command-center.travel-shell .offline-status{background:#f4ede0;color:var(--lobby-muted);border-color:var(--lobby-rule)}
+
+ /* Original itinerary rows (original-sidebar.css): stronger selectors so the lobby look wins */
+ body.command-center.travel-shell.original-sidebar #stopList .stop-row{border-bottom-color:var(--lobby-rule-soft)}
+ body.command-center.travel-shell.original-sidebar #stopList .stop-row>.itinerary-expense{border-top-color:var(--lobby-rule-soft)}
+ body.command-center.travel-shell.original-sidebar .itinerary-expense input{background:#fffdf9;border-color:var(--lobby-rule);border-radius:2px}
+ body.command-center.travel-shell.original-sidebar .itinerary-expense button{background:var(--lobby-ink);color:var(--lobby-paper);border-radius:2px;letter-spacing:.08em}
+ body.command-center.travel-shell.original-sidebar #stopList .itinerary-memo-button{color:var(--lobby-brass-text);letter-spacing:.08em}
+ body.command-center.travel-shell.original-sidebar #stopList .itinerary-leg-label{color:var(--lobby-soft);font-family:var(--lobby-serif);font-style:italic}
+ body.command-center.travel-shell.original-sidebar #stopList .leg-route-button{background:#fbf6ec;border:1px solid var(--lobby-rule);border-radius:2px;color:var(--lobby-ink)}
+ body.command-center.travel-shell.original-sidebar #stopList .itinerary-train-card{border-radius:2px;border-color:var(--lobby-rule)}
+ body.command-center.travel-shell.original-sidebar #stopList :is(.itinerary-columns){color:var(--lobby-soft);letter-spacing:.2em}
 }
