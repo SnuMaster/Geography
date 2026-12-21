@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 90954245,
+  "totalBytes": 90954321,
   "files": [
     {
       "path": "account-ui.css",
@@ -443,8 +443,8 @@
     {
       "path": "assistant-core.js",
       "kind": "shell",
-      "bytes": 17290,
-      "sha256": "66165fa1789907edc8619b72c6a2c8a4ed11de8e6527efb200fc5996835916ab"
+      "bytes": 17365,
+      "sha256": "8afff3f91fe1ea0e5cc7d062c71de8c13fea2bca24924b04de3230105d5cd13a"
     },
     {
       "path": "assistant-models.js",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38058,
-      "sha256": "400e9c05af589ce80c78609e6bcda0b8c564dd7f5b32db33e4436c8cb5620541"
+      "bytes": 38059,
+      "sha256": "32759c03078eb5ae6f3291543b21c83765920314cec8f8997b27f59144f34fdb"
     },
     {
       "path": "interaction-ui.js",
