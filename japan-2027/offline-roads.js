@@ -33,6 +33,15 @@
    const value=await r.json();return value?.version===1&&value.day===day.n&&covers(value,centres(day,routeData))&&hasRoads(value.elements)?value:null;
   }catch(_){return null;}
  }
+ // Coverage lives in headers so checking 13 saved days never parses 80MB of map data.
+ function stored(value){return new Response(JSON.stringify(value),{headers:{'Content-Type':'application/json','X-Street-Points':JSON.stringify(value.points),'X-Street-Saved':String(value.savedAt),'X-Street-Generated':value.generatedAt||'','X-Street-Bundle':value.bundle||''}});}
+ async function status(day,routeData){
+  try{const r=await (await caches.open(CACHE)).match(id(day.n)),points=r?.headers.get('X-Street-Points');if(!points)return null;
+   if(!covers({points:JSON.parse(points)},centres(day,routeData)))return null;
+   const bundle=r.headers.get('X-Street-Bundle')||'',latest=navigator.onLine?(await getBundleManifest().catch(()=>null))?.days?.[String(day.n)]?.sha256:null;
+   return {savedAt:Number(r.headers.get('X-Street-Saved')),generatedAt:r.headers.get('X-Street-Generated')||null,current:!latest||latest===bundle};
+  }catch(_){return null;}
+ }
  let bundleManifest=null;
  async function getBundleManifest(signal){
   if(!bundleManifest){const response=await fetch(new URL(BUNDLE+'manifest.json',document.baseURI),{signal,cache:'no-cache'});if(!response.ok)return null;const manifest=await response.json();if(manifest?.version!==1||typeof manifest.days!=='object')return null;bundleManifest=manifest;}
@@ -57,7 +66,7 @@
    const stream=new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'));
    const value=await new Response(stream).json();
    if(value?.version!==1||value.day!==Number(day.n)||!covers(value,points)||!hasRoads(value.elements))return null;
-   return {...value,savedAt:Date.now()};
+   return {...value,savedAt:Date.now(),bundle:entry.sha256};
   }catch(error){if(signal?.aborted)throw new DOMException('중단','AbortError');return null;}
  }
  async function fetchGroup(points,signal){
@@ -81,7 +90,7 @@
   if(!navigator.onLine)throw Error('상세 지도를 저장하려면 인터넷이 필요해요.');
   const points=centres(day,routeData),cache=await caches.open(CACHE),groups=[];
   const ready=await bundled(day,points,signal);
-  if(ready){await cache.put(id(day.n),new Response(JSON.stringify(ready),{headers:{'Content-Type':'application/json'}}));progress?.(1,1);return ready;}
+  if(ready){await cache.put(id(day.n),stored(ready));progress?.(1,1);return ready;}
   for(let i=0;i<points.length;i+=2)groups.push(points.slice(i,i+2));
   const all=new Map(),chunkKeys=[];
   for(let i=0;i<groups.length;i++){
@@ -94,7 +103,7 @@
   }
   const payload={version:1,day:day.n,savedAt:Date.now(),points,elements:[...all.values()]};
   if(!payload.elements.length)throw Error('도로 자료가 비어 있어 저장하지 않았어요.');
-  await cache.put(id(day.n),new Response(JSON.stringify(payload),{headers:{'Content-Type':'application/json'}}));for(const key of chunkKeys)try{await cache.delete?.(key);}catch(_){}return payload;
+  await cache.put(id(day.n),stored(payload));for(const key of chunkKeys)try{await cache.delete?.(key);}catch(_){}return payload;
  }
 
  function walkable(tags={}){
@@ -144,5 +153,5 @@
   const coords=path.filter((p,i)=>!i||GPS.distance(p,path[i-1])>.1);if(coords.length<2)return null;
   return {coords,distanceM:dist.get(b),startOffsetM:first.distanceM,endOffsetM:last.distanceM};
  }
- return {CACHE,centres,covers,query,get,save,bundleInfo,graph,findRoute,walkable};
+ return {CACHE,centres,covers,query,get,status,save,bundleInfo,graph,findRoute,walkable};
 });

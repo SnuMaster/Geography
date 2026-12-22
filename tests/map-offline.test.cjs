@@ -43,7 +43,7 @@ function packFixture(){
   TravelStore:{VERSION:'public-v1',readJson:async()=>manifest,cache:async()=>cache('public'),pinFiles:paths=>memory.set('pins',paths)},
   fetch:async url=>{if(fail&&url==='data.json')throw Error('offline');const f=entries.find(f=>f.path===url);return new Response(corrupt&&url==='data.json'?'bad':f.text);}};
  vm.createContext(ctx);vm.runInContext(fs.readFileSync(require.resolve('../japan-2027/offline-pack.js'),'utf8'),ctx);const api=ctx.window.OfflinePack;api.configure({finalize:async()=>{finalized++;}});
- return {api,files,storage,nodes,events,memory,finalized:()=>finalized,setFail:v=>fail=v,setCorrupt:v=>corrupt=v};
+ return {ctx,api,files,storage,nodes,events,memory,finalized:()=>finalized,setFail:v=>fail=v,setCorrupt:v=>corrupt=v};
 }
 test('offline preparation never marks a failed download complete and can resume without losing saved files',async()=>{
  const f=packFixture();f.setFail(true);assert.equal(await f.api.start(),false);assert.equal(f.api.record().complete,false);assert.equal(f.finalized(),0);assert.match(f.nodes.get('#offlinePackStatus').textContent,/저장 실패/);
@@ -53,4 +53,14 @@ test('offline preparation never marks a failed download complete and can resume 
 test('offline preparation rejects mismatched content and downgrades a ready badge if cached files were evicted',async()=>{
  const f=packFixture();f.setCorrupt(true);assert.equal(await f.api.start(),false);assert.equal(f.finalized(),0);
  f.setCorrupt(false);assert.equal(await f.api.start(),true);f.files.get('public').clear();assert.equal(await f.api.verifyStored(),false);assert.equal(f.api.record().complete,false);
+});
+test('saving everything also saves the detailed street maps and a map failure keeps the itinerary ready',async()=>{
+ for(const broken of [false,true]){
+  const f=packFixture(),saved=[];
+  Object.assign(f.ctx,{OfflineRoads:{status:async()=>null,save:async day=>{if(broken)throw Error('map server');saved.push(day.n);return {savedAt:1,generatedAt:'2026-12-17T00:00:00Z'};}}});
+  f.ctx.window.__routebook={state:{data:{days:[{n:1,date:'01/08'},{n:2,date:'01/09'}]},routeData:{}}};
+  assert.equal(await f.api.start(),true);assert.equal(f.api.record().complete,true);
+  assert.deepEqual(saved,broken?[]:[1,2]);
+  assert.match(f.nodes.get('#offlineStreetStatus').textContent,broken?/map server/:/2\/2일 저장 완료/);
+ }
 });

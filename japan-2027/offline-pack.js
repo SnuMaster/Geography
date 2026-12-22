@@ -53,33 +53,45 @@
     if(!finalize)throw Error('일정 자료가 준비된 다음 다시 저장해 주세요.');await finalize();
     localStorage.setItem(RECORD,JSON.stringify({revision:REVISION,complete:true,savedAt:Date.now(),files:state.done,bytes:state.bytes}));
     $('#offlinePackStatus').textContent='저장 완료 · 인터넷을 꺼도 전체 일정·장소·경로·길 안내·시간표·세계 지도를 사용할 수 있어요.';
-    window.dispatchEvent(new Event('routebook:offline-ready'));return true;
+    window.dispatchEvent(new Event('routebook:offline-ready'));
+    // A map-server problem must not undo the itinerary that is already saved.
+    if(!controller.signal.aborted)await saveStreets().catch(()=>{});
+    return true;
    }catch(error){$('#offlinePackStatus').textContent=error.name==='AbortError'?'저장을 중단했어요. 다시 누르면 저장한 파일부터 확인합니다.':error.message;return false;}
    finally{running=null;$('#offlinePackStart').disabled=false;$('#offlinePackCancel').hidden=true;render({status:false});}
   })();return state.promise;
  }
  async function saveStreets(){
   if(streetRunning)return;const trip=window.__routebook?.state;if(!trip?.data?.days?.length){$('#offlineStreetStatus').textContent='일정이 준비된 뒤 다시 시도해 주세요.';return;}
-  const controller=new AbortController();streetRunning=controller;$('#offlineStreetStart').disabled=true;$('#offlineStreetCancel').hidden=false;
+  const controller=new AbortController();streetRunning=controller;navigator.storage?.persist?.().catch(()=>{});$('#offlineStreetStart').disabled=true;$('#offlineStreetCancel').hidden=false;
   const days=trip.data.days;let ok=0,fail=[],oldest=null;
   try{for(const day of days){
    if(controller.signal.aborted)break;
    $('#offlineStreetStatus').textContent=`상세 지도 ${ok}/${days.length}일 저장 · ${day.date} 처리 중`;
-   const existing=await OfflineRoads.get(day,trip.routeData);if(existing&&Date.now()-existing.savedAt<30*86400000){ok++;const date=streetDate(existing);if(Number.isFinite(date))oldest=Math.min(oldest??date,date);continue;}
+   const existing=await OfflineRoads.status(day,trip.routeData);if(existing?.current&&Date.now()-existing.savedAt<30*86400000){ok++;const date=streetDate(existing);if(Number.isFinite(date))oldest=Math.min(oldest??date,date);continue;}
    try{const saved=await OfflineRoads.save(day,trip.routeData,{signal:controller.signal,progress:(part,total)=>{$('#offlineStreetStatus').textContent=`상세 지도 ${ok}/${days.length}일 저장 · ${day.date} ${part}/${total}구역 완료`;}});ok++;const date=streetDate(saved);if(Number.isFinite(date))oldest=Math.min(oldest??date,date);if(!saved.generatedAt)await new Promise(resolve=>setTimeout(resolve,2000));}catch(e){if(controller.signal.aborted)break;fail.push({date:day.date||String(day.n),message:e.name==='AbortError'?'지도 서버 응답 시간 초과':e.message});break;}
   }
   if(controller.signal.aborted)$('#offlineStreetStatus').textContent=`상세 지도 저장 중단 · ${ok}/${days.length}일 저장됨. 다시 누르면 이어서 저장해요.`;
   else if(fail.length)$('#offlineStreetStatus').textContent=`${ok}/${days.length}일 저장 · ${fail[0].date}에서 중단 · ${fail[0].message}. 다시 누르면 저장한 구역 다음부터 진행해요.`;
-  else $('#offlineStreetStatus').textContent=`상세 지도 ${ok}/${days.length}일 저장 완료 · 일정 주변 도로와 철도를 오프라인에서 볼 수 있어요.${oldest?' 지도 자료 준비일: '+new Date(oldest).toLocaleDateString('ko-KR')+'.':''}`;
+  else $('#offlineStreetStatus').textContent=`상세 지도 ${ok}/${days.length}일 저장 완료 · 일정 주변 도로와 철도를 오프라인에서 볼 수 있어요.${oldest?' 지도 자료 준비일: '+new Date(oldest).toLocaleDateString('ko-KR'):''}`;
   window.dispatchEvent(new Event('routebook:offline-roads-ready'));
   }finally{streetRunning=null;$('#offlineStreetStart').disabled=false;$('#offlineStreetCancel').hidden=true;}
  }
- async function show(){RouteUI.showDialog($('#offlinePackDialog'));render();try{const list=await getManifest();$('#offlinePackSize').textContent='약 '+format(list.totalBytes)+' · 전체 '+list.files.length+'개 자료';}catch(e){$('#offlinePackSize').textContent=e.message;}
+ async function streetStatus(){
+  const trip=window.__routebook?.state,node=$('#offlineStreetStatus');if(streetRunning||!node||!window.OfflineRoads?.status||!trip?.data?.days?.length)return;
+  const days=trip.data.days,saved=await Promise.all(days.map(day=>OfflineRoads.status(day,trip.routeData)));if(streetRunning)return;
+  const ok=saved.filter(Boolean).length,old=saved.filter(s=>s&&!s.current).length;
+  node.textContent=!ok?'상세 지도는 아직 저장하지 않았어요. 전체 저장을 누르면 함께 저장돼요.'
+   :ok<days.length?`상세 지도 ${ok}/${days.length}일 저장됨 · 나머지는 다시 저장해 주세요.`
+   :old?`상세 지도 ${days.length}일 저장됨 · ${old}일은 새 지도가 있어요. 다시 저장하면 갱신돼요.`
+   :`상세 지도 ${days.length}/${days.length}일 저장됨 · 인터넷 없이 도로·역·장소 이름을 볼 수 있어요.`;
+ }
+ async function show(){RouteUI.showDialog($('#offlinePackDialog'));render();streetStatus();try{const list=await getManifest();$('#offlinePackSize').textContent='약 '+format(list.totalBytes)+' · 전체 '+list.files.length+'개 자료';}catch(e){$('#offlinePackSize').textContent=e.message;}
   const info=await window.OfflineRoads?.bundleInfo();const size=$('#offlineStreetSize');if(size)size.textContent=info?.days===(window.__routebook?.state.data.days.length||15)?`상세 지도 전체 약 ${format(info.storedBytes)} 저장 공간 · 다운로드 약 ${format(info.downloadBytes)}`:'';
  }
  document.addEventListener('DOMContentLoaded',()=>{
   $('#offlineStreetStart').addEventListener('click',saveStreets);$('#offlineStreetCancel').addEventListener('click',()=>streetRunning?.abort());
-  $('#offlinePackBtn').addEventListener('click',show);$('#offlinePackStart').addEventListener('click',start);$('#offlinePackCancel').addEventListener('click',()=>running?.controller.abort());
+  $('#offlinePackBtn').addEventListener('click',show);$('#offlinePackStart').addEventListener('click',start);$('#offlinePackCancel').addEventListener('click',()=>{running?.controller.abort();streetRunning?.abort();});
   $('#offlinePackClose').addEventListener('click',()=>{$('#offlinePackDialog').close();RouteUI.release($('#offlinePackDialog'));});render();if(record()?.complete)verifyStored();
  });
  window.OfflinePack={REVISION,start,show,verifyStored,configure:options=>{finalize=options.finalize;},record};

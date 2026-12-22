@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91077547,
+  "totalBytes": 91081678,
   "files": [
     {
       "path": "account-ui.css",
@@ -575,8 +575,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38078,
-      "sha256": "40c9b0a9d6084693a42858a252b535dcc99a993973668e356586cfca0782938c"
+      "bytes": 38118,
+      "sha256": "aadc0845162b0a6443202efb31b506deb47bcfc242b180771fab65421571ec06"
     },
     {
       "path": "interaction-ui.js",
@@ -665,20 +665,20 @@
     {
       "path": "offline-map.js",
       "kind": "shell",
-      "bytes": 6645,
-      "sha256": "4b68c4614a9cb3cd0004c8bf05e2f990b0ebe6218be81fd174b863b7df23d3e6"
+      "bytes": 8599,
+      "sha256": "fce6c768bed93cad89a7285deba6977973f848b03b4dc29da78facbe00cd1e12"
     },
     {
       "path": "offline-pack.js",
       "kind": "shell",
-      "bytes": 9834,
-      "sha256": "c8822199c91cc24e0f7758df2ba1c66820877759cb7f1f35d5cb8053fbbd336d"
+      "bytes": 10988,
+      "sha256": "026c6127743f150c8a6c0309f01b6c92e8b5586a7c9513187b096c822c5bab49"
     },
     {
       "path": "offline-roads.js",
       "kind": "shell",
-      "bytes": 12778,
-      "sha256": "2bbbb3d9809c76ab847ef29aee49f7b35516d179e8260072f352f915125ef3fb"
+      "bytes": 13617,
+      "sha256": "ef775ed39a0d4c5ae36e07e5bf51ee657cc207b6b281f818a3476250bd42ca28"
     },
     {
       "path": "offline.js",
@@ -809,8 +809,8 @@
     {
       "path": "simple-map.css",
       "kind": "shell",
-      "bytes": 10470,
-      "sha256": "5831221f61c705684904e78d9fa9c1841fd2cd2eb3dbc424d71c542ad11236e3"
+      "bytes": 10614,
+      "sha256": "a134aa28f161ea2e1f4a8d92c0e9c1944a49522597b85520571ae2447fed7c51"
     },
     {
       "path": "style.css",

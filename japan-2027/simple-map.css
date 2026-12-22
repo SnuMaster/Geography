@@ -54,7 +54,9 @@ body:not(.route-playing) .map-playbar{display:none}body.route-playing .route-foc
 @media(max-width:740px){.navigation-card{padding:10px 12px}.navigation-main strong{font-size:16px}.navigation-bearing{min-height:28px}.navigation-card details[open]{max-height:165px;overflow:auto}}
 .offline-road-label {display:none;font-size:10px;color:#77786f;text-shadow:0 1px 2px #fff,1px 0 2px #fff;white-space:nowrap;pointer-events:none;}
 
-.offline-show-labels .offline-road-label {display:block;}
+.offline-show-labels .offline-road-label {display:block;text-align:center;}
+.offline-road-label.is-station {font-size:12px;font-weight:700;color:#23405a;}
+.offline-road-label.is-street {color:#8a6d4c;}
 
 #navigationMaps:not([hidden]){display:inline-flex;align-items:center;min-height:44px;padding:8px 10px;border:1px solid #d3ddcd;border-radius:7px;background:#fff;color:#234f40;font:11px RouteSans,sans-serif;text-decoration:none}
 #navigationMaps:focus-visible{outline:3px solid #6b9161;outline-offset:2px}
