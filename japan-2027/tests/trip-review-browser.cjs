@@ -472,7 +472,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(!taxiCard?.querySelector('.stop-time')?.textContent.includes('버스 도착·짐 수령 후')||!taxiCard?.textContent.includes('도보 약 10분'))throw Error('Missing relative taxi pickup and walk on the itinerary');
    const station=r.getStops().at(-1),walk=b.routeData.days['13-main'].at(-1);
    if(station.name!=='동대구역 택시 승강장'||station.dayOffset!==0||walk.parts[0].mode!=='walk')throw Error('Private destination remains in the public itinerary');
-   for(const [day,name,place] of [[7,'오다이바 덱스 해변 전망 데크','3층'],[8,'레스토랑 닛코','유바 소바'],[4,'히비야 마츠모토로 본점','카츠카레']]){
+   for(const [day,name,place] of [[7,'오다이바 덱스 해변 전망 데크','3층'],[8,'난타이','유바 소바'],[4,'히비야 마츠모토로 본점','카츠카레']]){
     r.setDay(day);
     const index=r.getStops().findIndex(stop=>stop.name===name);
     const card=document.querySelector('#stopList [data-stop="'+index+'"]');
@@ -526,7 +526,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
     if(d.n===7&&!/12:20.*도요스 8층 바다 전망 족욕 정원.*13:00.*이키노야.*16:00.*오다이바 덱스 해변 전망 데크.*17:25.*오다이바 레인보우브리지 야경.*18:00.*츠루하시 후게츠/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Toyosu and Odaiba waterfront stops');
     if(d.n===8){
      const itinerary=document.querySelector('#stopList').textContent;
-     if(!/08:35.*13:10.*레스토랑 닛코.*13:55.*게곤폭포.*14:28.*츠밋코.*15:00.*주젠지호 동쪽 호숫가/s.test(itinerary)||itinerary.includes('수타소바 카츠라'))throw Error('Wrong Nikko lunch and lakeshore itinerary');
+     if(!/08:35.*13:10.*난타이.*13:55.*게곤폭포.*14:28.*츠밋코.*15:00.*주젠지호 동쪽 호숫가/s.test(itinerary)||itinerary.includes('수타소바 카츠라'))throw Error('Wrong Nikko lunch and lakeshore itinerary');
      const choices=[...document.querySelectorAll('#stopList .connection-backup')].map(box=>box.textContent);
      if(!choices.some(text=>text.includes('기본 12:15 → 13:00 · 대체 12:45 → 13:30')&&text.includes('신쿄와 도쇼구'))||!choices.some(text=>text.includes('기본 15:50 → 16:26 · 대체 16:30 → 17:06')))throw Error('Missing Nikko bus choices in the itinerary');
     }
