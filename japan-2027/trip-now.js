@@ -95,7 +95,7 @@
   const {d,body}=window.DayHelp.dialog('deadlineDialog','취소 마감'),list=deadlines(data().days,data().lodgingBooking),t=now(),rows=el('ol','deadline-list');
   for(const x of list.dated){const li=el('li',x.at<t?'is-past':x.at-t<=86400000?'is-due':null);li.append(el('b',null,when(x.label)+(x.soft?'까지 권장':'까지')),el('span',null,x.name),el('small',null,`${x.visit}${x.visit.includes('~')?' 숙박':' 방문'} · ${x.provider} · ${x.after}`));rows.append(li);}
   const unknown=el('ul','deadline-list');for(const x of list.unknown){const li=el('li');li.append(el('b',null,x.visit),el('span',null,x.name),el('small',null,x.provider||'예약처 확인'));unknown.append(li);}
-  body.append(el('p','day-help-note','일본 시간 기준이에요. 취소는 예약한 곳에서 직접 해야 해요.'),rows,...(data().lodgingBooking?.autoPayment?[el('p','day-help-note',`호텔 요금은 1/5에 ${data().lodgingBooking.autoPayment.note}`)]:[]),el('h3',null,'마감을 모르는 예약 · 예약 화면에서 확인'),unknown);RouteUI.showDialog(d);
+  body.append(el('p','day-help-note','일본 시간 기준이에요. 취소는 예약한 곳에서 직접 해야 해요.'),rows,...(data().lodgingBooking?.autoPayment?[el('p','day-help-note',`호텔 요금은 1/5에 ${data().lodgingBooking.autoPayment.note}`)]:[]),...(unknown.childNodes.length?[el('h3',null,'마감을 모르는 예약 · 예약 화면에서 확인'),unknown]:[]));RouteUI.showDialog(d);
  }
  function openCalendar(){
   const {d,body}=window.DayHelp.dialog('calendarDialog','폰 캘린더'),events=calendar(data().days,data().lodgingBooking),count=k=>events.filter(e=>e.id.startsWith(k)).length;
