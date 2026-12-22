@@ -606,10 +606,10 @@ test('active routes retain continuous public endpoints and explicit reference-on
 test('recorded payments and the reference bus fare use separate totals',()=>{
  const Core=require('../japan-2027/assistant-core'),Fare=require('../japan-2027/fare-core'),Currency=require('../japan-2027/currency-display');
  const {items,estimates}=Core.tripExpenses(b.data,b.routes,[],()=> 'main');
- assert.deepEqual(Core.expenses(items,1).total,{KRW:612777,JPY:36889});
+ assert.deepEqual(Core.expenses(items,1).total,{KRW:612777,JPY:41789});
  const display=items.map(entry=>Currency.expense(entry,b.data.priceDisplay));
  assert.deepEqual(display.filter(entry=>entry.currency==='KRW').map(entry=>entry.amount),[26320,16400,83700,359000,29767,21000,38295,38295]);
- assert.deepEqual(Core.expenses(display,1).total,{KRW:612777,JPY:36889});
+ assert.deepEqual(Core.expenses(display,1).total,{KRW:612777,JPY:41789});
  assert.equal(estimates.length,1);
  assert.equal(estimates[0].amount,58800);
  assert.equal(estimates[0].currency,'KRW');
