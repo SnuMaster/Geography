@@ -156,6 +156,7 @@
    ['sushiden','https://restaurant.ikyu.com/123384','GIRAC GINZA 11층 · 저녁 오마카세.'],
    ['bebuya','https://tabelog.com/tokyo/A1303/A130301/13249575/','HULIC & New SHIBUYA 5층 · 친구 포함 3인 와규 무한리필.'],
    ['okkon','https://restaurant.ikyu.com/124794','요코하마 베이쿼터 5층 · 와규 스키야키 정식.'],
+   ['maruhideNikko','https://tabelog.com/tochigi/A0903/A090301/9010089/','니시산도 정류장에서 도보 약 3분 · 유바동과 유바라멘 · 현금만.'],
    ['unagiKikuchi','https://tabelog.com/tokyo/A1302/A130204/13292343/','고덴마초역 근처 이와모토초 매장 · 점심 장어덮밥 세트 1,900엔부터.'],
    ['kamakuraShokudo','https://tabelog.com/kanagawa/A1404/A140402/14056809/','가마쿠라 고마치도리 · 쇼난 돼지고기 된장구이·전갱이 튀김 정식.'],
    ['shaoyangchunAkiba','https://www.hotpepper.jp/strJ001286505/','1/18 12:00 · 1인 금연 테이블 좌석만 · 핫페퍼 즉시 예약 완료 화면 확인. 온라인 변경·취소 조작 기한 1/18 00:00(1/17 자정), 취소 수수료 금액 미표시.'],
@@ -415,7 +416,6 @@
   dining('rakkan','락칸 시모키타자와점','미칸 시모키타 D202. 소금라멘은 메뉴에서 시오(塩) 또는 신주(真珠)를 확인하세요.','https://mikanshimokita.jp/areaguide/detail/?cd=000100');
   dining('oyama','니쿠노오야마 우에노점','멘치카츠는 매장 앞에서 주문해요.','https://tabelog.com/tokyo/A1311/A131101/13016728/');
   dining('kukuru','쿠쿠루 오다이바점','덱스 도쿄 비치 4층에서 타코야키를 현장 주문해요.','https://dotonbori-kukuru.com/shop/');
-  dining('nantaiChuzenji','난타이','유바 점심은 현장 방문. 닫혀 있으면 바로 옆 소바집 도카(桐花)로 가요.','https://r.gnavi.co.jp/a044400/');
   dining('tsumikko','게곤폭포 츠밋코','엘리베이터 입구 앞 간식점. 겨울에는 당일 영업을 확인하세요.','https://www.kegon.jp/foods_taxonomy/category_meal/');
   dining('yokohamaChinatownWalk','요코하마 차이나타운 간식 (선택)','산책 중 배고프면 왕푸징 본점 샤오롱바오와 에도세이 본점 고기만두 중 하나만 골라요.','https://www.chinatown.or.jp/');
   return entries;

@@ -103,7 +103,8 @@ test('the active trip transport window shows plan fares, buses and operator look
   assert.match(html,/data-movement-part="walk"/);
   assert.match(html,/data-movement-part="transfer"/);
  }
- assert.match(panel(2,2),/tobu-bus.svg.*12:15 → 13:00/s);
+ assert.match(panel(2,2),/tobu-bus.svg.*12:15 → 12:21/s);
+ assert.match(panel(2,3),/tobu-bus.svg.*13:19 → 13:58/s);
  assert.match(panel(5,4),/fujikyu-bus.png.*12:45 → 13:12/s);
  assert.match(panel(6,10),/EN12.*EN06.*에노덴 공식 시간표/s);
  assert.match(panel(6,14),/19:39.*20:48.*OE16.*OH01/s);

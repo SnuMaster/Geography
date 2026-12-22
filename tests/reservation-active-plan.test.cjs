@@ -133,9 +133,10 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(bus.day,13);assert.equal(bus.leg,2);
  assert(!by['flight-tokyo']);assert(!by['flight-7c1129-20270108']);assert(!by['airport-bus-out']);assert(!by['flight-return-tokyo']);
 });
-test('the eight dining reservations match the latest reservation lists',()=>{
+test('the nine dining reservations match the latest reservation lists',()=>{
  const by=Object.fromEntries(P.build(context(),legacy).map(item=>[item.key,item]));
  const confirmed={
+  maruhideNikko:'1/9 · 12:30 · 1인 · 타베로그',
   kamakuraShokudo:'1/13 · 12:45 · 1인 · 타베로그',enoshimaOsakana:'1/13 · 17:30 · 1인 · 타베로그',
   ikinoya:'1/14 · 14:00 · 1인 · TableCheck',fugetsu:'1/14 · 18:00 · 1인 · 타베로그',
   haidilaoShinjuku:'1/16 · 20:00 · 1인 · 타베로그','bebuya-shibuya':'1/17 · 18:45 · 3인 · 타베로그',
@@ -225,7 +226,7 @@ test('the arrival IC card and local buses are listed as on-site purchases for th
  assert.match(chinatownSnack.note,/왕푸징.*에도세이.*하나만/);
  assert(!dining.some(x=>x.name.includes('민테이')));
  assert(dining.some(x=>x.name.includes('츠밋코')));
- assert.equal(dining.find(x=>x.name==='난타이').date,'1/9');
+ assert(!dining.some(x=>/난타이|마루히데/.test(x.name)));
  assert(!dining.some(x=>/무테키야|가야시마|포니피리카|호토 후도 가와구치코 북본점/.test(x.name)));
  assert.equal(dining.find(x=>x.name==='호토 후도 가와구치코역 앞점').date,'1/12');
  assert.equal(dining.find(x=>x.name==='오코메토 오카즈 히가시긴자점').date,'1/15');

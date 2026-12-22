@@ -24,7 +24,7 @@ test('Spacia X return includes one whole-OD base fare and one express ticket',()
  assert.equal(out.fare.icYen,4429);assert.equal(cockpit.reservedSurchargeYen,2440);assert.match(cockpit.ticketLabel,/콕핏 라운지/);
 });
 test('bus fares are separate from the Japanese rail-only subtotal and carry stop-level evidence',()=>{
- for(const [date,prices] of [['01/09',[1250,1250]],['01/12',[570,280,370]]]){
+ for(const [date,prices] of [['01/09',[350,1150,1250]],['01/12',[570,280,370]]]){
   const buses=legsFor(date).filter(leg=>leg.parts.some(part=>part.mode==='bus'));
   assert.deepEqual(buses.map(leg=>leg.fare.icYen),prices);
   for(const leg of buses){

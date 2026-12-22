@@ -5,8 +5,7 @@ const dayKey=date=>b.data.days.find(day=>day.date===date).n+'-main';
 const nikko=dayKey('01/09'),fuji=dayKey('01/12');
 const reviewed=[
  [fuji,570,'河口湖駅','河口湖自然生活館'],
- [fuji,280,'河口湖自然生活館','河口湖美術館'],
- [nikko,1250,'東武日光駅','中禅寺温泉']
+ [fuji,280,'河口湖自然生活館','河口湖美術館']
 ].map(([key,fare,from,to])=>{
  const index=b.routes.days[key].findIndex(leg=>leg.parts.some(part=>part.mode==='bus'&&part.fromJa===from&&part.toJa===to));
  const evidence=e.routes.find(route=>route.boarding.name===from&&route.alighting.name===to);
@@ -33,12 +32,21 @@ test('the Red Line return follows verified stops from the art museum to Kawaguch
  assert.equal(leg.durationMinutes,leg.parts.reduce((n,p)=>n+p.durationMinutes,0)+leg.busRoute.waitMinutes);
 });
 test('Nikko outbound and inbound use different Irohazaka alignments and directional platforms',()=>{
- const [outLeg,backLeg]=b.routes.days[nikko].filter(leg=>leg.parts.some(p=>p.mode==='bus'));
+ const [firstLeg,outLeg,backLeg]=b.routes.days[nikko].filter(leg=>leg.parts.some(p=>p.mode==='bus'));
  const [out,back]=[outLeg,backLeg].map(leg=>leg.parts.find(p=>p.mode==='bus'));
  assert(out.source.includes('8170947'));assert(back.source.includes('8269070'));assert.notDeepEqual(out.coords,back.coords.toReversed());
  assert.notDeepEqual(out.boardingStop.point,back.alightingStop.point);
  assert.equal(back.boardingStop.name,'中禅寺温泉');assert.equal(back.stopSequence[0].name,'中禅寺温泉');assert.equal(back.alightingStop.name,'東武日光駅');
  assert.equal(backLeg.fare.icYen,1250);
+});
+test('the Nikko lunch stop splits one reviewed bus alignment at Nishisando',()=>{
+ const legs=b.routes.days[nikko].filter(leg=>leg.parts.some(p=>p.mode==='bus')).slice(0,2),[first,second]=legs.map(leg=>leg.parts.find(p=>p.mode==='bus'));
+ const whole=e.routes.find(r=>r.boarding.name==='東武日光駅'&&r.alighting.name==='中禅寺温泉');
+ assert.deepEqual([...first.coords.slice(0,-1),...second.coords.slice(1)],whole.bus.coords);
+ assert.deepEqual(first.coords.at(-1),second.coords[0]);
+ assert.equal(first.toJa,'西参道入口');assert.equal(second.fromJa,'西参道入口');
+ assert.deepEqual([...first.stopSequence,...second.stopSequence.slice(1)].map(s=>s.name),whole.stops.map(s=>s.name));
+ for(const leg of legs)assert.equal(leg.durationMinutes,leg.parts.reduce((n,p)=>n+p.durationMinutes,0)+leg.busRoute.waitMinutes);
 });
 test('Fujikyu Red Line respects the official stop order rather than a direct car shortcut',()=>{
  const p=b.routes.days['5-main'][3].parts.find(p=>p.mode==='bus'),names=p.stopSequence.map(s=>s.name);

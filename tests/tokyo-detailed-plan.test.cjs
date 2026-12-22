@@ -160,7 +160,7 @@ test('public map stops have unique new IDs, sources and one connected leg per in
 test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
-  ['nantaiChuzenji','tsumikko','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','ninoyaShimbashi','cafeZukke'],['fudoEkimae','spontiniShinjuku'],
+  ['maruhideNikko','tsumikko','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','ninoyaShimbashi','cafeZukke'],['fudoEkimae','spontiniShinjuku'],
   ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','kukuru','fugetsu'],['okomeOkazu','suzuCafeGinza','sushiden'],
   ['santon','nabegoya2027','haidilaoShinjuku'],['negishi','sweetCheckOmotesando','bebuya'],['shaoyangchunAkiba'],['unagiKikuchi','bistrotAbientot']
  ];
@@ -379,7 +379,7 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  assert.equal(deckLeg.parts.at(-1).mode,'walk');
  assert.deepEqual(deckLeg.parts.at(-1).coords.at(-1),[deck.lat,deck.lng]);
  assert.doesNotMatch(JSON.stringify([odaiba,b.routes.days['7-main']]),/건담 베이스|gundam-base\.net|유니콘 건담|15:00 변신/);
- for(const [day,expectedName] of [[nikko,'난타이'],[tower,'니노야 신바시 시오도메점']]){
+ for(const [day,expectedName] of [[nikko,'마루히데 식당'],[tower,'니노야 신바시 시오도메점']]){
   const stops=day.variants[0].stops,index=stops.findIndex(stop=>stop.name===expectedName),meal=stops[index];
   const [inbound,outbound]=b.routes.days[day.n+'-main'].slice(index-1,index+1);
   assert(day.meals.includes(expectedName));
@@ -593,12 +593,13 @@ test('active routes retain continuous public endpoints and explicit reference-on
  assert.deepEqual(toHotel.parts.filter(part=>part.mode==='metro').map(part=>[part.fromJa,part.toJa]),[['新宿','西新宿五丁目']]);
  assert(T.minutes(ichiran.start)-T.minutes(nikkoStops[6].end)>=toIchiran.durationMinutes);
  assert(T.minutes(hotel.start)-T.minutes(ichiran.end)>=toHotel.durationMinutes);
- assert.deepEqual(nikkoStops.slice(2,6).map(s=>[s.planKey,s.start]),[['nantaiChuzenji','13:10'],['kegon','13:55'],['tsumikko','14:28'],['chuzenji','15:00']]);
- assert.match(nikkoStops[2].description,/도카/);
- assert(nikkoLegs[2].walkDistanceM+nikkoLegs[4].walkDistanceM<1300);
+ assert.deepEqual(nikkoStops.slice(2,6).map(s=>[s.planKey,s.start]),[['maruhideNikko','12:30'],['kegon','14:05'],['tsumikko','14:33'],['chuzenji','15:00']]);
+ assert.equal(nikkoStops[2].diningBooking.arrival,'2027-01-09T12:30');
+ assert(nikkoLegs[2].walkDistanceM+nikkoLegs[4].walkDistanceM<1700);
  assert.deepEqual(b.routes.days['5-main'][3].busTimetable.trips[0],['12:45','13:12']);
- assert.deepEqual(nikkoLegs[1].busTimetable.trips,[['12:15','13:00'],['12:45','13:30']]);
- assert.match(nikkoLegs[1].connectionBackup.text,/이로하자카.*신쿄와 도쇼구/);
+ assert.deepEqual(nikkoLegs[1].busTimetable.trips,[['12:15','12:21'],['12:45','12:51']]);
+ assert.deepEqual(nikkoLegs[2].busTimetable.trips,[['13:19','13:58'],['13:36','14:15']]);
+ assert.match(nikkoLegs[2].connectionBackup.text,/이로하자카.*신쿄와 도쇼구/);
  assert.match(nikkoLegs[5].connectionBackup.text,/기본 15:50 → 16:26 · 대체 16:30 → 17:06.*17:44.*38분/);
  assert.doesNotMatch(JSON.stringify(b.data.days[11]),/보관함|multiecube/);
 });
