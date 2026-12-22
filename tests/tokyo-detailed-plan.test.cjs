@@ -332,7 +332,7 @@ test('Narita Express and airport movements retain the correct local dates and fa
  assert.equal(busBack.arrivalAt,Date.parse('2027-01-20T10:26:00+09:00'));
  assert.equal(busBack.fare.min,58800);
  assert.match(busBack.travel.notice,/10B-3.*동대구터미널 1층 하차장.*중간 승하차 정류장 없음/);
- assert.match(busBack.travel.notice,/동대구 직통 06:50편 또는 07:20편.*이용일 운행과 좌석은 예매 화면에서 확인/);
+ assert.match(busBack.travel.notice,/동대구 직통 06:50편 또는 07:20편.*변경은 티머니GO/);
  assert.equal(busBack.parts[0].geometryAccuracy,'stop-verified-reference');
  assert.deepEqual(busBack.parts[0].coords,require('../scripts/tokyo-airport-geometry.json').rows.returnAirportBus.coords);
  assert.equal(returnDay.travelBookings.find(item=>item.key==='airport-bus-back-0620').leg,2);
