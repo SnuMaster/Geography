@@ -368,7 +368,9 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  const stops=odaiba.variants[0].stops,deckIndex=stops.findIndex(stop=>stop.planKey==='odaibaDecksSea');
  const [market,deck]=stops.slice(deckIndex-1,deckIndex+1);
  const deckLeg=b.routes.days['7-main'][deckIndex-1];
- assert.equal(market.planKey,'toyosu');
+ assert.equal(market.planKey,'senkyaku');
+ assert(!stops.some(stop=>stop.planKey==='toyosu'));
+ assert.deepEqual(stops.slice(1,4).map(s=>s.planKey),['streetKartAkiba2','ikinoya','senkyaku']);
  assert.equal(stops.find(stop=>stop.planKey==='ikinoya').diningBooking.arrival,'2027-01-14T14:00');
  assert.equal(deck.time,'16:00~16:18');
  assert.deepEqual([deckLeg.fromUid,deckLeg.toUid],[market.uid,deck.uid]);
