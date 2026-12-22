@@ -325,7 +325,7 @@ test('Narita Express and airport movements retain the correct local dates and fa
  assert(returnDay.variants[0].stops.every(s=>!s.dayOffset));
  assert.match(flightBack.summary,/MM809/);
  assert.equal(flightBack.fare.currency,'JPY');
- assert.equal(flightBack.fare.min,28230);
+ assert.equal(flightBack.fare.min,33130);
  assert.equal(flightBack.departureAt,Date.parse('2027-01-20T01:55:00+09:00'));
  assert.equal(flightBack.arrivalAt,Date.parse('2027-01-20T04:40:00+09:00'));
  assert.equal(busBack.departureAt,Date.parse('2027-01-20T06:20:00+09:00'));

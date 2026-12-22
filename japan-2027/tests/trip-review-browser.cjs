@@ -580,7 +580,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
   await page.locator('#expenseAllTab').click();
   assert.equal(await page.locator('#expenseOverviewBody [data-expense-actual]').textContent(),'512,457원 + 35,764 JP¥');
   const costs=(await page.locator('#expenseOverviewBody').innerText()).replace(/\s*JP¥/g,'엔');
-  for(const value of ['35,764엔','512,457원','28,230엔','3,840엔','359,000원','29,767원','38,295원','23,900원','23,200원','3,194엔']){
+  for(const value of ['35,764엔','512,457원','33,130엔','3,840엔','359,000원','29,767원','38,295원','23,900원','23,200원','3,194엔']){
    assert(costs.includes(value),'Missing trip cost '+value);
   }
   assert.doesNotMatch(costs,/43,561엔|39,016원|26,320원|45,200원|발권 전 참고 경비|5,485엔/);
