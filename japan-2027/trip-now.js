@@ -104,6 +104,7 @@
  function render(day){
   selected=day;const box=$('dayHelp');if(!box)return;$('dueBox')?.remove();const banner=dueBanner();if(banner){banner.id='dueBox';box.before(banner);}
   const bar=box.querySelector('.day-help-buttons');bar.append(button('지금 할 일',openNow),button('취소 마감',openDeadlines),button('폰 캘린더',openCalendar));
+  drawNow();
   if(!started){started=true;setTimeout(()=>{ensurePanel();if(data()&&tripDay(data().days,now()))openNow();},0);setInterval(drawNow,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){drawNow();syncChip();}});}
  }
  window.TripNow={render,openNow,openDeadlines,openCalendar,exitHtml};
