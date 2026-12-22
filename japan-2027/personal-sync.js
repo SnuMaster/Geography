@@ -122,30 +122,37 @@
  async function switchAccount(auth){const next=auth.authenticated?account(auth.user):'guest',changed=next!==user;const ticket=++epoch;remote=null;conflict(false);if(changed){user=next;reload(true);}try{await migrate(next);if(ticket!==epoch)return;if(next!=='guest')reload();}catch(_){status('기존 자료 연결 실패 · 기기 백업을 확인하세요.');return;}if(next==='guest'){status('기기에 저장됨 · 로그인하면 계정에 동기화');return;}await sync();}
  async function apply(payload,version,updatedAt,ticket){
   const generation=writeGeneration;
-  const downloaded=[];for(const f of payload.files){const data=await request('/records/file?id='+encodeURIComponent(f.id));if(data.hash!==f.hash||await hash(data.data)!==f.hash)throw Error('첨부 무결성 확인 실패');downloaded.push({id:f.id,owner:f.owner,name:f.name,data:data.data});}
+  const downloaded=[],held=new Map((await files()).map(f=>[f.id,f]));for(const f of payload.files){const own=held.get(f.id);if(own&&await hash(own.data)===f.hash){downloaded.push({id:f.id,owner:f.owner,name:f.name,data:own.data});continue;}const data=await request('/records/file?id='+encodeURIComponent(f.id));if(data.hash!==f.hash||await hash(data.data)!==f.hash)throw Error('첨부 무결성 확인 실패');downloaded.push({id:f.id,owner:f.owner,name:f.name,data:data.data});}
   if(ticket!==epoch)return;if(generation!==writeGeneration){const error=Error('동기화 중 기기 수정');error.status=409;throw error;}CommandCore.parseBackup({format:'routebook-personal-backup',version:1,storage:payload.storage,attachments:downloaded});const previous=snapshot(),oldFiles=await files();applying=true;
   let replaced=false;
   const u=user;
   try{await replaceFiles(downloaded,u,()=>ticket===epoch&&generation===writeGeneration);replaced=true;if(ticket!==epoch)return;for(const k of KEYS){if(Object.hasOwn(payload.storage,k))set(prefix(k),payload.storage[k]);else raw?.removeItem(prefix(k));}set(metaKey(),JSON.stringify({revision:version,base:fingerprint(payload),updatedAt}));reload();}
   catch(error){if(replaced&&ticket===epoch){await replaceFiles(oldFiles,u);for(const k of KEYS){if(Object.hasOwn(previous,k))set(prefix(k),previous[k]);else raw?.removeItem(prefix(k));}reload();}throw error;}finally{applying=false;}
  }
- async function push(local,version,ticket){for(const f of local.files){const info=local.payload.files.find(x=>x.id===f.id);await request('/records/file',{...info,data:f.data});if(ticket!==epoch)return;}const result=await request('/records',{revision:version,payload:local.payload});if(ticket!==epoch)return;set(metaKey(),JSON.stringify({revision:result.revision,base:fingerprint(local.payload),updatedAt:result.updatedAt}));}
- async function sync(choice){
-  if(!ready||user==='guest')return;if(!navigator.onLine){status('오프라인 · 기기에 저장됨 · 연결되면 동기화');return;}if(busy){again=true;return;}busy=true;const ticket=epoch;status('계정 자료 동기화 중…');
+ async function push(local,version,ticket,stored=[]){
+  // Photos already saved in the account are not sent again.
+  const saved=new Map(stored.map(f=>[f.id,f.hash])),info=new Map(local.payload.files.map(f=>[f.id,f]));
+  const send=async list=>{let n=0;for(const f of list){status('사진 올리는 중 · '+(++n)+'/'+list.length);await request('/records/file',{...info.get(f.id),data:f.data});if(ticket!==epoch)return;}};
+  const put=()=>request('/records',{revision:version,payload:local.payload});
+  await send(local.files.filter(f=>saved.get(f.id)!==info.get(f.id).hash));if(ticket!==epoch)return;
+  let result;try{result=await put();}catch(error){if(error.status!==400||!saved.size)throw error;await send(local.files);if(ticket!==epoch)return;result=await put();}
+  if(ticket!==epoch)return;set(metaKey(),JSON.stringify({revision:result.revision,base:fingerprint(local.payload),updatedAt:result.updatedAt}));}
+ async function sync(choice,manual=false){
+  if(!ready||user==='guest')return;if(!navigator.onLine){status('오프라인 · 기기에 저장됨 · 연결되면 동기화');return;}if(busy){again=true;if(manual)status('이미 동기화하고 있어요. 끝나면 한 번 더 확인할게요.');return;}busy=true;const ticket=epoch;status('계정 자료 동기화 중…');
   try{const local=await capture(),saved=meta(),server=await request('/records');if(ticket!==epoch)return;
    const own=fingerprint(local.payload),other=server.payload?fingerprint(server.payload):'',empty=!saved.revision&&!hasRecords(local.payload);
    if(choice==='server'&&server.payload){await apply(server.payload,server.revision,server.updatedAt,ticket);}
-   else if(choice==='local'||!server.payload){await push(local,server.revision,ticket);}
+   else if(choice==='local'||!server.payload){await push(local,server.revision,ticket,server.payload?.files);}
    else if(own===other){set(metaKey(),JSON.stringify({revision:server.revision,base:own,updatedAt:server.updatedAt}));}
    else if(own===saved.base||empty){if(document.activeElement?.matches('textarea,input:not([type=checkbox]):not([type=radio])')&&!document.activeElement.closest('#accountDialog')){status('입력 중 · 입력을 마친 뒤 동기화합니다.');return;}await apply(server.payload,server.revision,server.updatedAt,ticket);}
-   else if(server.revision===saved.revision){await push(local,server.revision,ticket);}
+   else if(server.revision===saved.revision){await push(local,server.revision,ticket,server.payload.files);}
    else{remote=server;conflict(true);status('두 기기의 수정이 충돌했어요. 아래에서 사용할 자료를 선택하세요.');return;}
    if(ticket!==epoch)return;conflict(false);remote=null;const latest=meta();status('계정 동기화 완료 · '+new Date(latest.updatedAt).toLocaleString('ko-KR',{timeZone:'Asia/Tokyo'}));
   }catch(error){if(ticket===epoch){if(error.status===409){remote={};conflict(true);status('다른 기기의 변경과 충돌 · 기록은 기기에 보관 중');}else status((navigator.onLine?'동기화 실패 · 기기 기록 보관 중':'오프라인 · 기기에 저장됨')+' · 다시 시도할 수 있어요.');}}
   finally{busy=false;if(again){again=false;clearTimeout(timer);timer=setTimeout(()=>sync(),1500);}}
  }
  function dirty(){writeGeneration++;if(applying||!ready)return;status(user==='guest'?'기기에 저장됨 · 로그인하면 계정에 동기화':'기기에 저장됨 · 동기화 대기');clearTimeout(timer);timer=setTimeout(()=>sync(),1500);}
- function init(value){if(ready)return;api=value;ready=true;const body=document.querySelector('#ccRecordsDialog .cc-dialog-body');if(body){const section=document.createElement('section');section.className='personal-sync';section.innerHTML='<h3>계정 동기화</h3><p id="personalSyncStatus" role="status"></p><button type="button" id="personalSyncNow">지금 동기화</button><div id="personalSyncConflict" hidden><p>자동으로 덮어쓰지 않았어요. 기기 백업을 저장한 뒤 사용할 자료를 선택하세요.</p><button type="button" id="personalSyncServer">서버 자료 사용</button><button type="button" id="personalSyncLocal">이 기기 자료 사용</button></div><small>방문·경비·메모·예약·준비물·첨부를 계정에 저장합니다. GPS와 AI 채팅은 동기화하지 않습니다.</small>';body.prepend(section);document.querySelector('#personalSyncNow').onclick=()=>{if(user==='guest')window.RouteAccount?.open('login');else sync();};document.querySelector('#personalSyncServer').onclick=()=>sync('server');document.querySelector('#personalSyncLocal').onclick=()=>sync('local');}
+ function init(value){if(ready)return;api=value;ready=true;const body=document.querySelector('#ccRecordsDialog .cc-dialog-body');if(body){const section=document.createElement('section');section.className='personal-sync';section.innerHTML='<h3>계정 동기화</h3><p id="personalSyncStatus" role="status"></p><button type="button" id="personalSyncNow">지금 동기화</button><div id="personalSyncConflict" hidden><p>자동으로 덮어쓰지 않았어요. 기기 백업을 저장한 뒤 사용할 자료를 선택하세요.</p><button type="button" id="personalSyncServer">서버 자료 사용</button><button type="button" id="personalSyncLocal">이 기기 자료 사용</button></div><small>방문·경비·메모·예약·준비물·첨부를 계정에 저장합니다. GPS와 AI 채팅은 동기화하지 않습니다.</small>';body.prepend(section);document.querySelector('#personalSyncNow').onclick=()=>{if(user==='guest')window.RouteAccount?.open('login');else sync(undefined,true);};document.querySelector('#personalSyncServer').onclick=()=>sync('server');document.querySelector('#personalSyncLocal').onclick=()=>sync('local');}
   window.addEventListener('routebook:auth-change',e=>switchAccount(e.detail));window.addEventListener('routebook:record-write',dirty);window.addEventListener('online',()=>sync());window.addEventListener('storage',e=>{if(KEYS.some(k=>e.key===prefix(k))){reload();dirty();}});document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});setInterval(()=>{if(!document.hidden&&!remote)sync();},60000);switchAccount(TravelAssistant.getAuth());
  }
  window.PersonalSync={init,statusText:()=>state,sync};

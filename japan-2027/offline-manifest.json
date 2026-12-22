@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91154987,
+  "totalBytes": 91155823,
   "files": [
     {
       "path": "account-ui.css",
@@ -593,8 +593,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38290,
-      "sha256": "8ccc58ac3dde06623e8148861cc07c14e9625e5b1e6937c83f12ca86d3c84ae6"
+      "bytes": 38286,
+      "sha256": "d343b3da046a39726ee1c4b6101dc8605133cb8186065c3fd59bb10d3be62ca3"
     },
     {
       "path": "interaction-ui.js",
@@ -719,8 +719,8 @@
     {
       "path": "personal-sync.js",
       "kind": "shell",
-      "bytes": 15313,
-      "sha256": "7037e4d6ccf75ca4262621da0ca6fec6962afe0602931787d8fe4ff659d15c63"
+      "bytes": 16153,
+      "sha256": "868b70fcb8b7e1dba83b62d638bfae26687563e43f616e94afcc33ee85c0c8e1"
     },
     {
       "path": "personal-trip.js",
