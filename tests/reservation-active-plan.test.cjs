@@ -25,7 +25,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(show.action,undefined);
  assert.equal(show.myTicketsUrl,'https://livepocket.jp/mytickets');
  assert.match(show.note,/시모키타자와 SHELTER.*3,840엔 결제 완료/);
- assert.match(show.details.join(' '),/3,500엔.*175엔.*165엔.*음료비.*600엔.*미확인/);
+ assert.match(show.details.join(' '),/3,500엔.*175엔.*165엔.*음료비.*별도.*600엔/);
  const newHalo=by.newHaloShimokitazawa;
  assert.equal(newHalo.date,'1/10 · 16:45 · 1인 · 핫페퍼');
  assert.equal(newHalo.diningStatus,'confirmed');
