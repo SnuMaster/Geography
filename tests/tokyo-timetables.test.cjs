@@ -54,6 +54,8 @@ test('every active rail part has a timetable profile, booked service or official
     ['https://www.kotsu.metro.tokyo.jp/subway/timetable/','도에이 오에도선 공식 시간표'])||
    (leg.dayNumber===6&&kamakuraLookups[leg.legIndex])||
    (leg.dayNumber===4&&cafeLookups[part.fromCode])||
+   (leg.dayNumber===10&&part.lineId==='TokyoMetro.Ginza'&&part.from==='오모테산도'&&
+    ['https://www.tokyometro.jp/station/omote-sando/timetable/ginza/index.html','긴자선 공식 시간표'])||
    (leg.dayNumber===10&&leg.legIndex===2&&part.fromCode==='F13'&&
     ['https://www.tokyometro.jp/station/shinjuku-sanchome/timetable/index.html#fukutoshin','후쿠토신선 공식 시간표']);
   if(lookup){

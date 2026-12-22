@@ -251,7 +251,7 @@ test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed ent
   assert.deepEqual([leg.fromUid,leg.toUid],[stops[index].uid,stops[index+1].uid]);
   assert(leg.durationMinutes<=T.minutes(stops[index+1].start)-T.minutes(stops[index].end));
  }
- assert.ok([legs[2],legs[3],legs[4],legs[5],legs[6],legs[7],legs[8],legs[9]].every(leg=>leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped')));
+ assert.ok([legs[2],legs[3],legs[4],legs[5],legs[6],legs[8],legs[9]].every(leg=>leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped')));
  assert.equal(cafe.diningBooking,undefined);
  assert.match(cafe.details.reservationNote,/케이크 단품 예약 미표시.*1월 라클렛 메뉴 제공은 현장에서 확인/);
  assert(!stops.some(s=>s.planKey==='pokemonCenterShibuya'));
@@ -261,6 +261,8 @@ test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed ent
  assert.deepEqual(day.rows,stops.map(s=>[s.time,s.name,s.description]));
  assert.ok(legs[9].walkDistanceM<350);
  assert.match(hmv.address,/宇田川町36-2/);
+ assert.deepEqual(legs[7].parts.filter(p=>p.mode==='metro').map(p=>[p.lineId,p.fromJa,p.toJa]),[['TokyoMetro.Ginza','表参道','渋谷']]);
+ assert.equal(legs[7].fare.passEligible,true);
  assert.ok(T.minutes(dinner.start)-T.minutes(union.end)-legs[9].durationMinutes>=20);
  assert.equal(dinner.time,'18:45~20:15');
  assert.equal(dinner.diningBooking.status,'confirmed');
