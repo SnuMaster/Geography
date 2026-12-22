@@ -190,12 +190,12 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  assert(all.some(s=>s.name==='도쿄 기프트 팔레트'));
  const [checkin,dinner,bic,gu,donki,drug,hotel]=b.data.days[0].variants[0].stops.slice(-7);
  assert.deepEqual([checkin,dinner,bic,gu,donki,drug,hotel].map(stop=>stop.planKey),[undefined,'sushiroShibuya','bicCameraShibuyaHachiko','guShibuya','megaDonkiShibuya','matsukiyoShibuyaPart1','hotel']);
- assert.deepEqual([checkin,dinner,bic,gu,donki,drug,hotel].map(stop=>stop.start),['17:20','18:45','19:25','19:50','20:45','21:30','22:35']);
+ assert.deepEqual([checkin,dinner,bic,gu,donki,drug,hotel].map(stop=>stop.start),['17:20','18:45','19:25','19:50','20:45','21:30','23:05']);
  for(const shop of [bic,gu])assert.match(shop.details.hours,/11:00~22:00/);
  assert(gu.end<'22:00'&&bic.end<'22:00');
  assert.equal(b.data.nightRows.find(row=>row[0]==='01/08')[2],hotel.time);
  assert.equal(donki.details.hours,'24시간 영업');
- assert.equal(drug.details.hours,'24시간 영업');
+ assert.equal(drug.details.hours,'09:00~23:00');assert.equal(drug.end,'22:20');
  const dayOne=b.routes.days['1-main'];
  assert(dayOne.slice(-5,-1).every(leg=>leg.durationMinutes<=6&&leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped')));
  for(const [leg,rail,metro] of [[dayOne.at(-6),['신주쿠','시부야'],['니시신주쿠 고초메','신주쿠']],[dayOne.at(-1),['시부야','신주쿠'],['신주쿠','니시신주쿠 고초메']]]){
