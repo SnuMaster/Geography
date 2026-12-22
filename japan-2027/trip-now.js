@@ -17,11 +17,11 @@
  function step(day,legs,index,minute){
   const stops=stopsOf(day),here=stops[index],next=stops[index+1]||null,leg=next?legs?.[index]||null:null,clock=day.n===13?mins:night;
   if(!next)return {here,next:null};
-  const order=(day.railOrders||[]).find(o=>here.kind==='station'&&o.departure?.time===here.end)||null;
+  const boarding=(day.railOrders||[]).find(o=>here.kind==='station'&&o.departure?.time===here.end)||null,order=boarding||(day.railOrders||[]).find(o=>leg&&o.leg===leg.legIndex)||null;
   let leave=clock(here.end),label=here.end;
   if(leave===null){const t=here.kind==='event'?day.lastTrain?.leaveBy:null;leave=clock(t);label=t||null;}
-  const booking=bookingOf(next);
-  return {here,next,leg,order,leave,leaveLabel:label,left:leave===null?null:leave-minute,exit:leg?.exit||null,booked:booking?booking.checkIn||booking.arrival?.slice(11,16):null,then:stops.slice(index+2,index+4)};
+  const booking=bookingOf(next),arrive=clock(next.start),moving=leave!==null&&arrive!==null&&minute>leave&&minute<=arrive&&here.kind!=='event';
+  return {here,next,leg,order,boarding:!!boarding,moving,toArrive:arrive===null?null:arrive-minute,leave,leaveLabel:label,left:leave===null?null:leave-minute,exit:leg?.exit||null,booked:booking?booking.checkIn||booking.arrival?.slice(11,16):next.eventBooking?.doors||null,then:stops.slice(index+2,index+4)};
  }
  function deadlines(days,lodging){
   const dated=[],unknown=[];
@@ -30,15 +30,15 @@
   return {dated:dated.sort((a,b)=>a.at-b.at),unknown};
  }
  const due=(list,now)=>list.dated.filter(x=>x.at>=now&&x.at-now<=24*3600000);
- const when=label=>{const [d,t]=label.split('T');return `${Number(d.slice(5,7))}/${Number(d.slice(8))} ${t==='23:59'?'밤 12시':t}`;};
+ const when=label=>{const [d,t]=label.split('T');return `${Number(d.slice(5,7))}/${Number(d.slice(8))} ${t}`;};
  function calendar(days,lodging){
   const out=[],add=(id,title,start,end,place,note,alarms)=>out.push({id,title,start,end:Math.max(end||0,start+15*60000),place,note,alarms});
   for(const day of days){const date=iso(day);
    for(const b of day.travelBookings||[]){const m=FLIGHT.exec(b.date);if(m)add(b.key,b.name,stamp(date,m[3]),stamp(date,m[4]),'',b.key.startsWith('flight')?'공항에는 2시간 전까지':'',b.key.startsWith('flight')?[1440,180]:[60]);}
    for(const o of day.railOrders||[])add(`rail-${day.n}-${o.leg}`,`${o.service} · ${o.departure.station} → ${o.arrival.station}`,stamp(date,o.departure.time),stamp(date,o.arrival.time),o.departure.station,[o.departure.platform&&o.departure.platform+'번 승강장',o.seat].filter(Boolean).join(' · '),[60,20]);
    for(const s of stopsOf(day)){const b=bookingOf(s);
-    if(b){const t=[b.checkIn,b.arrival.slice(11,16)].filter(Boolean).sort()[0];add('booking-'+s.uid,`${s.name} 예약`,stamp(date,t),mins(s.end)>mins(t)?stamp(date,s.end):0,[s.jp,s.address].filter(Boolean).join(' '),[b.partySize&&b.partySize+'명',b.provider].filter(Boolean).join(' · '),[90,30]);}
-    if(s.eventBooking)add('event-'+s.uid,s.name,stamp(date,s.eventBooking.doors),stamp(date,'21:00'),[s.jp,s.address].join(' '),`입장 ${s.eventBooking.doors} · 공연 ${s.eventBooking.starts} · 끝나는 시각 미공개`,[60,30]);}
+    if(b){const t=[b.checkIn,b.arrival.slice(11,16)].filter(Boolean).sort()[0];add('booking-'+s.uid,`${s.name} 예약`,stamp(date,t),mins(s.end)>mins(t)?stamp(date,s.end):0,[s.jp,s.address].filter(Boolean).join(' '),[b.partySize&&b.partySize+'명',b.provider,s.bring&&'챙길 것: '+s.bring].filter(Boolean).join(' · '),[90,30]);}
+    if(s.eventBooking)add('event-'+s.uid,s.name,stamp(date,s.eventBooking.doors),stamp(date,'21:00'),[s.jp,s.address].join(' '),`입장 ${s.eventBooking.doors} · 공연 ${s.eventBooking.starts} · 끝나는 시각 미공개 · 챙길 것: ${s.bring||'티켓'}`,[60,30]);}
   }
   for(const x of deadlines(days,lodging).dated)add('cancel-'+x.day+'-'+x.label.replace(/\D/g,''),`취소 마감 · ${x.name}`,x.at-15*60000,x.at,'',`${x.after} · ${x.provider}`,[1440,180]);
   return out.sort((a,b)=>a.start-b.start);
@@ -74,13 +74,14 @@
   const index=Math.max(0,Math.min(stops.length-1,base+offset)),s=step(day,legsOf(day),index,minute),out=[];
   const head=el('header','now-head');head.append(el('span',null,preview?`미리 보기 · ${day.date} ${day.weekday}`:`${day.date} ${day.weekday} · ${String(Math.floor(minute/60)%24).padStart(2,'0')}:${String(minute%60).padStart(2,'0')}`),button('지도 보기',closeNow));out.push(head);
   const banner=dueBanner();if(banner)out.push(banner);
-  out.push(el('p','now-here',`${offset?'':'지금 '}${s.here.name}${s.here.end?` · ${s.here.end}까지`:''}`));
-  if(!s.next)out.push(el('h2','now-next',day.n>=12?'여행 끝':'오늘 일정 끝'));
+  out.push(el('p','now-here',s.moving&&!offset?`이동 중 · ${s.here.name}에서 출발`:`${offset?'':'지금 '}${s.here.name}${s.here.end?` · ${s.here.end}까지`:''}`));
+  if(!s.next){out.push(el('h2','now-next',day.n===13?'여행 끝':day.n===12?'01:55 피치항공 MM809':'오늘 일정 끝'));const next=data().days.find(d=>d.n===day.n+1),a=next&&stopsOf(next);if(a&&day.n<12)out.push(el('p','now-tomorrow',`내일 ${a[0].end}에 나가기 · ${a[1].name}`));}
   else{
-   if(s.leaveLabel){const t=el('p','now-leave');t.append(el('b',null,s.leaveLabel),el('span',null,s.order?'열차 출발':'에 나가기'));if(!offset&&!preview)t.append(el('em',s.left<0?'is-late':null,left(s.left)));out.push(t);}
-   const target=el('div','now-target');target.append(el('small',null,'다음'),el('h2','now-next',s.next.name),el('p',null,[s.next.start&&s.next.start+' 도착',s.booked&&(s.next.visitBooking?.checkIn?s.booked+'까지 접수':s.booked+' 예약')].filter(Boolean).join(' · ')));out.push(target);
-   if(s.order){const o=el('div','now-train');o.append(el('b',null,`${s.order.departure.time} ${s.order.service}`),el('span',null,[s.order.departure.platform&&s.order.departure.platform+'번 승강장',s.order.seat].filter(Boolean).join(' · ')),el('span',null,`${s.order.arrival.time} ${s.order.arrival.station} 도착`));out.push(o);}
-   else if(s.leg){const o=el('div','now-train'),line=s.leg.summary||'도보';o.append(el('b',null,line),el('span',null,`${s.leg.durationLabel||''}`));out.push(o);}
+   if(s.moving&&!offset){const t=el('p','now-leave');t.append(el('b',null,s.next.start),el('span',null,'도착 예정'),el('em',null,left(s.toArrive)));out.push(t);}
+   else if(s.leaveLabel){const t=el('p','now-leave');t.append(el('b',null,s.leaveLabel),el('span',null,s.boarding?(day.n===13?'출발':'열차 출발'):s.here.kind==='event'?'까지 나가기 (막차)':s.here.kind==='airport'&&day.n!==1||s.here.kind==='bus'?'출발':'에 나가기'));if(!offset&&!preview)t.append(el('em',s.left<0?'is-late':null,left(s.left)));out.push(t);}
+   const target=el('div','now-target');target.append(el('small',null,'다음'),el('h2','now-next',s.next.name),el('p',null,[s.next.start&&!(s.moving&&!offset)&&s.next.start+' 도착',s.booked&&(s.next.eventBooking?`${s.booked} 입장 · ${s.next.eventBooking.starts} 공연`:s.next.visitBooking?.checkIn?s.booked+'까지 접수':s.booked+' 예약')].filter(Boolean).join(' · ')));if(s.next.bring)target.append(el('p','now-bring','챙길 것: '+s.next.bring));out.push(target);
+   if(s.order){const o=el('div','now-train');o.append(el('b',null,`${s.order.departure.time} ${s.order.service}`),el('span',null,[s.order.departure.platform&&s.order.departure.platform+'번 승강장',s.order.seat].filter(Boolean).join(' · ')),el('span',null,`${s.boarding?'':s.order.departure.station+'에서 탑승 · '}${s.order.arrival.time} ${s.order.arrival.station} 도착`));out.push(o);}
+   if(s.leg&&!s.boarding){const o=el('div','now-train'),line=s.leg.summary||'도보';o.append(el('b',null,line),el('span',null,`${s.leg.durationLabel||''}`));out.push(o);}
    if(s.exit){const x=el('div','now-exit');x.append(el('small',null,s.exit.station+'역에서'),el('b',null,exitName(s.exit)),el('span',null,s.exit.hint));out.push(x);}
    const actions=el('div','now-actions'),go=el('a',null,'길찾기');go.href=`https://www.google.com/maps/dir/?api=1&destination=${s.next.lat},${s.next.lng}&travelmode=${(s.leg?.parts||[]).every(x=>x.mode==='walk')&&s.leg?'walking':'transit'}`;go.target='_blank';go.rel='noopener noreferrer';actions.append(go);
    if(day.n<13)actions.append(button('늦었을 때',()=>window.DayHelp.show('late',day,legsOf(day))));actions.append(button('일본어 카드',()=>window.DayHelp.show('cards',day,legsOf(day))));out.push(actions);

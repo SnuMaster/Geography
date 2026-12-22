@@ -572,3 +572,4 @@ body .cc-dialog.day-help-dialog .cc-dialog-body p.big-card-ja{margin:12px 0 24px
 .now-then{margin-top:16px!important;padding:0;list-style:none}.now-then li{display:grid;grid-template-columns:56px 1fr;padding:8px 0;border-top:1px solid #eadfcb;font-size:14px}.now-then time{color:#7a5a2e}
 .now-chip{position:absolute;top:104px;left:10px;z-index:450;min-height:44px;padding:8px 16px;border:0;border-radius:8px;background:#141f2c;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .deadline-list{margin:0;padding:0;list-style:none}.deadline-list li{display:grid;grid-template-columns:minmax(108px,auto) 1fr;gap:0 12px;padding:10px 0;border-bottom:1px solid #eadfcb}.deadline-list small{grid-column:2;color:#6f6356}.deadline-list .is-past{opacity:.5}.deadline-list .is-due b{color:#a63a17}
+.now-panel .now-bring{margin-top:6px;font-weight:700;color:#8c2f14}.now-tomorrow{padding-top:10px;font-size:17px}

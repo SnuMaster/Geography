@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91140917,
+  "totalBytes": 91142319,
   "files": [
     {
       "path": "account-ui.css",
@@ -521,8 +521,8 @@
     {
       "path": "trip-now.js",
       "kind": "shell",
-      "bytes": 14241,
-      "sha256": "1fbabc1b81a12bb2969eebc872148f1a300dc534cea24e7d50ae0c1db4ad5a68"
+      "bytes": 15404,
+      "sha256": "5857765550da7d6a9b452d61d309e103394dd0141fd50cd0359adfafa032719e"
     },
     {
       "path": "day-weather.js",
@@ -594,7 +594,7 @@
       "path": "index.html",
       "kind": "shell",
       "bytes": 38302,
-      "sha256": "3d5cbecb1ddb8b15d92e411c6e8684ae646229299b2caf1b33ef9ea33006f4ee"
+      "sha256": "fc63f9f39830026b1dcd682b2842397dceb79ff61d20e01347c13f382820af36"
     },
     {
       "path": "interaction-ui.js",
@@ -731,8 +731,8 @@
     {
       "path": "planner-theme.css",
       "kind": "shell",
-      "bytes": 63108,
-      "sha256": "f0469ce5d91cb8698e5664fe7f1d231784a38fa83f7ed6effd3feb723a43cd30"
+      "bytes": 63222,
+      "sha256": "6df2855c030666646ccde85716a0019916dd89c68f4db08cecd02893822fb88f"
     },
     {
       "path": "lobby-mobile.css",
@@ -1829,8 +1829,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1608345,
-      "sha256": "62675659f19b9b798c70c45ea1bdb1c6e20a782d9d85798826d19d55873c0fd3"
+      "bytes": 1608470,
+      "sha256": "26d76bfa9485937f0ff9b5fb29b5b0c28701bc2701ac9d29797db06f84cb0404"
     },
     {
       "path": "west-data.json",
