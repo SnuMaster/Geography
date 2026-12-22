@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91116567,
+  "totalBytes": 91116643,
   "files": [
     {
       "path": "account-ui.css",
@@ -587,8 +587,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38248,
-      "sha256": "e96bb48f323452f8d80d87ce0ef52cc5a44f6ca9c5545e57271ab6f95421d6c4"
+      "bytes": 38250,
+      "sha256": "bcf9c6019859d4730ba2305383b5572ac082c87365086b2f265302b270b3cf61"
     },
     {
       "path": "interaction-ui.js",
@@ -725,8 +725,8 @@
     {
       "path": "planner-theme.css",
       "kind": "shell",
-      "bytes": 59825,
-      "sha256": "6f271d314ebae5b24bf2ce5aa3563209d616be83c4785a35ef5de95b8b5646ac"
+      "bytes": 59899,
+      "sha256": "9c176e01abd33d4b6a5ceade9a27b99c081f4a02cdceb905ad05d25adb345969"
     },
     {
       "path": "lobby-mobile.css",

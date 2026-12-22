@@ -537,7 +537,7 @@ body.command-center.travel-shell #dailyExchangeDialog .exchange-detail-value{fon
 .day-weather-tips{margin:10px 0 0;padding:10px 0 0 18px;border-top:1px solid #eadfcb}
 .day-weather-tips a,.day-weather-foot a{color:#7a5a2e}
 .day-weather-foot{margin:8px 0 0;color:#6f6356;font-size:11px}
-.day-help{margin:10px 12px 0;color:#3c3227;font-size:13px;line-height:1.6}
+.day-help{margin:10px 12px 14px;color:#3c3227;font-size:13px;line-height:1.6}
 .last-train{display:grid;gap:2px;padding:12px 16px;border:1px solid #d9cbb0;background:#fffdf8}
 .last-train strong{font-size:12px;color:#7a5a2e}.last-train b{font-size:16px}.last-train small{color:#6f6356}
 .day-help-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -552,7 +552,7 @@ body.command-center.travel-shell #dailyExchangeDialog .exchange-detail-value{fon
 .late-list{list-style:none;margin:0 0 12px;padding:0}.late-list li{display:grid;grid-template-columns:64px 1fr;gap:0 10px;padding:9px 0;border-bottom:1px solid #eadfcb}.late-list small{grid-column:2;color:#6f6356}
 .late-list .is-skip span{text-decoration:line-through;color:#6f6356}.late-list .is-late b,.late-list .is-missed-boat b{color:#a63a17}
 .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.card-grid button{min-height:56px;padding:10px;border:1px solid #d9cbb0;border-radius:8px;background:#fffdf8;color:#3c3227;font:inherit;font-weight:600;text-align:left;cursor:pointer}.card-grid small{display:block;font-weight:400;color:#6f6356}
-.big-card-ja{margin:12px 0 24px;white-space:pre-line;font-size:clamp(28px,8vw,44px);font-weight:700;line-height:1.45;color:#1b1b1b!important}.big-card-ko{font-size:15px}
+body .cc-dialog.day-help-dialog .cc-dialog-body p.big-card-ja{margin:12px 0 24px;white-space:pre-line;font-size:clamp(28px,8.4vw,44px)!important;font-weight:700;line-height:1.45!important;color:#1b1b1b!important}.big-card-ko{font-size:15px}
 .help-list{list-style:none;margin:0;padding:0}.help-list li{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;padding:8px 0;border-bottom:1px solid #eadfcb}.help-list small{grid-column:1/-1;color:#6f6356}
 .help-steps{margin:0 0 14px;padding-left:20px}.help-steps li{margin:6px 0}
 #offlinePackBtn.is-outdated{position:relative}#offlinePackBtn.is-outdated:after{content:'';position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#c2410c}
