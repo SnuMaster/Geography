@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91077568,
+  "totalBytes": 91077547,
   "files": [
     {
       "path": "account-ui.css",
@@ -576,7 +576,7 @@
       "path": "index.html",
       "kind": "shell",
       "bytes": 38078,
-      "sha256": "e6e282612f218fe19402a9e9574fd216c6fae554c97b5a4c70945fc93ee152fb"
+      "sha256": "40c9b0a9d6084693a42858a252b535dcc99a993973668e356586cfca0782938c"
     },
     {
       "path": "interaction-ui.js",
@@ -767,8 +767,8 @@
     {
       "path": "reservations.js",
       "kind": "shell",
-      "bytes": 52180,
-      "sha256": "64a12d6e633b2d55d420bddb6da5e8545f0ef65231dcb05f5f172a34e28377b1"
+      "bytes": 52159,
+      "sha256": "7ad062e652ffdff98a2a1bde43b64aaa70faa0c4d259131b219dbd6b76bb163a"
     },
     {
       "path": "ride-core.js",

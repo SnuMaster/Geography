@@ -165,7 +165,7 @@
  }
  function bookingPhoto(key){
   const item=checklistItem(key);
-  return item&&item.group!=='food'&&item.group!=='prep'?{name:item.name,date:item.date}:null;
+  return item&&item.group!=='food'?{name:item.name,date:item.date}:null;
  }
  function railTickets(item){
   if(!item.railTickets?.length)return '';

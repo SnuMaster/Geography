@@ -231,3 +231,9 @@ test('the arrival IC card and local buses are listed as on-site purchases for th
  assert.equal(dining.find(x=>x.name==='오코메토 오카즈 히가시긴자점').date,'1/15');
  assert.deepEqual(P.onSite({days:[]}),[]);
 });
+test('pre-departure prep items open the reservation photo dialog like other bookings',()=>{
+ const src=require('node:fs').readFileSync(require.resolve('../japan-2027/reservations.js'),'utf8');
+ const fn=src.slice(src.indexOf('function bookingPhoto'),src.indexOf('function railTickets'));
+ assert.doesNotMatch(fn,/'prep'/);
+ assert.match(fn,/group!=='food'/);
+});
