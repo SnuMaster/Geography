@@ -382,7 +382,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    const ginzaLunch=[...diningTable.tBodies[0].rows].find(row=>row.cells[2].textContent.includes('오코메토 오카즈'));
    if(!ginzaLunch||!ginzaLunch.cells[3].textContent.includes('치킨 난반')||ginzaLunch.cells[4].textContent!=='현장 방문'||diningTable.textContent.includes('긴자 카시와'))throw Error('Old Ginza lunch remained on the active dining plan');
    const arrivalDinner=[...diningTable.tBodies[0].rows].find(row=>row.cells[0].textContent==='01/08'&&row.cells[1].textContent==='저녁');
-   if(!arrivalDinner?.cells[2].textContent.includes('우오베이')||arrivalDinner.cells[4].textContent!=='현장 방문')throw Error('Missing arrival-day walk-in dinner');
+   if(!arrivalDinner?.cells[2].textContent.includes('스시로'))throw Error('Missing arrival-day dinner');
    if(arrivalDinner.previousElementSibling?.cells[1].textContent!=='점심')throw Error('Arrival-day meals out of order');
    if(by.ginzakashiwa||document.querySelector('[data-booking-item="ginzakashiwa"], [data-booking-item^="winter-cancelled-"]'))throw Error('A retired booking is still in the reservation list');
    const confirmedDetails=[
@@ -532,7 +532,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
     }
     if(d.n===1){
      const firstDay=document.querySelector('#stopList').textContent;
-     if(!/18:30.*우오베이 시부야 도겐자카점.*19:05.*빅카메라 시부야 하치코구치점.*19:30.*GU 시부야점.*20:30.*MEGA 돈키호테 시부야 본점.*21:30.*마츠모토키요시 시부야 Part1점/s.test(firstDay)||/포켓몬센터|시부야 본점/.test(firstDay))throw Error('Wrong first-day Shinjuku shopping schedule');
+     if(!/18:45.*스시로 시부야역전점.*19:25.*빅카메라 시부야 하치코구치점.*19:50.*GU 시부야점.*20:45.*MEGA 돈키호테 시부야 본점.*21:30.*마츠모토키요시 시부야 Part1점/s.test(firstDay)||/포켓몬센터|시부야 본점/.test(firstDay))throw Error('Wrong first-day Shinjuku shopping schedule');
      if(!document.querySelector('#stop-9 [data-shopping-memo-open]'))throw Error('Missing shopping memo at the new Don Quijote');
      for(const [i,code] of [[5,'E01'],[9,'E27'],[9,'E29']]){
       if(!document.querySelector('#stopList [data-itinerary-train-leg="'+i+'"] [aria-label^="역 번호 '+code+'"]'))throw Error('Missing first-day train sign '+code+' in leg '+i);
