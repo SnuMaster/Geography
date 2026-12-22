@@ -1,19 +1,27 @@
 'use strict';
 (function(){
  const REVISION='20261218-kiseki-jan10-11',RECORD='routebook-offline-pack-v1';
- let manifest=null,running=null,finalize=null,streetRunning=null;
+ let manifest=null,outdated=false,running=null,finalize=null,streetRunning=null;
  const $=s=>document.querySelector(s),format=n=>(n/1048576).toFixed(1)+' MB';
  const streetDate=map=>map.generatedAt?Date.parse(map.generatedAt):Number(map.savedAt);
  function record(){try{return JSON.parse(localStorage.getItem(RECORD)||'null');}catch(_){return null;}}
  function render({status=true}={}){const saved=record(),ready=saved?.revision===REVISION&&saved.complete;
   const button=$('#offlinePackBtn'),label=$('#offlinePackButtonLabel');
-  if(button&&label){label.textContent=running?'오프라인 저장 중':ready?'오프라인 준비됨':'오프라인 저장';button.setAttribute('aria-label',label.textContent);button.title=label.textContent;}
-  const node=$('#offlinePackStatus');if(status&&node&&!running)node.textContent=ready?'이 브라우저에 전체 자료 저장 완료 · '+new Date(saved.savedAt).toLocaleDateString('ko-KR'):'처음 한 번 온라인에서 전체 자료를 저장해 주세요.';
+  if(button&&label){label.textContent=running?'오프라인 저장 중':ready?(outdated?'오프라인 갱신 필요':'오프라인 준비됨'):'오프라인 저장';button.setAttribute('aria-label',label.textContent);button.title=label.textContent;button.classList.toggle('is-outdated',!!ready&&outdated&&!running);}
+  const node=$('#offlinePackStatus');if(status&&node&&!running)node.textContent=ready&&outdated?'저장한 뒤에 일정이나 화면이 바뀌었어요. 전체 저장을 다시 누르면 바뀐 것만 받아요. 마지막 저장 '+new Date(saved.savedAt).toLocaleDateString('ko-KR'):ready?'이 브라우저에 전체 자료 저장 완료 · '+new Date(saved.savedAt).toLocaleDateString('ko-KR'):'처음 한 번 온라인에서 전체 자료를 저장해 주세요.';
+ }
+ const fingerprint=list=>list.files.map(f=>f.sha256.slice(0,8)).join('');
+ // The saved copy keeps working offline, but it must not look current after the itinerary changes.
+ async function checkOutdated(){
+  const saved=record();if(!saved?.complete||saved.revision!==REVISION||navigator.onLine===false||running)return;
+  try{const r=await fetch('offline-manifest.json',{cache:'no-cache'});if(!r.ok)return;const list=validate(await r.json());manifest=list;outdated=fingerprint(list)!==saved.fingerprint;render();}catch(_){}
  }
  function validate(value){if(value?.revision!==REVISION||!Array.isArray(value.files)||!value.files.length)throw Error('저장 목록 버전이 맞지 않습니다. 새로고침해 주세요.');
   for(const f of value.files){const u=new URL(f.path,document.baseURI);if(u.origin!==location.origin||!u.pathname.startsWith(new URL('./',document.baseURI).pathname)||!/^\w{64}$/.test(f.sha256)||!['json','shell'].includes(f.kind))throw Error('저장 목록을 확인할 수 없습니다.');}return value;
  }
  async function getManifest(){if(!manifest)manifest=validate(await TravelStore.readJson('offline-manifest.json?v='+REVISION));return manifest;}
+ // Saving always follows the newest file list.
+ async function freshManifest(){try{const r=await fetch('offline-manifest.json',{cache:'no-cache'});if(r.ok)return manifest=validate(await r.json());}catch(_){}return getManifest();}
  async function hash(response){const bytes=await response.arrayBuffer(),digest=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');}
  function locationFor(file){const u=new URL(file.path,document.baseURI);if(file.kind==='json')u.search='v='+TravelStore.VERSION;return u.href;}
  async function prepareWorker(signal){
@@ -34,7 +42,7 @@
   const controller=new AbortController(),state=running={controller,done:0,total:0,bytes:0,promise:null};render();$('#offlinePackStart').disabled=true;$('#offlinePackCancel').hidden=false;
   state.promise=(async()=>{
    try{
-    const list=await getManifest();state.total=list.files.length;$('#offlinePackProgress').max=state.total;
+    manifest=null;const list=await freshManifest();state.total=list.files.length;$('#offlinePackProgress').max=state.total;
     await prepareWorker(controller.signal);
     const publicCache=await TravelStore.cache();if(!publicCache)throw Error('브라우저 저장 공간을 사용할 수 없습니다.');
     const shell=await caches.open('routebook-shell-'+REVISION);
@@ -51,8 +59,8 @@
     if(controller.signal.aborted)throw new DOMException('중단','AbortError');
     if(failures.length)throw Error(failures.length+'개 자료 저장 실패 · 다시 저장하면 이어서 확인합니다.');
     if(!finalize)throw Error('일정 자료가 준비된 다음 다시 저장해 주세요.');await finalize();
-    localStorage.setItem(RECORD,JSON.stringify({revision:REVISION,complete:true,savedAt:Date.now(),files:state.done,bytes:state.bytes}));
-    $('#offlinePackStatus').textContent='저장 완료 · 인터넷을 꺼도 전체 일정·장소·경로·길 안내·시간표·세계 지도를 사용할 수 있어요.';
+    localStorage.setItem(RECORD,JSON.stringify({revision:REVISION,complete:true,savedAt:Date.now(),files:state.done,bytes:state.bytes,fingerprint:fingerprint(list)}));
+    outdated=false;$('#offlinePackStatus').textContent='저장 완료 · 인터넷을 꺼도 전체 일정·장소·경로·길 안내·시간표·세계 지도를 사용할 수 있어요.';
     window.dispatchEvent(new Event('routebook:offline-ready'));
     // A map-server problem must not undo the itinerary that is already saved.
     if(!controller.signal.aborted)await saveStreets().catch(()=>{});
@@ -92,7 +100,7 @@
  document.addEventListener('DOMContentLoaded',()=>{
   $('#offlineStreetStart').addEventListener('click',saveStreets);$('#offlineStreetCancel').addEventListener('click',()=>streetRunning?.abort());
   $('#offlinePackBtn').addEventListener('click',show);$('#offlinePackStart').addEventListener('click',start);$('#offlinePackCancel').addEventListener('click',()=>{running?.controller.abort();streetRunning?.abort();});
-  $('#offlinePackClose').addEventListener('click',()=>{$('#offlinePackDialog').close();RouteUI.release($('#offlinePackDialog'));});render();if(record()?.complete)verifyStored();
+  $('#offlinePackClose').addEventListener('click',()=>{$('#offlinePackDialog').close();RouteUI.release($('#offlinePackDialog'));});render();if(record()?.complete)verifyStored().then(checkOutdated);window.addEventListener('online',checkOutdated);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkOutdated();});
  });
- window.OfflinePack={REVISION,start,show,verifyStored,configure:options=>{finalize=options.finalize;},record};
+ window.OfflinePack={REVISION,start,show,verifyStored,checkOutdated,configure:options=>{finalize=options.finalize;},record};
 })();

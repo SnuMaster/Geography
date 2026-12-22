@@ -36,14 +36,15 @@ function packFixture(){
  const {revision}=require('../japan-2027/offline-manifest.json'),base='https://example.test/japan-2027/',memory=new Map(),files=new Map(),storage=new Map(),nodes=new Map(),events=[];
  const entries=[{path:'index.html',kind:'shell',text:'<!doctype html><title>offline</title>'},{path:'data.json',kind:'json',text:'{"days":[1,22]}'}].map(f=>({...f,bytes:Buffer.byteLength(f.text),sha256:crypto.createHash('sha256').update(f.text).digest('hex')}));
  const manifest={revision,totalBytes:entries.reduce((n,f)=>n+f.bytes,0),files:entries};let fail=false,corrupt=false,finalized=0;
- const node=id=>{if(!nodes.has(id))nodes.set(id,{textContent:'',disabled:false,hidden:false,value:0,setAttribute(name,value){this[name]=value;}});return nodes.get(id);};
+ const node=id=>{if(!nodes.has(id))nodes.set(id,{textContent:'',disabled:false,hidden:false,value:0,classList:{toggle(){}},setAttribute(name,value){this[name]=value;}});return nodes.get(id);};
  const cache=name=>{if(!files.has(name))files.set(name,new Map());const values=files.get(name);return {match:async id=>values.get(id)?.clone(),put:async(id,r)=>values.set(id,r.clone())};};
  const ctx={window:{frameElement:false,dispatchEvent:e=>events.push(e),addEventListener(){}},document:{baseURI:base,querySelector:node,addEventListener(){}},location:new URL(base),URL,Response,Request,DOMException,AbortController,Event,Date,Map,Set,JSON,Uint8Array,crypto:crypto.webcrypto,setTimeout,clearTimeout,
   localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},caches:{open:async n=>cache(n)},navigator:{serviceWorker:{register:async()=>({active:{scriptURL:base+'sw.js?v='+revision},update:async()=>{}}),ready:Promise.resolve()}},
   TravelStore:{VERSION:'public-v1',readJson:async()=>manifest,cache:async()=>cache('public'),pinFiles:paths=>memory.set('pins',paths)},
-  fetch:async url=>{if(fail&&url==='data.json')throw Error('offline');const f=entries.find(f=>f.path===url);return new Response(corrupt&&url==='data.json'?'bad':f.text);}};
+  fetch:async url=>{if(url==='offline-manifest.json')return new Response(JSON.stringify(manifest));if(fail&&url==='data.json')throw Error('offline');const f=entries.find(f=>f.path===url);return new Response(corrupt&&url==='data.json'?'bad':f.text);}};
  vm.createContext(ctx);vm.runInContext(fs.readFileSync(require.resolve('../japan-2027/offline-pack.js'),'utf8'),ctx);const api=ctx.window.OfflinePack;api.configure({finalize:async()=>{finalized++;}});
- return {ctx,api,files,storage,nodes,events,memory,finalized:()=>finalized,setFail:v=>fail=v,setCorrupt:v=>corrupt=v};
+ const change=(path,text)=>{const e=entries.find(e=>e.path===path);Object.assign(e,{text,bytes:Buffer.byteLength(text),sha256:crypto.createHash('sha256').update(text).digest('hex')});manifest.totalBytes=entries.reduce((n,f)=>n+f.bytes,0);};
+ return {change,ctx,api,files,storage,nodes,events,memory,finalized:()=>finalized,setFail:v=>fail=v,setCorrupt:v=>corrupt=v};
 }
 test('offline preparation never marks a failed download complete and can resume without losing saved files',async()=>{
  const f=packFixture();f.setFail(true);assert.equal(await f.api.start(),false);assert.equal(f.api.record().complete,false);assert.equal(f.finalized(),0);assert.match(f.nodes.get('#offlinePackStatus').textContent,/저장 실패/);
@@ -63,4 +64,9 @@ test('saving everything also saves the detailed street maps and a map failure ke
   assert.deepEqual(saved,broken?[]:[1,2]);
   assert.match(f.nodes.get('#offlineStreetStatus').textContent,broken?/map server/:/2\/2일 저장 완료/);
  }
+});
+test('a saved copy is marked outdated when the published files change and clears after saving again',async()=>{
+ const f=packFixture();assert.equal(await f.api.start(),true);await f.api.checkOutdated();assert.equal(f.nodes.get('#offlinePackButtonLabel').textContent,'오프라인 준비됨');
+ f.change('data.json','{"days":[1,23]}');await f.api.checkOutdated();assert.equal(f.nodes.get('#offlinePackButtonLabel').textContent,'오프라인 갱신 필요');
+ assert.equal(await f.api.start(),true);assert.equal(f.nodes.get('#offlinePackButtonLabel').textContent,'오프라인 준비됨');
 });
