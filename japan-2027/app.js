@@ -303,6 +303,7 @@ function renderHeader(){
  $('#dayNote').innerHTML=(d.important?`<div class="day-note ${d.event?'fixed-event':''}"><strong>${icon(d.event?'star':'info')} ${d.event?'1월 23일 고정 행사':'오늘 기억할 것'}</strong>${esc(d.important)}</div>`:'')+reservationWarningsHtml(v);
  window.DayWeather?.render(d,state.data.days);
  window.DayHelp?.render(d,state.routeData?.days?.[d.n+'-'+v.id]);
+ window.TripNow?.render(d);
 }
 
 function routeServiceNames(leg){
@@ -335,7 +336,7 @@ function itineraryTransport(s,prev,route,i){
   const isTravel=['flight','ferry'].includes(s.modeFromPrevious);
   leg=`<div class="leg-row">${icon(m.icon)}<div class="leg-content"><span class="leg-mode">${m.label}</span>${esc(s.transportFromPrevious&&s.transportFromPrevious!==m.label?s.transportFromPrevious:'')}</div><a class="leg-direction" target="_blank" rel="noopener" href="${isTravel?mapUrl(s):directionsUrl(prev,s)}" aria-label="${esc(stopLabel(prev))}에서 ${esc(stopLabel(s))} ${isTravel?'도착 장소':'길찾기'}">${isTravel?'도착지':'길찾기'} ${icon('arrowUpRight')}</a></div>`;
  }
- return leg?`<div class="itinerary-leg-row" data-expense-leg="${i}"><span class="itinerary-leg-label">이동</span>${railCard?'':railGoogleLink(route)}${leg}${connectionBackupHtml(route)}</div>`:'';
+ return leg?`<div class="itinerary-leg-row" data-expense-leg="${i}"><span class="itinerary-leg-label">이동</span>${railCard?'':railGoogleLink(route)}${leg}${window.TripNow?.exitHtml(route)||''}${connectionBackupHtml(route)}</div>`:'';
 }
 function renderStops(){
  const d=getDay(),v=getVariant(),stops=v.stops;let previousPeriod='';

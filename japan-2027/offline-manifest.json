@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91116643,
+  "totalBytes": 91140904,
   "files": [
     {
       "path": "account-ui.css",
@@ -17,8 +17,8 @@
     {
       "path": "app.js",
       "kind": "shell",
-      "bytes": 109331,
-      "sha256": "38f350139290269743bd412a9b22d23b5a4052c8d1d9918f1ee30e53e9d40bbb"
+      "bytes": 109397,
+      "sha256": "bef31dba1213d38cac621d0af6833a2322a7bb43dccc2408e8a9631850f3ac51"
     },
     {
       "path": "assets/airlines/ana.svg",
@@ -515,8 +515,14 @@
     {
       "path": "day-help.js",
       "kind": "shell",
-      "bytes": 16080,
-      "sha256": "8b44e6bd2bdfc289b927626bfeac3313ed5266bed26d017ea3f59930a0380bd3"
+      "bytes": 16209,
+      "sha256": "101bc0f5cc176164a7c65fb71f2e75774bfaf7186d105af0bd59247e0a04fc77"
+    },
+    {
+      "path": "trip-now.js",
+      "kind": "shell",
+      "bytes": 14228,
+      "sha256": "e51d7469eefcaa34e88cf7ea66dbc345f439f86cd99ff4e17ff6ddc997d6efc7"
     },
     {
       "path": "day-weather.js",
@@ -587,8 +593,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38250,
-      "sha256": "bcf9c6019859d4730ba2305383b5572ac082c87365086b2f265302b270b3cf61"
+      "bytes": 38302,
+      "sha256": "349528e05ae773f63c91b044ca8b79cf806ff793d84eeb8c484e41938c0a893f"
     },
     {
       "path": "interaction-ui.js",
@@ -725,8 +731,8 @@
     {
       "path": "planner-theme.css",
       "kind": "shell",
-      "bytes": 59899,
-      "sha256": "9c176e01abd33d4b6a5ceade9a27b99c081f4a02cdceb905ad05d25adb345969"
+      "bytes": 63108,
+      "sha256": "f0469ce5d91cb8698e5664fe7f1d231784a38fa83f7ed6effd3feb723a43cd30"
     },
     {
       "path": "lobby-mobile.css",
@@ -1823,8 +1829,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1601768,
-      "sha256": "307d3a3a9fe261f29ee0d2b82055932b914ef27096f1ceb6d59d1a3b4f9e36b5"
+      "bytes": 1608345,
+      "sha256": "62675659f19b9b798c70c45ea1bdb1c6e20a782d9d85798826d19d55873c0fd3"
     },
     {
       "path": "west-data.json",

@@ -122,5 +122,6 @@
   if(last){const p=el('div','last-train');p.append(el('strong',null,last.airport?'공항 갈 때 늦어도':'막차'),el('b',null,last.airport?`${last.depart} ${last.station} 출발`:`${last.leaveBy}까지 나오기`),el('span',null,last.airport?`${last.route} · ${last.arrive} 도착`:`${last.station} ${last.depart} 출발 · ${last.route} · ${last.arrive} 도착`));if(last.note)p.append(el('small',null,last.note));if(last.taxi)p.append(el('small',null,`놓치면 택시 약 ${last.taxi.toLocaleString()}엔 (추정, 심야 할증 포함)`));box.append(p);}
   const bar=el('div','day-help-buttons');for(const [text,fn]of [[day.n<13?'늦었을 때':null,openLate],['일본어 카드',openCards],['긴급·여권 분실',openHelp]]){if(!text)continue;const b=el('button',null,text);b.type='button';b.onclick=()=>{b.focus({preventScroll:true});fn();};bar.append(b);}box.append(bar);
  }
- window.DayHelp={render};
+ const show=(kind,day,legs)=>{current={day,legs:legs||[]};({late:openLate,cards:openCards,help:openHelp})[kind]();};
+ window.DayHelp={render,show,dialog};
 })(typeof window==='undefined'?globalThis:window);
