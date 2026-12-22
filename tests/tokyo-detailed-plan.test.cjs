@@ -119,21 +119,20 @@ test('the two days swap while the 1/11 holiday stays on the calendar',()=>{
 });
 test('Jan 18 adds Ikebukuro before lunch and keeps Jinbocho and the bass street before the 16:00 meetup',()=>{
  const day=dayFor('01/18'),stops=day.variants[0].stops,legs=b.routes.days[day.n+'-main'];
- const [hotel,poke,gacha,lunch,market,street,shosen,bass,meet,bar,night]=stops;
- assert.deepEqual(stops.map(s=>s.planKey),['hotel','pokemonMegaTokyo','gashaponIkebukuro','shaoyangchunAkiba','ameyoko','jimbochoBookStreet','shosenGrande','ochanomizuBassStreet','akihabaraMeet','heavenTokyo','hotel']);
+ const [hotel,poke,gacha,lunch,street,shosen,bass,meet,bar,night]=stops;
+ assert.deepEqual(stops.map(s=>s.planKey),['hotel','pokemonMegaTokyo','gashaponIkebukuro','shaoyangchunAkiba','jimbochoBookStreet','shosenGrande','ochanomizuBassStreet','akihabaraMeet','heavenTokyo','hotel']);
  assert.deepEqual([meet.time,bar.time,night.time],['16:00~21:00','21:45~23:20','23:45~23:59']);
  assert.equal(hotel.end,'09:10');
- assert.deepEqual([gacha.time,poke.time,street.time,shosen.time,bass.time],['10:47~11:05','10:00~10:40','13:55~14:40','14:45~15:05','15:15~15:40']);
+ assert.deepEqual([gacha.time,poke.time,street.time,shosen.time,bass.time],['10:47~11:05','10:00~10:40','13:20~14:40','14:45~15:05','15:15~15:40']);
  assert.match(shosen.details.hours,/11:00~20:00/);
  assert.deepEqual(legs.flatMap(l=>l.parts.filter(p=>['metro','rail'].includes(p.mode)).map(p=>[p.lineId,p.from,p.to])),[
   ['Toei.Oedo','니시신주쿠 고초메','신주쿠'],['JR-East.Yamanote','신주쿠','이케부쿠로'],['JR-East.Yamanote','이케부쿠로','아키하바라'],
-  ['Toei.Oedo','우에노오카치마치','가스가'],['Toei.Mita','가스가','진보초'],['JR-East.ChuoSobuLocal','아키하바라','신주쿠'],['Toei.Oedo','신주쿠니시구치','도초마에'],['Toei.Oedo','도초마에','니시신주쿠 고초메']
+  ['JR-East.ChuoSobuLocal','아키하바라','신주쿠'],['Toei.Oedo','신주쿠니시구치','도초마에'],['Toei.Oedo','도초마에','니시신주쿠 고초메']
  ]);
  assert.equal(b.data.metadata.transportPlan.pasmo.days.find(r=>r.day===day.n).amount,661);
- assert.deepEqual(legs.map(l=>l.fare.passEligible?l.fare.passExtraMin:l.fare.icYen),[199,0,253,0,0,0,0,0,209,0]);
+ assert.deepEqual(legs.map(l=>l.fare.passEligible?l.fare.passExtraMin:l.fare.icYen),[199,0,253,0,0,0,0,209,0]);
  assert.equal(lunch.diningBooking.arrival,'2027-01-18T12:00');
  assert.equal(lunch.diningBooking.status,'confirmed');
- assert.equal(market.time,'13:10~13:30');
  assert.match(bass.address,/神田駿河台2-2/);
  assert.match(meet.description,/16:00.*아키하바라.*친구/);
  assert.match(bar.name,/선택/);
