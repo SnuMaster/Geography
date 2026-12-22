@@ -27,7 +27,7 @@ button.shopping-memo-open {
 }
 
 .shopping-memo::backdrop {
-  background: #10202e80;
+  background: #2a221980;
 }
 
 .shopping-memo-header {
@@ -36,7 +36,7 @@ button.shopping-memo-open {
   justify-content: space-between;
   gap: 12px;
   padding: 18px clamp(14px, 4vw, 24px);
-  background: #10202e;
+  background: #2a2219;
   color: #fffaf0;
   border-bottom: 2px solid #bca27c;
 }
@@ -107,7 +107,7 @@ button.shopping-memo-open {
 }
 
 .shopping-memo-entry button[type="submit"] {
-  background: #10202e;
+  background: #2a2219;
   color: #fffaf0;
   font-weight: 600;
 }

@@ -1,12 +1,12 @@
 /* Shared concierge palette. Presentation only: transport colours and map tiles retain their data styles. */
 body.command-center.travel-shell{
  --ink:#253440;--paper:#faf8f2;--white:#fffdf8;--muted:#6f6356;--border:#d8cbbb;
- --planner-navy:#10202e;--planner-copper:#94613f;--planner-rule:#b39a7c;
+ --planner-navy:#2a2219;--planner-copper:#94613f;--planner-rule:#b39a7c;
  color:var(--ink);background:var(--paper);
 }
 
 /* The navy masthead anchors the paper surfaces below it. */
-body.command-center.travel-shell .topbar{background:#10202e;border-bottom:1px solid #b39a7c;color:#faf8f2;box-shadow:0 3px 16px #10202e19}
+body.command-center.travel-shell .topbar{background:#2a2219;border-bottom:1px solid #b39a7c;color:#faf8f2;box-shadow:0 3px 16px #2a221919}
 body.command-center.travel-shell .topbar .brand{color:#faf8f2}
 body.command-center.travel-shell .topbar .brand-year{color:#dfd0bb}
 body.command-center.travel-shell .topbar :where(button){color:#f1ede4;border-radius:4px}
@@ -14,7 +14,7 @@ body.command-center.travel-shell .topbar :where(button):hover{background:#253644
 body.command-center.travel-shell .topbar>#ccSidebarToggle,
 body.command-center.travel-shell .topbar>#ccSidebarToggle[aria-expanded=false]{background:#253644;color:#f2d7b2;border:1px solid #8c775e}
 body.command-center.travel-shell .topbar>#ccAlertsToggle[data-alerts-enabled=true]{background:#33414a;color:#f2d7b2;box-shadow:inset 0 0 0 1px #b39a7c}
-body.command-center.travel-shell .topbar #accountSignup{background:#e6d7c2;color:#10202e}
+body.command-center.travel-shell .topbar #accountSignup{background:#e6d7c2;color:#2a2219}
 body.command-center.travel-shell .topbar #accountSignup:hover{background:#faf8f2}
 body.command-center.travel-shell .topbar #accountToggle{background:transparent;color:#f1ede4}
 body.command-center.travel-shell .topbar #accountToggle:hover{background:#253644;color:#fffdf8}
@@ -32,20 +32,20 @@ body.command-center.travel-shell :is(.days-sidebar,#shellDateDock){background:#f
 body.command-center.travel-shell :is(.shell-date-select button,.shell-date-select #ccDaySelect,.cc-mission #ccVariant,.cc-timeline-heading button,.kiseki-type-filter select){background:#f3eee5;color:#253440;border-color:#d8cbbb;border-radius:4px}
 body.command-center.travel-shell .shell-side-tabs{border-color:#b39a7c}
 body.command-center.travel-shell .shell-side-tabs button{color:#655b50}
-body.command-center.travel-shell .shell-side-tabs button[aria-selected=true]{color:#10202e;border-bottom-color:#94613f}
+body.command-center.travel-shell .shell-side-tabs button[aria-selected=true]{color:#2a2219;border-bottom-color:#94613f}
 body.command-center.travel-shell .cc-progress{color:#63584d}
 body.command-center.travel-shell .cc-progress progress{accent-color:#94613f}
 body.command-center.travel-shell .cc-progress progress::-webkit-progress-value{background:#94613f}
 body.command-center.travel-shell .cc-progress progress::-moz-progress-bar{background:#94613f}
 body.command-center.travel-shell #dayHeader{border-bottom:1px solid #b39a7c}
-body.command-center.travel-shell #dayHeader h2{color:#10202e;font-weight:500}
+body.command-center.travel-shell #dayHeader h2{color:#2a2219;font-weight:500}
 body.command-center.travel-shell #dayHeader .day-glance>div{background:#ede6d9cc;border-radius:4px}
 body.command-center.travel-shell #stopList .stop-card{background:#fffdf8;border-color:#ded4c5;border-radius:5px;box-shadow:none}
 body.command-center.travel-shell #stopList .stop-card.active{background:#eee7db;border-color:#a4896b;box-shadow:inset 2px 0 #94613f}
-body.command-center.travel-shell #stopList .stop-card.active .stop-name{color:#10202e}
-body.command-center.travel-shell #stopList .stop-card.active .stop-number{background:#10202e;color:#faf8f2}
+body.command-center.travel-shell #stopList .stop-card.active .stop-name{color:#2a2219}
+body.command-center.travel-shell #stopList .stop-card.active .stop-number{background:#2a2219;color:#faf8f2}
 body.command-center.travel-shell #stopList :is(.stop-desc,.stop-time){color:#655f55}
-body.command-center.travel-shell .original-visit input{accent-color:#10202e}
+body.command-center.travel-shell .original-visit input{accent-color:#2a2219}
 body.command-center.travel-shell .leg-route-button{border-radius:5px}
 body.command-center.travel-shell #dayList .day-item{background:#fffdf8;border-color:#d8cbbb;border-radius:5px}
 body.command-center.travel-shell #dayList .day-item.active{background:#ede5d8;border-color:#94613f;box-shadow:inset 0 -2px #94613f}
@@ -53,23 +53,23 @@ body.command-center.travel-shell #dayList .day-item.active:after,
 body.command-center.travel-shell #dayList .day-item.active .day-date{color:#805334}
 
 /* Floating map tools use the same paper, rules and selected navy state. */
-body.command-center.travel-shell :is(.shell-view-tabs,.map-title-card,.map-playbar,#shellContextCard,#routeFocusPanel,.location-card,.navigation-card,.ride-panel,.ride-mini){background:#faf8f2f5;color:#253440;border-color:#c7b8a4;border-radius:6px;box-shadow:0 8px 26px #10202e16}
+body.command-center.travel-shell :is(.shell-view-tabs,.map-title-card,.map-playbar,#shellContextCard,#routeFocusPanel,.location-card,.navigation-card,.ride-panel,.ride-mini){background:#faf8f2f5;color:#253440;border-color:#c7b8a4;border-radius:6px;box-shadow:0 8px 26px #2a221916}
 body.command-center.travel-shell .shell-view-tabs button{border-radius:4px}
 body.command-center.travel-shell .shell-view-tabs button.active:not([aria-pressed=false]),
-body.command-center.travel-shell .shell-view-tabs button[aria-pressed=true]{background:#10202e!important;color:#faf8f2!important;box-shadow:none}
+body.command-center.travel-shell .shell-view-tabs button[aria-pressed=true]{background:#2a2219!important;color:#faf8f2!important;box-shadow:none}
 body.command-center.travel-shell .shell-view-tabs button[aria-pressed=false]{background:transparent!important;color:#4f5a60!important}
-body.command-center.travel-shell .map-action{background:#faf8f2;color:#10202e;border-color:#d8cbbb;border-radius:5px}
-.shell-google-maps{display:inline-flex;align-self:stretch;align-items:center;margin-inline-start:auto;min-height:44px;padding:0 10px;border:1px solid #d8cbbb;border-radius:5px;background:#faf8f2;color:#10202e;font-size:11px;white-space:nowrap;text-decoration:none}
+body.command-center.travel-shell .map-action{background:#faf8f2;color:#2a2219;border-color:#d8cbbb;border-radius:5px}
+.shell-google-maps{display:inline-flex;align-self:stretch;align-items:center;margin-inline-start:auto;min-height:44px;padding:0 10px;border:1px solid #d8cbbb;border-radius:5px;background:#faf8f2;color:#2a2219;font-size:11px;white-space:nowrap;text-decoration:none}
 .shell-google-maps:hover{text-decoration:underline}
 .shell-google-maps:focus-visible{outline:2px solid #946332;outline-offset:2px}
-#routeGoogleNavigation{display:inline-flex;align-items:center;justify-content:center;min-width:63px;min-height:44px;padding:8px;background:#10202e;color:#faf8f2;border-radius:4px;text-decoration:none;font:11px RouteSans,sans-serif;white-space:nowrap}
+#routeGoogleNavigation{display:inline-flex;align-items:center;justify-content:center;min-width:63px;min-height:44px;padding:8px;background:#2a2219;color:#faf8f2;border-radius:4px;text-decoration:none;font:11px RouteSans,sans-serif;white-space:nowrap}
 #routeGoogleNavigation[hidden],#routeLocalNavigation[hidden],#routeNavigationStart[hidden]{display:none}
 .route-focus-buttons{flex-wrap:wrap}
-#transitUnfoldNotice{box-sizing:border-box;width:min(320px,calc(100vw - 32px));padding:20px;border:1px solid #c7b8a4;border-radius:10px;background:#faf8f2;color:#10202e}
+#transitUnfoldNotice{box-sizing:border-box;width:min(320px,calc(100vw - 32px));padding:20px;border:1px solid #c7b8a4;border-radius:10px;background:#faf8f2;color:#2a2219}
 #transitUnfoldNotice h2{margin:0;font-size:18px;line-height:1.4}
 #transitUnfoldNotice p{margin:8px 0 16px;color:#53615d;font-size:13px;line-height:1.6}
-#transitUnfoldClose{width:100%;min-height:44px;border:0;border-radius:5px;background:#10202e;color:#fffdf8;font:inherit}
-#transitUnfoldNotice::backdrop{background:#10202e40;backdrop-filter:none}
+#transitUnfoldClose{width:100%;min-height:44px;border:0;border-radius:5px;background:#2a2219;color:#fffdf8;font:inherit}
+#transitUnfoldNotice::backdrop{background:#2a221940;backdrop-filter:none}
 body.command-center.transit-split .app-layout,
 body.command-center.transit-split.cc-sidebar-closed .app-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
 body.command-center.transit-split .workspace,
@@ -98,10 +98,10 @@ body.command-center.transit-split #assistantToggle{right:calc(50% + 14px)}
 #transitMode{display:block;color:#805334;font-size:11px;font-weight:650}
 #transitTitle{margin:2px 0 0;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
 #transitSummary,#transitStatus{margin:3px 0 0;font-size:11px;line-height:1.45;color:#53615d;overflow-wrap:anywhere}
-#transitClose{flex:none;width:44px;height:44px;padding:0;color:#10202e;background:#f3eee5;border:1px solid #d3c4b1;border-radius:6px;font:24px/1 sans-serif}
+#transitClose{flex:none;width:44px;height:44px;padding:0;color:#2a2219;background:#f3eee5;border:1px solid #d3c4b1;border-radius:6px;font:24px/1 sans-serif}
 #transitViewControls{padding:4px 10px;display:flex;flex-wrap:wrap;gap:5px;border-bottom:1px solid #e3d9c9}
 #transitViewControls button{min-height:44px;padding:4px 12px;border:1px solid #d3c4b1;border-radius:5px;background:#f3eee5;color:#253440;font:12px RouteSans,sans-serif}
-#transitViewControls button[aria-pressed=true]{background:#10202e;border-color:#10202e;color:#fffdf8}
+#transitViewControls button[aria-pressed=true]{background:#2a2219;border-color:#2a2219;color:#fffdf8}
 #transitViewControls button:disabled{opacity:.5}
 .transit-view{grid-row:3;min-height:0}
 #transitGooglePanel{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%}
@@ -141,7 +141,7 @@ body.command-center.transit-split #assistantToggle{right:calc(50% + 14px)}
 #navigationTransit :is(button,a,#transitSteps):focus-visible{outline:2px solid #946332;outline-offset:-2px}
 body.command-center.travel-shell .cc-next>small{color:#805334}
 body.command-center.travel-shell :is(.route-focus-buttons button,.kiseki-external-links a,.navigation-controls button){background:#f3eee5;color:#253440;border-color:#d3c4b1;border-radius:4px}
-body.command-center.travel-shell :is(#routeNavigationStart,#kisekiRecordExpense){background:#10202e;color:#faf8f2;border-color:#10202e;border-radius:4px}
+body.command-center.travel-shell :is(#routeNavigationStart,#kisekiRecordExpense){background:#2a2219;color:#faf8f2;border-color:#2a2219;border-radius:4px}
 body.command-center.travel-shell :is(.leaflet-popup-content-wrapper,.leaflet-popup-tip){background:#faf8f2;color:#253440}
 body.command-center.travel-shell .leaflet-popup-content-wrapper{border:1px solid #c7b8a4;border-radius:6px}
 body.command-center.travel-shell .leaflet-popup-content a{color:#805334}
@@ -151,19 +151,19 @@ body.command-center.travel-shell :is(#detailSheet,.detail-sheet-header,.detail-s
 body.command-center.travel-shell .detail-sheet-header{border-bottom:1px solid #b39a7c}
 body.command-center.travel-shell .station-departures{background:#f4f1e9;color:#253440;border-color:#d8cbbb;border-radius:5px}
 body.command-center.travel-shell .departure-next{background:#ede5d8;border-color:#c7b8a4;border-radius:5px}
-body.command-center.travel-shell :is(.departure-next-time strong,.departure-next-count b){color:#10202e}
+body.command-center.travel-shell :is(.departure-next-time strong,.departure-next-count b){color:#2a2219}
 body.command-center.travel-shell :is(.departure-clock,.departure-source,.departure-notice){color:#655b50}
-body.command-center.travel-shell .compact-station [data-ride-choose]{background:#10202e;color:#faf8f2;border-color:#10202e;border-radius:4px}
-body.command-center.travel-shell :is(dialog.cc-dialog,#accountDialog,#bookingChecklistDialog,#noticeDialog,#offlinePackDialog){background:#faf8f2;color:#253440;border:1px solid #b39a7c;border-radius:6px;box-shadow:0 18px 65px #10202e30}
-body.command-center.travel-shell :is(dialog.cc-dialog,#accountDialog,#bookingChecklistDialog,#noticeDialog,#offlinePackDialog)::backdrop{background:#10202e70;backdrop-filter:blur(3px)}
-body.command-center.travel-shell :is(.cc-dialog>header,#accountDialog>header,.booking-dialog-header,#noticeDialog>.dialog-header){background:#10202e;color:#faf8f2;border-bottom:1px solid #b39a7c}
+body.command-center.travel-shell .compact-station [data-ride-choose]{background:#2a2219;color:#faf8f2;border-color:#2a2219;border-radius:4px}
+body.command-center.travel-shell :is(dialog.cc-dialog,#accountDialog,#bookingChecklistDialog,#noticeDialog,#offlinePackDialog){background:#faf8f2;color:#253440;border:1px solid #b39a7c;border-radius:6px;box-shadow:0 18px 65px #2a221930}
+body.command-center.travel-shell :is(dialog.cc-dialog,#accountDialog,#bookingChecklistDialog,#noticeDialog,#offlinePackDialog)::backdrop{background:#2a221970;backdrop-filter:blur(3px)}
+body.command-center.travel-shell :is(.cc-dialog>header,#accountDialog>header,.booking-dialog-header,#noticeDialog>.dialog-header){background:#2a2219;color:#faf8f2;border-bottom:1px solid #b39a7c}
 body.command-center.travel-shell :is(.cc-dialog>header,#accountDialog>header,.booking-dialog-header,#noticeDialog>.dialog-header) :is(h2,strong){color:#faf8f2}
 body.command-center.travel-shell :is(.cc-dialog>header,#accountDialog>header,.booking-dialog-header) small{color:#e0c5a4}
 body.command-center.travel-shell :is(.cc-dialog>header button,#accountClose,.booking-dialog-header button,#noticeDialog>.dialog-header button){background:transparent;color:#faf8f2;border-radius:4px}
 body.command-center.travel-shell :is(.cc-dialog-body,#bookingChecklistDialog,#accountDialog) :is(input,select,textarea){background:#fffdf8;color:#253440;border-color:#c7b8a4;border-radius:4px}
-body.command-center.travel-shell :is(.cc-dialog-body .cc-primary,#accountDialog button[type=submit],#accountLogout){background:#10202e;color:#faf8f2;border-color:#10202e;border-radius:4px}
+body.command-center.travel-shell :is(.cc-dialog-body .cc-primary,#accountDialog button[type=submit],#accountLogout){background:#2a2219;color:#faf8f2;border-color:#2a2219;border-radius:4px}
 body.command-center.travel-shell :is(.booking-summary,.account-tabs){background:#f3eee5;border-color:#d8cbbb;border-radius:5px}
-body.command-center.travel-shell :is(.booking-filters button[aria-pressed=true],.variant-tabs button.active,.account-tabs button[aria-selected=true]){background:#10202e;color:#faf8f2;border-color:#10202e}
+body.command-center.travel-shell :is(.booking-filters button[aria-pressed=true],.variant-tabs button.active,.account-tabs button[aria-selected=true]){background:#2a2219;color:#faf8f2;border-color:#2a2219}
 .booking-filter-row{display:flex;align-items:flex-start;gap:8px;margin:.35rem 0 .55rem}
 .booking-filter-row .booking-filters{flex:1;flex-wrap:wrap;gap:5px;margin:0}
 .booking-filter-row .booking-filters button{padding-inline:10px;color:#253440;border-color:#d3c4b1;white-space:nowrap}
@@ -219,23 +219,23 @@ body.command-center.travel-shell .booking-item.is-complete .booking-item-title{c
 @media(max-width:560px){.dining-status-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.dining-table{min-width:29rem}}
 body.command-center.travel-shell :is(.booking-details,.cc-dialog-body details){border-color:#d8cbbb}
 body.command-center.travel-shell .cc-dialog-body p{color:#635c52}
-body.command-center.travel-shell :is(.cc-dialog-body h3,.booking-item-title){color:#10202e}
+body.command-center.travel-shell :is(.cc-dialog-body h3,.booking-item-title){color:#2a2219}
 body.command-center.travel-shell :is(.cc-dialog-body button,.booking-links a){border-radius:4px}
 
 /* Expenses remain actual spending only, with currency and chart colours unchanged. */
 body.command-center.travel-shell #kisekiCostsDialog :is(.cc-dialog-body,.expense-toolbar){background:#faf8f2}
 body.command-center.travel-shell #kisekiCostsDialog .expense-cards article{background:#f0eade;border-color:#d8cbbb;border-radius:5px}
-body.command-center.travel-shell #kisekiCostsDialog .expense-cards .expense-actual-card{background:#10202e;color:#faf8f2;border-color:#10202e}
+body.command-center.travel-shell #kisekiCostsDialog .expense-cards .expense-actual-card{background:#2a2219;color:#faf8f2;border-color:#2a2219}
 body.command-center.travel-shell #kisekiCostsDialog .expense-actual-card :is(strong,small,span){color:#faf8f2}
 body.command-center.travel-shell #kisekiCostsDialog .expense-chart{background:#fffdf8;border-color:#d8cbbb;border-radius:5px}
 body.command-center.travel-shell #kisekiCostsDialog .expense-tabs{background:#ece4d7;border-radius:4px}
-body.command-center.travel-shell #kisekiCostsDialog .expense-tabs button[aria-selected=true]{background:#10202e;color:#faf8f2;box-shadow:none}
-body.command-center.travel-shell #kisekiCostsDialog .expense-currencies button[aria-pressed=true]{background:#10202e;color:#faf8f2;box-shadow:none}
+body.command-center.travel-shell #kisekiCostsDialog .expense-tabs button[aria-selected=true]{background:#2a2219;color:#faf8f2;box-shadow:none}
+body.command-center.travel-shell #kisekiCostsDialog .expense-currencies button[aria-pressed=true]{background:#2a2219;color:#faf8f2;box-shadow:none}
 body.command-center.travel-shell #kisekiCostsDialog :is(.expense-date-nav select,.expense-date-nav button){background:#fffdf8;color:#253440;border-color:#c7b8a4;border-radius:4px}
 body.command-center.travel-shell #kisekiCostsDialog .expense-heading h3{font-weight:500}
 body.command-center.travel-shell #kisekiCostsDialog .expense-section{border-color:#d8cbbb}
 body.command-center.travel-shell #kisekiCostsDialog .expense-day-chart button{border-radius:3px}
-body.command-center.travel-shell #assistantToggle{background:#10202e;color:#faf8f2;border:1px solid #b39a7c;border-radius:5px;box-shadow:0 6px 20px #10202e26}
+body.command-center.travel-shell #assistantToggle{background:#2a2219;color:#faf8f2;border:1px solid #b39a7c;border-radius:5px;box-shadow:0 6px 20px #2a221926}
 body.command-center.travel-shell :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid #b77d53;outline-offset:3px}
 body.command-center.travel-shell .topbar :is(button,a,summary):focus-visible{outline-color:#f2d7b2}
 .departure-date-basis{display:grid;gap:3px;margin:6px 0 12px;font:400 11px/1.6 RouteSans,sans-serif;color:#655b50;overflow-wrap:anywhere}
@@ -409,7 +409,7 @@ body.command-center.travel-shell[data-viewport]:not(.cc-card-collapsed) #shellCo
 .reservation-photo-link {
   min-height: 44px;
   padding: 8px 13px;
-  color: #10202e;
+  color: #2a2219;
   background: #f1ece2;
   border: 1px solid #d5c9b8;
   border-radius: 6px;
@@ -435,7 +435,7 @@ body.command-center.travel-shell[data-viewport]:not(.cc-card-collapsed) #shellCo
   width: 100%;
   gap: 6px;
   padding: 8px;
-  color: #10202e;
+  color: #2a2219;
   background: #f2eee6;
   border: 1px solid #d5c9b8;
   text-align: start;
@@ -447,9 +447,9 @@ body.command-center.travel-shell[data-viewport]:not(.cc-card-collapsed) #shellCo
 #reservationPhotoStatus:empty { margin: 0; }
 
 /* 2026-12-21 popup refresh: presentation only. Rounded paper sheets, navy masthead headers, 44px controls. */
-body.command-center.travel-shell :is(dialog.cc-dialog,#accountDialog,#bookingChecklistDialog,#noticeDialog,#offlinePackDialog,#mapSettings,#aboutDialog,#tripPlanDialog,#shoppingMemo,#transitUnfoldNotice){background:#fffdf8;color:#253440;border:0;border-radius:16px;box-shadow:0 24px 60px #10202e59;overflow:hidden}
-body.command-center.travel-shell :is(#mapSettings,#aboutDialog,#tripPlanDialog,#shoppingMemo,#transitUnfoldNotice)::backdrop{background:#10202e70;backdrop-filter:blur(3px)}
-body.command-center.travel-shell :is(.cc-dialog>header,#accountDialog>header,.booking-dialog-header,.trip-plan-header,.shopping-memo-header,:is(#noticeDialog,#offlinePackDialog,#mapSettings,#aboutDialog)>.dialog-header){background:#10202e;color:#faf8f2;border-bottom:0;padding:20px 24px 18px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+body.command-center.travel-shell :is(dialog.cc-dialog,#accountDialog,#bookingChecklistDialog,#noticeDialog,#offlinePackDialog,#mapSettings,#aboutDialog,#tripPlanDialog,#shoppingMemo,#transitUnfoldNotice){background:#fffdf8;color:#253440;border:0;border-radius:16px;box-shadow:0 24px 60px #2a221959;overflow:hidden}
+body.command-center.travel-shell :is(#mapSettings,#aboutDialog,#tripPlanDialog,#shoppingMemo,#transitUnfoldNotice)::backdrop{background:#2a221970;backdrop-filter:blur(3px)}
+body.command-center.travel-shell :is(.cc-dialog>header,#accountDialog>header,.booking-dialog-header,.trip-plan-header,.shopping-memo-header,:is(#noticeDialog,#offlinePackDialog,#mapSettings,#aboutDialog)>.dialog-header){background:#2a2219;color:#faf8f2;border-bottom:0;padding:20px 24px 18px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 body.command-center.travel-shell :is(.cc-dialog>header,#accountDialog>header,.booking-dialog-header,.trip-plan-header,.shopping-memo-header,:is(#noticeDialog,#offlinePackDialog,#mapSettings,#aboutDialog)>.dialog-header) :is(h2,strong){color:#faf8f2;font-family:KisekiMincho,Georgia,serif;font-size:22px;font-weight:400;line-height:1.3;margin:0}
 body.command-center.travel-shell :is(.cc-dialog>header,#accountDialog>header,.booking-dialog-header,.trip-plan-header,.shopping-memo-header) :is(small,p:first-child),body.command-center.travel-shell #aboutDialog .eyebrow{display:block;color:#e6b98f;font-family:Georgia,serif;font-size:12px;letter-spacing:.16em;margin:0 0 4px}
 body.command-center.travel-shell :is(.cc-dialog>header button,#accountClose,.booking-dialog-header button,.trip-plan-header button,.shopping-memo-header button,.dialog-header .icon-button){flex:none;width:40px;height:40px;min-width:40px;border:0;border-radius:9px;background:#22384b;color:#faf8f2;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
@@ -462,12 +462,12 @@ body.command-center.travel-shell #transitUnfoldNotice{padding:22px}
 body.command-center.travel-shell #transitUnfoldNotice h2{font-family:KisekiMincho,Georgia,serif;font-weight:400;font-size:20px;margin:0 0 6px}
 body.command-center.travel-shell .cc-dialog-body{padding:20px 24px 24px}
 body.command-center.travel-shell :is(.cc-dialog-body,#mapSettings,#offlinePackDialog,#aboutDialog,#noticeDialog,.shopping-memo-body) p{color:#6f6356;line-height:1.65}
-body.command-center.travel-shell :is(.cc-dialog-body h3,#aboutDialog h2){font-size:14px;letter-spacing:.04em;color:#10202e}
+body.command-center.travel-shell :is(.cc-dialog-body h3,#aboutDialog h2){font-size:14px;letter-spacing:.04em;color:#2a2219}
 /* Controls */
 body.command-center.travel-shell :is(dialog.cc-dialog,#accountDialog,#bookingChecklistDialog,#mapSettings,#offlinePackDialog,#tripPlanDialog,#shoppingMemo) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select){min-height:44px;border:1px solid #d8cbbb;border-radius:10px;background:#fffdf8;color:#253440;padding:0 12px;font:inherit}
 body.command-center.travel-shell :is(dialog.cc-dialog,#accountDialog,#bookingChecklistDialog,#shoppingMemo) textarea{border:1px solid #d8cbbb;border-radius:10px;background:#fffdf8;color:#253440;padding:10px 12px;font:inherit;line-height:1.6}
 body.command-center.travel-shell :is(dialog.cc-dialog,#accountDialog,#bookingChecklistDialog,#mapSettings,#offlinePackDialog,#tripPlanDialog) :is(input,select,textarea):focus-visible{outline:2px solid #94613f;outline-offset:1px}
-body.command-center.travel-shell :is(.cc-dialog-body .cc-primary,#accountDialog button[type=submit],#offlinePackStart,#transitUnfoldClose){min-height:44px;padding:0 18px;border:0;border-radius:9px;background:#10202e;color:#faf8f2;font-weight:600}
+body.command-center.travel-shell :is(.cc-dialog-body .cc-primary,#accountDialog button[type=submit],#offlinePackStart,#transitUnfoldClose){min-height:44px;padding:0 18px;border:0;border-radius:9px;background:#2a2219;color:#faf8f2;font-weight:600}
 body.command-center.travel-shell :is(.cc-dialog-body button:not(.cc-primary):not(.reservation-photo-link):not([type=submit]):not(#accountLogout):not(#reservationPhotoDelete):not([role=tab]),#mapSettings .outline-button,#offlinePackDialog .outline-button,#bookingChecklistDialog .outline-button,#tripPlanDialog .trip-plan-tools button){min-height:44px;padding:0 16px;border:1px solid #d8cbbb;border-radius:9px;background:#fffdf8;color:#253440}
 body.command-center.travel-shell :is(#accountLogout,#reservationPhotoDelete){min-height:44px;border:1px solid #e4b3a6;border-radius:9px;background:#fffdf8;color:#9a3a26}
 body.command-center.travel-shell :is(.cc-dialog-body,#mapSettings,#offlinePackDialog) details{border:1px solid #e3d8c8;border-radius:12px;padding:12px 16px;margin:12px 0;background:#faf6ee}
@@ -489,14 +489,14 @@ body.command-center.travel-shell #bookingChecklistDialog .booking-summary{paddin
 body.command-center.travel-shell #bookingChecklistDialog .booking-filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
 body.command-center.travel-shell #bookingChecklistDialog .booking-filters{display:flex;flex-wrap:wrap;gap:6px}
 body.command-center.travel-shell #bookingChecklistDialog .booking-filters button{min-height:36px;padding:0 14px;border:1px solid #d8cbbb;border-radius:999px;background:#fffdf8;color:#253440;font-size:13px}
-body.command-center.travel-shell #bookingChecklistDialog .booking-filters button[aria-pressed=true]{background:#10202e;border-color:#10202e;color:#faf8f2}
+body.command-center.travel-shell #bookingChecklistDialog .booking-filters button[aria-pressed=true]{background:#2a2219;border-color:#2a2219;color:#faf8f2}
 body.command-center.travel-shell #bookingChecklistDialog #bookingStatusFilter{margin-left:auto;min-height:36px;border-radius:999px}
 body.command-center.travel-shell #bookingChecklistDialog .booking-dialog-body{padding:16px 24px 24px}
 body.command-center.travel-shell #bookingChecklistDialog .booking-alternatives{border:1px solid #ecd3b3;border-radius:12px;background:#fbf1e4;padding:12px 16px;margin-bottom:16px}
 body.command-center.travel-shell #bookingChecklistDialog .booking-alternatives>summary{color:#94613f;font-weight:700}
 body.command-center.travel-shell #bookingChecklistDialog .booking-group>h3{font-size:13px;letter-spacing:.08em;color:#6f6356;margin:20px 0 4px}
 body.command-center.travel-shell #bookingChecklistDialog .booking-item{border:0;border-bottom:1px solid #f0e8dc;border-radius:0;padding:12px 0;background:transparent;box-shadow:none}
-body.command-center.travel-shell #bookingChecklistDialog .booking-item-title{font-size:16px;font-weight:700;color:#10202e}
+body.command-center.travel-shell #bookingChecklistDialog .booking-item-title{font-size:16px;font-weight:700;color:#2a2219}
 body.command-center.travel-shell #bookingChecklistDialog .booking-date{font-family:Georgia,serif;font-size:13px;color:#6f6356}
 body.command-center.travel-shell #bookingChecklistDialog .booking-kind{display:inline-block;margin-left:6px;font-family:inherit;font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;background:#fbf1e4;color:#8a4f22}
 body.command-center.travel-shell #bookingChecklistDialog .is-complete .booking-kind{background:#eaf1ea;color:#2f6a43}
@@ -509,14 +509,14 @@ body.command-center.travel-shell #accountDialog .account-avatar{background:#c457
 body.command-center.travel-shell #accountDialog .cc-dialog-body{padding-top:20px}
 body.command-center.travel-shell #accountDialog .account-tabs{display:flex;gap:4px;padding:4px;border-radius:11px;background:#f1ebe0}
 body.command-center.travel-shell #accountDialog .account-tabs button{flex:1;min-height:40px;border:0;border-radius:8px;background:transparent;color:#253440}
-body.command-center.travel-shell #accountDialog .account-tabs button:is([aria-selected=true],[aria-pressed=true],.active){background:#10202e;color:#faf8f2}
+body.command-center.travel-shell #accountDialog .account-tabs button:is([aria-selected=true],[aria-pressed=true],.active){background:#2a2219;color:#faf8f2}
 body.command-center.travel-shell .shopping-memo-body{padding:20px 24px 24px}
 body.command-center.travel-shell .shopping-memo-header button{width:auto;padding:0 14px;font-size:14px}
 body.command-center.travel-shell .personal-sync{border:1px solid #cfe1d3;border-radius:12px;background:#eef6f0;padding:14px 16px}
 /* Expenses and exchange */
 body.command-center.travel-shell #kisekiCostsDialog .expense-toolbar{padding:14px 24px;border-bottom:1px solid #ece3d6;background:#fffdf8}
 body.command-center.travel-shell #kisekiCostsDialog .expense-tabs button{min-height:36px;padding:0 14px;border:1px solid #d8cbbb;border-radius:999px;background:#fffdf8;color:#253440}
-body.command-center.travel-shell #kisekiCostsDialog .expense-tabs button:is([aria-pressed=true],[aria-selected=true],.active){background:#10202e;border-color:#10202e;color:#faf8f2}
+body.command-center.travel-shell #kisekiCostsDialog .expense-tabs button:is([aria-pressed=true],[aria-selected=true],.active){background:#2a2219;border-color:#2a2219;color:#faf8f2}
 body.command-center.travel-shell #kisekiCostsDialog .expense-section{border:1px solid #e3d8c8;border-radius:12px;background:#faf6ee;padding:14px 16px}
 body.command-center.travel-shell #dailyExchangeDialog .exchange-detail-value{font-family:Georgia,serif;font-size:36px;color:#253440;text-align:center;margin:6px 0}
 @media (max-width:640px){

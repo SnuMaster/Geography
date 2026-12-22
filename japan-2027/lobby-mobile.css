@@ -1,5 +1,5 @@
-/* U · 밝은 호텔 로비 — phones and unfolded foldables (≤1100px, same breakpoint as fold-layout.js). Presentation only. */
-@media (max-width:1100px){
+/* U · 밝은 호텔 로비 — every screen size. Presentation only; desktop sizing lives at the end. */
+@media all{
  body.command-center.travel-shell{
   --lobby-paper:#f8f4ec;--lobby-card:#fffdf9;--lobby-ink:#2a2219;--lobby-muted:#6d6253;--lobby-soft:#7d6c52;
   --lobby-rule:#e2d7c4;--lobby-rule-soft:#ece4d6;--lobby-brass:#9c7a45;--lobby-brass-text:#8c6b3a;--lobby-seal:#b5452f;
@@ -117,4 +117,45 @@
  body.command-center.travel-shell.original-sidebar #stopList .leg-route-button{background:#fbf6ec;border:1px solid var(--lobby-rule);border-radius:2px;color:var(--lobby-ink)}
  body.command-center.travel-shell.original-sidebar #stopList .itinerary-train-card{border-radius:2px;border-color:var(--lobby-rule)}
  body.command-center.travel-shell.original-sidebar #stopList :is(.itinerary-columns){color:var(--lobby-soft);letter-spacing:.2em}
+}
+
+/* Shared dark buttons that still used the old navy */
+body.command-center.travel-shell :is(#routeNavigationStart,#assistantToggle){background:#2a2219;color:#f8f4ec;border-color:#2a2219}
+body.command-center.travel-shell #foldCardToggle{background:#f4ede0;color:#8c6b3a}
+
+/* Desktop: roomier itinerary column and readable text */
+@media (min-width:1101px){
+ body.command-center.travel-shell #dayHeader{padding-inline:22px}
+ body.command-center.travel-shell #dayHeader h2{font-size:25px}
+ body.command-center.travel-shell #dayHeader .detail-date{font-size:13px}
+ body.command-center.travel-shell #dayHeader .day-breakfast{font-size:12px;line-height:1.7;color:var(--lobby-muted)}
+ body.command-center.travel-shell #dayHeader .day-glance{gap:0}
+ body.command-center.travel-shell #dayHeader .day-glance>div+div{border-top:0}
+ body.command-center.travel-shell #dayHeader .day-glance strong{font-size:15px}
+ body.command-center.travel-shell #dayHeader .day-glance small{font-size:12px;line-height:1.6;color:var(--lobby-muted)}
+ body.command-center.travel-shell #dayHeader .day-tools{font-size:12px}
+ body.command-center.travel-shell .shell-side-tabs button{font-size:13px}
+ body.command-center.travel-shell .cc-progress{font-size:11px}
+ body.command-center.travel-shell .shell-date-select #ccDaySelect{font-size:15px}
+ body.command-center.travel-shell .day-note{font-size:13px;line-height:1.75}
+ body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList .stop-name{font-size:16px}
+ body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList .stop-desc{font-size:13px;line-height:1.65}
+ body.command-center.travel-shell .topbar .header-actions button,
+ body.command-center.travel-shell .shell-view-tabs button{font-size:12px}
+ body.command-center.travel-shell #dayList .day-caption{letter-spacing:.02em}
+ body.command-center.travel-shell #dayList .day-item{transition:background .15s,border-color .15s}
+ body.command-center.travel-shell #dayList .day-item:not(.active):hover{border-color:var(--lobby-brass);background:#f8f1e4}
+ body.command-center.travel-shell #stopList .stop-card:not(.active):hover{background:#fbf6ec}
+ body.command-center.travel-shell .topbar .trip-summary{flex:none}
+}
+@media (min-width:1200px){body.command-center.travel-shell{--shell-side:384px}}
+/* Icons keep their aria-labels; labels return once there is room for them */
+@media (min-width:1101px) and (max-width:1179px){
+ body.command-center.travel-shell .topbar{gap:6px;padding-inline:10px}
+ body.command-center.travel-shell .topbar .trip-summary{padding-inline-start:9px}
+ body.command-center.travel-shell .trip-summary strong{letter-spacing:.12em}
+}
+@media (min-width:1101px) and (max-width:1599px){
+ body.command-center.travel-shell .topbar :is(#ccAlertsToggle,#shellTools button) span{display:none}
+ body.command-center.travel-shell .topbar :is(#ccAlertsToggle,#shellTools button){min-width:44px;justify-content:center}
 }
