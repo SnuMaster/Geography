@@ -117,20 +117,20 @@ test('the two days swap while the 1/11 holiday stays on the calendar',()=>{
  require('../japan-2027/rail-departure-profiles');
  assert(globalThis.RailDepartureProfiles.holidays.includes(T.date(day.n)));
 });
-test('Jan 18 adds the Ikebukuro gashapon store before lunch and keeps Jinbocho and the bass street before the 16:00 meetup',()=>{
+test('Jan 18 adds Ikebukuro before lunch and keeps Jinbocho and the bass street before the 16:00 meetup',()=>{
  const day=dayFor('01/18'),stops=day.variants[0].stops,legs=b.routes.days[day.n+'-main'];
- const [hotel,gacha,lunch,market,street,shosen,bass,meet,bar,night]=stops;
- assert.deepEqual(stops.map(s=>s.planKey),['hotel','gashaponIkebukuro','shaoyangchunAkiba','ameyoko','jimbochoBookStreet','shosenGrande','ochanomizuBassStreet','akihabaraMeet','heavenTokyo','hotel']);
+ const [hotel,gacha,poke,lunch,market,street,shosen,bass,meet,bar,night]=stops;
+ assert.deepEqual(stops.map(s=>s.planKey),['hotel','gashaponIkebukuro','pokemonMegaTokyo','shaoyangchunAkiba','ameyoko','jimbochoBookStreet','shosenGrande','ochanomizuBassStreet','akihabaraMeet','heavenTokyo','hotel']);
  assert.deepEqual([meet.time,bar.time,night.time],['16:00~21:00','21:45~23:20','23:45~23:59']);
  assert.equal(hotel.end,'09:10');
- assert.deepEqual([gacha.time,street.time,shosen.time,bass.time],['10:00~11:00','13:55~14:40','14:45~15:05','15:15~15:40']);
+ assert.deepEqual([gacha.time,poke.time,street.time,shosen.time,bass.time],['10:00~10:33','10:40~11:05','13:55~14:40','14:45~15:05','15:15~15:40']);
  assert.match(shosen.details.hours,/11:00~20:00/);
  assert.deepEqual(legs.flatMap(l=>l.parts.filter(p=>['metro','rail'].includes(p.mode)).map(p=>[p.lineId,p.from,p.to])),[
   ['Toei.Oedo','니시신주쿠 고초메','신주쿠'],['JR-East.Yamanote','신주쿠','이케부쿠로'],['JR-East.Yamanote','이케부쿠로','아키하바라'],
   ['Toei.Oedo','우에노오카치마치','가스가'],['Toei.Mita','가스가','진보초'],['JR-East.ChuoSobuLocal','아키하바라','신주쿠'],['Toei.Oedo','신주쿠니시구치','도초마에'],['Toei.Oedo','도초마에','니시신주쿠 고초메']
  ]);
  assert.equal(b.data.metadata.transportPlan.pasmo.days.find(r=>r.day===day.n).amount,661);
- assert.deepEqual(legs.map(l=>l.fare.passEligible?l.fare.passExtraMin:l.fare.icYen),[199,253,0,0,0,0,0,209,0]);
+ assert.deepEqual(legs.map(l=>l.fare.passEligible?l.fare.passExtraMin:l.fare.icYen),[199,0,253,0,0,0,0,0,209,0]);
  assert.equal(lunch.diningBooking.arrival,'2027-01-18T12:00');
  assert.equal(lunch.diningBooking.status,'confirmed');
  assert.equal(market.time,'13:10~13:30');
@@ -253,8 +253,7 @@ test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed ent
  assert.equal(cafe.diningBooking,undefined);
  assert.match(cafe.details.reservationNote,/케이크 단품 예약 미표시.*1월 라클렛 메뉴 제공은 현장에서 확인/);
  assert.match(parco.address,/渋谷PARCO 6F/);
- assert.match(parco.description,/혼자 쇼핑.*친구에게 줄 포켓몬 선물.*카드 팩/);
- assert(!b.data.days.some(d=>d.variants[0].stops.some(s=>s.planKey==='pokemonMegaTokyo')));
+ assert.match(parco.description,/혼자 쇼핑.*친구에게 줄 포켓몬 선물/);
  assert.match(bakery.details.thingsToDo.join(' '),/14:45.*TERAS/);
  assert.doesNotMatch(JSON.stringify(stops.slice(5,9)),/친구 합류|친구 약속|15:15|17:25/);
  assert.match(dinner.details.reservationNote,/18:45 식당에서 친구 합류/);
