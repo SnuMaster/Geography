@@ -584,7 +584,7 @@ test('active routes retain continuous public endpoints and explicit reference-on
  const fuji=b.data.days[4],returnOrder=fuji.railOrders.find(order=>order.departure.time==='17:41');
  assert(!fuji.variants[0].stops.some(s=>s.planKey==='ropeway'));
  assert.match(fuji.variants[0].stops[1].description,/10번 승강장.*1호차 2A.*QR로 종이 승차권 수령/);
- assert.match(fuji.variants[0].stops[6].description,/48호 17:41 출발.*2호차 1A/);
+ assert.match(fuji.variants[0].stops[7].description,/48호 17:41 출발.*2호차 1A/);
  assert.equal(fuji.variants[0].stops[returnOrder.leg-1].end,'17:41');
  assert.match(b.routes.days['5-main'][returnOrder.leg-1].summary,/후지회유 48호/);
  const nikko=b.data.days.find(day=>day.date==='01/09'),nikkoStops=nikko.variants[0].stops,nikkoLegs=b.routes.days[nikko.n+'-main'];
@@ -644,6 +644,6 @@ test('recorded payments and the reference bus fare use separate totals',()=>{
  assert.equal(Currency.expense(actual,b.data.priceDisplay).currency,'KRW');
  const fuji=b.routes.days['5-main'];
  assert.equal(Fare.format(fuji[1].fare,fuji[1]),'결제액 · 38,295원');
- assert.equal(Fare.format(fuji[6].fare,fuji[6]),'결제액 · 38,295원');
- assert.deepEqual(Fare.summarize([fuji[1],fuji[6]]).prepaid,{KRW:76590,JPY:0});
+ assert.equal(Fare.format(fuji[7].fare,fuji[7]),'결제액 · 38,295원');
+ assert.deepEqual(Fare.summarize([fuji[1],fuji[7]]).prepaid,{KRW:76590,JPY:0});
 });
