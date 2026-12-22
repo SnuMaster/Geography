@@ -123,7 +123,7 @@ test('Jan 18 adds Ikebukuro before lunch and keeps Jinbocho and the bass street 
  assert.deepEqual(stops.map(s=>s.planKey),['hotel','pokemonMegaTokyo','gashaponIkebukuro','shaoyangchunAkiba','jimbochoBookStreet','shosenGrande','ochanomizuBassStreet','akihabaraMeet','heavenTokyo','hotel']);
  assert.deepEqual([meet.time,bar.time,night.time],['16:00~21:00','21:45~23:20','23:45~23:59']);
  assert.equal(hotel.end,'09:10');
- assert.deepEqual([gacha.time,poke.time,street.time,shosen.time,bass.time],['10:47~11:05','10:00~10:40','13:20~14:40','14:45~15:05','15:15~15:40']);
+ assert.deepEqual([gacha.time,poke.time,street.time,shosen.time,bass.time],['10:57~11:35','10:00~10:50','13:50~14:40','14:45~15:05','15:15~15:40']);
  assert.match(shosen.details.hours,/11:00~20:00/);
  assert.deepEqual(legs.flatMap(l=>l.parts.filter(p=>['metro','rail'].includes(p.mode)).map(p=>[p.lineId,p.from,p.to])),[
   ['Toei.Oedo','니시신주쿠 고초메','신주쿠'],['JR-East.Yamanote','신주쿠','이케부쿠로'],['JR-East.Yamanote','이케부쿠로','아키하바라'],
@@ -131,7 +131,7 @@ test('Jan 18 adds Ikebukuro before lunch and keeps Jinbocho and the bass street 
  ]);
  assert.equal(b.data.metadata.transportPlan.pasmo.days.find(r=>r.day===day.n).amount,661);
  assert.deepEqual(legs.map(l=>l.fare.passEligible?l.fare.passExtraMin:l.fare.icYen),[199,0,253,0,0,0,0,209,0]);
- assert.equal(lunch.diningBooking.arrival,'2027-01-18T12:00');
+ assert.equal(lunch.diningBooking.arrival,'2027-01-18T12:30');
  assert.equal(lunch.diningBooking.status,'confirmed');
  assert.match(bass.address,/神田駿河台2-2/);
  assert.match(meet.description,/16:00.*아키하바라.*친구/);
