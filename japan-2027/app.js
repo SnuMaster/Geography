@@ -301,6 +301,7 @@ function renderHeader(){
  bindPass();
  $('#dayCounter').textContent=`${String(d.n).padStart(2,'0')} / ${state.data.days.length}`;$('#prevDay').disabled=!state.data.days.some(day=>day.n<d.n);$('#nextDay').disabled=!state.data.days.some(day=>day.n>d.n);
  $('#dayNote').innerHTML=(d.important?`<div class="day-note ${d.event?'fixed-event':''}"><strong>${icon(d.event?'star':'info')} ${d.event?'1월 23일 고정 행사':'오늘 기억할 것'}</strong>${esc(d.important)}</div>`:'')+reservationWarningsHtml(v);
+ window.DayWeather?.render(d,state.data.days);
 }
 
 function routeServiceNames(leg){

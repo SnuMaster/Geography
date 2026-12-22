@@ -523,3 +523,17 @@ body.command-center.travel-shell #dailyExchangeDialog .exchange-detail-value{fon
  body.command-center.travel-shell :is(.cc-dialog>header,#accountDialog>header,.booking-dialog-header,.trip-plan-header,.shopping-memo-header,.dialog-header){padding:16px 18px 14px}
  body.command-center.travel-shell :is(.cc-dialog-body,#bookingChecklistDialog .booking-dialog-body,#bookingChecklistDialog .booking-summary){padding-left:18px;padding-right:18px}
 }
+.day-weather{margin:14px 12px 0;padding:14px 16px;border:1px solid #d9cbb0;background:#fffdf8;color:#3c3227;font-size:13px;line-height:1.6}
+.day-weather-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px}
+.day-weather-head button{min-height:44px;padding:0 6px;border:0;background:none;color:#7a5a2e;font:inherit;text-decoration:underline;cursor:pointer}
+.day-weather-empty{margin:4px 0 0;color:#6f6356}
+.day-weather-main{display:flex;align-items:center;gap:12px}
+.day-weather-icon{font-size:32px;line-height:1}
+.day-weather-main b,.day-weather-main span{display:block}
+.day-weather-main b{font-size:16px}
+.day-weather-hours{display:flex;gap:4px;margin:12px 0 0;padding:0 0 4px;list-style:none;overflow-x:auto}
+.day-weather-hours li{flex:1 0 38px;display:grid;justify-items:center;gap:2px}
+.day-weather-hours small{color:#6f6356;font-size:11px}
+.day-weather-tips{margin:10px 0 0;padding:10px 0 0 18px;border-top:1px solid #eadfcb}
+.day-weather-tips a,.day-weather-foot a{color:#7a5a2e}
+.day-weather-foot{margin:8px 0 0;color:#6f6356;font-size:11px}
