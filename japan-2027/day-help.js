@@ -57,7 +57,7 @@
  const $=id=>document.getElementById(id),el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
  const link=(href,text)=>{const a=el('a',null,text);a.href=href;if(!href.startsWith('tel:')){a.target='_blank';a.rel='noopener noreferrer';}return a;};
  let current=null;
- function dialog(id,title){let d=$(id);if(!d){d=document.createElement('dialog');d.id=id;d.className='cc-dialog day-help-dialog';d.setAttribute('aria-labelledby',id+'Title');const head=el('header'),h=el('h2',null,title),x=el('button',null,'닫기');h.id=id+'Title';x.type='button';x.onclick=()=>{d.close();RouteUI.release(d);};head.append(h,x);d.append(head,el('div','cc-dialog-body'));document.body.append(d);}const body=d.querySelector('.cc-dialog-body');body.replaceChildren();return {d,body};}
+ function dialog(id,title){let d=$(id);if(!d){d=document.createElement('dialog');d.id=id;d.className='cc-dialog day-help-dialog';d.setAttribute('aria-labelledby',id+'Title');const head=el('header'),h=el('h2',null,title),x=el('button',null,'×');x.setAttribute('aria-label',title+' 닫기');h.id=id+'Title';x.type='button';x.onclick=()=>{d.close();RouteUI.release(d);};head.append(h,x);d.append(head,el('div','cc-dialog-body'));document.body.append(d);}const body=d.querySelector('.cc-dialog-body');body.replaceChildren();return {d,body};}
  const jst=()=>new Date(Date.now()+9*3600000).toISOString(),isToday=day=>jst().slice(0,10)==='2027-'+day.date.replace('/','-');
  function nowIndex(day){const m=night(jst().slice(11,16)),stops=day.variants[0].stops;let found=0;stops.forEach((s,i)=>{const a=night(s.start);if(a!==null&&a<=m)found=i;});return Math.min(found,stops.length-2);}
  function openLate(){
