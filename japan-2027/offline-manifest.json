@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91155306,
+  "totalBytes": 91161575,
   "files": [
     {
       "path": "account-ui.css",
@@ -515,8 +515,8 @@
     {
       "path": "day-help.js",
       "kind": "shell",
-      "bytes": 16209,
-      "sha256": "101bc0f5cc176164a7c65fb71f2e75774bfaf7186d105af0bd59247e0a04fc77"
+      "bytes": 16900,
+      "sha256": "f9567726d34e3d10fd1b14c89d7348f0b3b1a1e80397794f83147780178351d6"
     },
     {
       "path": "trip-now.js",
@@ -527,8 +527,8 @@
     {
       "path": "day-weather.js",
       "kind": "shell",
-      "bytes": 9221,
-      "sha256": "1b4257cfe111120c4d9e283916e6af9e1f1f5db5a63cc0feaab5e74cf5d9b6ba"
+      "bytes": 9280,
+      "sha256": "dd620ac2c156b6462973925699ba11661fed8190461de53a1d6cdcb0582749f5"
     },
     {
       "path": "daily-exchange.js",
@@ -593,8 +593,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38299,
-      "sha256": "dc4c2710e7b206c8eef83fa5b141359931d8360c13f4b4a3205e1076ce934375"
+      "bytes": 38290,
+      "sha256": "a4d14b97a160f64a1c259e042b0b2f076fc8e68b0f8ac6601ceaa145c684e056"
     },
     {
       "path": "interaction-ui.js",
@@ -731,8 +731,8 @@
     {
       "path": "planner-theme.css",
       "kind": "shell",
-      "bytes": 63222,
-      "sha256": "66410562fb9597809a419c7c8c16fdf46aa6120ad1a46579fd77fd926468c276"
+      "bytes": 63481,
+      "sha256": "26e66028eb71c18f13c374f10bc802750cf654a74e0356b5b9d792d177b5827b"
     },
     {
       "path": "lobby-mobile.css",
@@ -779,14 +779,14 @@
     {
       "path": "reservation-plan.js",
       "kind": "shell",
-      "bytes": 38266,
-      "sha256": "a21c10f4fc1bccd7df97da75d4d4b298054defe17aef62b4e6d8b796673c4311"
+      "bytes": 38255,
+      "sha256": "a092126cc91aeb743685c35f677fc8e9cf3115334e58a773b8206dab3e51474c"
     },
     {
       "path": "reservations.js",
       "kind": "shell",
-      "bytes": 52159,
-      "sha256": "7ad062e652ffdff98a2a1bde43b64aaa70faa0c4d259131b219dbd6b76bb163a"
+      "bytes": 52163,
+      "sha256": "473595f125cfac73126121bc9ed6074fa80883305cf1a46081f0b5eda2b301ca"
     },
     {
       "path": "ride-core.js",
@@ -1829,8 +1829,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1617888,
-      "sha256": "ca83f04cf2c2f956004a2714e7793a346b699025620f814bf126e3c77cb2d1af"
+      "bytes": 1623164,
+      "sha256": "936b065410065998182c738eefccd08d9c12ebb8daa1a41b84ccecfece6c03d2"
     },
     {
       "path": "west-data.json",

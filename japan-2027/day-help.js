@@ -120,8 +120,15 @@
   current={day,legs:legs||[]};const note=$('dayNote');if(!note)return;let box=$('dayHelp');if(!box){box=el('section','day-help');box.id='dayHelp';box.setAttribute('aria-label','막차와 도움');note.before(box);}
   box.replaceChildren();const last=day.lastTrain;
   if(last){const p=el('div','last-train');p.append(el('strong',null,last.airport?'공항 갈 때 늦어도':'막차'),el('b',null,last.airport?`${last.depart} ${last.station} 출발`:`${last.leaveBy}까지 나오기`),el('span',null,last.airport?`${last.route} · ${last.arrive} 도착`:`${last.station} ${last.depart} 출발 · ${last.route} · ${last.arrive} 도착`));if(last.note)p.append(el('small',null,last.note));if(last.taxi)p.append(el('small',null,`놓치면 택시 약 ${last.taxi.toLocaleString()}엔 (추정, 심야 할증 포함)`));box.append(p);}
-  const bar=el('div','day-help-buttons');for(const [text,fn]of [[day.n<13?'늦었을 때':null,openLate],['일본어 카드',openCards],['긴급·여권 분실',openHelp]]){if(!text)continue;const b=el('button',null,text);b.type='button';b.onclick=()=>{b.focus({preventScroll:true});fn();};bar.append(b);}box.append(bar);
+  const bar=el('div','day-help-buttons');for(const [text,fn]of [[day.n<13?'늦었을 때':null,openLate],['일본어 카드',openCards],[day.rainPlan?'비 올 때':null,openRain],['긴급·여권 분실',openHelp]]){if(!text)continue;const b=el('button',null,text);b.type='button';b.onclick=()=>{b.focus({preventScroll:true});fn();};bar.append(b);}box.append(bar);
  }
- const show=(kind,day,legs)=>{current={day,legs:legs||[]};({late:openLate,cards:openCards,help:openHelp})[kind]();};
+ function openRain(){
+  const plan=current.day.rainPlan;if(!plan)return;const {d,body}=dialog('rainDialog','비 올 때');
+  body.append(el('p','day-help-note',plan.when+' 이렇게 바꿔요.'));
+  for(const x of plan.items){const card=el('section','rain-item');card.append(el('small',null,x.skip+' 대신'),el('h3',null,x.go),el('p',null,x.text));const links=el('p','rain-links');if(x.map)links.append(link(x.map,'지도 ↗'));if(x.url)links.append(link(x.url,'공식 안내 ↗'));if(links.childNodes.length)card.append(links);body.append(card);}
+  if(plan.note)body.append(el('p','day-help-note',plan.note));
+  d.showModal();
+ }
+ const show=(kind,day,legs)=>{current={day,legs:legs||[]};({late:openLate,cards:openCards,help:openHelp,rain:openRain})[kind]();};
  window.DayHelp={render,show,dialog};
 })(typeof window==='undefined'?globalThis:window);

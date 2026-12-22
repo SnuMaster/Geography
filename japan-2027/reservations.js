@@ -51,7 +51,7 @@
   {key:'sanshotei',group:'food',kind:'추천',name:'산쇼테이',day:14,variant:'main',stop:'산쇼테이',date:'1/21 · 12:00 목표',note:'야마자키 예약 확정 후 1인 점심 자리 확인',url:'https://sansyotei.com/',details:['증류소 확정 회차와 점심 시간이 겹치지 않는지 확인하세요.','1인 좌석·해당 날짜 영업 여부를 공식 전화·예약 경로에서 확인하세요.']},
   {key:'hiramatsu',group:'food',kind:'추천',name:'히라마츠 하카타',day:20,stop:'히라마츠 하카타',date:'1/27 · 19:00 목표',note:'1인 좌석·와인 포함 구성 확인 후 예약',url:'https://www.tablecheck.com/ja/shops/frhiramatsu/reserve',source:'https://www.hiramatsurestaurant.jp/hiramatsu-hakata/menu/',details:['와인 3잔 포함 26,000엔 식사권의 해당 날짜 적용과 1인 이용을 먼저 확인하세요.','불가하면 음료 포함 총액 30,000엔 이내 코스로 상담하세요. 식사권 구매와 좌석 예약을 모두 확인한 뒤 체크하세요.']}
  ];
- const NUMBER_EDIT_GROUPS=new Set(['travel','visit','prep']);
+ const NUMBER_EDIT_GROUPS=new Set(['travel','visit','prep','food']);
  const checklistGroups={rail:'철도·교통 패스',food:'식당·카페',travel:'항공·숙소·버스',visit:'공연·입장권',prep:'출국 전 준비',priority:'신청 일정 먼저 확인'};
  let checklistConfig=null,checklistFilter='all',statusFilter='all';
  let records={},storageAvailable=true;try{records=JSON.parse(localStorage.getItem(STORE)||'{}');if(!records||typeof records!=='object'||Array.isArray(records))records={};}catch(_){}
@@ -191,7 +191,7 @@
   const numbers=slots.map(slot=>numberButton(slot,item.name)).join('');
   const editable=!alternative&&!item.roundTrip&&NUMBER_EDIT_GROUPS.has(item.group)&&slots.length===1&&slots[0].scheduleKey===undefined;
   const current=editable?window.CommandCenter?.bookingNumber?.(item.key,undefined)||'':'';
-  const numberEdit=editable?`<details class="booking-number-edit"><summary>${current?'예약번호 수정':'예약번호 입력'}</summary><div class="booking-number-edit-row"><input type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${title} 예약번호" placeholder="예: 2612218618224" value="${h(current)}" data-booking-number-field="${h(item.key)}"><button type="button" data-booking-number-save="${h(item.key)}">저장</button></div></details>`:'';
+  const numberEdit=editable?`<details class="booking-number-edit"><summary>${current?'예약번호 수정':'예약번호 입력'}</summary><div class="booking-number-edit-row"><input type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${title} 예약번호" placeholder="예: 1234567890" value="${h(current)}" data-booking-number-field="${h(item.key)}"><button type="button" data-booking-number-save="${h(item.key)}">저장</button></div></details>`:'';
   const review=slots.find(slot=>window.CommandCenter?.bookingNumberNeedsReview?.(slot.key,slot.scheduleKey));
   const note=timing.error?'입력한 예약 시각을 확인해 주세요'
    :done&&!paid&&item.diningStatus!=='confirmed'&&item.visitStatus!=='confirmed'?(item.confirmedNote||(replaced?'기존 예약의 취소를 확인했어요.':kind+'로 저장했어요.')):item.note;

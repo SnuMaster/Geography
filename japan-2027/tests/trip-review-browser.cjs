@@ -287,7 +287,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(!date.includes('1/12'))throw Error('Wrong visible Fuji date '+date);
    const next=[...document.querySelectorAll('#bookingNextActions [data-booking-review]')].map(el=>el.dataset.bookingReview);
    if(next.slice(0,2).join(',')!=='fuji-excursion,nikko-express'||['shibuya-sky','ninoyaShimbashi','matsumotoro'].some(key=>next.includes(key)))throw Error('Dated booking actions out of order: '+next);
-   if(new Set(next).size!==next.length||['flight-tw251-20270108','flight-mm809-20270120','airport-bus-back-0650','travel-insurance','japan-travel-sim','bistrotAbientot','kurofunetei'].some(key=>!next.includes(key))||next.includes('ginzakashiwa'))throw Error('Wrong incomplete bookings in next actions: '+next);
+   if(new Set(next).size!==next.length||['flight-tw251-20270108','flight-mm809-20270120','airport-bus-back-0620','travel-insurance','japan-travel-sim','bistrotAbientot','kurofunetei'].some(key=>!next.includes(key))||next.includes('ginzakashiwa'))throw Error('Wrong incomplete bookings in next actions: '+next);
    if(document.querySelectorAll('[data-booking-item="fuji-excursion"]').length!==1)throw Error('Fuji booking is duplicated');
    const show=document.querySelector('[data-booking-item="shelter-start-here-again"]');
    if(!show?.textContent.includes('18:00 입장 · 18:30 공연')||!/3,840(?:엔|\s*JP¥) 결제 완료/.test(show.textContent)||!show.querySelector('a[href="https://livepocket.jp/mytickets"]')||!show.querySelector('[data-booking-complete]').checked)throw Error('Missing paid SHELTER concert ticket');
@@ -398,12 +398,12 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    document.querySelector('[data-booking-filter="all"]').click();
    const skytree=document.querySelector('[data-booking-item="skytree"]');
    if(skytree||document.querySelector('[data-booking-item="zutomayo"]'))throw Error('Wrong Jan 18 bookings');
-   for(const [key,expected] of [['flight-tw251-20270108','TW251'],['flight-mm809-20270120','MM809'],['airport-bus-back-0650','06:50']]){
+   for(const [key,expected] of [['flight-tw251-20270108','TW251'],['flight-mm809-20270120','MM809'],['airport-bus-back-0620','06:20']]){
     const text=document.querySelector('[data-booking-item="'+key+'"]')?.textContent||'';
     if(!text.includes(expected))throw Error('New booking missing '+key);
    }
-   const bus=document.querySelector('[data-booking-item="airport-bus-back-0650"]');
-   if(!bus.textContent.includes('07:20편 또는 08:00편'))throw Error('Missing airport bus backups in reservations');
+   const bus=document.querySelector('[data-booking-item="airport-bus-back-0620"]');
+   if(!bus.textContent.includes('06:50편 또는 07:20편'))throw Error('Missing airport bus backups in reservations');
    document.querySelector('[data-booking-jump="bebuya-shibuya"]').click();
    const dinner=r.getStops().findIndex(s=>s.planKey==='bebuya');
    if(r.state.day!==10||dinner<0||r.state.selected!==dinner)throw Error('BEBU-YA booking jump failed');
@@ -462,12 +462,12 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(!r.map.getContainer().querySelector('.bus-company-symbol .operator-kyungbuk-express'))throw Error('Missing Kyungbuk Express logo on the map');
    if(!r.map._popup?.getElement()?.querySelector('.bus-popup-logo.operator-kyungbuk-express'))throw Error('Missing Kyungbuk Express logo in bus details');
    const busPopup=r.map._popup?.getElement()?.textContent||'';
-   if(!busPopup.includes('06:50')||!busPopup.includes('11:02')||!busPopup.includes('10B-3')||!busPopup.includes('동대구터미널 1층 하차장'))throw Error('Wrong return bus timetable or stops');
-   if(!busPopup.includes('07:20편 또는 08:00편'))throw Error('Missing airport bus map backups');
+   if(!busPopup.includes('06:20')||!busPopup.includes('10:26')||!busPopup.includes('10B-3')||!busPopup.includes('동대구터미널 1층 하차장'))throw Error('Wrong return bus timetable or stops');
+   if(!busPopup.includes('06:50편 또는 07:20편'))throw Error('Missing airport bus map backups');
    const busPicker=r.map._popup.getElement().querySelector('[data-connection-choice]');
    busPicker.value='08:00';busPicker.dispatchEvent(new Event('change',{bubbles:true}));
    const busImpact=document.querySelector('#stopList [data-connection-impact]').textContent;
-   if(!busImpact.includes('08:00 동대구 직통')||!busImpact.includes('발권 화면')||!busImpact.includes('11:02')||!busImpact.includes('버스 도착·짐 수령 후')||busImpact.includes('11:10'))throw Error('Return backup did not distinguish the relative taxi time');
+   if(!busImpact.includes('07:20 동대구 직통')||!busImpact.includes('발권 화면')||!busImpact.includes('10:26')||!busImpact.includes('버스 도착·짐 수령 후')||busImpact.includes('11:10'))throw Error('Return backup did not distinguish the relative taxi time');
    const taxiCard=document.querySelector('#stopList [data-stop="3"]');
    if(!taxiCard?.querySelector('.stop-time')?.textContent.includes('버스 도착·짐 수령 후')||!taxiCard?.textContent.includes('도보 약 10분'))throw Error('Missing relative taxi pickup and walk on the itinerary');
    const station=r.getStops().at(-1),walk=b.routeData.days['13-main'].at(-1);

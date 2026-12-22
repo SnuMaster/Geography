@@ -26,7 +26,7 @@
  function tips(day,w){
   const out=[],stops=day.variants[0].stops,at=key=>stops.find(s=>s.planKey===key),hour=s=>Number(s.start.slice(0,2));
   const wet=w.hours.filter(x=>x.rain>=50).map(x=>x.h);
-  if(wet.length)out.push({text:`비·눈 확률 50% 이상: ${ranges(wet)} · 우산 챙기기`});
+  if(wet.length)out.push({text:`비·눈 확률 50% 이상: ${ranges(wet)} · 우산 챙기기${day.rainPlan?', 바꿀 곳은 아래 \'비 올 때\'':''}`});
   if(w.min<=0)out.push({text:'아침 영하 · 빙판 조심, 장갑·핫팩'});
   const boat=stops.find(s=>s.kind==='port'&&s.start&&s.end);
   if(boat){const g=top(between(w,hour(boat),hour(boat)+1),'gust');if(Number.isFinite(g))out.push({text:g>=10?`${boat.end} 배 시간 돌풍 ${Math.round(g)}m/s · 안 뜰 수 있으니 운항부터 확인`:`${boat.end} 배 시간 돌풍 ${Math.round(g)}m/s · 센 편은 아님`,link:'https://yokohama-cruising.jp/operation/',label:'운항 확인'});}

@@ -329,14 +329,14 @@ test('Narita Express and airport movements retain the correct local dates and fa
  assert.equal(flightBack.fare.min,28230);
  assert.equal(flightBack.departureAt,Date.parse('2027-01-20T01:55:00+09:00'));
  assert.equal(flightBack.arrivalAt,Date.parse('2027-01-20T04:40:00+09:00'));
- assert.equal(busBack.departureAt,Date.parse('2027-01-20T06:50:00+09:00'));
- assert.equal(busBack.arrivalAt,Date.parse('2027-01-20T11:02:00+09:00'));
- assert.equal(busBack.fare.min,45200);
+ assert.equal(busBack.departureAt,Date.parse('2027-01-20T06:20:00+09:00'));
+ assert.equal(busBack.arrivalAt,Date.parse('2027-01-20T10:26:00+09:00'));
+ assert.equal(busBack.fare.min,58800);
  assert.match(busBack.travel.notice,/10B-3.*동대구터미널 1층 하차장.*중간 승하차 정류장 없음/);
- assert.match(busBack.travel.notice,/동대구 직통 07:20편 또는 08:00편.*이용일 운행과 좌석은 예매 화면에서 확인/);
+ assert.match(busBack.travel.notice,/동대구 직통 06:50편 또는 07:20편.*이용일 운행과 좌석은 예매 화면에서 확인/);
  assert.equal(busBack.parts[0].geometryAccuracy,'stop-verified-reference');
  assert.deepEqual(busBack.parts[0].coords,require('../scripts/tokyo-airport-geometry.json').rows.returnAirportBus.coords);
- assert.equal(returnDay.travelBookings.find(item=>item.key==='airport-bus-back-0650').leg,2);
+ assert.equal(returnDay.travelBookings.find(item=>item.key==='airport-bus-back-0620').leg,2);
  assert.equal(busBack.parts[0].operatorBrand,'kyungbuk-express');
  assert.equal(walkToTaxi.parts[0].mode,'walk');
  assert(!b.data.days[11].pendingReturn);
@@ -356,7 +356,7 @@ test('Narita Express and airport movements retain the correct local dates and fa
  const airportStation=b.data.days[0].variants[0].stops.find(s=>s.uid===nex.fromUid);
  assert.match(airportStation.description,/TOURIST PASMO.*JR 개찰구.*15:18/);
  assert.match(airportStation.details.floorMapUrl,/img_map_narita_2-3sta/);
- assert.deepEqual(busBack.connectionBackup.options.map(o=>o.depart),['07:20','08:00']);
+ assert.deepEqual(busBack.connectionBackup.options.map(o=>o.depart),['06:50','07:20']);
 });
 test('single Nishishinjuku stay, daily breakfasts and lakeshore scenery',()=>{
  assert.match(b.data.days[11].variants[0].stops[0].name,/니시신주쿠 고초메 에키마에 타워 · 체크아웃/);
@@ -612,9 +612,9 @@ test('recorded payments and the reference bus fare use separate totals',()=>{
  assert.deepEqual(display.filter(entry=>entry.currency==='KRW').map(entry=>entry.amount),[26320,16400,83700,359000,29767,21000,38295,38295]);
  assert.deepEqual(Core.expenses(display,1).total,{KRW:612777,JPY:36889});
  assert.equal(estimates.length,1);
- assert.equal(estimates[0].amount,45200);
+ assert.equal(estimates[0].amount,58800);
  assert.equal(estimates[0].currency,'KRW');
- assert.equal(Currency.expense(estimates[0],b.data.priceDisplay).amount,5485);
+ assert.equal(Currency.expense(estimates[0],b.data.priceDisplay).amount,7135);
  assert.equal(items.filter(row=>row.category==='숙박비').length,0);
  assert.equal(b.data.days.reduce((total,day)=>total+Core.dayExpenses(items,day.n).filter(item=>item.category==='숙박비').reduce((sum,item)=>sum+item.amount,0),0),0);
  const saved=Core.itineraryExpense([],{day:1,variant:'main',type:'leg',uid:'d1-main-leg-1'},'KRW',359000,'항공료');
