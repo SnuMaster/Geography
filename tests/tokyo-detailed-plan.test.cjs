@@ -489,7 +489,7 @@ test('Jan 19 goes from Ueno to Iwamotocho and reaches Shibuya before Shinjuku an
  const lunch=stops.find(s=>s.planKey==='unagiKikuchi');
  assert.equal(lunch.time,'12:15~13:15');
  assert.equal(lunch.details.costMin,1900);
- assert.deepEqual(lunch.diningBooking,{status:'confirmed',arrival:'2027-01-19T12:15',partySize:1,provider:'타베로그'});
+ assert.equal(lunch.diningBooking.status,'confirmed');assert.equal(lunch.diningBooking.arrival,'2027-01-19T12:15');assert.equal(lunch.diningBooking.partySize,1);assert.equal(lunch.diningBooking.cancellation.at,'2027-01-17T23:59');
  const toLunch=legs.find(l=>l.toUid===lunch.uid),toShibuya=legs.find(l=>l.fromUid===lunch.uid);
  assert.deepEqual(toLunch.parts.filter(p=>p.mode==='metro').map(p=>[p.lineId,p.fromCode,p.toCode]),[['TokyoMetro.Hibiya','H17','H15']]);
  assert.equal(toLunch.fare.icYen,178);

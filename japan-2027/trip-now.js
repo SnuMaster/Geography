@@ -29,7 +29,7 @@
   if(lodging){const c=lodging.cancellation,row={name:lodging.name,day:lodging.day||1,visit:'1/8~1/19',provider:'아고다'};if(c?.at)dated.push({...row,at:Date.parse(c.at+':00+09:00'),label:c.at,after:c.after,soft:false});else unknown.push(row);}
   return {dated:dated.sort((a,b)=>a.at-b.at),unknown};
  }
- const due=(list,now)=>list.dated.filter(x=>x.at>=now&&x.at-now<=24*3600000);
+ const due=(list,now)=>list.dated.filter(x=>x.at>=now&&x.at-now<=24*3600000).sort((a,b)=>a.soft-b.soft||a.at-b.at);
  const when=label=>{const [d,t]=label.split('T');return `${Number(d.slice(5,7))}/${Number(d.slice(8))} ${t}`;};
  function calendar(days,lodging){
   const out=[],add=(id,title,start,end,place,note,alarms)=>out.push({id,title,start,end:Math.max(end||0,start+15*60000),place,note,alarms});
@@ -40,7 +40,7 @@
     if(b){const t=[b.checkIn,b.arrival.slice(11,16)].filter(Boolean).sort()[0];add('booking-'+s.uid,`${s.name} 예약`,stamp(date,t),mins(s.end)>mins(t)?stamp(date,s.end):0,[s.jp,s.address].filter(Boolean).join(' '),[b.partySize&&b.partySize+'명',b.provider,s.bring&&'챙길 것: '+s.bring].filter(Boolean).join(' · '),[90,30]);}
     if(s.eventBooking)add('event-'+s.uid,s.name,stamp(date,s.eventBooking.doors),stamp(date,'21:00'),[s.jp,s.address].join(' '),`입장 ${s.eventBooking.doors} · 공연 ${s.eventBooking.starts} · 끝나는 시각 미공개 · 챙길 것: ${s.bring||'티켓'}`,[60,30]);}
   }
-  for(const x of deadlines(days,lodging).dated)add('cancel-'+x.day+'-'+x.label.replace(/\D/g,''),`취소 마감 · ${x.name}`,x.at-15*60000,x.at,'',`${x.after} · ${x.provider}`,[1440,180]);
+  for(const x of deadlines(days,lodging).dated.filter(x=>!x.soft))add('cancel-'+x.day+'-'+x.label.replace(/\D/g,''),`취소 마감 · ${x.name}`,x.at-15*60000,x.at,'',`${x.after} · ${x.provider}`,[1440,180]);
   if(lodging?.autoPayment)add('pay-hotel','호텔 자동 결제일 · '+lodging.autoPayment.provider,stamp(lodging.autoPayment.date,'09:00'),0,'',lodging.autoPayment.note,[1440,60]);
   return out.sort((a,b)=>a.start-b.start);
  }

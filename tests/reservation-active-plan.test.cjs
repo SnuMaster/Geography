@@ -149,7 +149,7 @@ test('the eight dining reservations match the latest reservation lists',()=>{
  }
  assert.match(by.bistrotAbientot.url,/^https:\/\/yoyaku\.tabelog\.com\//);
  assert.notEqual(by.bistrotAbientot.confirmDate,'1/19 · 17:30');
- assert.match(by.enoshimaOsakana.details.join(' '),/기존 19:00 예약 취소 여부 별도 확인/);
+ assert.match(by.enoshimaOsakana.details.join(' '),/기존 19:00 예약 취소 완료 확인/);
 });
 test('the Hot Pepper confirmations and Ginza sushi use the booked times and linked routes',()=>{
  const by=Object.fromEntries(P.build(context(),legacy).map(item=>[item.key,item]));
