@@ -26,7 +26,7 @@
  function deadlines(days,lodging){
   const dated=[],unknown=[];
   for(const day of days)for(const s of stopsOf(day)){const b=bookingOf(s);if(!b)continue;const c=b.cancellation,row={name:s.name,day:day.n,visit:`${Number(day.date.slice(0,2))}/${Number(day.date.slice(3))} ${b.arrival.slice(11,16)}`,provider:b.provider};if(c?.at)dated.push({...row,at:Date.parse(c.at+':00+09:00'),label:c.at,after:c.after,soft:!!c.soft});else unknown.push(row);}
-  if(lodging)unknown.push({name:lodging.name,day:lodging.day,visit:'1/8~1/19',provider:'아고다'});
+  if(lodging){const c=lodging.cancellation,row={name:lodging.name,day:lodging.day||1,visit:'1/8~1/19',provider:'아고다'};if(c?.at)dated.push({...row,at:Date.parse(c.at+':00+09:00'),label:c.at,after:c.after,soft:false});else unknown.push(row);}
   return {dated:dated.sort((a,b)=>a.at-b.at),unknown};
  }
  const due=(list,now)=>list.dated.filter(x=>x.at>=now&&x.at-now<=24*3600000);
@@ -41,6 +41,7 @@
     if(s.eventBooking)add('event-'+s.uid,s.name,stamp(date,s.eventBooking.doors),stamp(date,'21:00'),[s.jp,s.address].join(' '),`입장 ${s.eventBooking.doors} · 공연 ${s.eventBooking.starts} · 끝나는 시각 미공개 · 챙길 것: ${s.bring||'티켓'}`,[60,30]);}
   }
   for(const x of deadlines(days,lodging).dated)add('cancel-'+x.day+'-'+x.label.replace(/\D/g,''),`취소 마감 · ${x.name}`,x.at-15*60000,x.at,'',`${x.after} · ${x.provider}`,[1440,180]);
+  if(lodging?.autoPayment)add('pay-hotel','호텔 자동 결제일 · '+lodging.autoPayment.provider,stamp(lodging.autoPayment.date,'09:00'),0,'',lodging.autoPayment.note,[1440,60]);
   return out.sort((a,b)=>a.start-b.start);
  }
  const utc=t=>new Date(t).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',text=v=>String(v||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
@@ -92,13 +93,13 @@
  const exitName=x=>/^[A-Z]?\d+[a-z]?번?$/.test(x.label)?x.label.replace(/번$/,'')+'번 출구':x.label;
  function openDeadlines(){
   const {d,body}=window.DayHelp.dialog('deadlineDialog','취소 마감'),list=deadlines(data().days,data().lodgingBooking),t=now(),rows=el('ol','deadline-list');
-  for(const x of list.dated){const li=el('li',x.at<t?'is-past':x.at-t<=86400000?'is-due':null);li.append(el('b',null,when(x.label)+(x.soft?'까지 권장':'까지')),el('span',null,x.name),el('small',null,`${x.visit} 방문 · ${x.provider} · ${x.after}`));rows.append(li);}
+  for(const x of list.dated){const li=el('li',x.at<t?'is-past':x.at-t<=86400000?'is-due':null);li.append(el('b',null,when(x.label)+(x.soft?'까지 권장':'까지')),el('span',null,x.name),el('small',null,`${x.visit}${x.visit.includes('~')?' 숙박':' 방문'} · ${x.provider} · ${x.after}`));rows.append(li);}
   const unknown=el('ul','deadline-list');for(const x of list.unknown){const li=el('li');li.append(el('b',null,x.visit),el('span',null,x.name),el('small',null,x.provider||'예약처 확인'));unknown.append(li);}
-  body.append(el('p','day-help-note','일본 시간 기준이에요. 취소는 예약한 곳에서 직접 해야 해요.'),rows,el('h3',null,'마감을 모르는 예약 · 예약 화면에서 확인'),unknown);RouteUI.showDialog(d);
+  body.append(el('p','day-help-note','일본 시간 기준이에요. 취소는 예약한 곳에서 직접 해야 해요.'),rows,...(data().lodgingBooking?.autoPayment?[el('p','day-help-note',`호텔 요금은 1/5에 ${data().lodgingBooking.autoPayment.note}`)]:[]),el('h3',null,'마감을 모르는 예약 · 예약 화면에서 확인'),unknown);RouteUI.showDialog(d);
  }
  function openCalendar(){
   const {d,body}=window.DayHelp.dialog('calendarDialog','폰 캘린더'),events=calendar(data().days,data().lodgingBooking),count=k=>events.filter(e=>e.id.startsWith(k)).length;
-  body.append(el('p',null,`예약 ${count('booking')+count('event')}개, 열차 ${count('rail')}개, 비행기·버스 ${events.length-count('booking')-count('event')-count('rail')-count('cancel')}개, 취소 마감 ${count('cancel')}개를 알림과 함께 넣어요.`));
+  body.append(el('p',null,`예약 ${count('booking')+count('event')}개, 열차 ${count('rail')}개, 비행기·버스 ${events.length-count('booking')-count('event')-count('rail')-count('cancel')-count('pay')}개, 호텔 결제일, 취소 마감 ${count('cancel')}개를 알림과 함께 넣어요.`));
   body.append(button('캘린더 파일 받기',()=>{const url=URL.createObjectURL(new Blob([ics(events,Date.now())],{type:'text/calendar;charset=utf-8'})),a=el('a');a.href=url;a.download='kiseki-tokyo-2027.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);},'late-card'),el('p','day-help-note','받은 파일을 열고 캘린더 앱을 고르면 돼요. 일정이 바뀌면 자동으로 안 바뀌니 출국 전날 한 번만 넣는 게 편해요.'));RouteUI.showDialog(d);
  }
  function exitHtml(leg){const x=leg?.exit;if(!x)return '';const h=v=>String(v||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));return `<div class="leg-exit"><b>${h(exitName(x))}</b><span>${h(x.station)}역 · ${h(x.hint)}</span></div>`;}
