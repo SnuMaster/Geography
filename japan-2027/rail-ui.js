@@ -99,6 +99,7 @@ const RAIL_LINES={
  'Keio.Inokashira':{code:'IN',color:'#024287',shape:'circle',markClass:'keio-inokashira',source:'https://www.keio.co.jp/global/howto/railwaymap/',sourceCheckedAt:'2026-12-10'},
  'Odakyu.Odawara':{code:'OH',color:'#2288cc',shape:'circle',stationLayout:'outline',source:'https://odakyu-global.com/assets/file/routemap.pdf',sourceCheckedAt:'2026-11-11'},
  'Odakyu.Enoshima':{code:'OE',color:'#2288cc',shape:'circle',stationLayout:'outline',source:'https://odakyu-global.com/assets/file/routemap.pdf',sourceCheckedAt:'2026-12-10'},
+ 'Tokyu.Toyoko':{code:'TY',color:'#da0442',shape:'rounded',stationLayout:'filled',source:'https://www.tokyu.co.jp/railway/ty/',sourceCheckedAt:'2026-12-23'},
  'Tokyu.Setagaya':{code:'SG',color:'#fcc800',shape:'rounded',stationLayout:'filled',stationInk:'#111',markClass:'tokyu-setagaya',source:'https://www.tokyu.co.jp/railway/sg/',sourceCheckedAt:'2026-12-10'},
  'Tobu.Tojo':{code:'TJ',color:'#2d438c',shape:'rounded',markClass:'tobu-tojo',source:'https://www.tobu.co.jp/railway/guide/line/tojo_line.html'},
  'Enoden.Enoden':{code:'EN',color:'#009b6b',shape:'rounded',source:'https://www.enoden.co.jp/train/station/'},
@@ -131,7 +132,8 @@ function metroStationCode(part){
 // https://www.keio.co.jp/assets/pdf/global/routes/stations/shibuya/k55_shibuya.pdf
 const RAIL_STATION_NUMBERS={...METRO_STATION_NUMBERS,
  'Yurikamome.Yurikamome':[['U01','신바시','新橋'],['U02','시오도메','汐留'],['U06','오다이바카이힌코엔','お台場海浜公園'],['U07','다이바','台場'],['U08','도쿄국제크루즈터미널','東京国際クルーズターミナル'],['U14','시조마에','市場前']],
- 'Minatomirai.Minatomirai':[['MM01','요코하마','横浜'],['MM06','모토마치·주카가이','元町・中華街']],
+ 'Tokyu.Toyoko':[['TY01','시부야','渋谷'],['TY21','요코하마','横浜']],
+ 'Minatomirai.Minatomirai':[['MM01','요코하마','横浜'],['MM04','바샤미치','馬車道'],['MM06','모토마치·주카가이','元町・中華街']],
  'JR-East.Yamanote':[['JY03','아키하바라','秋葉原'],['JY05','우에노','上野'],['JY29','신바시','新橋'],['JY13','이케부쿠로','池袋'],['JY17','신주쿠','新宿'],['JY19','하라주쿠','原宿'],['JY20','시부야','渋谷']],
  'JR-East.Tokaido':[['JT05','요코하마','横浜']],
  'JR-East.KeihinTohokuNegishi':[['JK11','사쿠라기초','桜木町'],['JK12','요코하마','横浜']],

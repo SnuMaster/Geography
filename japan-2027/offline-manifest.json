@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91154948,
+  "totalBytes": 91166779,
   "files": [
     {
       "path": "account-ui.css",
@@ -515,8 +515,8 @@
     {
       "path": "day-help.js",
       "kind": "shell",
-      "bytes": 16900,
-      "sha256": "f9567726d34e3d10fd1b14c89d7348f0b3b1a1e80397794f83147780178351d6"
+      "bytes": 16895,
+      "sha256": "d44009e2e3e50e295a60cd0b7cb37e60edb580229a8b2767c38018ceeb266885"
     },
     {
       "path": "trip-now.js",
@@ -593,8 +593,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38280,
-      "sha256": "73d0590a0def64001b21b3d9087a1ea0bebafced96c9728089a7d2b41517d49d"
+      "bytes": 38254,
+      "sha256": "bf8d2d0abec7822d91f1cdc90a0034725730c9b6cfa164fd7a1c2e3bf17adbc4"
     },
     {
       "path": "interaction-ui.js",
@@ -749,8 +749,8 @@
     {
       "path": "rail-departures.js",
       "kind": "shell",
-      "bytes": 52097,
-      "sha256": "0ec2303058962c9c061d46ef05d0380607b650218386f24b7ef05390de87ade7"
+      "bytes": 52122,
+      "sha256": "a6b56d461f7eb4f5a7fd435a9a8c615520b6e80f2749c73ce1426c19584e2c96"
     },
     {
       "path": "rail-station-departures.js",
@@ -761,8 +761,8 @@
     {
       "path": "rail-ui.js",
       "kind": "shell",
-      "bytes": 54114,
-      "sha256": "374a9cb310e9e3a8f1f518d06f0955e0d961e766695cd5a3a6fa2da4613aab5d"
+      "bytes": 54390,
+      "sha256": "a1295fd8a2f03d9682dcc756079d357c30d4d42541faf2a21980a0106423dd88"
     },
     {
       "path": "reservation-core.js",
@@ -779,8 +779,8 @@
     {
       "path": "reservation-plan.js",
       "kind": "shell",
-      "bytes": 38281,
-      "sha256": "98adf41a52f269667396237e8b73a269e9155c6b78809ab6295a99af3f88ef01"
+      "bytes": 38308,
+      "sha256": "fd0aa74358fffd132c816c6c4517a2f0ca25038cc0a3334be8476aeaf2ec996f"
     },
     {
       "path": "reservations.js",
@@ -1829,8 +1829,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1615645,
-      "sha256": "dc36ceda761ea3444b934f561b040b3884b11997afc9b598fa89a4d016649aef"
+      "bytes": 1627179,
+      "sha256": "c995d1619c020bbc05461d0a9e2566ca038ea3723e6406122c382ce919f8370f"
     },
     {
       "path": "west-data.json",

@@ -120,7 +120,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(by.ninoyaShimbashi.kind,'예약 완료');
  assert.deepEqual(by.ninoyaShimbashi.diningDetails,['예약 메뉴 · 좌석만 예약 · 코스 없이 현장 주문','좌석 · 금연 카운터석','식사값은 당일 주문에 따라 결정됩니다.']);
  assert.equal(by.goku,undefined);
- assert(rows.filter(x=>x.group==='food').every(x=>!x.cancellationConfirmed&&!x.replacedDiningUid));
+ assert(rows.filter(x=>x.group==='food').every(x=>!x.cancellationConfirmed&&(!x.replacedDiningUid||x.key==='haidilaoShinjuku')));
  assert.equal(by.unagiKikuchi.date,'1/19 · 12:15 · 1인 · 타베로그');
  assert.equal(by.unagiKikuchi.diningStatus,'confirmed');
  const bebuya=by['bebuya-shibuya'];
@@ -135,13 +135,13 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(bus.day,13);assert.equal(bus.leg,2);
  assert(!by['flight-tokyo']);assert(!by['flight-7c1129-20270108']);assert(!by['airport-bus-out']);assert(!by['flight-return-tokyo']);
 });
-test('the ten dining reservations match the latest reservation lists',()=>{
+test('the nine dining reservations match the latest reservation lists',()=>{
  const by=Object.fromEntries(P.build(context(),legacy).map(item=>[item.key,item]));
  const confirmed={
   sushiroShibuya:'1/8 · 18:45 · 1인 · 라인',maruhideNikko:'1/9 · 12:30 · 1인 · 타베로그',
   kamakuraShokudo:'1/13 · 12:45 · 1인 · 타베로그',enoshimaOsakana:'1/13 · 17:30 · 1인 · 타베로그',
   ikinoya:'1/14 · 14:00 · 1인 · TableCheck',fugetsu:'1/14 · 18:00 · 1인 · 타베로그',
-  haidilaoShinjuku:'1/16 · 20:00 · 1인 · 타베로그','bebuya-shibuya':'1/17 · 18:45 · 3인 · 타베로그',
+  'bebuya-shibuya':'1/17 · 18:45 · 3인 · 타베로그',
   unagiKikuchi:'1/19 · 12:15 · 1인 · 타베로그',bistrotAbientot:'1/19 · 17:30 · 1인 · 타베로그'
  };
  for(const [key,date]of Object.entries(confirmed)){
@@ -179,6 +179,10 @@ test('canceled and replaced bookings leave the checklist',()=>{
  const previous=c.days.flatMap(day=>day.replacedDiningBookings||[]).find(item=>item.key==='ginzakashiwa');
  assert.equal(previous.hideFromChecklist,true);
  assert.equal(c.metadata.cancelledBookings.length,3);
+ const shinjuku=rows.find(item=>item.key==='haidilaoShinjuku');
+ assert.equal(shinjuku.kind,'기존 예약 · 취소 확인');
+ assert.match(shinjuku.note,/요코하마점 18:30 예약이 된 다음/);
+ assert.equal(rows.find(item=>item.key==='haidilaoYokohama').action,'reserve');
  assert(!rows.some(item=>item.key==='ginzakashiwa'||item.key.startsWith('winter-cancelled-')));
  assert.deepEqual(rows.filter(item=>item.key==='sushiden').map(item=>item.date),['1/15 · 18:00 · 1인 · 이큐']);
  assert(!rows.some(item=>item.key==='matsumotoro'));

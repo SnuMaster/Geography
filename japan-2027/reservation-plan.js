@@ -161,7 +161,7 @@
    ['unagiKikuchi','https://tabelog.com/tokyo/A1302/A130204/13292343/','고덴마초역 근처 이와모토초 매장 · 점심 장어덮밥 세트 1,900엔부터.'],
    ['kamakuraShokudo','https://tabelog.com/kanagawa/A1404/A140402/14056809/','가마쿠라 고마치도리 · 쇼난 돼지고기 된장구이·전갱이 튀김 정식.'],
    ['shaoyangchunAkiba','https://www.hotpepper.jp/strJ001286505/','1/18 12:30 · 1인 금연 테이블 좌석만 · 핫페퍼 즉시 예약 완료 화면 확인. 온라인 변경·취소 조작 기한 1/18 00:00(1/17 자정), 취소 수수료 금액 미표시.'],
-   ['haidilaoShinjuku','https://tabelog.com/tokyo/A1304/A130401/13213528/','신주쿠 가부키초 제2도아회관 6층 · 훠궈.'],
+   ['haidilaoYokohama','https://tabelog.com/kanagawa/A1401/A140101/14081707/','요코하마역 서쪽 출구 근처 4층 · 훠궈 · 이용 90분.'],
    ['enoshimaOsakana','https://tabelog.com/kanagawa/A1404/A140403/14085770/','가타세에노시마역 인근 · 해산물 덮밥과 조개구이.'],
    ['bistrotAbientot','https://yoyaku.tabelog.com/yoyaku/tabelog_booking/send_remind/','시부야 엑셀 호텔 도큐 25층 · 프렌치 비스트로.']
   ];
@@ -201,7 +201,7 @@
   }
   for(const day of days)for(const previous of day.replacedDiningBookings||[]){
    if(previous.hideFromChecklist||previous.diningBooking?.status==='cancelled')continue;
-   const {key,uid,name,diningBooking:booking,url,source}=previous;
+   const {key,uid,name,diningBooking:booking,url,source,note}=previous;
    const {arrival,partySize,provider,confirmation,cancellation}=booking;
    const details=[
     '기존 예약 메뉴 · '+confirmation.plan,
@@ -214,7 +214,7 @@
     kind:'기존 예약 · 취소 확인',action:'confirm',replacedDiningUid:uid,
     date:arrival.slice(5,10).replace('-','/')+' · '+arrival.slice(11)+' · '+partySize+'인 · '+provider,
     confirmDate:'cancel:'+arrival,cancellation,
-    note:provider+'에서 기존 예약을 취소한 뒤 완료로 체크하세요.',
+    note:note||provider+'에서 기존 예약을 취소한 뒤 완료로 체크하세요.',
     details
    });
   }

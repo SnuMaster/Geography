@@ -24,6 +24,10 @@ test('every active rail part has a timetable profile, booked service or official
   M15:['https://www.tokyometro.jp/station/kasumigaseki/timetable/index.html','마루노우치선 공식 시간표'],
   M09:['https://www.tokyometro.jp/station/shinjuku-sanchome/timetable/index.html','마루노우치선 공식 시간표']
  };
+ const yokohamaLookups={
+  'Minatomirai.Minatomirai':['https://www.mm21railway.co.jp/m/jikokuhyo/index.html','미나토미라이선 공식 시간표'],
+  'Tokyu.Toyoko':['https://www.tokyu.co.jp/area/yokohama/station/index.html#timetable','도큐 도요코선 공식 시간표']
+ };
  const remaining=[];let total=0;
  for(const legs of Object.values(bundle.routes.days))for(const leg of legs)for(const part of leg.parts.filter(p=>['rail','metro'].includes(p.mode))){
   total++;
@@ -53,6 +57,7 @@ test('every active rail part has a timetable profile, booked service or official
    (part.lineId==='Toei.Oedo'&&part.from==='신주쿠니시구치'&&part.to==='도초마에'&&
     ['https://www.kotsu.metro.tokyo.jp/subway/timetable/','도에이 오에도선 공식 시간표'])||
    (leg.dayNumber===6&&kamakuraLookups[leg.legIndex])||
+   (leg.dayNumber===9&&yokohamaLookups[part.lineId])||
    (leg.dayNumber===4&&cafeLookups[part.fromCode])||
    (leg.dayNumber===10&&part.lineId==='TokyoMetro.Ginza'&&part.from==='오모테산도'&&
     ['https://www.tokyometro.jp/station/omote-sando/timetable/ginza/index.html','긴자선 공식 시간표'])||

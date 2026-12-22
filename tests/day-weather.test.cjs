@@ -11,7 +11,7 @@ test('dates outside the forecast range say when the forecast opens instead of gu
 });
 test('a forecast without the trip date or with missing values is not shown',()=>{assert.equal(W.pick(raw('2027-01-07'),'2027-01-08'),null);const r=raw('2027-01-08');r.daily.temperature_2m_max=[null];assert.equal(W.pick(r,'2027-01-08'),null);assert.equal(W.pick(undefined,'2027-01-08'),null);});
 test('advice follows the booked activity of the day',()=>{
- assert.match(tips('01/16',{gust:15}),/^17:15 배 시간/m);assert.match(tips('01/16',{gust:15}),/안 뜰 수 있으니/);assert.match(tips('01/16',{gust:4}),/센 편은 아님/);
+ assert.match(tips('01/16',{gust:15}),/^17:00 배 시간/m);assert.match(tips('01/16',{gust:15}),/안 뜰 수 있으니/);assert.match(tips('01/16',{gust:4}),/센 편은 아님/);
  assert.match(tips('01/14',{rain:80}),/카트 시간 비 확률 80%/);assert.doesNotMatch(tips('01/14',{rain:10}),/카트/);
  assert.match(tips('01/12',{low:90}),/가려질 가능성 높음/);assert.match(tips('01/12',{low:5}),/보일 가능성 높음/);assert.match(tips('01/09',{code:73}),/닛코 눈 예보/);
  assert.equal(W.ranges([9,10,11,15]),'9~12시, 15~16시');
