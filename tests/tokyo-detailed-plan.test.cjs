@@ -119,11 +119,11 @@ test('the two days swap while the 1/11 holiday stays on the calendar',()=>{
 });
 test('Jan 18 adds Ikebukuro before lunch and keeps Jinbocho and the bass street before the 16:00 meetup',()=>{
  const day=dayFor('01/18'),stops=day.variants[0].stops,legs=b.routes.days[day.n+'-main'];
- const [hotel,gacha,poke,lunch,market,street,shosen,bass,meet,bar,night]=stops;
- assert.deepEqual(stops.map(s=>s.planKey),['hotel','gashaponIkebukuro','pokemonMegaTokyo','shaoyangchunAkiba','ameyoko','jimbochoBookStreet','shosenGrande','ochanomizuBassStreet','akihabaraMeet','heavenTokyo','hotel']);
+ const [hotel,poke,gacha,lunch,market,street,shosen,bass,meet,bar,night]=stops;
+ assert.deepEqual(stops.map(s=>s.planKey),['hotel','pokemonMegaTokyo','gashaponIkebukuro','shaoyangchunAkiba','ameyoko','jimbochoBookStreet','shosenGrande','ochanomizuBassStreet','akihabaraMeet','heavenTokyo','hotel']);
  assert.deepEqual([meet.time,bar.time,night.time],['16:00~21:00','21:45~23:20','23:45~23:59']);
  assert.equal(hotel.end,'09:10');
- assert.deepEqual([gacha.time,poke.time,street.time,shosen.time,bass.time],['10:00~10:33','10:40~11:05','13:55~14:40','14:45~15:05','15:15~15:40']);
+ assert.deepEqual([gacha.time,poke.time,street.time,shosen.time,bass.time],['10:47~11:05','10:00~10:40','13:55~14:40','14:45~15:05','15:15~15:40']);
  assert.match(shosen.details.hours,/11:00~20:00/);
  assert.deepEqual(legs.flatMap(l=>l.parts.filter(p=>['metro','rail'].includes(p.mode)).map(p=>[p.lineId,p.from,p.to])),[
   ['Toei.Oedo','니시신주쿠 고초메','신주쿠'],['JR-East.Yamanote','신주쿠','이케부쿠로'],['JR-East.Yamanote','이케부쿠로','아키하바라'],
@@ -136,6 +136,8 @@ test('Jan 18 adds Ikebukuro before lunch and keeps Jinbocho and the bass street 
  assert.equal(market.time,'13:10~13:30');
  assert.match(bass.address,/神田駿河台2-2/);
  assert.match(meet.description,/16:00.*아키하바라.*친구/);
+ assert.match(bar.name,/선택/);
+ assert.match(poke.description,/카드 팩/);
  assert.equal(b.data.nightRows.find(row=>row[0]===day.date)[2],night.time);
  for(const [i,leg] of legs.entries()){
   const from=stops[i],to=stops[i+1];
