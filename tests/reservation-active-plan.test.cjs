@@ -170,8 +170,8 @@ test('the Hot Pepper confirmations and Ginza sushi use the booked times and link
  assert.deepEqual([out.fromUid,out.toUid,back.fromUid,back.toUid],[dinner.uid,cafe.uid,cafe.uid,hotel.uid]);
  assert.deepEqual(out.parts.at(-1).coords.at(-1),[cafe.lat,cafe.lng]);
  assert.deepEqual(back.parts[0].coords[0],[cafe.lat,cafe.lng]);
- assert.deepEqual([out.fare.icYen,back.fare.icYen],[209,286]);
- assert.equal(january11.at(-1).start,'21:50');
+ assert.deepEqual([out.fare.icYen,back.fare.icYen],[209,178]);
+ assert.equal(january11.at(-1).start,'21:45');
  assert.equal(bundle.data.days[8].variants[0].stops.some(stop=>stop.planKey==='sushiden'),false);
 });
 test('canceled and replaced bookings leave the checklist',()=>{

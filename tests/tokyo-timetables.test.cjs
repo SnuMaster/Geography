@@ -26,7 +26,8 @@ test('every active rail part has a timetable profile, booked service or official
  };
  const yokohamaLookups={
   'Minatomirai.Minatomirai':['https://www.mm21railway.co.jp/m/jikokuhyo/index.html','미나토미라이선 공식 시간표'],
-  'Tokyu.Toyoko':['https://www.tokyu.co.jp/area/yokohama/station/index.html#timetable','도큐 도요코선 공식 시간표']
+  'Tokyu.Toyoko':['https://www.tokyu.co.jp/area/yokohama/station/index.html#timetable','도큐 도요코선 공식 시간표'],
+  'Tokyu.Toyoko:out':['https://www.tokyu.co.jp/railway/ty/','도큐 도요코선 공식 시간표']
  };
  const remaining=[];let total=0;
  for(const legs of Object.values(bundle.routes.days))for(const leg of legs)for(const part of leg.parts.filter(p=>['rail','metro'].includes(p.mode))){
@@ -57,7 +58,7 @@ test('every active rail part has a timetable profile, booked service or official
    (part.lineId==='Toei.Oedo'&&part.from==='신주쿠니시구치'&&part.to==='도초마에'&&
     ['https://www.kotsu.metro.tokyo.jp/subway/timetable/','도에이 오에도선 공식 시간표'])||
    (leg.dayNumber===6&&kamakuraLookups[leg.legIndex])||
-   (leg.dayNumber===9&&yokohamaLookups[part.lineId])||
+   (leg.dayNumber===9&&yokohamaLookups[part.lineId==='Tokyu.Toyoko'&&part.from==='시부야'?'Tokyu.Toyoko:out':part.lineId])||
    (leg.dayNumber===4&&cafeLookups[part.fromCode])||
    (leg.dayNumber===10&&part.lineId==='TokyoMetro.Ginza'&&part.from==='오모테산도'&&
     ['https://www.tokyometro.jp/station/omote-sando/timetable/ginza/index.html','긴자선 공식 시간표'])||
@@ -69,6 +70,13 @@ test('every active rail part has a timetable profile, booked service or official
    const html=ctx.api.html(leg.dayNumber,leg,part,{},true);
    assert.ok(html.includes(lookup[1]));
    assert.ok(html.includes('href="'+lookup[0]+'"'));
+   continue;
+  }
+  // Routes switched on 2026-12-23 after comparing every transit leg with Google Maps.
+  const compared={'Toei.Oedo':'도에이 오에도선 공식 시간표','Toei.Shinjuku':'도에이 신주쿠선 공식 시간표','TokyoMetro.Hanzomon':'한조몬선 공식 시간표','JR-East.ChuoSobuLocal':'주오·소부선 공식 시간표'}[part.lineId];
+  if(compared&&part.departureInfo?.checkedAt==='2026-12-23'){
+   assert.equal(part.departureInfo.kind,'official-lookup');
+   assert.ok(ctx.api.html(leg.dayNumber,leg,part,{},true).includes(compared));
    continue;
   }
   remaining.push(part.lineId);
@@ -117,7 +125,7 @@ test('Haneda rail cards use Oedo to Daimon and the Monorail terminal 3 stop',()=
  }
 });
 test('Tochomae branch timetable uses the western platforms for both hotel rides',()=>{
- const inbound=bundle.routes.days['12-main'].at(-2);
+ const inbound=bundle.routes.days['7-main'].at(-1);
  assert(!bundle.routes.days['1-main'][4].parts.some(part=>part.to==='도초마에'));
  for(const [leg,ids] of [
   [inbound,['Toei.Oedo.Tochomae.1','Toei.Oedo.NishiShinjukuGochome']]
@@ -127,7 +135,7 @@ test('Tochomae branch timetable uses the western platforms for both hotel rides'
   const key=ctx.api.keyFor(leg,branch),profile=manifest.profiles[key];
   assert.deepEqual([profile.sourceFromId,profile.sourceToId],ids);
   assert(Object.values(schedule(key,profile)).flat().every(row=>row.stops.length===2));
-  assert.equal(leg.fare.icYen,178);
+  assert.equal(leg.fare.icYen,272);
  }
 });
 test('every new train survives real weekday and Japanese-holiday normalization with ordered source stop events',()=>{

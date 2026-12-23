@@ -22,7 +22,7 @@ const {api,number}=vm.runInContext('({api:RailDepartures,number:railStationNumbe
 // Independent check of the active stops against the operators' numbering maps.
 const verified={
  'JR-East.ChuoRapid':{'新宿':'JC05','吉祥寺':'JC11','東京':'JC01'},
- 'JR-East.ChuoSobuLocal':{'新宿':'JB10','秋葉原':'JB19','両国':'JB21'},
+ 'JR-East.ChuoSobuLocal':{'新宿':'JB10','東中野':'JB08','吉祥寺':'JB02','秋葉原':'JB19','両国':'JB21'},
  'JR-East.KeihinTohokuNegishi':{'桜木町':'JK11','横浜':'JK12'},
  'JR-East.ShonanShinjuku':{'新宿':'JS20','横浜':'JS13'},
  'JR-East.Yokosuka':{'鎌倉':'JO07'},
@@ -38,10 +38,11 @@ const verified={
  'FujiExcursion':{'신주쿠':'JC05','가와구치코':'FJ18'},
  'Tobu.Nikko':{'春日部':'TS27','東武日光':'TN25'},
  'Tobu.TobuSkytree':{'北千住':'TS09','春日部':'TS27'},
- 'Toei.Shinjuku':{'新宿':'S01','神保町':'S06','岩本町':'S08'},
+ 'Toei.Shinjuku':{'新宿':'S01','新宿三丁目':'S02','九段下':'S05','馬喰横山':'S09','神保町':'S06','岩本町':'S08'},
  'Toei.Mita':{'御成門':'I06','内幸町':'I07','大手町':'I09','春日':'I12','神保町':'I10'},
- 'Toei.Oedo':{'春日':'E07','新宿西口':'E01','都庁前':'E28','上野御徒町':'E09','両国':'E12','西新宿五丁目':'E29','新宿':'E27','月島':'E16','築地市場':'E18','汐留':'E19','大門':'E20','赤羽橋':'E21','六本木':'E23'},
+ 'Toei.Oedo':{'春日':'E07','青山一丁目':'E24','東中野':'E31','新宿西口':'E01','都庁前':'E28','上野御徒町':'E09','両国':'E12','西新宿五丁目':'E29','新宿':'E27','月島':'E16','築地市場':'E18','汐留':'E19','大門':'E20','赤羽橋':'E21','六本木':'E23'},
  'TokyoMetro.Ginza':{'表参道':'G02','末広町':'G14','上野広小路':'G15','銀座':'G09','渋谷':'G01','新橋':'G08','赤坂見附':'G05'},
+ 'TokyoMetro.Hanzomon':{'渋谷':'Z01','表参道':'Z02','青山一丁目':'Z03','九段下':'Z06'},
  'TokyoMetro.Fukutoshin':{'新宿三丁目':'F13','明治神宮前〈原宿〉':'F15','渋谷':'F16'},
  'TokyoMetro.Hibiya':{'北千住':'H22','秋葉原':'H16','仲御徒町':'H17','小伝馬町':'H15','銀座':'H09','東銀座':'H10','六本木':'H04'},
  'TokyoMetro.Marunouchi':{'霞ケ関':'M15','新宿':'M08','新宿三丁目':'M09','新宿御苑前':'M10','赤坂見附':'M13'},
