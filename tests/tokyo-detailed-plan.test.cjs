@@ -159,7 +159,7 @@ test('public map stops have unique new IDs, sources and one connected leg per in
 test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
-  ['maruhideNikko','tsumikko','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','ninoyaShimbashi','cafeZukke'],['fudoEkimae','spontiniShinjuku'],
+  ['maruhideNikko','tsumikko','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','ninoyaShimbashi','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
   ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','kukuru','fugetsu'],['okomeOkazu','suzuCafeGinza','sushiden'],
   ['nabegoya2027','santon','haidilaoYokohama'],['negishi','sweetCheckOmotesando','bebuya'],['shaoyangchunAkiba'],['unagiKikuchi','bistrotAbientot']
  ];
@@ -214,9 +214,9 @@ test('scheduled meals have a dated stop, address and menu',()=>{
 });
 test('budget meal changes retain the bus departures and the confirmed Ginza dinner',()=>{
  const fuji=b.data.days[4].variants[0].stops;
- assert.equal(fuji[3].planKey,'fudoEkimae');
- assert.equal(fuji[3].details.costMin,1320);
- assert.equal(fuji[3].start,'11:45');
+ assert.equal(fuji[3].planKey,'idatenKawaguchiko');
+ assert.equal(fuji[3].diningBooking.arrival,'2027-01-12T12:00');
+ assert.equal(fuji[3].start,'12:00');
  const bus=b.routes.days['5-main'][3];
  assert.equal(bus.fromUid,fuji[3].uid);
  assert.equal(bus.toUid,fuji[4].uid);
