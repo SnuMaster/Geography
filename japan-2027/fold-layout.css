@@ -29,7 +29,7 @@ body.command-center.travel-shell .topbar #settingsBtn[data-map-error=true]{color
  body.command-center.travel-shell[data-viewport=cover] .trip-summary{position:static}
 }
 .fold-card-bar{display:none}.command-center #assistantPanel header{flex:none;gap:8px;align-items:center}.command-center #assistantPanel header>div{display:flex;gap:4px}.command-center #assistantCancel{font-size:11px;padding:6px 8px}.command-center #assistantPanel footer{flex:none}
-body.command-center[data-viewport=fold]{--shell-head:60px;--shell-status:20px;--shell-dock:calc(80px + env(safe-area-inset-bottom));--shell-side:clamp(210px,27vw,248px)}
+body.command-center[data-viewport=fold]{--shell-head:60px;--shell-status:20px;--shell-dock:calc(80px + env(safe-area-inset-bottom));--shell-side:clamp(272px,36vw,330px)}
 body.command-center[data-viewport=fold] .app-layout{display:grid;grid-template-columns:var(--shell-side) minmax(0,1fr)}
 body.command-center[data-viewport=fold].cc-sidebar-closed .app-layout{grid-template-columns:0 minmax(0,1fr)}
 body.command-center[data-viewport=fold] .days-sidebar{position:relative;top:auto;left:auto;bottom:auto;width:auto;height:100%;max-height:none;transform:none;box-shadow:none;z-index:500}

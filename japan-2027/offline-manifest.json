@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91155960,
+  "totalBytes": 91357349,
   "files": [
     {
       "path": "account-ui.css",
@@ -17,8 +17,8 @@
     {
       "path": "app.js",
       "kind": "shell",
-      "bytes": 109397,
-      "sha256": "bef31dba1213d38cac621d0af6833a2322a7bb43dccc2408e8a9631850f3ac51"
+      "bytes": 108539,
+      "sha256": "3bbebfb44f11a7a4b49a09bd23f21b7d07fcc7c48706d861b967d57e6bda78e5"
     },
     {
       "path": "assets/airlines/ana.svg",
@@ -582,7 +582,7 @@
       "path": "fold-layout.css",
       "kind": "shell",
       "bytes": 22778,
-      "sha256": "f7dfe732592b5eca2799a4699cae173ad3f607c0cbc10f61498ab4860d8be317"
+      "sha256": "17d3904c2c9ddf6ce3b678f8332ab2c172c00b84162f38debb4360ec8cbb8a06"
     },
     {
       "path": "fold-layout.js",
@@ -593,8 +593,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38254,
-      "sha256": "2109646f06fccd44c6622149c2c8a520a12f5203080446d7adeae6ab98bd7bc0"
+      "bytes": 38345,
+      "sha256": "c38635f4dbed9eb914a7e36c5082672dc69b428b6136d31d26073f1b1516438e"
     },
     {
       "path": "interaction-ui.js",
@@ -665,8 +665,8 @@
     {
       "path": "mobile-ux.css",
       "kind": "shell",
-      "bytes": 39783,
-      "sha256": "44947bc32e0cea8651e8dad3c12bd4c94f22b92536cd255de922b561851f49c7"
+      "bytes": 39547,
+      "sha256": "2e6436f9b2bd1c2e6489e1abb763b65b5b427f7cc653e6feabaf3ec7d6082bed"
     },
     {
       "path": "navigation-core.js",
@@ -707,14 +707,14 @@
     {
       "path": "original-sidebar.css",
       "kind": "shell",
-      "bytes": 19069,
-      "sha256": "220c71d028ee70a996ddc67968137e9a83dc0f7d24e8cff45503431286282c32"
+      "bytes": 12999,
+      "sha256": "8fa2a424bfd91def03bf858e5dd7a62dda668fd855aa5522fdabd13596652cb9"
     },
     {
       "path": "original-sidebar.js",
       "kind": "shell",
-      "bytes": 17115,
-      "sha256": "ab94390112f9caf6c539635e7767c43f46f851db26048254709d42f50d3c7e67"
+      "bytes": 15329,
+      "sha256": "03821bd4ce62abf3e03bfe610491fe4fff6c933632c065fac485cd55513a8f51"
     },
     {
       "path": "personal-sync.js",
@@ -731,14 +731,14 @@
     {
       "path": "planner-theme.css",
       "kind": "shell",
-      "bytes": 63481,
-      "sha256": "26e66028eb71c18f13c374f10bc802750cf654a74e0356b5b9d792d177b5827b"
+      "bytes": 62823,
+      "sha256": "b630f2b7276edfa0e1e9141d926e7ec9dfb5534c2b577f28340114fe1291bbfc"
     },
     {
       "path": "lobby-mobile.css",
       "kind": "shell",
-      "bytes": 17336,
-      "sha256": "850ed6216c9c9c295816d008f4389fa0ad2235ff73268eafdb7aea3affd6b695"
+      "bytes": 16971,
+      "sha256": "4516fe46d164566bb2b50f31add292e926a60f062c28f1064d4c2d8d76636472"
     },
     {
       "path": "rail-departure-profiles.js",
@@ -833,8 +833,8 @@
     {
       "path": "style.css",
       "kind": "shell",
-      "bytes": 49609,
-      "sha256": "0b82ae56ea437b1dc54f8113b5cec4dd6ec06e171bbaf697c710c235050b82f1"
+      "bytes": 48594,
+      "sha256": "2369d177e65a4b0d19626cf1ddd652bff441158acecd9adf0722f1b64f30c60b"
     },
     {
       "path": "travel-shell.js",
@@ -1829,8 +1829,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1615096,
-      "sha256": "abf0f91c16b04d73a924399c30f2389aed750e5f7bdbcf7c31ed050453d803bb"
+      "bytes": 1615226,
+      "sha256": "0e6a6ea7a01092f4a000ef4ca90a07c6952a8dfef91e2634cd38f3b02caaa759"
     },
     {
       "path": "west-data.json",
@@ -1843,6 +1843,42 @@
       "kind": "json",
       "bytes": 557807,
       "sha256": "ccad01b6e5942d3541eecf07bdc59a6593167948bb385096a75ce69c856a0093"
+    },
+    {
+      "path": "transit-card.js",
+      "kind": "shell",
+      "bytes": 24317,
+      "sha256": "3d7036da23eda5b2a9a530a486796b917840b119de28d751704dba999c6a8c4f"
+    },
+    {
+      "path": "transit-card.css",
+      "kind": "shell",
+      "bytes": 11889,
+      "sha256": "ae80ede6742c797be67311b239ca9f31cd404e7e2f4f46304bcd65555e13681a"
+    },
+    {
+      "path": "assets/fonts/kiseki-serif-600.woff2",
+      "kind": "shell",
+      "bytes": 106516,
+      "sha256": "c5e27ef09ab4a781b3aedad1285265f0a7ae56f950a2bba96162b7950c02a91b"
+    },
+    {
+      "path": "assets/fonts/kiseki-serif-500.woff2",
+      "kind": "shell",
+      "bytes": 10688,
+      "sha256": "8965ba82225dceb076439bb7c2ca2167f1ec4b90382f5fa47c045009ad905ad7"
+    },
+    {
+      "path": "assets/fonts/kiseki-shippori-500.woff2",
+      "kind": "shell",
+      "bytes": 54100,
+      "sha256": "c4d318f4da467cea50ad812ed1eb1bf3c6fe3284ddad5438d2cca97303142481"
+    },
+    {
+      "path": "assets/fonts/OFL.txt",
+      "kind": "shell",
+      "bytes": 4646,
+      "sha256": "b19669977277e947f4fadbcac57a3595976c108fef5c6849ccd23e798b6c7c0f"
     }
   ]
 }

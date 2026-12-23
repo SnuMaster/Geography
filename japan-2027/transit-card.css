@@ -1,0 +1,136 @@
+/* Movement cards in the itinerary: ivory card, ink plate for the ride in hand. */
+@font-face{font-family:KisekiSerif;src:url('assets/fonts/kiseki-serif-600.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:KisekiSerif;src:url('assets/fonts/kiseki-serif-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:KisekiShippori;src:url('assets/fonts/kiseki-shippori-500.woff2') format('woff2');font-weight:500;font-display:swap}
+.command-center.original-sidebar #stopList .itinerary-leg-row.has-transit-card{display:block;margin-block:10px;padding-block-end:10px}
+.itinerary-leg-row.has-transit-card>.itinerary-leg-label{display:none}
+[data-transit-card]{--ink:#231f1b;--soft:#665d51;--past:#766c5e;--gold:#7a5c2b;--rule:#e9dfcd;--serif:KisekiSerif,'Noto Serif KR',KisekiMincho,serif;--mincho:KisekiShippori,KisekiMincho,'Hiragino Mincho ProN','Yu Mincho',serif;color:var(--ink);font:400 14px/1.5 RouteSans,sans-serif;font-style:normal;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+[data-transit-card] *{box-sizing:border-box}
+[data-transit-card] button{font:inherit;color:inherit;letter-spacing:0;text-align:left;cursor:pointer;border:0;border-radius:0;background:transparent;margin:0;padding:0;box-shadow:none}
+[data-transit-card] :is(button,a):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[data-transit-card] :is(strong,b,i,small){font-style:normal}
+.tc-card{container:tc/inline-size;background:#fffdf8;border:1px solid #dccfb8;border-radius:6px;overflow:hidden}
+.tc-card .tc-head{width:100%;min-height:44px;padding:18px 18px 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.tc-card .tc-head.is-single{padding:14px 18px;align-items:center}
+.tc-main{min-width:0;display:flex;flex-direction:column;gap:4px}
+.tc-head strong{font:600 19px/1.35 var(--serif);text-wrap:balance}
+.tc-head.is-single strong{font-size:17px}
+.tc-sub{font-size:13px;color:var(--soft)}
+.tc-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.tc-side>small{font-size:13px;color:var(--gold)}
+.tc-arrive{font:500 28px/1 var(--serif);font-variant-numeric:lining-nums}
+.tc-min{font:500 20px/1.15 var(--serif);white-space:nowrap;flex:none}
+.tc-min small{font:500 13px/1 var(--serif);margin:0 3px 0 2px}.tc-min small:last-child{margin-right:0}
+.tc-mark{min-height:24px;display:flex;align-items:center}
+.tc-mark .icon{width:20px;height:20px;color:var(--gold)}
+[data-transit-card] .rail-symbol{width:24px;height:24px;font-size:11px;flex:none;margin:0}
+[data-transit-card] .rail-symbol.transit-vehicle{width:auto;height:auto;min-width:34px}
+.tc-logo{display:inline-flex;align-items:center;flex:none;max-width:100%}
+#stopList [data-transit-card] .tc-logo img{display:block;width:auto!important;height:24px!important;max-width:92px!important;max-height:24px!important;margin:0;object-fit:contain}
+.tc-seat{font-size:14px;font-weight:600;color:var(--gold)}
+.tc-ja{font:500 13px/1.45 var(--mincho);color:var(--soft)}
+
+.tc-track{display:grid;grid-template-columns:repeat(var(--rides),minmax(0,1fr));gap:6px;padding:0 18px 12px}
+.tc-track button{min-height:44px;display:flex;flex-direction:column;align-items:center;gap:7px;padding-top:8px;color:var(--soft);font-size:13px;line-height:1.3}
+.tc-track button>i{display:block;width:100%;height:3px;background:var(--line)}
+.tc-track button.is-now{color:var(--ink);font-weight:600}
+.tc-track button.is-past{color:var(--past)}.tc-track button.is-past>i{background:#b3a78f}
+.tc-track-mark{height:24px;display:flex;align-items:center;justify-content:center;max-width:100%}
+.tc-track button.is-past .tc-track-mark{opacity:.55}
+.tc-track-name{text-align:center;white-space:nowrap}
+#stopList [data-transit-card] .tc-track-mark img{max-width:100%!important;height:20px!important}
+
+.tc-body{border-top:1px solid var(--rule);padding:20px 18px 18px 16px;display:flex;flex-direction:column;gap:14px}
+.tc-body ol{list-style:none;margin:0;padding:0}
+.tc-body li{position:relative;padding-left:32px;margin:0}
+.tc-body li:before{content:'';position:absolute;left:4px;top:6px;width:13px;height:13px;box-sizing:border-box;border:2px solid var(--line);border-radius:50%;background:#fffdf8;z-index:1}
+.tc-body li:not(.tc-end):after{content:'';position:absolute;left:9px;top:12px;bottom:-12px;width:4px;margin-left:-.5px;background:var(--line)}
+.tc-body li.is-past:before{border-color:#b3a78f;background:#b3a78f}.tc-body li.is-past:after{width:2px;margin-left:.5px;background:#ded3bf}
+.tc-body li.is-now:before{background:var(--line)}
+.tc-body li.tc-end{--line:#231f1b;display:flex;flex-direction:column;gap:4px}
+.tc-body li.tc-end.is-done:before{background:#231f1b}
+.tc-card .tc-past{width:100%;min-height:44px;padding-bottom:14px;color:var(--past);display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tc-past>span{font:600 15px/1.5 var(--serif)}.tc-past small{font-size:13px;flex:none}
+.tc-card .tc-future{width:100%;padding-bottom:24px;display:flex;flex-direction:column;gap:9px}
+.tc-station{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px;width:100%}
+.tc-station strong{font:600 17px/1.45 var(--serif)}
+.tc-board{font-size:13px;color:var(--soft)}
+.tc-future>.tc-board{margin-top:-6px}
+.tc-leg{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border-top:1px solid var(--rule);padding-top:10px}
+.tc-leg>span:first-child{min-width:0;display:flex;flex-direction:column;gap:4px}
+.tc-leg small{font-size:13px}.tc-leg>span:first-child>small{color:var(--soft)}
+.tc-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:15px;font-weight:600;line-height:1.4}
+
+.tc-now{padding-bottom:22px;display:flex;flex-direction:column;gap:11px}
+.tc-now>.tc-board{font-size:14px;line-height:25px}
+.tc-plate{background:#231f1b;color:#f8f3e7;border-top:4px solid var(--line);border-radius:6px;padding:18px 16px 16px;display:flex;flex-direction:column;gap:16px}
+.tc-plate.is-named{border-top-color:#c9a45c}
+.tc-plate .tc-ja{font-size:16px;color:#d8c7a3}
+.tc-from{display:flex;align-items:center;gap:13px}
+.tc-from>div{min-width:0;display:flex;flex-direction:column;gap:1px}
+.tc-from strong{font:600 21px/1.32 var(--serif)}
+.tc-sign{flex:none;width:54px;height:54px;border:4px solid var(--line);border-radius:4px;background:#fff;color:#231f1b;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.08;font-weight:600}
+.tc-sign.is-round{border-radius:50%}
+.tc-sign i{font-size:13px}.tc-sign b{font-size:18px;font-weight:600}
+.tc-sign .icon{width:24px;height:24px}
+.tc-sign.is-vehicle i{font-size:12px}
+.tc-ride{border-top:1px solid #51483d;padding-top:14px;display:flex;flex-direction:column;gap:6px}
+.tc-plate .tc-line{font-size:17px}
+.tc-plate .tc-logo{background:#fffdf8;border-radius:3px;padding:4px 6px}
+.tc-bound{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;font-size:16px}
+.tc-when{font-size:15px;color:#f0e4cb}
+.tc-seatbox{border:1px solid #a98a52;border-radius:4px;padding:11px 13px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px}
+.tc-seatbox strong{font:600 18px/1.4 var(--serif)}.tc-seatbox span{font-size:13px;color:#d8c7a3}
+.tc-off{border-top:1px solid #51483d;padding-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 10px}
+.tc-off>div{min-width:0;flex:1 1 130px;display:flex;flex-direction:column;gap:3px}
+.tc-off strong{font:600 18px/1.4 var(--serif)}.tc-off .tc-ja{font-size:15px}
+.tc-stops{font-size:13px;color:#d8c7a3}
+.tc-plate .tc-min{font-size:33px;line-height:1;margin-left:auto}.tc-plate .tc-min small{font-size:14px}
+.tc-card .tc-plate .tc-next{width:100%;min-height:50px;border-radius:4px;background:#f0e4cb;color:#231f1b;font-size:16px;font-weight:600;text-align:center}
+.tc-card .tc-plate .tc-next:hover{background:#fbf2de}
+.tc-links{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:-6px 0 -8px}
+[data-transit-card] .tc-links>*{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--gold);font-size:14px;font-weight:600;text-decoration:none}
+.tc-links [aria-expanded=true]{text-decoration:underline;text-underline-offset:5px}
+.tc-card :is(.tc-start,.tc-again){width:100%;min-height:50px;border-radius:4px;background:#231f1b;color:#f8f3e7;font-size:16px;font-weight:600;text-align:center}
+.tc-card .tc-again{background:transparent;color:var(--gold);border:1px solid #dccfb8;min-height:46px;font-size:14px}
+.tc-note{margin:0;padding-top:12px;border-top:1px solid var(--rule);font-size:13px;line-height:1.65;color:var(--soft)}
+.tc-all{display:flex;justify-content:center;margin:-8px 0 -10px}
+.tc-all a{min-height:44px;display:inline-flex;align-items:center;color:var(--gold);font-size:14px;text-decoration:none}
+
+/* The saved timetable boards, without the headings the plate already shows. */
+.tc-panel{border:1px solid var(--rule);border-radius:4px;padding:4px 12px 12px;background:#fbf7ee;font-size:13px;line-height:1.6;min-width:0;margin-top:4px}
+.command-center #stopList .tc-panel :is(.compact-line,.departure-stations,.departure-quick-links,.departure-timetable>summary,.compact-metrics,.departure-plan-total,.departure-through-note,.departure-data-status,.bus-boarding-info>h3){display:none!important}
+#stopList .tc-panel :is(.departure-panel,.compact-station,.departure-timetable,.departure-timetable-body){margin:0;padding:0;border:0;background:transparent;box-shadow:none;border-radius:0}
+.tc-panel .compact-station+.compact-station{margin-top:14px}
+.tc-panel .departure-heading{gap:8px;flex-wrap:wrap;padding-top:8px}
+#stopList .tc-panel :is(.departure-route-choice,.compact-next,.departure-unavailable){margin:8px 0 0;padding:12px;background:#fffdf8;border:1px solid var(--rule);border-radius:4px;color:var(--ink)}
+.tc-panel .compact-actions{display:grid;gap:8px;margin-top:8px}
+#stopList .tc-panel .compact-actions>*{min-height:44px;padding:8px;text-align:center;border-radius:4px;background:#231f1b;border-color:#231f1b;color:#f8f3e7}
+.tc-panel a{color:var(--gold)}
+.tc-panel ol{padding-left:20px;margin:6px 0}
+.tc-panel .bus-timetable li{padding:0;margin:0}.tc-panel li:before,.tc-panel li:after{display:none!important}
+.tc-panel p{margin:8px 0}
+
+.tc-walk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 0 18px;position:relative}
+.tc-walk:before{content:'';position:absolute;left:5px;top:8px;bottom:8px;border-left:3px dotted #b9a987}
+.tc-walk button{flex:1;min-width:0;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:0 9px;font-size:14px}
+.tc-walk .icon{width:18px;height:18px;color:var(--gold);flex:none}
+.tc-walk b{font:600 16px/1.4 var(--serif)}
+.tc-walk small{font-size:13px;color:var(--soft)}
+.tc-walk a{flex:none;min-height:44px;display:inline-flex;align-items:center;color:var(--gold);font-size:13px;text-decoration:none}
+[data-transit-card].search-highlight{box-shadow:0 0 0 2px #a98a52}
+
+@container tc (max-width:329px){.tc-from strong{font-size:19px}}
+@container tc (max-width:299px){
+ .tc-card .tc-head{padding-inline:14px}.tc-track{padding-inline:14px;gap:4px}.tc-body{padding-inline:11px 13px}
+ .tc-body li{padding-left:25px}.tc-body li:before{left:0}.tc-body li:not(.tc-end):after{left:5px}
+ .tc-head strong{font-size:17px}.tc-arrive{font-size:24px}
+ .tc-plate{padding-inline:13px}.tc-from{gap:10px}.tc-from strong{font-size:18px}.tc-sign{width:46px;height:46px}.tc-sign b{font-size:16px}.tc-sign i{font-size:12px}
+ .tc-plate .tc-min{font-size:28px}[data-transit-card] .tc-links>*{font-size:13px}
+ .tc-track-name{font-size:12px}
+}
+@container tc (max-width:269px){
+ .tc-track-name{display:none}
+ .tc-off>div{flex-basis:100%}
+ .tc-links{gap:0}[data-transit-card] .tc-links>*{font-size:12.5px;letter-spacing:-.02em}
+}

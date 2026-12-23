@@ -149,29 +149,6 @@
   });
  }
  function sidebar(open){document.body.classList.toggle('cc-sidebar-closed',!open);$('#ccSidebarToggle').setAttribute('aria-expanded',String(open));api.app.map.invalidateSize();}
- function railCard(leg,index){
-  const firstRail=leg.parts.find(p=>['rail','metro'].includes(p.mode));
-  if(!firstRail)return '';
-  const paid=leg.parts.filter(p=>['rail','metro','bus','taxi'].includes(p.mode)),quote=FareCore.quote(leg.fare,leg,fareOptions()),fareLabel=(paid.length>1?'전체 ':'')+(quote.passApplied?'패스 적용 요금':leg.fare?.currency==='JPY'&&leg.fare?.icYen!=null?'IC 요금':'요금');
-  let board=RailDepartures.html(leg.dayNumber||api?.app.state.day,leg,null,{distanceLabel:'전체 거리',distance:distanceText(leg.distanceM),fareLabel,fare:fareText(leg.fare,leg),displayBlank:leg.fare?.displayBlank===true},true);
-  const ktx=leg.parts.find(part=>part.lineId==='KORAIL.GyeongbuHSR');if(ktx)board=board.replace(/<span class="departure-station-code[^"]*"[^>]*>KTX<\/span>/,operatorLogo(ktx));
-  const services=routeServiceNames(leg);
-  const names=services.map((name,i)=>`<span class="itinerary-train-name">${i?'→ ':''}${h(name)}</span>`).join(' ');
-  const mainService=leg.parts.find(part=>namedTrainLogo(part))||firstRail;
-  const mark=railLineBadge(mainService);
-  return `<details class="itinerary-train-card" data-itinerary-train-leg="${index}" aria-label="${h(services.join(' → '))} 열차 정보">
-   <summary class="itinerary-train-summary">
-    <span class="itinerary-train-mark" aria-hidden="true">${mark}</span>
-    <strong class="itinerary-train-label">${names}</strong>
-    <small class="itinerary-train-duration">${h(leg.durationLabel)}</small>
-    <span class="cc-sr">열차 상세</span>
-   </summary>
-   ${railOrderDetails(leg)}${movementFareSummary(leg)}
-   ${board}
-   ${railGoogleLink(leg)}
-   <button type="button" class="itinerary-train-detail" data-leg="${index}">지도·열차 정보 보기</button>
-  </details>`;
- }
  function refresh(){if(!api)return;const c=api.context(),p=api.personal();
   if(api.app.state.view==='daily')for(const card of document.querySelectorAll('#stopList .stop-card[data-stop]')){const stop=c.stops[Number(card.dataset.stop)];if(!stop)continue;card.dataset.originalPlace=stop.uid;const row=card.closest('.stop-row');let input=row.querySelector('[data-original-visit]');if(!input){const label=document.createElement('label');label.className='original-visit';input=document.createElement('input');input.type='checkbox';input.dataset.originalVisit=stop.uid;const text=document.createElement('span');text.className='cc-sr';text.textContent=api.name(stop)+' 방문 완료';input.setAttribute('aria-label',text.textContent);label.append(input,text);row.prepend(label);}const checked=!!p.visits[TravelAssistantCore.visitKey(c.day.n,c.variant.id,stop.uid)];input.checked=checked;row.classList.toggle('is-visited',checked);}
   RailDepartures.mountInline($('#stopList'));
@@ -191,5 +168,5 @@
   // Keep required photo attribution available inside map settings, without an extra More menu entry.
   if($('#kisekiLegal'))$('#mapSettings').append($('#kisekiLegal'));refresh();
  }
- window.OriginalSidebar={clearDrafts:()=>{drafts.clear();editing.clear();},init,refresh,railCard};
+ window.OriginalSidebar={clearDrafts:()=>{drafts.clear();editing.clear();},init,refresh};
 })();

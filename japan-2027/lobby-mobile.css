@@ -71,7 +71,7 @@
  body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList .stop-card.active .stop-number{background:var(--lobby-ink);color:var(--lobby-paper)}
  body.command-center.travel-shell .original-visit input{accent-color:var(--lobby-brass)}
  body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList .leg-row{color:#7f725f}
- body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList .itinerary-train-name{font-family:var(--lobby-serif);font-style:italic;font-weight:400}
+ body.command-center.travel-shell:is(.original-sidebar{font-family:var(--lobby-serif);font-style:italic;font-weight:400}
  body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList :is(.itinerary-expense,.itinerary-memo-button){opacity:.72}
  body.command-center.travel-shell:is(.original-sidebar,:not(.original-sidebar)) #stopList :is(.itinerary-expense,.itinerary-memo-button):focus-within{opacity:1}
 
@@ -114,8 +114,6 @@
  body.command-center.travel-shell.original-sidebar .itinerary-expense button{background:var(--lobby-ink);color:var(--lobby-paper);border-radius:2px;letter-spacing:.08em}
  body.command-center.travel-shell.original-sidebar #stopList .itinerary-memo-button{color:var(--lobby-brass-text);letter-spacing:.08em}
  body.command-center.travel-shell.original-sidebar #stopList .itinerary-leg-label{color:var(--lobby-soft);font-family:var(--lobby-serif);font-style:italic}
- body.command-center.travel-shell.original-sidebar #stopList .leg-route-button{background:#fbf6ec;border:1px solid var(--lobby-rule);border-radius:2px;color:var(--lobby-ink)}
- body.command-center.travel-shell.original-sidebar #stopList .itinerary-train-card{border-radius:2px;border-color:var(--lobby-rule)}
  body.command-center.travel-shell.original-sidebar #stopList :is(.itinerary-columns){color:var(--lobby-soft);letter-spacing:.2em}
 }
 

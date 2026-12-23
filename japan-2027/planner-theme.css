@@ -46,7 +46,6 @@ body.command-center.travel-shell #stopList .stop-card.active .stop-name{color:#2
 body.command-center.travel-shell #stopList .stop-card.active .stop-number{background:#2a2219;color:#faf8f2}
 body.command-center.travel-shell #stopList :is(.stop-desc,.stop-time){color:#655f55}
 body.command-center.travel-shell .original-visit input{accent-color:#2a2219}
-body.command-center.travel-shell .leg-route-button{border-radius:5px}
 body.command-center.travel-shell #dayList .day-item{background:#fffdf8;border-color:#d8cbbb;border-radius:5px}
 body.command-center.travel-shell #dayList .day-item.active{background:#ede5d8;border-color:#94613f;box-shadow:inset 0 -2px #94613f}
 body.command-center.travel-shell #dayList .day-item.active:after,
@@ -252,9 +251,7 @@ body.command-center.travel-shell .topbar :is(button,a,summary):focus-visible{out
 /* A readable, shared Shinkansen pictogram in the map, fare list and itinerary. */
 .operator-logo.operator-shinkansen{width:34px;max-width:34px;height:34px;max-height:34px;padding:0;background:transparent;object-fit:contain;border-radius:7px}
 .rail-map-symbol .operator-shinkansen{width:34px;max-width:34px;height:34px;max-height:34px;filter:drop-shadow(0 1px 3px #17253235)}
-.itinerary-train-card .compact-line>.operator-shinkansen{width:34px;height:34px}
 .operator-logo.operator-fuji-excursion{width:42px;max-width:42px;height:32px;max-height:32px;padding:2px;background:#fffdf8;border-radius:5px;object-fit:contain}
-.itinerary-train-card .compact-line>.operator-logo.operator-fuji-excursion{width:42px;height:32px}
 .leaflet-container .rail-map-symbol img.operator-fuji-excursion{width:42px!important;max-width:42px!important;height:32px!important;max-height:32px!important;box-sizing:border-box;box-shadow:0 0 0 2px #fffdf8,0 2px 6px #183b3530}
 .compact-line .departure-service-name{display:block;margin-top:2px;color:#71677f;font-family:inherit;font-size:9px;font-weight:400;line-height:1.5;letter-spacing:.07em}
 
@@ -282,7 +279,6 @@ body.command-center.travel-shell #detailSheet[data-docked=sidebar]>.detail-actio
 .rail-map-symbol.bus-company-symbol .rail-symbol.vehicle-bus{width:28px;height:30px;box-shadow:none}
 .rail-hover-heading>.bus-company-badge{flex-direction:column;gap:3px}
 .daily-rail-logos .rail-symbol.transit-vehicle{height:27px;width:25px;min-width:25px;flex-basis:25px}
-.command-center.original-sidebar .leg-route-button .leg-line-badges{display:flex;align-items:center;gap:5px;margin:7px 0}
 .command-center.original-sidebar .leg-line-badges .rail-symbol.transit-vehicle{height:29px;width:26px;min-width:26px;flex-basis:26px}
 .rail-symbol.tobu-tojo{border-radius:28%;color:#111;background:#fff;font-family:Arial,sans-serif;font-weight:800;letter-spacing:-.6px}
 .compact-line>.departure-line-mark{flex:0 0 42px;width:42px;height:42px;font-size:19px;border-width:4px}
@@ -296,7 +292,6 @@ body.command-center.travel-shell #detailSheet[data-docked=sidebar]>.detail-actio
 
 /* User-supplied Skyliner artwork retains its original aspect ratio. */
 .operator-logo.operator-skyliner{width:91px;max-width:91px;height:42px;max-height:42px;object-fit:contain;padding:0;background:#fff;border-radius:4px}
-.itinerary-train-card .compact-line>.operator-logo.operator-skyliner{width:91px;height:42px}
 .rail-map-symbol .operator-logo.operator-skyliner{width:74px;max-width:74px;height:34px;max-height:34px;box-shadow:0 0 0 3px #fffffff2,0 2px 8px #183b3545}
 .daily-rail-logos .operator-logo.operator-skyliner,.day-line-key .operator-logo.operator-skyliner{width:56px;max-width:56px;height:26px;max-height:26px}
 
@@ -393,7 +388,6 @@ body.command-center.travel-shell[data-viewport]:not(.cc-card-collapsed) #shellCo
 
 /* Official Revaty wordmark; preserve the original proportions. */
 .operator-logo.operator-revaty{width:84px;max-width:84px;height:30px;max-height:30px;object-fit:contain;padding:2px;background:#fff;border-radius:4px}
-.itinerary-train-card .compact-line>.operator-logo.operator-revaty{width:84px;height:30px}
 .leaflet-container .rail-map-symbol img.operator-revaty{width:72px!important;max-width:72px!important;height:26px!important;max-height:26px!important;box-sizing:border-box;object-fit:contain;box-shadow:0 0 0 3px #fffdf8,0 2px 6px #183b3530}
 .daily-rail-logos .operator-logo.operator-revaty,.day-line-key .operator-logo.operator-revaty{width:64px;max-width:64px;height:24px;max-height:24px}
 .operator-logo:is(.operator-romancecar,.operator-narita-express){width:67px;height:28px;max-width:67px;max-height:28px;object-fit:contain}
@@ -401,7 +395,6 @@ body.command-center.travel-shell[data-viewport]:not(.cc-card-collapsed) #shellCo
 .leaflet-container .rail-map-symbol .operator-logo:is(.operator-romancecar,.operator-narita-express){width:67px;max-width:67px;height:28px;max-height:28px;box-shadow:0 0 0 3px #fffdf8,0 2px 6px #183b3530}
 #transitSteps .operator-logo:is(.operator-romancecar,.operator-narita-express){width:53px;height:22px;max-width:53px;max-height:22px}
 
-.leg-route-button>.bus-leg-logo{width:68px;height:24px;padding:3px;background:#fff;border-radius:4px}
 .bus-hover-logo,.bus-popup-logo{margin:0 0 10px;background:#fff;border-radius:4px}
 .cc-leg:has(.airline-leg-logo,.bus-leg-logo){display:inline-flex;align-items:center;gap:7px}
 .cc-leg :is(.airline-leg-logo,.bus-leg-logo){width:68px;height:24px;padding:3px;border-radius:4px}

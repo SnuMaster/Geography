@@ -267,11 +267,9 @@ function announce(t){const el=$('#toast');el.textContent=t;el.classList.add('vis
 function cleanDesc(s){if(s.kind==='home')return '비공개 출발·도착지 · 정확한 주소는 화면에 표시하지 않습니다.';return String(s.description??s.details?.feature??'').replace(/지도상 대표 지점\. 실제 출입구는 현장 안내를 확인한다\.?/g,'').replace(/지도점은 주소 기준점으로 실제 출입구와 다를 수 있다\.?/g,'').replace(/주소의 블록 대표 좌표이며 실제 매장 입구와 다를 수 있음\.?/g,'').trim();}
 
 function showItineraryLeg(index){
- const button=$(`#stopList [data-leg="${index}"]`);
- const details=button?.closest('.itinerary-train-card');
- if(details)details.open=true;
- button?.classList.add('search-highlight');
- return button;
+ const card=window.TransitCard?.reveal(index);
+ card?.classList.add('search-highlight');
+ return card;
 }
 function renderDays(){
  const list=$('#dayList');
@@ -314,29 +312,19 @@ function itineraryClock(value){
  const clock=/^(\d{1,2}:\d{2})(\s*[~–-]\s*(?:\d{1,2}:\d{2}|공연 종료|종료 시각 미확정))$/.exec(value);
  return clock?`<span>${esc(clock[1])}</span><span class="stop-time-end">${esc(clock[2])}</span>`:esc(value);
 }
-function itineraryMovementButton(route,index){
- const part=route.parts.find(p=>!isPedestrianPart(p))||route.parts[0];
- const logo=serviceLogo(part);
- const title=route.travel?.operator||routeServiceNames(route).join(' → ')||'도보';
- const fare=route.parts.every(isPedestrianPart)?'':` · <b>${esc(fareText(route.fare,route))}</b>`;
- return `<button class="leg-route-button${logo?' has-operator-mark':''}" data-leg="${index}" aria-label="${esc(route.from)}에서 ${esc(route.to)} 이동 상세">
-  ${logo||railLineBadge(part)}<span class="itinerary-leg-copy"><strong>${esc(title)}</strong><small>${esc(route.distanceLabel||distanceText(route.distanceM))} · ${esc(route.durationLabel)}${fare}</small></span>${icon('info')}
- </button>`;
-}
 function itineraryTransport(s,prev,route,i){
- let leg='',railCard='';
+ let leg='',card=false;
  const privateEndpoints=prev&&[prev,s].some(stop=>stop.kind==='home'||stop.privateLocation);
  if(privateEndpoints||window.CommandCore?.privateLeg(route,state.data.days)){
   leg='<div class="leg-row">비공개 출발·도착 구간 · 경로 표시 제한</div>';
  }else if(route&&!(route.distanceM<20&&route.fare.min===0)){
-  railCard=window.OriginalSidebar?.railCard(route,i);
-  leg=railCard||itineraryMovementButton(route,i);
+  card=true;leg=TransitCard.html(route,i,{walkUrl:prev&&directionsUrl(prev,s,'walking')});
  }else if(!route&&prev){
   const m=MODE[s.modeFromPrevious]||MODE.walk;
   const isTravel=['flight','ferry'].includes(s.modeFromPrevious);
   leg=`<div class="leg-row">${icon(m.icon)}<div class="leg-content"><span class="leg-mode">${m.label}</span>${esc(s.transportFromPrevious&&s.transportFromPrevious!==m.label?s.transportFromPrevious:'')}</div><a class="leg-direction" target="_blank" rel="noopener" href="${isTravel?mapUrl(s):directionsUrl(prev,s)}" aria-label="${esc(stopLabel(prev))}에서 ${esc(stopLabel(s))} ${isTravel?'도착 장소':'길찾기'}">${isTravel?'도착지':'길찾기'} ${icon('arrowUpRight')}</a></div>`;
  }
- return leg?`<div class="itinerary-leg-row" data-expense-leg="${i}"><span class="itinerary-leg-label">이동</span>${railCard?'':railGoogleLink(route)}${leg}${window.TripNow?.exitHtml(route)||''}${connectionBackupHtml(route)}</div>`:'';
+ return leg?`<div class="itinerary-leg-row${card?' has-transit-card':''}" data-expense-leg="${i}"><span class="itinerary-leg-label">이동</span>${leg}${window.TripNow?.exitHtml(route)||''}${connectionBackupHtml(route)}</div>`:'';
 }
 function renderStops(){
  const d=getDay(),v=getVariant(),stops=v.stops;let previousPeriod='';
