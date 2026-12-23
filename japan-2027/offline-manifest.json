@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91140837,
+  "totalBytes": 91143097,
   "files": [
     {
       "path": "account-ui.css",
@@ -594,7 +594,7 @@
       "path": "index.html",
       "kind": "shell",
       "bytes": 38251,
-      "sha256": "6c7f3485c0d60cd63802d9ebefedd8ef68e67a2b97a9ca57e5c20d19a2cb847b"
+      "sha256": "4498a85fc0c67e14c3d7952a4f7600285a9d8f21ba2694952dea29c4610d39e2"
     },
     {
       "path": "interaction-ui.js",
@@ -779,8 +779,8 @@
     {
       "path": "reservation-plan.js",
       "kind": "shell",
-      "bytes": 38355,
-      "sha256": "13626d0ccba2a84d3b139e51d5224f61afbe349b9510954c4c00d0fac83b3c2b"
+      "bytes": 38392,
+      "sha256": "64609553c424a809e763ff70188d5dad47c659b123ec712b578d9193860c42c1"
     },
     {
       "path": "reservations.js",
@@ -1829,8 +1829,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1600300,
-      "sha256": "02c4779e23d8424734afcd15063a5050f59729bcdbcd4f1dc2a85a3dc4669a65"
+      "bytes": 1602523,
+      "sha256": "326c89bd5ba84cd300206435c0b12bd4797c79f46100a94b4c585b7d35c423dd"
     },
     {
       "path": "west-data.json",
