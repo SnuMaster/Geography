@@ -106,12 +106,12 @@ test('the active trip transport window shows plan fares, buses and operator look
  assert.match(panel(2,2),/tobu-bus.svg.*12:15 → 12:21/s);
  assert.match(panel(2,3),/tobu-bus.svg.*13:19 → 13:58/s);
  assert.match(panel(5,4),/fujikyu-bus.png.*12:45 → 13:12/s);
- assert.match(panel(6,10),/EN12.*EN09.*에노덴 공식 시간표/s);
- assert.match(panel(6,11),/EN09.*EN06.*에노덴 공식 시간표/s);
- assert.match(panel(6,15),/19:39.*20:48.*OE16.*OH01/s);
+ assert.match(panel(6,7),/EN15.*EN09.*에노덴 공식 시간표/s);
+ assert.match(panel(6,8),/EN09.*EN06.*에노덴 공식 시간표/s);
+ assert.match(panel(6,12),/19:39.*20:48.*OE16.*OH01/s);
  assert.match(panel(13,2),/06:20.*10:26.*kyungbuk-express.png/s);
- const walk=panel(6,8);
- assert.match(walk,/data-movement-part="walk".*하세역.*가마쿠라 대불 고토쿠인.*data-plan-movement="8"/s);
+ const walk=panel(6,9);
+ assert.match(walk,/data-movement-part="walk".*에노시마역.*에노시마 신사.*data-plan-movement="9"/s);
 });
 test('map detail preserves every rail segment from mixed supported/unsupported itineraries',()=>{
  for(const day of [3,4,5,6,7,10,12]){
