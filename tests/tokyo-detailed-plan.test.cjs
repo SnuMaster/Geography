@@ -11,15 +11,15 @@ test('approved calendar has four excursions and the Yokohama waterfront itinerar
  assert.deepEqual(['01/09','01/12','01/13','01/16'].map(date=>dayFor(date).cityLabel),['닛코','가와구치코','가마쿠라·에노시마','요코하마']);
  const day=dayFor('01/16'),stops=day.variants[0].stops;
  assert.equal(day.title,'요코하마');
- assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['bashamichi','nabegoya2027','yokohamaMarineWalk','zonohanaHarborView','osanbashi','yokohamaChinatownWalk','santon','yokohamaSeaBassPier','yokohamaSeaBassBayQuarter','haidilaoYokohama','megaDonkiShibuya']);
- assert.deepEqual(stops.filter(stop=>stop.kind==='food').map(stop=>stop.planKey),['nabegoya2027','santon','haidilaoYokohama']);
+ assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['bashamichi','nabegoya2027','yokohamaMarineWalk','zonohanaHarborView','osanbashi','yokohamaChinatownWalk','hikawamaru','yokohamaSeaBassPier','yokohamaSeaBassBayQuarter','haidilaoYokohama','megaDonkiShibuya']);
+ assert.deepEqual(stops.filter(stop=>stop.kind==='food').map(stop=>stop.planKey),['nabegoya2027','haidilaoYokohama']);
  assert.match(stops.find(stop=>stop.planKey==='yokohamaChinatownWalk').description,/배고프면.*왕푸징.*에도세이.*하나만/);
- const santonIndex=stops.findIndex(s=>s.planKey==='santon');
- const [santon,pier,bay,dinner]=stops.slice(santonIndex);
- const [walk,ferry,homeward]=b.routes.days[day.n+'-main'].slice(santonIndex);
- assert.deepEqual([walk.fromUid,walk.toUid],[santon.uid,pier.uid]);
+ const shipIndex=stops.findIndex(s=>s.planKey==='hikawamaru');
+ const [ship,pier,bay,dinner]=stops.slice(shipIndex);
+ const [walk,ferry,homeward]=b.routes.days[day.n+'-main'].slice(shipIndex);
+ assert.deepEqual([walk.fromUid,walk.toUid],[ship.uid,pier.uid]);
  assert.ok(walk.parts.some(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped'));
- assert.ok(walk.durationMinutes<=T.minutes(pier.start)-T.minutes(santon.end));
+ assert.ok(walk.durationMinutes<=T.minutes(pier.start)-T.minutes(ship.end));
  assert.deepEqual([pier.end,bay.start,ferry.travel.depart,ferry.fare.min],['17:00','17:50','17:00',1500]);
  assert.deepEqual(ferry.parts.map(part=>[part.mode,part.geometryAccuracy]),[['ferry','schematic']]);
  assert.equal(ferry.travel.scope,'local');
@@ -161,7 +161,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  const expected=[
   ['maruhideNikko','tsumikko','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','ninoyaShimbashi','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
   ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','kukuru','fugetsu'],['okomeOkazu','suzuCafeGinza','sushiden'],
-  ['nabegoya2027','santon','haidilaoYokohama'],['negishi','sweetCheckOmotesando','bebuya'],['shaoyangchunAkiba'],['unagiKikuchi','bistrotAbientot']
+  ['nabegoya2027','haidilaoYokohama'],['negishi','sweetCheckOmotesando','bebuya'],['shaoyangchunAkiba'],['unagiKikuchi','bistrotAbientot']
  ];
  const days=b.data.days.slice(1,12);
  for(const [i,d] of days.entries()){
