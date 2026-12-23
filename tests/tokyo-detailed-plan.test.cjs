@@ -188,17 +188,17 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  assert(dayFor('01/09').meals.includes('이치란 니시신주쿠점'));
  assert(!all.some(s=>/도쿄 돔 호텔|스시노미도리/.test(s.name)));
  assert(all.some(s=>s.name==='도쿄 기프트 팔레트'));
- const [checkin,dinner,drug,gu,donki,hotel]=b.data.days[0].variants[0].stops.slice(-6);
- assert.deepEqual([checkin,dinner,drug,gu,donki,hotel].map(stop=>stop.planKey),[undefined,'sushiroShibuya','matsukiyoShibuyaPart1','guShibuya','megaDonkiShibuya','hotel']);
- assert.deepEqual([checkin,dinner,drug,gu,donki,hotel].map(stop=>stop.start),['17:20','18:45','19:30','20:35','21:25','22:55']);
+ const [checkin,dinner,osDrug,drug,gu,donki,hotel]=b.data.days[0].variants[0].stops.slice(-7);
+ assert.deepEqual([checkin,dinner,osDrug,drug,gu,donki,hotel].map(stop=>stop.planKey),[undefined,'sushiroShibuya','osDrugShibuya','sunDrugShibuya','guShibuya','megaDonkiShibuya','hotel']);
+ assert.deepEqual([checkin,dinner,osDrug,drug,gu,donki,hotel].map(stop=>stop.start),['17:20','18:45','19:30','19:58','20:35','21:25','22:55']);
  assert.match(gu.details.hours,/11:00~22:00/);
  assert(gu.end<'22:00');assert(!b.data.days[0].variants[0].stops.some(s=>/빅카메라/.test(s.name)));
  assert.equal(b.data.nightRows.find(row=>row[0]==='01/08')[2],hotel.time);
  assert.equal(donki.details.hours,'24시간 영업');
- assert.equal(drug.details.hours,'09:00~23:00');assert.equal(drug.end,'20:30');
+ assert.equal(drug.details.hours,'09:30~23:00');assert.equal(drug.end,'20:28');assert(osDrug.end<'21:45');
  const dayOne=b.routes.days['1-main'];
- assert(dayOne.slice(-4,-1).every(leg=>leg.durationMinutes<=6&&leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped')));
- for(const [leg,rail,metro] of [[dayOne.at(-5),['신주쿠','시부야'],['니시신주쿠 고초메','신주쿠']]]){
+ assert(dayOne.slice(-5,-1).every(leg=>leg.durationMinutes<=6&&leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped')));
+ for(const [leg,rail,metro] of [[dayOne.at(-6),['신주쿠','시부야'],['니시신주쿠 고초메','신주쿠']]]){
   assert.deepEqual(leg.parts.filter(part=>part.mode==='rail').map(part=>[part.from,part.to]),[rail]);
   assert.deepEqual(leg.parts.filter(part=>part.mode==='metro').map(part=>[part.from,part.to]),[metro]);
   assert.equal(leg.fare.icYen,377);
