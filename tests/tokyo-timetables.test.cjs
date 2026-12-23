@@ -73,7 +73,7 @@ test('every active rail part has a timetable profile, booked service or official
    continue;
   }
   // Routes switched on 2026-12-23 after comparing every transit leg with Google Maps.
-  const compared={'Toei.Oedo':'도에이 오에도선 공식 시간표','Toei.Shinjuku':'도에이 신주쿠선 공식 시간표','TokyoMetro.Hanzomon':'한조몬선 공식 시간표','JR-East.ChuoSobuLocal':'주오·소부선 공식 시간표','JR-East.JobanRapid':'JR 조반선 공식 시간표'}[part.lineId];
+  const compared={'TokyoMetro.Marunouchi':'마루노우치선 공식 시간표','Toei.Oedo':'도에이 오에도선 공식 시간표','Toei.Shinjuku':'도에이 신주쿠선 공식 시간표','TokyoMetro.Hanzomon':'한조몬선 공식 시간표','JR-East.ChuoSobuLocal':'주오·소부선 공식 시간표','JR-East.JobanRapid':'JR 조반선 공식 시간표'}[part.lineId];
   if(compared&&part.departureInfo?.checkedAt==='2026-12-23'){
    assert.equal(part.departureInfo.kind,'official-lookup');
    assert.ok(ctx.api.html(leg.dayNumber,leg,part,{},true).includes(compared));

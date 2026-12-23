@@ -39,7 +39,7 @@ window.TransitCard=(()=>{
   'JR-East.ShonanShinjuku|신주쿠|가마쿠라':'요코하마·오후나 방면|横浜・大船方面','Keio.Inokashira|기치조지|시모키타자와':'시부야행|渋谷行',
   'Odakyu.Odawara|시모키타자와|고토쿠지':'각역정차 · 혼아쓰기 방면|各駅停車 本厚木方面','Odakyu.Odawara|고토쿠지|시모키타자와':'신주쿠 방면|新宿方面','Odakyu.Odawara|시모키타자와|신주쿠':'신주쿠행|新宿行',
   'Odakyu.Enoshima|가타세에노시마|신주쿠':'신주쿠행|新宿行','Tokyu.Setagaya|미야노사카|야마시타':'시모타카이도행|下高井戸行',
-  'TokyoMetro.Ginza|신바시|아카사카미쓰케':'시부야행|渋谷行','TokyoMetro.Marunouchi|아카사카미쓰케|신주쿠산초메':'오기쿠보 방면|荻窪方面',
+  'TokyoMetro.Ginza|신바시|아카사카미쓰케':'시부야행|渋谷行','TokyoMetro.Marunouchi|아카사카미쓰케|신주쿠산초메':'오기쿠보 방면|荻窪方面','TokyoMetro.Marunouchi|도쿄|나카노사카우에':'신주쿠·오기쿠보 방면|新宿・荻窪方面','Toei.Oedo|나카노사카우에|니시신주쿠 고초메':'도초마에 방면|都庁前方面',
   'Toei.Shinjuku|신주쿠산초메|신주쿠':'사사즈카·하시모토 방면|笹塚・橋本方面','Toei.Shinjuku|신주쿠|이와모토초':'모토야와타 방면|本八幡方面','Toei.Shinjuku|신주쿠|신주쿠산초메':'모토야와타 방면|本八幡方面',
   'Toei.Shinjuku|이와모토초|진보초':'신주쿠 방면|新宿方面','Toei.Shinjuku|바쿠로요코야마|구단시타':'신주쿠 방면|新宿方面',
   'Enoden.Enoden|가마쿠라|시치리가하마':'후지사와행|藤沢行','Enoden.Enoden|시치리가하마|에노시마':'후지사와행|藤沢行',
