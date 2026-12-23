@@ -160,7 +160,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
   ['maruhideNikko','tsumikko','meguriCoffee','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','ninoyaShimbashi','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
-  ['kamakuraShokudo','billsShichirigahama','enoshimaOsakana'],['ikinoya','kukuru','fugetsu'],['okomeOkazu','suzuCafeGinza','sushiden'],
+  ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','kukuru','fugetsu'],['okomeOkazu','suzuCafeGinza','sushiden'],
   ['nabegoya2027','haidilaoYokohama'],['negishi','sweetCheckOmotesando','bebuya'],['shaoyangchunAkiba'],['unagiKikuchi','bistrotAbientot']
  ];
  const days=b.data.days.slice(1,12);
@@ -634,12 +634,10 @@ test('recorded payments and the reference bus fare use separate totals',()=>{
  assert.equal(Fare.format(fuji[7].fare,fuji[7]),'결제액 · 38,295원');
  assert.deepEqual(Fare.summarize([fuji[1],fuji[7]]).prepaid,{KRW:76590,JPY:0});
 });
-test('two walk-to cafes fit before the Nikko express and the Enoshima shrine',()=>{
+test('Meguri Coffee fits before the Nikko express',()=>{
  const at=(date,key)=>dayFor(date).variants[0].stops.find(s=>s.planKey===key);
- const meguri=at('01/09','meguriCoffee'),bills=at('01/13','billsShichirigahama');
- assert.equal(meguri.time,'16:25~17:10');assert.equal(bills.time,'14:30~15:15');
+ const meguri=at('01/09','meguriCoffee');
+ assert.equal(meguri.time,'16:25~17:10');
  assert.equal(b.routes.days['2-main'][5].parts.find(p=>p.mode==='bus').toJa,'神橋');
  assert.match(meguri.details.reservationNote,/예약 전/);
- assert(bills.diningBooking?.status==='confirmed'||/예약 전/.test(bills.details.reservationNote));
- assert.match(b.routes.days['6-main'][8].note,/15:26/);
 });
