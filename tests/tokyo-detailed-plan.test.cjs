@@ -190,7 +190,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  assert(all.some(s=>s.name==='도쿄 기프트 팔레트'));
  const [checkin,dinner,osDrug,drug,gu,donki,hotel]=b.data.days[0].variants[0].stops.slice(-7);
  assert.deepEqual([checkin,dinner,osDrug,drug,gu,donki,hotel].map(stop=>stop.planKey),[undefined,'sushiroShibuya','osDrugShibuya','sunDrugShibuya','guShibuya','megaDonkiShibuya','hotel']);
- assert.deepEqual([checkin,dinner,osDrug,drug,gu,donki,hotel].map(stop=>stop.start),['17:30','18:45','19:30','19:58','20:35','21:25','22:55']);
+ assert.deepEqual([checkin,dinner,osDrug,drug,gu,donki,hotel].map(stop=>stop.start),['17:45','18:45','19:30','19:58','20:35','21:25','22:55']);
  assert.match(gu.details.hours,/11:00~22:00/);
  assert(gu.end<'22:00');assert(!b.data.days[0].variants[0].stops.some(s=>/빅카메라/.test(s.name)));
  assert.equal(b.data.nightRows.find(row=>row[0]==='01/08')[2],hotel.time);
