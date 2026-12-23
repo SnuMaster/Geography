@@ -126,7 +126,7 @@ test('Jan 18 adds Ikebukuro before lunch and keeps Jinbocho and the bass street 
  assert.deepEqual([gacha.time,poke.time,street.time,shosen.time,bass.time],['10:57~11:35','10:00~10:50','13:50~14:40','14:45~15:05','15:15~15:40']);
  assert.match(shosen.details.hours,/11:00~20:00/);
  assert.deepEqual(legs.flatMap(l=>l.parts.filter(p=>['metro','rail'].includes(p.mode)).map(p=>[p.lineId,p.from,p.to])),[
-  ['Toei.Oedo','니시신주쿠 고초메','신주쿠'],['JR-East.Yamanote','신주쿠','이케부쿠로'],['JR-East.Yamanote','이케부쿠로','아키하바라'],
+  ['Toei.Oedo','니시신주쿠 고초메','신주쿠'],['JR-East.Yamanote','신주쿠','이케부쿠로'],['JR-East.Yamanote','이케부쿠로','아키하바라'],['Toei.Shinjuku','이와모토초','진보초'],
   ['JR-East.ChuoSobuLocal','아키하바라','신주쿠'],['Toei.Oedo','신주쿠니시구치','도초마에'],['Toei.Oedo','도초마에','니시신주쿠 고초메']
  ]);
  assert.equal(b.data.metadata.transportPlan.pasmo.days.find(r=>r.day===day.n).amount,661);

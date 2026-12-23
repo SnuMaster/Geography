@@ -92,7 +92,7 @@
    });
    const airportTrain=departure.railOrders?.find(order=>order.airportTransfer);
    if(airportTrain)items.push({
-    key:'narita-express-outbound',group:'rail',kind:'지정석 발권 확인',action:'confirm',
+    key:'narita-express-outbound',group:'rail',kind:airportTrain.status==='confirmed'?'지정석 발권 확인 완료':'지정석 발권 확인',action:airportTrain.status==='confirmed'?undefined:'confirm',paymentStatus:airportTrain.status==='confirmed'?'paid':undefined,
     name:airportTrain.service,day:departure.n,variant:'main',leg:airportTrain.leg,
     date:date(departure)+' · '+airportTrain.departure.time+' → '+airportTrain.arrival.time,
     note:airportTrain.departure.station+' → '+airportTrain.arrival.station+' · 직통',
@@ -101,7 +101,7 @@
     details:[
      ...(Number.isFinite(airportTrain.shownKrw)?['승차권 결제액 '+krw(airportTrain.shownKrw)]:[]),
      '나리타 T2 지하 1층 JR 개찰구 · 출발 1번 승강장, 신주쿠 도착 5번 승강장.',
-     '신청처에서 발권을 확인한 뒤 승차권·지정석권과 탑승 차량을 확인하세요.',
+     airportTrain.status==='confirmed'?'탑승 전에 승차권·지정석권과 탑승 차량을 확인하세요.':'신청처에서 발권을 확인한 뒤 승차권·지정석권과 탑승 차량을 확인하세요.',
      'TOURIST PASMO 구입처는 나리타 T2 지하 1층 게이세이 안내센터예요.'
     ]
    });
