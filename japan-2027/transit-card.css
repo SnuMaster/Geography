@@ -134,5 +134,5 @@
  .tc-off>div{flex-basis:100%}
  .tc-links{gap:0}[data-transit-card] .tc-links>*{font-size:12.5px;letter-spacing:-.02em}
 }
-/* Folded phone with the itinerary open: keep the assistant button beside the list, not over its buttons. */
-@media(max-width:699px){body.command-center.travel-shell:not(.cc-sidebar-closed) #assistantToggle{right:2px;width:40px;min-width:0;height:44px;padding:0;gap:0;font-size:0}body.command-center.travel-shell:not(.cc-sidebar-closed) #assistantToggle svg{width:20px;height:20px}}
+/* The assistant chat is retired; its code still carries sign-in, sync and expense records. */
+:is(#assistantToggle,#assistantPanel){display:none!important}

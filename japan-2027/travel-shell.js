@@ -16,7 +16,7 @@
   const brand=document.querySelector('.brand');brand.innerHTML='<span class="brandmark" aria-hidden="true"><img src="assets/kiseki-crest.svg" width="61" height="61" alt="" decoding="async"></span><span>KISEKI<small class="brand-year">日本旅行プランナー</small></span>';brand.setAttribute('aria-label','KISEKI · 일본 여행 1일차로 이동');
   document.title='KISEKI · JAPAN 2027';
   const header=document.querySelector('.header-actions'),mapViews=[$('#overviewView'),$('#dailyView')];
-  const budget=document.createElement('button');budget.id='shellBudget';budget.type='button';title(budget,'경비 정리','wallet');budget.onclick=()=>TravelAssistant.openTool('경비·준비물·저장 조정안');
+  const budget=document.createElement('button');budget.id='shellBudget';budget.type='button';title(budget,'경비 정리','wallet');budget.onclick=()=>window.ExpenseUI?.open();
   title($('#ccSidebarToggle'),'여행 일정','calendar');title($('#bookingChecklistBtn'),'예약 체크','book');title($('#ccRecords'),'기록·백업','records');
   const offline=$('#offlinePackBtn'),settings=$('#settingsBtn'),alerts=$('#ccAlertsToggle');
   offline.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>');
