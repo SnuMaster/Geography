@@ -240,9 +240,9 @@ test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed ent
  assert.match(lunch.address,/神宮前4-32-13.*3F/);
  assert.equal(humanMade.modeFromPrevious,'walk');
  assert.equal(fender.modeFromPrevious,'walk');
- const subway=legs[1].parts.find(part=>part.lineId==='TokyoMetro.Fukutoshin');
- assert.deepEqual([subway.fromJa,subway.toJa,subway.geometryAccuracy],['新宿三丁目','明治神宮前〈原宿〉','mapped']);
- assert.equal(legs[1].fare.passEligible,true);
+ const surface=legs[1].parts.find(part=>part.lineId==='JR-East.Yamanote');
+ assert.deepEqual([surface.fromJa,surface.toJa,surface.geometryAccuracy],['新宿','原宿','mapped']);
+ assert.equal(legs[1].fare.passExtraMax,155);
  assert.match(humanMade.address,/神宮前6-25-10/);
  assert.match(teras.address,/ハラカド.*3F/);
  assert.match(bakery.address,/オモカド.*3F/);
@@ -418,7 +418,7 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  assert.equal(butter.diningBooking,undefined);
  const jan11Legs=b.routes.days['4-main'];
  assert.deepEqual(jan11Legs.slice(0,2).map(l=>l.parts.find(p=>p.lineId).lineId),['Toei.Oedo','JR-East.ChuoRapid']);
- assert.equal(jan11Legs.reduce((sum,l)=>sum+l.fare.icYen,0),1174);
+ assert.equal(jan11Legs.reduce((sum,l)=>sum+l.fare.icYen,0),1195);
  for(const [i,leg] of jan11Legs.entries()){
   assert(T.minutes(towerStops[i+1].start)-T.minutes(towerStops[i].end)>=leg.durationMinutes,leg.from+' → '+leg.to);
  }
@@ -513,7 +513,7 @@ test('Jan 19 goes from Ueno to Iwamotocho and reaches Shibuya before Shinjuku an
   assert(leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped'));
   assert(leg.durationMinutes<=T.minutes(to.start)-T.minutes(from.end));
  }
- assert.deepEqual(legs.find(l=>l.fromUid===dinner.uid).parts.filter(p=>p.mode==='metro').map(p=>p.lineId),['TokyoMetro.Hanzomon','Toei.Oedo']);
+ assert.deepEqual(legs.find(l=>l.fromUid===dinner.uid).parts.filter(p=>['rail','metro'].includes(p.mode)).map(p=>p.lineId),['JR-East.Yamanote']);
  assert.deepEqual(legs[0].parts.filter(p=>p.mode==='metro').map(p=>p.to),['도초마에','우에노오카치마치']);
  const observatory=stops.at(-3);
  const [inbound,outbound]=legs.slice(-3,-1);
@@ -592,7 +592,7 @@ test('active routes retain continuous public endpoints and explicit reference-on
  assert.equal(ichiran.diningBooking,undefined);
  assert.equal(nikko.railOrders.find(order=>order.service==='스페이시아 X 12호').leg,toIchiran.legIndex);
  assert.equal(toIchiran.fare.purchaseQuote.amount,21700);
- assert.equal(toIchiran.fare.icYen+toHotel.fare.icYen,4509);
+ assert.equal(toIchiran.fare.icYen+toHotel.fare.icYen,4432);
  assert.deepEqual(toHotel.parts.filter(part=>part.mode==='metro').map(part=>[part.fromJa,part.toJa]),[['新宿','西新宿五丁目']]);
  assert(T.minutes(ichiran.start)-T.minutes(nikkoStops[6].end)>=toIchiran.durationMinutes);
  assert(T.minutes(hotel.start)-T.minutes(ichiran.end)>=toHotel.durationMinutes);
@@ -626,12 +626,12 @@ test('recorded payments and the reference bus fare use separate totals',()=>{
  assert.notEqual(b.routes.days['1-main'][2].expenseUid,b.routes.days['1-main'][2].legId);
  const express=Core.itineraryExpense([],{day:nikko.n,variant:'main',type:'leg',uid:out.legId},'KRW',21000,'교통비');
  assert.deepEqual(Core.expenses(Core.tripExpenses(b.data,b.routes,express,()=> 'main').items,1).total,Core.expenses(items,1).total);
- assert.equal(Fare.summarize([out],{scope:'japan-rail'}).ic,1989);
+ assert.equal(Fare.summarize([out],{scope:'japan-rail'}).ic,1912);
  assert.equal(Fare.format(out.fare,out),'특급권 결제 · 21,000원');
  const [back,hotelReturn]=b.routes.days[nikko.n+'-main'].slice(-2);
  const planned=Fare.summarize([back,hotelReturn],{scope:'japan-rail'});
  assert.equal(Fare.format(back.fare,back),'특급권 기록 금액 · 21,700원');
- assert.deepEqual([planned.krw,planned.ic,planned.prepaid.KRW],[21700,1989,0]);
+ assert.deepEqual([planned.krw,planned.ic,planned.prepaid.KRW],[21700,1912,0]);
  const correction=Core.itineraryExpense([],{day:nikko.n,variant:'main',type:'leg',uid:back.legId},'KRW',21700,'교통비');
  const actual=Core.tripExpenses(b.data,b.routes,correction,()=> 'main').items.find(item=>item.id===correction[0].id);
  assert.equal(actual.tripPayment,undefined);

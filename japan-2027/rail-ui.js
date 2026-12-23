@@ -85,6 +85,7 @@ const RAIL_LINES={
  'Toei.Shinjuku':{code:'S',color:'#6cbb5a',shape:'circle'},
  'Toei.Oedo':{code:'E',color:'#b6007a',shape:'circle'},
  'JR-East.Yamanote':{code:'JY',color:'#80c342',shape:'square'},
+ 'JR-East.JobanRapid':{code:'JJ',color:'#00b261',shape:'square'},
  'JR-East.ChuoRapid':{code:'JC',color:'#f15a22',shape:'square'},
  'JR-East.Chuo':{code:'JC',color:'#f15a22',shape:'square'},
  'JR-East.Ome':{code:'JC',color:'#f15a22',shape:'square'},
@@ -178,8 +179,9 @@ for(const [id,rows]of Object.entries({
  'Odakyu.Odawara':[['OH07','시모키타자와','下北沢'],['OH10','고토쿠지','豪徳寺'],['OH01','신주쿠','新宿']],
  'Odakyu.Enoshima':[['OE16','가타세에노시마','片瀬江ノ島']],
  'Tokyu.Setagaya':[['SG07','미야노사카','宮の坂'],['SG08','야마시타','山下']],
- 'JR-East.Yamanote':[['JY02','간다','神田'],['JY06','우구이스다니','鶯谷'],['JY18','요요기','代々木']],
+ 'JR-East.Yamanote':[['JY01','도쿄','東京'],['JY07','닛포리','日暮里'],['JY28','하마마쓰초','浜松町'],['JY02','간다','神田'],['JY06','우구이스다니','鶯谷'],['JY18','요요기','代々木']],
  'JR-East.KeihinTohokuNegishi':[['JK30','우에노','上野'],['JK31','우구이스다니','鶯谷'],['JK26','도쿄','東京'],['JK28','아키하바라','秋葉原'],['JK24','신바시','新橋'],['JK27','간다','神田']],
+ 'JR-East.JobanRapid':[['JJ02','닛포리','日暮里'],['JJ05','기타센주','北千住']],
  'JR-East.ChuoRapid':[['JC02','간다','神田'],['JC04','요쓰야','四ツ谷']],
  'TokyoMetro.Hanzomon':[['Z01','시부야','渋谷'],['Z02','오모테산도','表参道'],['Z03','아오야마잇초메','青山一丁目'],['Z06','구단시타','九段下']],
  'JR-East.ChuoSobuLocal':[['JB08','히가시나카노','東中野'],['JB14','요쓰야','四ツ谷'],['JB28','모토야와타','本八幡']],
@@ -187,7 +189,7 @@ for(const [id,rows]of Object.entries({
  'JR-East.Yokosuka':[['JO09','오후나','大船']],
  'JR-East.Tokaido':[['JT07','오후나','大船']],
  'JR-East.Ome':[['JC55','하이지마','拝島'],['JC56','우시하마','牛浜']],
- 'Enoden.Enoden':[['EN06','에노시마','江ノ島'],['EN08','가마쿠라고교앞','鎌倉高校前'],['EN13','유이가하마','由比ヶ浜']],
+ 'Enoden.Enoden':[['EN06','에노시마','江ノ島'],['EN09','시치리가하마','七里ヶ浜'],['EN08','가마쿠라고교앞','鎌倉高校前'],['EN13','유이가하마','由比ヶ浜']],
  'JR-East.Yokosuka':[['JO07','가마쿠라','鎌倉']]
 }))RAIL_STATION_NUMBERS[id]=[...(RAIL_STATION_NUMBERS[id]||[]),...rows];
 // JR East official station-number layout and major-station abbreviations:

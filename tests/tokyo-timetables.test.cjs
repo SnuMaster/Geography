@@ -18,7 +18,8 @@ test('every active rail part has a timetable profile, booked service or official
   2:['https://timetables.jreast.co.jp/en/timetable/list0866.html','쇼난신주쿠라인 공식 시간표'],
   7:['https://www.enoden.co.jp/train/station/kamakura/time-table/','에노덴 공식 시간표'],
   10:['https://www.enoden.co.jp/train/station/hase/time-table/','에노덴 공식 시간표'],
-  14:['https://www.odakyu.jp/romancecar/timetable/','로망스카 공식 시간표']
+  11:['https://www.enoden.co.jp/train/station/shichirigahama/time-table/','에노덴 공식 시간표'],
+  15:['https://www.odakyu.jp/romancecar/timetable/','로망스카 공식 시간표']
  };
  const cafeLookups={
   M15:['https://www.tokyometro.jp/station/kasumigaseki/timetable/index.html','마루노우치선 공식 시간표'],
@@ -73,7 +74,7 @@ test('every active rail part has a timetable profile, booked service or official
    continue;
   }
   // Routes switched on 2026-12-23 after comparing every transit leg with Google Maps.
-  const compared={'Toei.Oedo':'도에이 오에도선 공식 시간표','Toei.Shinjuku':'도에이 신주쿠선 공식 시간표','TokyoMetro.Hanzomon':'한조몬선 공식 시간표','JR-East.ChuoSobuLocal':'주오·소부선 공식 시간표'}[part.lineId];
+  const compared={'Toei.Oedo':'도에이 오에도선 공식 시간표','Toei.Shinjuku':'도에이 신주쿠선 공식 시간표','TokyoMetro.Hanzomon':'한조몬선 공식 시간표','JR-East.ChuoSobuLocal':'주오·소부선 공식 시간표','JR-East.JobanRapid':'JR 조반선 공식 시간표'}[part.lineId];
   if(compared&&part.departureInfo?.checkedAt==='2026-12-23'){
    assert.equal(part.departureInfo.kind,'official-lookup');
    assert.ok(ctx.api.html(leg.dayNumber,leg,part,{},true).includes(compared));

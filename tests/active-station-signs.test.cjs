@@ -26,12 +26,13 @@ const verified={
  'JR-East.KeihinTohokuNegishi':{'桜木町':'JK11','横浜':'JK12'},
  'JR-East.ShonanShinjuku':{'新宿':'JS20','横浜':'JS13'},
  'JR-East.Yokosuka':{'鎌倉':'JO07'},
- 'JR-East.Yamanote':{'新宿':'JY17','新橋':'JY29','渋谷':'JY20','原宿':'JY19','秋葉原':'JY03','御徒町':'JY04','上野':'JY05','池袋':'JY13'},
+ 'JR-East.JobanRapid':{'日暮里':'JJ02','北千住':'JJ05'},
+ 'JR-East.Yamanote':{'東京':'JY01','日暮里':'JY07','浜松町':'JY28','新宿':'JY17','新橋':'JY29','渋谷':'JY20','原宿':'JY19','秋葉原':'JY03','御徒町':'JY04','上野':'JY05','池袋':'JY13'},
  'Keio.Inokashira':{'吉祥寺':'IN17','下北沢':'IN05'},
  'Minatomirai.Minatomirai':{'横浜':'MM01','馬車道':'MM04'},
  'Odakyu.Odawara':{'下北沢':'OH07','豪徳寺':'OH10','新宿':'OH01'},
  'Odakyu.Enoshima':{'片瀬江ノ島':'OE16'},
- 'Enoden.Enoden':{'江ノ島':'EN06','鎌倉高校前':'EN08','長谷':'EN12','鎌倉':'EN15'},
+ 'Enoden.Enoden':{'江ノ島':'EN06','鎌倉高校前':'EN08','七里ヶ浜':'EN09','長谷':'EN12','鎌倉':'EN15'},
  'Tokyu.Toyoko':{'横浜':'TY21','渋谷':'TY01'},
  'Tokyu.Setagaya':{'宮の坂':'SG07','山下':'SG08'},
  'NaritaExpress':{'나리타공항 제2·3터미널':'JO36','신주쿠':'JS20'},
@@ -127,7 +128,7 @@ test('station sign lookups keep JR and subway codes separate at shared stations'
 
 test('Romancecar and Narita Express display a service mark alongside their station numbers',()=>{
  const cases=[
-  {day:6,index:13,asset:'romancecar.svg',codes:['OE16','OH01']},
+  {day:6,index:14,asset:'romancecar.svg',codes:['OE16','OH01']},
   {day:1,index:2,asset:'narita-express.png',codes:['JO36','JS20']}
  ];
  for(const {day,index,asset,codes} of cases){
@@ -145,7 +146,7 @@ test('Romancecar and Narita Express display a service mark alongside their stati
 test('loading a saved Romancecar route restores its Shinjuku station sign and fare split',()=>{
  const savedDay=structuredClone(data.days.find(day=>day.n===6));
  const savedLegs=structuredClone(routes.days['6-main']);
- const leg=savedLegs[13],morning=savedLegs[1];
+ const leg=savedLegs[14],morning=savedLegs[1];
  for(const saved of [leg,morning]){
   const ride=saved.parts.find(part=>part.mode==='rail');
   delete ride.toStationLineId;

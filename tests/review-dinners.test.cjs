@@ -24,7 +24,7 @@ test('Kawaguchiko and Nikko both stop for dinner in Shinjuku before returning to
  assert.equal(ichiran.planKey,'ichiranNishiShinjuku');
  assert(nikko.meals.includes(ichiran.name));
  assert.deepEqual([toIchiran.toUid,fromIchiran.fromUid,fromIchiran.toUid],[ichiran.uid,ichiran.uid,nikkoStops.at(-1).uid]);
- assert.equal(toIchiran.fare.icYen+fromIchiran.fare.icYen,4509);
+ assert.equal(toIchiran.fare.icYen+fromIchiran.fare.icYen,4432);
  for(const [stops,legs] of [[fujiStops,fujiLegs],[nikkoStops,nikkoLegs]]){
   assert.deepEqual(C.warnings(stops,legs).filter(w=>['overlap','travel'].includes(w.type)),[]);
  }

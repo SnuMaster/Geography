@@ -69,7 +69,7 @@ test('the Nikko timetable summary lists each boarding once and shows the named t
  ctx.state={...state,data:active.data};
  try{
   const names=leg=>Array.from(ctx.routeServiceNames({...leg,dayNumber:day.n}));
-  const local=['도에이 오에도선','JR 주오·소부선 각역정차','히비야선'];
+  const local=['도에이 오에도선','JR 야마노테선','JR 조반선 쾌속'];
   assert.deepEqual(names(outbound),[...local,'스페이시아 X 5호']);
   assert.deepEqual(names(inbound),['스페이시아 X 12호',...local.slice(1).reverse()]);
   assert.deepEqual(names(hotelReturn),[local[0]]);
@@ -96,7 +96,7 @@ test('the active trip transport window shows plan fares, buses and operator look
  };
  const outbound=panel(2,1),inbound=panel(2,7);
  assert.match(outbound,/스페이시아 X 5호.*기타센주 10:12 → 도부닛코 11:49/s);
- assert.match(outbound,/21,000원 \+ 1,989엔/);
+ assert.match(outbound,/21,000원 \+ 1,912엔/);
  assert.match(inbound,/예약 확인 · 스페이시아 X 12호.*도부닛코 17:44 → 기타센주 19:21/s);
  for(const [html,boardings] of [[outbound,4],[inbound,3],[panel(2,8),1]]){
   assert.equal((html.match(/class="compact-station-pair"/g)||[]).length,boardings);
@@ -106,8 +106,9 @@ test('the active trip transport window shows plan fares, buses and operator look
  assert.match(panel(2,2),/tobu-bus.svg.*12:15 → 12:21/s);
  assert.match(panel(2,3),/tobu-bus.svg.*13:19 → 13:58/s);
  assert.match(panel(5,4),/fujikyu-bus.png.*12:45 → 13:12/s);
- assert.match(panel(6,10),/EN12.*EN06.*에노덴 공식 시간표/s);
- assert.match(panel(6,14),/19:39.*20:48.*OE16.*OH01/s);
+ assert.match(panel(6,10),/EN12.*EN09.*에노덴 공식 시간표/s);
+ assert.match(panel(6,11),/EN09.*EN06.*에노덴 공식 시간표/s);
+ assert.match(panel(6,15),/19:39.*20:48.*OE16.*OH01/s);
  assert.match(panel(13,2),/06:20.*10:26.*kyungbuk-express.png/s);
  const walk=panel(6,8);
  assert.match(walk,/data-movement-part="walk".*하세역.*가마쿠라 대불 고토쿠인.*data-plan-movement="8"/s);
