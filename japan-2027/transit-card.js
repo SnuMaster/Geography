@@ -50,10 +50,10 @@ window.TransitCard=(()=>{
   'TokyoMonorail.HanedaAirport|모노레일 하마마쓰초|하네다공항 제3터미널':'하네다공항 방면|羽田空港方面',
   'Special.Direct|나리타공항 제2·3터미널|신주쿠':'신주쿠행|新宿行','Special.Direct|신주쿠|가와구치코':'가와구치코행|河口湖行','Special.Direct|가와구치코|신주쿠':'신주쿠행|新宿行',
   'Tobu.TobuSkytree|기타센주|도부닛코':'도부닛코행|東武日光行','Tobu.Nikko|도부닛코|기타센주':'아사쿠사행|浅草行',
-  'TobuBus.Nikko.YK|東武日光駅|西参道入口':'유모토온센행|湯元温泉行','TobuBus.Nikko.YK|西参道入口|中禅寺温泉':'유모토온센행|湯元温泉行','TobuBus.Nikko.YK|中禅寺温泉|東武日光駅':'도부닛코역 방면|東武日光駅方面',
+  'TobuBus.Nikko.YK|東武日光駅|西参道入口':'유모토온센행|湯元温泉行','TobuBus.Nikko.YK|西参道入口|中禅寺温泉':'유모토온센행|湯元温泉行','TobuBus.Nikko.YK|中禅寺温泉|東武日光駅':'도부닛코역 방면|東武日光駅方面','TobuBus.Nikko.YK|中禅寺温泉|神橋':'도부닛코역 방면|東武日光駅方面',
   'KeioBus.Shibu64|진난 1초메|혼마치 3초메':'나카노역행|中野駅行'
  };
- const STOPS_KO={'東武日光駅':'도부닛코역','西参道入口':'니시산도 입구','中禅寺温泉':'주젠지온센','河口湖駅':'가와구치코역','河口湖自然生活館':'가와구치코 자연생활관','河口湖美術館':'가와구치코 미술관'};
+ const STOPS_KO={'東武日光駅':'도부닛코역','西参道入口':'니시산도 입구','神橋':'신쿄','中禅寺温泉':'주젠지온센','河口湖駅':'가와구치코역','河口湖自然生活館':'가와구치코 자연생활관','河口湖美術館':'가와구치코 미술관'};
  // Only lines whose trains stop everywhere: station numbers then count the stops.
  const EVERY_STOP=new Set(['Toei.Oedo','JR-East.Yamanote','JR-East.ChuoSobuLocal','Yurikamome.Yurikamome','TokyoMetro.Ginza','TokyoMetro.Marunouchi','TokyoMetro.Hibiya','TokyoMetro.Hanzomon']);
  const LOOP={'JR-East.Yamanote':30};

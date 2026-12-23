@@ -7,7 +7,7 @@ test('rail totals count full payments and express surcharges once in their payme
  assert.equal(total('01/09'),'42,700원 + 3,824엔');
  assert.equal(total('01/10'),'0원 + 1,373엔');
  assert.equal(total('01/12'),'76,590원 + 356엔');
- const enoshima=F.summarize([routes.days['6-main'][11]],{scope:'japan-rail'});
+ const enoshima=F.summarize([routes.days['6-main'][12]],{scope:'japan-rail'});
  assert.equal(enoshima.prepaid.JPY,700);
  assert.equal(enoshima.ic,649);
  assert.equal(F.totalLabel(enoshima),'0원 + 1,349엔');
