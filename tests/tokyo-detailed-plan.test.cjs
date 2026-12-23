@@ -160,7 +160,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
   ['maruhideNikko','tsumikko','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','ninoyaShimbashi','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
-  ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','kukuru','fugetsu'],['okomeOkazu','suzuCafeGinza','sushiden'],
+  ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','kukuru','fugetsu'],['okomeOkazu','suzuCafeGinza','ginzaLion','sushiden'],
   ['nabegoya2027','haidilaoYokohama'],['negishi','sweetCheckOmotesando','bebuya'],['shaoyangchunAkiba'],['unagiKikuchi','bistrotAbientot']
  ];
  const days=b.data.days.slice(1,12);
@@ -452,8 +452,8 @@ test('Midtown illumination fits after the Ginza sushi booking and before the hot
  assert.deepEqual(outbound.parts[0].coords[0],[light.lat,light.lng]);
  assert.equal(outbound.parts.find(p=>p.mode==='metro').lineId,'Toei.Oedo');
 });
-test('Ginza has rooftop and indoor choices and a clothing stop before the confirmed sushi dinner',()=>{
- const day=dayFor('01/15'),stops=day.variants[0].stops,index=stops.findIndex(s=>s.planKey==='ginzaSixGarden');
+test('Ginza has a beer hall and a clothing stop before the confirmed sushi dinner',()=>{
+ const day=dayFor('01/15'),stops=day.variants[0].stops,index=stops.findIndex(s=>s.planKey==='ginzaLion');
  const [muji,hands,cafe,garden,ancora,dover,sushi]=stops.slice(index-3,index+4);
  assert.doesNotMatch(JSON.stringify(day),/artAquarium|아트 아쿠아리움|kabukizaTsuchigumo/);
  assert.equal(muji.planKey,'muji');
@@ -464,10 +464,9 @@ test('Ginza has rooftop and indoor choices and a clothing stop before the confir
  assert.equal(cafe.start,'15:30');
  assert.equal(cafe.diningBooking.status,'confirmed');
  assert.equal(garden.time,'16:20~16:50');
- assert.match(garden.name,/옥상정원 또는 긴자 츠타야 서점/);
- assert.match(garden.description,/RF 옥상정원이나 6층 긴자 츠타야 서점 중 한 곳/);
- assert.match(garden.address,/銀座6丁目10-1/);
- assert.deepEqual([garden.details.costMin,garden.details.costMax],[0,0]);
+ assert.match(garden.name,/긴자 라이온 비어홀 본점/);
+ assert.match(garden.address,/銀座7-9-20/);
+ assert.match(garden.details.reservationNote,/예약을 받지 않아요/);
  assert.equal(dover.planKey,'doverStreetMarketGinza');
  assert.equal(dover.kind,'shopping');
  assert.equal(dover.time,'17:23~17:45');
