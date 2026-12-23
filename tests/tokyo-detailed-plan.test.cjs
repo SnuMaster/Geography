@@ -441,12 +441,12 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  assert.deepEqual(outbound.parts.filter(part=>part.mode==='metro').map(part=>[part.from,part.to]),[['신바시','아카사카미쓰케'],['아카사카미쓰케','신주쿠산초메']]);
 });
 test('Midtown illumination fits after the Ginza sushi booking and before the hotel return',()=>{
- const day=dayFor('01/15'),[sushi,light,hotel]=day.variants[0].stops.slice(-3),[inbound,outbound]=b.routes.days['8-main'].slice(-2);
- assert.deepEqual([sushi.planKey,light.planKey,hotel.planKey],['sushiden','midtownGardenIllumination','hotel']);
+ const day=dayFor('01/15'),[sushi,roof,light,hotel]=day.variants[0].stops.slice(-4),[inbound,outbound]=b.routes.days['8-main'].slice(-2);
+ assert.deepEqual([sushi.planKey,roof.planKey,light.planKey,hotel.planKey],['sushiden','ginzaSixGarden','midtownGardenIllumination','hotel']);
  assert.equal(sushi.diningBooking.arrival,'2027-01-15T18:00');
- assert.equal(light.time,'20:40~21:05');
+ assert.equal(light.time,'21:05~21:35');
  assert.match(light.details.hours,/2027\/2\/23까지 17:00~23:00/);
- assert(T.minutes(light.start)-T.minutes(sushi.end)>=inbound.durationMinutes);
+ assert(T.minutes(light.start)-T.minutes(roof.end)>=inbound.durationMinutes);
  assert(T.minutes(hotel.start)-T.minutes(light.end)>=outbound.durationMinutes);
  assert.deepEqual(inbound.parts.at(-1).coords.at(-1),[light.lat,light.lng]);
  assert.deepEqual(outbound.parts[0].coords[0],[light.lat,light.lng]);
