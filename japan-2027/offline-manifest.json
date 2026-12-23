@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91357456,
+  "totalBytes": 91357517,
   "files": [
     {
       "path": "account-ui.css",
@@ -593,8 +593,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38334,
-      "sha256": "ad4c6d37b53717cad82388d0fcb999bc9ea4191ab37ce203449c26dca8f532df"
+      "bytes": 37696,
+      "sha256": "1f8a3de56e7d09dc3715c4061136e98f3e512b140f5f31e67d6b2309aa2b07b8"
     },
     {
       "path": "interaction-ui.js",
@@ -707,14 +707,14 @@
     {
       "path": "original-sidebar.css",
       "kind": "shell",
-      "bytes": 12999,
-      "sha256": "8fa2a424bfd91def03bf858e5dd7a62dda668fd855aa5522fdabd13596652cb9"
+      "bytes": 13206,
+      "sha256": "42838899dc7fbbc4f919136d4323de44bf053d349183b78016bbdb12563ea5bd"
     },
     {
       "path": "original-sidebar.js",
       "kind": "shell",
-      "bytes": 15329,
-      "sha256": "03821bd4ce62abf3e03bfe610491fe4fff6c933632c065fac485cd55513a8f51"
+      "bytes": 12720,
+      "sha256": "cfc8445b37e4fec9336fcd3168f14439dc8bd91d4b35e465b0c271ded60e4c2b"
     },
     {
       "path": "personal-sync.js",
@@ -737,8 +737,8 @@
     {
       "path": "lobby-mobile.css",
       "kind": "shell",
-      "bytes": 16971,
-      "sha256": "4516fe46d164566bb2b50f31add292e926a60f062c28f1064d4c2d8d76636472"
+      "bytes": 20072,
+      "sha256": "1678245196824b30b643d6aa44a02397d0a145405dae482d077543724d3129bb"
     },
     {
       "path": "rail-departure-profiles.js",
