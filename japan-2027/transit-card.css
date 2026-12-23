@@ -136,3 +136,6 @@
 }
 /* The assistant chat is retired; its code still carries sign-in, sync and expense records. */
 :is(#assistantToggle,#assistantPanel){display:none!important}
+/* Schedule times share the card's numerals, so 08:00 always fits its column. */
+body.command-center.travel-shell.original-sidebar #stopList .stop-card .stop-time{font-family:KisekiSerif,'Noto Serif KR',serif;font-weight:600;white-space:normal}
+body.command-center.travel-shell.original-sidebar #stopList .stop-card .stop-time>span:first-child{white-space:nowrap}

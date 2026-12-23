@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91357517,
+  "totalBytes": 91357876,
   "files": [
     {
       "path": "account-ui.css",
@@ -593,8 +593,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 37696,
-      "sha256": "1f8a3de56e7d09dc3715c4061136e98f3e512b140f5f31e67d6b2309aa2b07b8"
+      "bytes": 37691,
+      "sha256": "f66e9bc29452e4ad1814d6230f6be94b132eb067aa0f1336d277956323ca9274"
     },
     {
       "path": "interaction-ui.js",
@@ -1853,8 +1853,8 @@
     {
       "path": "transit-card.css",
       "kind": "shell",
-      "bytes": 12046,
-      "sha256": "b7d6babd6903fe362b32fa002f02fefaff6e3556261019d69f7e83fd6c85d156"
+      "bytes": 12410,
+      "sha256": "31165d7303630f3b7d964253d71a8ea9f0eaf6c4dae275d11ced6d0249629816"
     },
     {
       "path": "assets/fonts/kiseki-serif-600.woff2",
