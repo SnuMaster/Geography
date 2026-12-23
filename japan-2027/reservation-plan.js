@@ -220,7 +220,7 @@
    });
   }
   const pass=context.metadata?.transportPlan?.pass;
-  if(pass?.purchased)push({key:'tokyo-subway-ticket-72h',group:'rail',day:10,variant:'main',name:'Tokyo Subway Ticket 72시간권 (실물)',kind:'결제 완료',paymentStatus:'paid',date:'1/17~1/19 사용 계획',note:'16,400원 선결제 · 첫 개찰부터 72시간 · JR·사철 제외',url:pass.source,source:pass.source,details:['1/17 오전 첫 개찰 목표 · 실제 개시 시각에 따라 만료 시각 변경','예약한 실물권 바우처 교환 조건 확인','도쿄메트로·도에이 지하철만 적용']});
+  if(pass?.purchased)push({key:'tokyo-subway-ticket-72h',group:'rail',day:10,variant:'main',name:'Tokyo Subway Ticket 72시간권 (실물)',kind:'결제 완료',paymentStatus:'paid',date:'1/17~1/19 사용 계획',note:'16,400원 선결제 · 첫 개찰부터 72시간 · JR·사철 제외',url:pass.source,source:pass.source,details:['1/17 오전 첫 개찰 목표 · 실제 개시 시각에 따라 만료 시각 변경','1/8 신주쿠역(오에도선) 여행자용 발매기에서 QR 바우처를 실물로 교환 · 1/17까지 개찰구에 넣지 않기','도쿄메트로·도에이 지하철만 적용']});
   const romance=find('romancecarEnoshima');
   if(romance){
    const opening=saleOpening(romance.day,start,10),order=romance.day.railOrders?.find(o=>o.service.includes('로망스카'));
