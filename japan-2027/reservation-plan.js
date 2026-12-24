@@ -159,6 +159,7 @@
    ['bebuya','https://tabelog.com/tokyo/A1303/A130301/13249575/','HULIC & New SHIBUYA 5층 · 친구 포함 3인 와규 무한리필.'],
    ['okkon','https://restaurant.ikyu.com/124794','요코하마 베이쿼터 5층 · 와규 스키야키 정식.'],
    ['maruhideNikko','https://tabelog.com/tochigi/A0903/A090301/9010089/','니시산도 정류장에서 도보 약 3분 · 유바동과 유바라멘 · 현금만.'],
+   ['kayabaCoffee','https://yoyaku.toreta.in/kayabacoffee','우에노 야나카 · 1916년 목조 건물 2층 다다미방 · 커피와 푸딩.'],
    ['unagiKikuchi','https://tabelog.com/tokyo/A1302/A130204/13292343/','고덴마초역 근처 이와모토초 매장 · 점심 장어덮밥 세트 1,900엔부터.'],
    ['kamakuraShokudo','https://tabelog.com/kanagawa/A1404/A140402/14056809/','가마쿠라 고마치도리 · 쇼난 돼지고기 된장구이·전갱이 튀김 정식.'],
    ['shaoyangchunAkiba','https://www.hotpepper.jp/strJ001286505/','1/18 12:30 · 1인 금연 테이블 좌석만 · 핫페퍼 즉시 예약 완료 화면 확인. 온라인 변경·취소 조작 기한 1/18 00:00(1/17 자정), 취소 수수료 금액 미표시.'],

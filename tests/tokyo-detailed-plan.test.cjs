@@ -647,7 +647,7 @@ test('morning cafes open the Yokohama and Ueno days',()=>{
  assert.equal(dayFor('01/16').variants[0].stops[0].end,'08:50');
  const kayaba=at('01/19','kayabaCoffee');
  assert.equal(dayFor('01/19').variants[0].stops[0].end,'09:10');
- assert.match(kayaba.details.reservationNote,/예약 전.*座敷/);
+ assert.match(kayaba.details.reservationNote,/예약 완료.*座敷/);assert.equal(kayaba.diningBooking.arrival,'2027-01-19T10:15');
  assert.equal(b.routes.days['12-main'][0].fare.icYen,317);
  assert.equal(at('01/19','shitamachiMuseum'),undefined);
 });
