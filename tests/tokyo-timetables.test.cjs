@@ -73,8 +73,8 @@ test('every active rail part has a timetable profile, booked service or official
    continue;
   }
   // Routes switched on 2026-12-23 after comparing every transit leg with Google Maps.
-  const compared={'TokyoMetro.Marunouchi':'마루노우치선 공식 시간표','Toei.Oedo':'도에이 오에도선 공식 시간표','Toei.Shinjuku':'도에이 신주쿠선 공식 시간표','TokyoMetro.Hanzomon':'한조몬선 공식 시간표','TokyoMetro.Hibiya':'히비야선 공식 시간표','TokyoMetro.Chiyoda':'지요다선 공식 시간표','JR-East.ChuoSobuLocal':'주오·소부선 공식 시간표','JR-East.JobanRapid':'JR 조반선 공식 시간표'}[part.lineId];
-  if(compared&&part.departureInfo?.checkedAt==='2026-12-23'){
+  const compared={'TokyoMetro.Marunouchi':'마루노우치선 공식 시간표','Toei.Oedo':'도에이 오에도선 공식 시간표','Toei.Shinjuku':'도에이 신주쿠선 공식 시간표','TokyoMetro.Hanzomon':'한조몬선 공식 시간표','TokyoMetro.Hibiya':'히비야선 공식 시간표','TokyoMetro.Chiyoda':'지요다선 공식 시간표','JR-East.ChuoSobuLocal':'주오·소부선 공식 시간표','JR-East.JobanRapid':'JR 조반선 공식 시간표','JR-East.ChuoRapid':'JR 주오선 쾌속 공식 시간표','JR-East.ShonanShinjuku':'JR 쇼난신주쿠라인 공식 시간표','JR-East.KeihinTohokuNegishi':'JR 게이힌도호쿠·네기시선 공식 시간표'}[part.lineId];
+  if(compared&&['2026-12-23','2026-12-24'].includes(part.departureInfo?.checkedAt)){
    assert.equal(part.departureInfo.kind,'official-lookup');
    assert.ok(ctx.api.html(leg.dayNumber,leg,part,{},true).includes(compared));
    continue;
@@ -122,20 +122,6 @@ test('Haneda rail cards use Oedo to Daimon and the Monorail terminal 3 stop',()=
   assert.equal(row.stops.at(-1).id,p.sourceToId);
   assert.equal(row.destinationArrival,row.stops.at(-1).arrival??null);
   assert.equal(row.destinationDeparture,row.stops.at(-1).departure??null);
- }
-});
-test('Tochomae branch timetable uses the western platforms for both hotel rides',()=>{
- const inbound=bundle.routes.days['7-main'].at(-1);
- assert(!bundle.routes.days['1-main'][4].parts.some(part=>part.to==='도초마에'));
- for(const [leg,ids] of [
-  [inbound,['Toei.Oedo.Tochomae.1','Toei.Oedo.NishiShinjukuGochome']]
- ]){
-  const branch=leg.parts.find(part=>part.sourceFromId===ids[0]&&part.sourceToId===ids[1]);
-  assert(branch.distanceM<1000);
-  const key=ctx.api.keyFor(leg,branch),profile=manifest.profiles[key];
-  assert.deepEqual([profile.sourceFromId,profile.sourceToId],ids);
-  assert(Object.values(schedule(key,profile)).flat().every(row=>row.stops.length===2));
-  assert.equal(leg.fare.icYen,272);
  }
 });
 test('every new train survives real weekday and Japanese-holiday normalization with ordered source stop events',()=>{

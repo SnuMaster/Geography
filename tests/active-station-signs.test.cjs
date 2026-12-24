@@ -23,8 +23,8 @@ const {api,number}=vm.runInContext('({api:RailDepartures,number:railStationNumbe
 const verified={
  'JR-East.ChuoRapid':{'新宿':'JC05','吉祥寺':'JC11','東京':'JC01'},
  'JR-East.ChuoSobuLocal':{'新宿':'JB10','東中野':'JB08','吉祥寺':'JB02','秋葉原':'JB19','両国':'JB21'},
- 'JR-East.KeihinTohokuNegishi':{'桜木町':'JK11','横浜':'JK12'},
- 'JR-East.ShonanShinjuku':{'新宿':'JS20','横浜':'JS13'},
+ 'JR-East.KeihinTohokuNegishi':{'関内':'JK10','桜木町':'JK11','横浜':'JK12'},
+ 'JR-East.ShonanShinjuku':{'新宿':'JS20','渋谷':'JS19','横浜':'JS13'},
  'JR-East.Yokosuka':{'鎌倉':'JO07'},
  'JR-East.JobanRapid':{'日暮里':'JJ02','北千住':'JJ05'},
  'JR-East.Yamanote':{'東京':'JY01','日暮里':'JY07','浜松町':'JY28','新宿':'JY17','新橋':'JY29','渋谷':'JY20','原宿':'JY19','秋葉原':'JY03','御徒町':'JY04','上野':'JY05','池袋':'JY13'},
@@ -98,9 +98,9 @@ test('all active rail legs and their departure profiles show the checked station
 test('compact pairs keep verified line shapes and separate direct-service endpoint styles',()=>{
  const parts=Object.values(routes.days).flat().flatMap(leg=>leg.parts);
  const find=id=>parts.find(part=>part.lineId===id);
- const metro=api.stationPair(find('TokyoMetro.Ginza'));
+ const metro=api.stationPair(find('TokyoMetro.Hibiya'));
  assert.match(metro,/endpoint-circle operator-station-number operator-outline/);
- assert.match(metro,/operator-station-line">G<\/span>/);
+ assert.match(metro,/operator-station-line">H<\/span>/);
  const setagaya=api.stationPair(find('Tokyu.Setagaya'));
  assert.match(setagaya,/endpoint-rounded operator-station-number operator-filled[^>]+--station-color:#fcc800;--station-ink:#111/);
  const keio=api.stationPair(find('Keio.Inokashira'));
