@@ -11,7 +11,7 @@ test('approved calendar has four excursions and the Yokohama waterfront itinerar
  assert.deepEqual(['01/09','01/12','01/13','01/16'].map(date=>dayFor(date).cityLabel),['닛코','가와구치코','가마쿠라·에노시마','요코하마']);
  const day=dayFor('01/16'),stops=day.variants[0].stops;
  assert.equal(day.title,'요코하마');
- assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['kannai','bashamichiJubankan','nabegoya2027','yokohamaMarineWalk','zonohanaHarborView','osanbashi','yokohamaChinatownWalk','hikawamaru','yokohamaSeaBassPier','yokohamaSeaBassBayQuarter','haidilaoYokohama','megaDonkiShibuya']);
+ assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['kannai','bashamichiJubankan','nabegoya2027','zonohanaHarborView','osanbashi','yokohamaChinatownWalk','hikawamaru','yokohamaSeaBassPier','yokohamaSeaBassBayQuarter','haidilaoYokohama','megaDonkiShibuya']);
  assert.deepEqual(stops.filter(stop=>stop.kind==='food').map(stop=>stop.planKey),['bashamichiJubankan','nabegoya2027','haidilaoYokohama']);
  assert.match(stops.find(stop=>stop.planKey==='yokohamaChinatownWalk').description,/배고프면.*왕푸징.*에도세이.*하나만/);
  const shipIndex=stops.findIndex(s=>s.planKey==='hikawamaru');
@@ -160,7 +160,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
   ['maruhideNikko','tsumikko','meguriCoffee','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','ninoyaShimbashi','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
-  ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','kukuru','fugetsu'],['okomeOkazu','suzuCafeGinza','sushiden'],
+  ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','fugetsu'],['okomeOkazu','suzuCafeGinza','sushiden'],
   ['bashamichiJubankan','nabegoya2027','haidilaoYokohama'],['negishi','dukeCafeShibuya','bebuya'],['shaoyangchunAkiba'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
  ];
  const days=b.data.days.slice(1,12);
@@ -657,6 +657,6 @@ test('outside the 72-hour pass, city hops use JR where the fare gap is small',()
  assert.deepEqual(lines('9-main',0),['JR-East.ShonanShinjuku','JR-East.KeihinTohokuNegishi']);
  assert.deepEqual(lines('9-main',-2),['JR-East.Tokaido','JR-East.Yamanote']);
  assert.deepEqual(lines('1-main',-1),['JR-East.SaikyoKawagoe']);assert.deepEqual(lines('11-main',0),['JR-East.SaikyoKawagoe']);
- assert.deepEqual(lines('4-main',8),['JR-East.KeihinTohokuNegishi']);assert.ok(lines('7-main',8).includes('JR-East.KeihinTohokuNegishi'));assert.deepEqual(lines('9-main',-1),['JR-East.Yamanote']);
+ assert.deepEqual(lines('4-main',8),['JR-East.KeihinTohokuNegishi']);assert.ok(lines('7-main',-2).includes('JR-East.KeihinTohokuNegishi'));assert.deepEqual(lines('9-main',-1),['JR-East.Yamanote']);
  const p=b.data.metadata.transportPlan.pasmo;assert.equal(p.total,p.days.reduce((n,d)=>n+d.amount,0));assert.ok(p.topups.reduce((n,d)=>n+d.amount,0)>=p.totalWithSeaBass);
 });
