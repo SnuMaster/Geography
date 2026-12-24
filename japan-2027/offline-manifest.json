@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91360747,
+  "totalBytes": 91361613,
   "files": [
     {
       "path": "account-ui.css",
@@ -1829,8 +1829,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1617696,
-      "sha256": "e6d457615427cddd0677ad906c06be96f223ea66e5a296e1848a976d709553c7"
+      "bytes": 1618562,
+      "sha256": "5b150c03a0d962307a47d48b0bb3b0affc47b44f129295db1a596018617960f2"
     },
     {
       "path": "west-data.json",
