@@ -255,8 +255,8 @@ test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed ent
   assert(leg.durationMinutes<=T.minutes(stops[index+1].start)-T.minutes(stops[index].end));
  }
  assert.ok([legs[2],legs[3],legs[4],legs[5],legs[6],legs[8],legs[9]].every(leg=>leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped')));
- assert.equal(cafe.diningBooking,undefined);
- assert.match(cafe.details.reservationNote,/예약 전.*전석 금연.*DUKE cafe/);
+ assert.deepEqual([cafe.diningBooking.status,cafe.diningBooking.arrival],['confirmed','2027-01-17T15:45']);
+ assert.match(cafe.details.reservationNote,/예약 완료.*전석 금연/);
  assert(!stops.some(s=>s.planKey==='pokemonCenterShibuya'));
  assert.match(bakery.details.thingsToDo.join(' '),/14:45.*TERAS/);
  assert.doesNotMatch(JSON.stringify(stops.slice(5,9)),/친구 합류|친구 약속|15:15|17:25/);

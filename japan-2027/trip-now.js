@@ -32,7 +32,7 @@
  const due=(list,now)=>list.dated.filter(x=>x.at>=now&&x.at-now<=24*3600000).sort((a,b)=>a.soft-b.soft||a.at-b.at);
  const when=label=>{const [d,t]=label.split('T');return `${Number(d.slice(5,7))}/${Number(d.slice(8))} ${t}`;};
  function calendar(days,lodging){
-  const out=[],add=(id,title,start,end,place,note,alarms)=>out.push({id,title,start,end:Math.max(end||0,start+15*60000),place,note,alarms});
+  const out=[],used={},add=(id,title,start,end,place,note,alarms)=>out.push({id:(used[id]=(used[id]||0)+1)>1?id+'-'+used[id]:id,title,start,end:Math.max(end||0,start+15*60000),place,note,alarms});
   for(const day of days){const date=iso(day);
    for(const b of day.travelBookings||[]){const m=FLIGHT.exec(b.date);if(m)add(b.key,b.name,stamp(date,m[3]),stamp(date,m[4]),'',b.key.startsWith('flight')?'공항에는 2시간 전까지':'',b.key.startsWith('flight')?[1440,180]:[60]);}
    for(const o of day.railOrders||[])add(`rail-${day.n}-${o.leg}`,`${o.service} · ${o.departure.station} → ${o.arrival.station}`,stamp(date,o.departure.time),stamp(date,o.arrival.time),o.departure.station,[o.departure.platform&&o.departure.platform+'번 승강장',o.seat].filter(Boolean).join(' · '),[60,20]);

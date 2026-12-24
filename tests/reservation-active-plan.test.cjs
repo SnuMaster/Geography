@@ -135,14 +135,14 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(bus.day,13);assert.equal(bus.leg,2);
  assert(!by['flight-tokyo']);assert(!by['flight-7c1129-20270108']);assert(!by['airport-bus-out']);assert(!by['flight-return-tokyo']);
 });
-test('the twelve dining reservations match the latest reservation lists',()=>{
+test('the thirteen dining reservations match the latest reservation lists',()=>{
  const by=Object.fromEntries(P.build(context(),legacy).map(item=>[item.key,item]));
  const confirmed={
   sushiroShibuya:'1/8 · 18:45 · 1인 · 라인',maruhideNikko:'1/9 · 12:30 · 1인 · 타베로그',
   kamakuraShokudo:'1/13 · 12:45 · 1인 · 타베로그',enoshimaOsakana:'1/13 · 17:30 · 1인 · 타베로그',
   idatenKawaguchiko:'1/12 · 12:00 · 1인 · TableCheck',ikinoya:'1/14 · 14:00 · 1인 · TableCheck',fugetsu:'1/14 · 18:00 · 1인 · 타베로그',
   haidilaoYokohama:'1/16 · 18:30 · 1인 · 타베로그','bebuya-shibuya':'1/17 · 18:45 · 3인 · 타베로그',
-  kayabaCoffee:'1/19 · 10:15 · 1인 · 토레타',unagiKikuchi:'1/19 · 12:15 · 1인 · 타베로그',bistrotAbientot:'1/19 · 17:30 · 1인 · 타베로그'
+  nextDoorShibuya:'1/17 · 15:45 · 1인 · 핫페퍼',kayabaCoffee:'1/19 · 10:15 · 1인 · 토레타',unagiKikuchi:'1/19 · 12:15 · 1인 · 타베로그',bistrotAbientot:'1/19 · 17:30 · 1인 · 타베로그'
  };
  for(const [key,date]of Object.entries(confirmed)){
   assert.equal(by[key].date,date,key);
