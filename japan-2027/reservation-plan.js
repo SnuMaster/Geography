@@ -144,7 +144,7 @@
    push(ibuki);
   }
   const diningBookings=[
-   ['gyutanLemon','https://www.tablecheck.com/ko/account/reservations/upcoming','시부야역에서 도보 약 5분 · 렝가 빌딩 4층 · 두꺼운 우설 정식 · 전석 금연.'],
+   ['gyutanLemon','https://tabelog.com/tokyo/A1303/A130301/13317740/','시부야역에서 도보 약 5분 · 렝가 빌딩 4층 · 두꺼운 우설 정식 · 전석 금연.'],
    ['newHaloShimokitazawa','https://www.hotpepper.jp/strJ004536765/yoyaku/','시모키타자와에서 공연 전 저녁 · 16:45 금연 테이블석 1인 · 핫페퍼 예약 확정.'],
    ['luvfish','https://www.hotpepper.jp/strJ003560007/','성인의 날 점심 · 카이센동은 현장에서 주문.'],
    ['ninoyaShimbashi','https://www.hotpepper.jp/strJ003648133/','신바시 시오도메점 · 18:30 금연 카운터 1인 · 오뎅 저녁.'],
