@@ -11,16 +11,16 @@ test('approved calendar has four excursions and the Yokohama waterfront itinerar
  assert.deepEqual(['01/09','01/12','01/13','01/16'].map(date=>dayFor(date).cityLabel),['닛코','가와구치코','가마쿠라·에노시마','요코하마']);
  const day=dayFor('01/16'),stops=day.variants[0].stops;
  assert.equal(day.title,'요코하마');
- assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['kannai','bashamichiJubankan','nabegoya2027','zonohanaHarborView','osanbashi','yokohamaChinatownWalk','hikawamaru','yokohamaSeaBassPier','yokohamaSeaBassBayQuarter','haidilaoYokohama','megaDonkiShibuya']);
- assert.deepEqual(stops.filter(stop=>stop.kind==='food').map(stop=>stop.planKey),['bashamichiJubankan','nabegoya2027','haidilaoYokohama']);
- assert.match(stops.find(stop=>stop.planKey==='yokohamaChinatownWalk').description,/배고프면.*왕푸징.*에도세이.*하나만/);
- const shipIndex=stops.findIndex(s=>s.planKey==='hikawamaru');
- const [ship,pier,bay,dinner]=stops.slice(shipIndex);
- const [walk,ferry,homeward]=b.routes.days[day.n+'-main'].slice(shipIndex);
- assert.deepEqual([walk.fromUid,walk.toUid],[ship.uid,pier.uid]);
+ assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['kannai','bashamichiJubankan','nabegoya2027','zonohanaHarborView','osanbashi','hikawamaru','bishinshuka','yokohamaSeaBassPier','yokohamaSeaBassBayQuarter','haidilaoYokohama','megaDonkiShibuya']);
+ assert.deepEqual(stops.filter(stop=>stop.kind==='food').map(stop=>stop.planKey),['bashamichiJubankan','nabegoya2027','bishinshuka','haidilaoYokohama']);
+ assert.match(stops.find(stop=>stop.planKey==='bishinshuka').description,/못 앉으면.*케이토쿠친.*16:45/);
+ const mapoIndex=stops.findIndex(s=>s.planKey==='bishinshuka');
+ const [mapo,pier,bay,dinner]=stops.slice(mapoIndex);
+ const [walk,ferry,homeward]=b.routes.days[day.n+'-main'].slice(mapoIndex);
+ assert.deepEqual([walk.fromUid,walk.toUid],[mapo.uid,pier.uid]);
  assert.ok(walk.parts.some(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped'));
- assert.ok(walk.durationMinutes<=T.minutes(pier.start)-T.minutes(ship.end));
- assert.deepEqual([pier.end,bay.start,ferry.travel.depart,ferry.fare.min],['17:00','17:50','17:00',1500]);
+ assert.ok(walk.durationMinutes<=T.minutes(pier.start)-T.minutes(mapo.end));
+ assert.deepEqual([pier.end,bay.start,ferry.travel.depart,ferry.fare.min],['17:10','17:50','17:10',1500]);
  assert.deepEqual(ferry.parts.map(part=>[part.mode,part.geometryAccuracy]),[['ferry','schematic']]);
  assert.equal(ferry.travel.scope,'local');
  assert.match(ferry.connectionBackup.text,/모토마치·주카가이역.*미나토미라이선.*요코하마역/);
@@ -161,7 +161,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  const expected=[
   ['maruhideNikko','tsumikko','meguriCoffee','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','ninoyaShimbashi','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
   ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','takoyakiMuseum','fugetsu'],['okomeOkazu','puddingLabGinza','cafeDeLambre','sushiden','hayashiyaHibiya'],
-  ['bashamichiJubankan','nabegoya2027','haidilaoYokohama'],['katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
+  ['bashamichiJubankan','nabegoya2027','bishinshuka','haidilaoYokohama'],['katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
  ];
  const days=b.data.days.slice(1,12);
  for(const [i,d] of days.entries()){
