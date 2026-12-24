@@ -656,7 +656,7 @@ test('outside the 72-hour pass, city hops use JR where the fare gap is small',()
  assert.deepEqual(lines('7-main',0),['JR-East.ChuoSobuLocal']);assert.deepEqual(lines('7-main',-1),['JR-East.ChuoSobuLocal']);
  assert.deepEqual(lines('8-main',-1),['JR-East.ChuoRapid']);
  assert.deepEqual(lines('9-main',0),['JR-East.ShonanShinjuku','JR-East.KeihinTohokuNegishi']);
- assert.deepEqual(lines('9-main',-2),['JR-East.ShonanShinjuku']);
+ assert.deepEqual(lines('9-main',-2),['JR-East.Tokaido','JR-East.Yamanote']);
  assert.deepEqual(lines('1-main',-1),['JR-East.SaikyoKawagoe']);assert.deepEqual(lines('11-main',0),['JR-East.SaikyoKawagoe']);
  assert.deepEqual(lines('4-main',8),['JR-East.KeihinTohokuNegishi']);assert.ok(lines('7-main',8).includes('JR-East.KeihinTohokuNegishi'));assert.deepEqual(lines('9-main',-1),['JR-East.Yamanote']);
  const p=b.data.metadata.transportPlan.pasmo;assert.equal(p.total,p.days.reduce((n,d)=>n+d.amount,0));assert.ok(p.topups.reduce((n,d)=>n+d.amount,0)>=p.totalWithSeaBass);
