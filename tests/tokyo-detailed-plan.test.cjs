@@ -362,7 +362,7 @@ test('Narita Express and airport movements retain the correct local dates and fa
 });
 test('single Nishishinjuku stay, daily breakfasts and lakeshore scenery',()=>{
  assert.match(b.data.days[11].variants[0].stops[0].name,/니시신주쿠 고초메 에키마에 타워 · 체크아웃/);
- assert(b.data.days.slice(1,12).every(d=>d.breakfast.includes('08:00')&&/편의점|간단히 식사|주반칸|카야바/.test(d.breakfast)));
+ assert(b.data.days.slice(1,12).every(d=>d.breakfast.startsWith(d.variants[0].stops[0].start+'쯤 기상')&&T.minutes(d.variants[0].stops[0].end)-T.minutes(d.variants[0].stops[0].start)>=60&&/편의점|간단히 식사|주반칸|카야바/.test(d.breakfast)));
  const nikko=dayFor('01/09').variants[0].stops;
  assert(nikko.some(s=>s.planKey==='kegon'));assert(nikko.some(s=>s.planKey==='chuzenji'));assert(!nikko.some(s=>s.planKey==='sanbon'));
  assert(!nikko.some(s=>/도쇼구/.test(s.name)));
