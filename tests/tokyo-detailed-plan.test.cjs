@@ -126,7 +126,7 @@ test('Jan 18 adds Ikebukuro before lunch and keeps Jinbocho and the bass street 
  assert.deepEqual([gacha.time,poke.time,street.time,shosen.time,bass.time],['10:57~11:35','10:00~10:50','13:50~14:40','14:45~15:05','15:15~15:40']);
  assert.match(shosen.details.hours,/11:00~20:00/);
  assert.deepEqual(legs.flatMap(l=>l.parts.filter(p=>['metro','rail'].includes(p.mode)).map(p=>[p.lineId,p.from,p.to])),[
-  ['Toei.Oedo','니시신주쿠 고초메','신주쿠'],['JR-East.Yamanote','신주쿠','이케부쿠로'],['JR-East.Yamanote','이케부쿠로','아키하바라'],['Toei.Shinjuku','이와모토초','진보초'],
+  ['Toei.Oedo','니시신주쿠 고초메','신주쿠'],['JR-East.SaikyoKawagoe','신주쿠','이케부쿠로'],['JR-East.Yamanote','이케부쿠로','아키하바라'],['Toei.Shinjuku','이와모토초','진보초'],
   ['JR-East.ChuoSobuLocal','아키하바라','신주쿠'],['Toei.Oedo','신주쿠니시구치','도초마에'],['Toei.Oedo','도초마에','니시신주쿠 고초메']
  ]);
  assert.equal(b.data.metadata.transportPlan.pasmo.days.find(r=>r.day===day.n).amount,661);
@@ -204,7 +204,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
   assert.equal(leg.fare.icYen,377);
  }
  const railHome=dayOne.at(-1);
- assert.deepEqual(railHome.parts.filter(part=>['rail','metro'].includes(part.mode)).map(part=>[part.lineId,part.from,part.to]),[['JR-East.Yamanote','시부야','신주쿠'],['Toei.Oedo','신주쿠','니시신주쿠 고초메']]);
+ assert.deepEqual(railHome.parts.filter(part=>['rail','metro'].includes(part.mode)).map(part=>[part.lineId,part.from,part.to]),[['JR-East.SaikyoKawagoe','시부야','신주쿠'],['Toei.Oedo','신주쿠','니시신주쿠 고초메']]);
  assert.equal(railHome.fare.icYen,377);assert.match(railHome.connectionBackup.text,/渋64.*230엔/);
  assert.equal(b.data.metadata.transportPlan.pasmo.days[0].amount,178+377+377);
  for(const [i,d] of b.data.metadata.transportPlan.pasmo.days.entries())if([2,3,6,8,11].includes(i))assert.equal(d.amount,b.routes.days[(i+1)+'-main'].filter(l=>l.fare?.currency==='JPY'&&!l.parts.some(p=>['flight','ferry'].includes(p.mode))).reduce((n,l)=>n+(i===11?l.fare.passEligible?0:l.fare.passExtraMin??l.fare.icYen??0:l.fare.icYen??0),0),d.date);
@@ -656,6 +656,8 @@ test('outside the 72-hour pass, city hops use JR where the fare gap is small',()
  assert.deepEqual(lines('7-main',0),['JR-East.ChuoSobuLocal']);assert.deepEqual(lines('7-main',-1),['JR-East.ChuoSobuLocal']);
  assert.deepEqual(lines('8-main',-1),['JR-East.ChuoRapid']);
  assert.deepEqual(lines('9-main',0),['JR-East.ShonanShinjuku','JR-East.KeihinTohokuNegishi']);
- assert.deepEqual(lines('9-main',-2),['Tokyu.Toyoko']);assert.deepEqual(lines('9-main',-1),['JR-East.Yamanote']);
+ assert.deepEqual(lines('9-main',-2),['JR-East.ShonanShinjuku']);
+ assert.deepEqual(lines('1-main',-1),['JR-East.SaikyoKawagoe']);assert.deepEqual(lines('11-main',0),['JR-East.SaikyoKawagoe']);
+ assert.deepEqual(lines('4-main',8),['JR-East.KeihinTohokuNegishi']);assert.ok(lines('7-main',8).includes('JR-East.KeihinTohokuNegishi'));assert.deepEqual(lines('9-main',-1),['JR-East.Yamanote']);
  const p=b.data.metadata.transportPlan.pasmo;assert.equal(p.total,p.days.reduce((n,d)=>n+d.amount,0));assert.ok(p.topups.reduce((n,d)=>n+d.amount,0)>=p.totalWithSeaBass);
 });

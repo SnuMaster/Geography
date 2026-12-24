@@ -23,7 +23,8 @@ const {api,number}=vm.runInContext('({api:RailDepartures,number:railStationNumbe
 const verified={
  'JR-East.ChuoRapid':{'新宿':'JC05','吉祥寺':'JC11','東京':'JC01'},
  'JR-East.ChuoSobuLocal':{'新宿':'JB10','東中野':'JB08','吉祥寺':'JB02','秋葉原':'JB19','両国':'JB21'},
- 'JR-East.KeihinTohokuNegishi':{'関内':'JK10','桜木町':'JK11','横浜':'JK12'},
+ 'JR-East.KeihinTohokuNegishi':{'関内':'JK10','桜木町':'JK11','横浜':'JK12','浜松町':'JK23','新橋':'JK24','東京':'JK26','秋葉原':'JK28'},
+ 'JR-East.SaikyoKawagoe':{'渋谷':'JA10','新宿':'JA11','池袋':'JA12'},
  'JR-East.ShonanShinjuku':{'新宿':'JS20','渋谷':'JS19','横浜':'JS13'},
  'JR-East.Yokosuka':{'鎌倉':'JO07'},
  'JR-East.JobanRapid':{'日暮里':'JJ02','北千住':'JJ05'},
