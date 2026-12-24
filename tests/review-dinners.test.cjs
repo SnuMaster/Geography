@@ -9,11 +9,13 @@ test('Kawaguchiko and Nikko both stop for dinner in Shinjuku before returning to
  assert.equal(fujiStops.at(-2).planKey,'heavenTokyo');
  assert.deepEqual([fromDinner.fromUid,fromDinner.toUid,toHotel.fromUid],[dinner.uid,fujiStops.at(-2).uid,fujiStops.at(-2).uid]);
  assert.equal(dinner.planKey,'spontiniShinjuku');
- assert.equal(dinner.time,'20:05~20:50');
+ assert.equal(dinner.time,'20:40~21:20');
  assert.match(dinner.details.hours,/라스트오더 21:30/);
  assert.match(dinner.details.reservationNote,/현장 방문 · 포장 가능/);
  assert(fuji.meals.includes(dinner.name));
- assert.equal(toDinner.from,'JR 신주쿠역');
+ assert.equal(toDinner.from,'HARUTA 루미네 에스트 신주쿠점');
+ assert.equal(fujiStops.at(-4).time,'20:00~20:30');
+ assert.equal(fujiStops.at(-5).planKey,'fujiShinjuku');
  assert.equal(toDinner.toUid,dinner.uid);
  assert.equal(toDinner.fare.icYen,0);
  assert.equal(toDinner.parts[0].mode,'walk');
