@@ -11,8 +11,8 @@ test('approved calendar has four excursions and the Yokohama waterfront itinerar
  assert.deepEqual(['01/09','01/12','01/13','01/16'].map(date=>dayFor(date).cityLabel),['닛코','가와구치코','가마쿠라·에노시마','요코하마']);
  const day=dayFor('01/16'),stops=day.variants[0].stops;
  assert.equal(day.title,'요코하마');
- assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['bashamichi','nabegoya2027','yokohamaMarineWalk','zonohanaHarborView','osanbashi','yokohamaChinatownWalk','hikawamaru','yokohamaSeaBassPier','yokohamaSeaBassBayQuarter','haidilaoYokohama','megaDonkiShibuya']);
- assert.deepEqual(stops.filter(stop=>stop.kind==='food').map(stop=>stop.planKey),['nabegoya2027','haidilaoYokohama']);
+ assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['bashamichi','bashamichiJubankan','nabegoya2027','yokohamaMarineWalk','zonohanaHarborView','osanbashi','yokohamaChinatownWalk','hikawamaru','yokohamaSeaBassPier','yokohamaSeaBassBayQuarter','haidilaoYokohama','megaDonkiShibuya']);
+ assert.deepEqual(stops.filter(stop=>stop.kind==='food').map(stop=>stop.planKey),['bashamichiJubankan','nabegoya2027','haidilaoYokohama']);
  assert.match(stops.find(stop=>stop.planKey==='yokohamaChinatownWalk').description,/배고프면.*왕푸징.*에도세이.*하나만/);
  const shipIndex=stops.findIndex(s=>s.planKey==='hikawamaru');
  const [ship,pier,bay,dinner]=stops.slice(shipIndex);
@@ -161,7 +161,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  const expected=[
   ['maruhideNikko','tsumikko','meguriCoffee','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','ninoyaShimbashi','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
   ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','kukuru','fugetsu'],['okomeOkazu','suzuCafeGinza','sushiden'],
-  ['nabegoya2027','haidilaoYokohama'],['negishi','sweetCheckOmotesando','bebuya'],['shaoyangchunAkiba'],['unagiKikuchi','bistrotAbientot']
+  ['bashamichiJubankan','nabegoya2027','haidilaoYokohama'],['negishi','sweetCheckOmotesando','bebuya'],['shaoyangchunAkiba'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
  ];
  const days=b.data.days.slice(1,12);
  for(const [i,d] of days.entries()){
@@ -363,7 +363,7 @@ test('Narita Express and airport movements retain the correct local dates and fa
 });
 test('single Nishishinjuku stay, daily breakfasts and lakeshore scenery',()=>{
  assert.match(b.data.days[11].variants[0].stops[0].name,/니시신주쿠 고초메 에키마에 타워 · 체크아웃/);
- assert(b.data.days.slice(1,12).every(d=>d.breakfast.includes('08:00')&&/편의점|간단히 식사/.test(d.breakfast)));
+ assert(b.data.days.slice(1,12).every(d=>d.breakfast.includes('08:00')&&/편의점|간단히 식사|주반칸|카야바/.test(d.breakfast)));
  const nikko=dayFor('01/09').variants[0].stops;
  assert(nikko.some(s=>s.planKey==='kegon'));assert(nikko.some(s=>s.planKey==='chuzenji'));assert(!nikko.some(s=>s.planKey==='sanbon'));
  assert(!nikko.some(s=>/도쇼구/.test(s.name)));
@@ -475,10 +475,10 @@ test('Ginza keeps the booked cafe, a sunset roof and a clothing stop before the 
 test('Jan 19 goes from Ueno to Iwamotocho and reaches Shibuya before Shinjuku and the airport',()=>{
  const day=b.data.days[11],stops=day.variants[0].stops,legs=b.routes.days['12-main'];
  assert.equal(day.date,'01/19');
- assert.deepEqual(stops.slice(1,-2).map(s=>s.planKey),['atreUeno','shitamachiMuseum','unagiKikuchi','shibuyaStream','shibuyaVintageJam','ikebeShibuya','bistrotAbientot','tochoNorthObservatory']);
- assert.deepEqual(stops.slice(2,-2).map(s=>s.start),['11:22','12:15','14:20','14:55','16:05','17:30','20:00']);
- assert.equal(stops[2].end,'11:43');
- assert.equal(stops[2].details.costMax,300);
+ assert.deepEqual(stops.slice(1,-2).map(s=>s.planKey),['kayabaCoffee','atreUeno','unagiKikuchi','shibuyaStream','shibuyaVintageJam','ikebeShibuya','bistrotAbientot','tochoNorthObservatory']);
+ assert.deepEqual(stops.slice(2,-2).map(s=>s.start),['11:25','12:15','14:20','14:55','16:05','17:30','20:00']);
+ assert.equal(stops[1].time,'10:15~11:00');
+ assert.equal(stops[2].end,'11:40');
  assert(legs.slice(1,3).every(l=>l.parts[0].mode==='walk'&&l.parts[0].geometryAccuracy==='mapped'));
  assert.doesNotMatch(JSON.stringify(day),/SOMPO 미술관|sompoMuseum|시부야 스카이|신주쿠 미나미루미/);
  const lunch=stops.find(s=>s.planKey==='unagiKikuchi');
@@ -486,7 +486,7 @@ test('Jan 19 goes from Ueno to Iwamotocho and reaches Shibuya before Shinjuku an
  assert.equal(lunch.details.costMin,1900);
  assert.equal(lunch.diningBooking.status,'confirmed');assert.equal(lunch.diningBooking.arrival,'2027-01-19T12:15');assert.equal(lunch.diningBooking.partySize,1);assert.equal(lunch.diningBooking.cancellation.at,'2027-01-17T23:59');
  const toLunch=legs.find(l=>l.toUid===lunch.uid),toShibuya=legs.find(l=>l.fromUid===lunch.uid);
- assert.deepEqual(toLunch.parts.filter(p=>p.mode==='metro').map(p=>[p.lineId,p.fromCode,p.toCode]),[['TokyoMetro.Hibiya','H17','H15']]);
+ assert.deepEqual(toLunch.parts.filter(p=>p.mode==='metro').map(p=>[p.lineId,p.fromCode,p.toCode]),[['TokyoMetro.Hibiya','H18','H15']]);
  assert.equal(toLunch.fare.icYen,178);
  assert.deepEqual(toShibuya.parts.filter(p=>p.mode==='metro').map(p=>[p.lineId,p.from,p.to]),[['Toei.Shinjuku','바쿠로요코야마','구단시타'],['TokyoMetro.Hanzomon','구단시타','시부야']]);
  assert.equal(toShibuya.fare.icYen,286);
@@ -506,7 +506,7 @@ test('Jan 19 goes from Ueno to Iwamotocho and reaches Shibuya before Shinjuku an
   assert(leg.durationMinutes<=T.minutes(to.start)-T.minutes(from.end));
  }
  assert.deepEqual(legs.find(l=>l.fromUid===dinner.uid).parts.filter(p=>['rail','metro'].includes(p.mode)).map(p=>p.lineId),['JR-East.Yamanote']);
- assert.deepEqual(legs[0].parts.filter(p=>p.mode==='metro').map(p=>p.to),['도초마에','우에노오카치마치']);
+ assert.deepEqual(legs[0].parts.filter(p=>p.mode==='metro').map(p=>p.to),['신주쿠','오가와마치','네즈']);
  const observatory=stops.at(-3);
  const [inbound,outbound]=legs.slice(-3,-1);
  assert.equal(observatory.end,'21:15');
@@ -640,4 +640,14 @@ test('Meguri Coffee fits before the Nikko express',()=>{
  assert.equal(meguri.time,'16:25~17:10');
  assert.equal(b.routes.days['2-main'][5].parts.find(p=>p.mode==='bus').toJa,'神橋');
  assert.match(meguri.details.reservationNote,/예약 전/);
+});
+test('morning cafes open the Yokohama and Ueno days',()=>{
+ const at=(date,key)=>dayFor(date).variants[0].stops.find(s=>s.planKey===key);
+ assert.equal(at('01/16','bashamichiJubankan').time,'10:08~10:40');
+ assert.equal(dayFor('01/16').variants[0].stops[0].end,'08:50');
+ const kayaba=at('01/19','kayabaCoffee');
+ assert.equal(dayFor('01/19').variants[0].stops[0].end,'09:10');
+ assert.match(kayaba.details.reservationNote,/예약 전.*座敷/);
+ assert.equal(b.routes.days['12-main'][0].fare.icYen,317);
+ assert.equal(at('01/19','shitamachiMuseum'),undefined);
 });

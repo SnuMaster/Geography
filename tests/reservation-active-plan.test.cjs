@@ -33,7 +33,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(by['shibuya-sky'],undefined);
  assert(!P.onSite(context()).some(item=>item.name==='도쿄국립박물관 본관'));
  assert(!P.onSite(context()).some(item=>item.name==='에도도쿄박물관'));
- assert(P.onSite(context()).some(item=>item.name==='시타마치 뮤지엄'&&item.date==='1/19'&&item.note.includes('300엔')));
+ assert(!P.onSite(context()).some(item=>item.name==='시타마치 뮤지엄'));
  assert(!P.onSite(context()).some(item=>item.name==='아카렌가 야외 아이스스케이트'));
  assert(!P.onSite(context()).some(item=>item.name==='SOMPO 미술관'));
  assert(P.onSite(context()).some(item=>item.name==='도쿄도청 북쪽 전망대'&&item.date==='1/19'&&item.note.includes('무료 현장 입장')));

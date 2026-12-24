@@ -26,7 +26,7 @@ test('stops are counted only on lines that stop everywhere, around the loops too
 test('bus, flight and ferry cards show their time and mark; walks stay one line',()=>{
  const html=(d,i)=>ctx.TransitCard.html(leg(d,i),i,{walkUrl:'https://www.google.com/maps/dir/'});
  assert.match(html(2,2),/tobu-bus\.svg[\s\S]*12:15 유모토온센행[\s\S]*니시산도 입구에서 내려/);
- assert.match(html(1,10),/22:30 나카노역행/);assert.match(html(9,8),/17:00 요코하마 시바스/);
+ assert.match(html(1,10),/22:30 나카노역행/);assert.match(html(9,10),/17:00 요코하마 시바스/);
  assert.match(html(13,1),/peach\.svg[\s\S]*01:55 피치항공 MM809[\s\S]*좌석 12F/);assert.match(html(13,2),/kyungbuk-express\.png[\s\S]*06:20/);
  assert.match(html(1,6),/class="tc-walk"[\s\S]*걸어서 <b>1분/);
 });

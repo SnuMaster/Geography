@@ -40,11 +40,11 @@ window.TransitCard=(()=>{
   'Odakyu.Odawara|시모키타자와|고토쿠지':'각역정차 · 혼아쓰기 방면|各駅停車 本厚木方面','Odakyu.Odawara|고토쿠지|시모키타자와':'신주쿠 방면|新宿方面','Odakyu.Odawara|시모키타자와|신주쿠':'신주쿠행|新宿行',
   'Odakyu.Enoshima|가타세에노시마|신주쿠':'신주쿠행|新宿行','Tokyu.Setagaya|미야노사카|야마시타':'시모타카이도행|下高井戸行',
   'TokyoMetro.Ginza|신바시|아카사카미쓰케':'시부야행|渋谷行','TokyoMetro.Marunouchi|아카사카미쓰케|신주쿠산초메':'오기쿠보 방면|荻窪方面','TokyoMetro.Marunouchi|도쿄|나카노사카우에':'신주쿠·오기쿠보 방면|新宿・荻窪方面','Toei.Oedo|나카노사카우에|니시신주쿠 고초메':'도초마에 방면|都庁前方面',
-  'Toei.Shinjuku|신주쿠산초메|신주쿠':'사사즈카·하시모토 방면|笹塚・橋本方面','Toei.Shinjuku|신주쿠|이와모토초':'모토야와타 방면|本八幡方面','Toei.Shinjuku|신주쿠|신주쿠산초메':'모토야와타 방면|本八幡方面',
+  'Toei.Shinjuku|신주쿠산초메|신주쿠':'사사즈카·하시모토 방면|笹塚・橋本方面','Toei.Shinjuku|신주쿠|오가와마치':'모토야와타 방면|本八幡方面','Toei.Shinjuku|신주쿠|이와모토초':'모토야와타 방면|本八幡方面','Toei.Shinjuku|신주쿠|신주쿠산초메':'모토야와타 방면|本八幡方面',
   'Toei.Shinjuku|이와모토초|진보초':'신주쿠 방면|新宿方面','Toei.Shinjuku|바쿠로요코야마|구단시타':'신주쿠 방면|新宿方面',
   'Enoden.Enoden|가마쿠라|시치리가하마':'후지사와행|藤沢行','Enoden.Enoden|시치리가하마|에노시마':'후지사와행|藤沢行',
   'Yurikamome.Yurikamome|신바시|시조마에':'도요스행|豊洲行','Yurikamome.Yurikamome|시조마에|도쿄국제크루즈터미널':'신바시행|新橋行','Yurikamome.Yurikamome|오다이바카이힌코엔|시오도메':'신바시행|新橋行',
-  'TokyoMetro.Hibiya|히가시긴자|롯폰기':'나카메구로 방면|中目黒方面','TokyoMetro.Hibiya|나카오카치마치|고덴마초':'나카메구로 방면|中目黒方面',
+  'TokyoMetro.Hibiya|히가시긴자|롯폰기':'나카메구로 방면|中目黒方面','TokyoMetro.Hibiya|나카오카치마치|고덴마초':'나카메구로 방면|中目黒方面','TokyoMetro.Hibiya|우에노|고덴마초':'나카메구로 방면|中目黒方面','TokyoMetro.Chiyoda|신오차노미즈|네즈':'아야세 방면|綾瀬方面',
   'TokyoMetro.Hanzomon|아오야마잇초메|시부야':'시부야 방면|渋谷方面','TokyoMetro.Hanzomon|오모테산도|시부야':'시부야·주오린칸 방면|渋谷・中央林間方面','TokyoMetro.Hanzomon|구단시타|시부야':'시부야 방면|渋谷方面',
   'Tokyu.Toyoko|시부야|요코하마':'모토마치·주카가이행 급행|元町・中華街行 急行','Minatomirai.Minatomirai|요코하마|바샤미치':'모토마치·주카가이행|元町・中華街行','Tokyu.Toyoko|요코하마|시부야':'시부야 방면|渋谷方面',
   'TokyoMonorail.HanedaAirport|모노레일 하마마쓰초|하네다공항 제3터미널':'하네다공항 방면|羽田空港方面',
@@ -55,7 +55,7 @@ window.TransitCard=(()=>{
  };
  const STOPS_KO={'東武日光駅':'도부닛코역','西参道入口':'니시산도 입구','神橋':'신쿄','中禅寺温泉':'주젠지온센','河口湖駅':'가와구치코역','河口湖自然生活館':'가와구치코 자연생활관','河口湖美術館':'가와구치코 미술관'};
  // Only lines whose trains stop everywhere: station numbers then count the stops.
- const EVERY_STOP=new Set(['Toei.Oedo','JR-East.Yamanote','JR-East.ChuoSobuLocal','Yurikamome.Yurikamome','TokyoMetro.Ginza','TokyoMetro.Marunouchi','TokyoMetro.Hibiya','TokyoMetro.Hanzomon']);
+ const EVERY_STOP=new Set(['Toei.Oedo','JR-East.Yamanote','JR-East.ChuoSobuLocal','Yurikamome.Yurikamome','TokyoMetro.Ginza','TokyoMetro.Marunouchi','TokyoMetro.Hibiya','TokyoMetro.Hanzomon','TokyoMetro.Chiyoda']);
  const LOOP={'JR-East.Yamanote':30};
  const ORDINAL=['','한','두','세','네','다섯','여섯'];
 
