@@ -98,9 +98,9 @@ test('all active rail legs and their departure profiles show the checked station
 test('compact pairs keep verified line shapes and separate direct-service endpoint styles',()=>{
  const parts=Object.values(routes.days).flat().flatMap(leg=>leg.parts);
  const find=id=>parts.find(part=>part.lineId===id);
- const metro=api.stationPair(find('TokyoMetro.Hibiya'));
+ const metro=api.stationPair(find('TokyoMetro.Ginza'));
  assert.match(metro,/endpoint-circle operator-station-number operator-outline/);
- assert.match(metro,/operator-station-line">H<\/span>/);
+ assert.match(metro,/operator-station-line">G<\/span>/);
  const setagaya=api.stationPair(find('Tokyu.Setagaya'));
  assert.match(setagaya,/endpoint-rounded operator-station-number operator-filled[^>]+--station-color:#fcc800;--station-ink:#111/);
  const keio=api.stationPair(find('Keio.Inokashira'));

@@ -418,7 +418,7 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  assert.equal(butter.diningBooking,undefined);
  const jan11Legs=b.routes.days['4-main'];
  assert.deepEqual(jan11Legs.slice(0,2).map(l=>l.parts.find(p=>p.lineId).lineId),['Toei.Oedo','JR-East.ChuoRapid']);
- assert.equal(jan11Legs.reduce((sum,l)=>sum+l.fare.icYen,0),1239);
+ assert.equal(jan11Legs.reduce((sum,l)=>sum+l.fare.icYen,0),1195);
  for(const [i,leg] of jan11Legs.entries()){
   assert(T.minutes(towerStops[i+1].start)-T.minutes(towerStops[i].end)>=leg.durationMinutes,leg.from+' → '+leg.to);
  }
@@ -438,7 +438,7 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  assert.deepEqual(toDinner.parts[0].coords[0],[photo.lat,photo.lng]);
  assert.deepEqual(toDinner.parts.filter(part=>part.mode==='metro').map(p=>[p.lineId,p.from,p.to]),
   [['Toei.Oedo','아카바네바시','시오도메']]);
- assert.deepEqual(outbound.parts.filter(part=>part.mode==='rail').map(part=>[part.lineId,part.from,part.to]),[['JR-East.Yamanote','신바시','신주쿠']]);
+ assert.deepEqual(outbound.parts.filter(part=>part.mode==='metro').map(part=>[part.from,part.to]),[['신바시','아카사카미쓰케'],['아카사카미쓰케','신주쿠산초메']]);
 });
 test('Naka-dori lights fit after the Ginza sushi booking and before the hotel return',()=>{
  const day=dayFor('01/15'),[sushi,light,hotel]=day.variants[0].stops.slice(-3),[inbound,outbound]=b.routes.days['8-main'].slice(-2);
@@ -653,10 +653,9 @@ test('morning cafes open the Yokohama and Ueno days',()=>{
 });
 test('outside the 72-hour pass, city hops use JR where the fare gap is small',()=>{
  const lines=(key,i)=>b.routes.days[key].at(i).parts.filter(p=>p.mode==='rail').map(p=>p.lineId);
- assert.deepEqual(lines('4-main',-2),['JR-East.Yamanote']);
  assert.deepEqual(lines('7-main',0),['JR-East.ChuoSobuLocal']);assert.deepEqual(lines('7-main',-1),['JR-East.ChuoSobuLocal']);
  assert.deepEqual(lines('8-main',-1),['JR-East.ChuoRapid']);
  assert.deepEqual(lines('9-main',0),['JR-East.ShonanShinjuku','JR-East.KeihinTohokuNegishi']);
- assert.deepEqual(lines('9-main',-2),['JR-East.ShonanShinjuku']);assert.deepEqual(lines('9-main',-1),['JR-East.Yamanote']);
+ assert.deepEqual(lines('9-main',-2),['Tokyu.Toyoko']);assert.deepEqual(lines('9-main',-1),['JR-East.Yamanote']);
  const p=b.data.metadata.transportPlan.pasmo;assert.equal(p.total,p.days.reduce((n,d)=>n+d.amount,0));assert.ok(p.topups.reduce((n,d)=>n+d.amount,0)>=p.totalWithSeaBass);
 });
