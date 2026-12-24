@@ -138,7 +138,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
 test('the thirteen dining reservations match the latest reservation lists',()=>{
  const by=Object.fromEntries(P.build(context(),legacy).map(item=>[item.key,item]));
  const confirmed={
-  sushiroShibuya:'1/8 · 18:45 · 1인 · 라인',maruhideNikko:'1/9 · 12:30 · 1인 · 타베로그',
+  gyutanLemon:'1/8 · 19:00 · 1인 · TableCheck',maruhideNikko:'1/9 · 12:30 · 1인 · 타베로그',
   kamakuraShokudo:'1/13 · 12:45 · 1인 · 타베로그',enoshimaOsakana:'1/13 · 17:30 · 1인 · 타베로그',
   idatenKawaguchiko:'1/12 · 12:00 · 1인 · TableCheck',ikinoya:'1/14 · 14:00 · 1인 · TableCheck',fugetsu:'1/14 · 18:00 · 1인 · 타베로그',
   haidilaoYokohama:'1/16 · 18:30 · 1인 · 타베로그','bebuya-shibuya':'1/17 · 18:45 · 3인 · 타베로그',
