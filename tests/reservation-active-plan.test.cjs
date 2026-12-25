@@ -141,7 +141,7 @@ test('the thirteen dining reservations match the latest reservation lists',()=>{
   gyutanLemon:'1/8 · 19:00 · 1인 · 타베로그',maruhideNikko:'1/9 · 12:30 · 1인 · 타베로그',
   kamakuraShokudo:'1/13 · 12:45 · 1인 · 타베로그',enoshimaOsakana:'1/13 · 17:30 · 1인 · 타베로그',
   idatenKawaguchiko:'1/12 · 12:00 · 1인 · TableCheck',ikinoya:'1/14 · 14:00 · 1인 · TableCheck',fugetsu:'1/14 · 18:00 · 1인 · 타베로그',
-  haidilaoYokohama:'1/16 · 18:30 · 1인 · 타베로그','bebuya-shibuya':'1/17 · 18:45 · 3인 · 타베로그',
+  haidilaoShinjuku:'1/16 · 20:30 · 1인 · 타베로그','bebuya-shibuya':'1/17 · 18:45 · 3인 · 타베로그',
   nextDoorShibuya:'1/17 · 15:45 · 1인 · 핫페퍼',kayabaCoffee:'1/19 · 10:15 · 1인 · 토레타',unagiKikuchi:'1/19 · 12:15 · 1인 · 타베로그',bistrotAbientot:'1/19 · 17:30 · 1인 · 타베로그'
  };
  for(const [key,date]of Object.entries(confirmed)){
@@ -179,7 +179,7 @@ test('canceled and replaced bookings leave the checklist',()=>{
  const previous=c.days.flatMap(day=>day.replacedDiningBookings||[]).find(item=>item.key==='ginzakashiwa');
  assert.equal(previous.hideFromChecklist,true);
  assert.equal(c.metadata.cancelledBookings.length,3);
- assert(!rows.some(item=>item.key==='haidilaoShinjuku'));
+ assert(!rows.some(item=>item.key==='haidilaoYokohama'));
  assert(!rows.some(item=>item.key==='ginzakashiwa'||item.key.startsWith('winter-cancelled-')));
  assert.deepEqual(rows.filter(item=>item.key==='sushiden').map(item=>item.date),['1/15 · 18:00 · 1인 · 이큐']);
  assert(!rows.some(item=>item.key==='matsumotoro'));

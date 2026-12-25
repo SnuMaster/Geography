@@ -11,11 +11,11 @@ test('approved calendar has four excursions and the Yokohama waterfront itinerar
  assert.deepEqual(['01/09','01/12','01/13','01/16'].map(date=>dayFor(date).cityLabel),['닛코','가와구치코','가마쿠라·에노시마','요코하마']);
  const day=dayFor('01/16'),stops=day.variants[0].stops;
  assert.equal(day.title,'요코하마');
- assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['kannai','bashamichiJubankan','nabegoya2027','zonohanaHarborView','osanbashi','hikawamaru','bishinshuka','yokohamaSeaBassPier','yokohamaSeaBassBayQuarter','haidilaoYokohama','megaDonkiShibuya']);
- assert.deepEqual(stops.filter(stop=>stop.kind==='food').map(stop=>stop.planKey),['bashamichiJubankan','nabegoya2027','bishinshuka','haidilaoYokohama']);
+ assert.deepEqual(stops.slice(1,-1).map(s=>s.planKey),['kannai','bashamichiJubankan','nabegoya2027','zonohanaHarborView','osanbashi','hikawamaru','bishinshuka','yokohamaSeaBassPier','yokohamaSeaBassBayQuarter','megaDonkiShibuya','haidilaoShinjuku']);
+ assert.deepEqual(stops.filter(stop=>stop.kind==='food').map(stop=>stop.planKey),['bashamichiJubankan','nabegoya2027','bishinshuka','haidilaoShinjuku']);
  assert.match(stops.find(stop=>stop.planKey==='bishinshuka').description,/못 앉으면.*케이토쿠친.*16:45/);
  const mapoIndex=stops.findIndex(s=>s.planKey==='bishinshuka');
- const [mapo,pier,bay,dinner]=stops.slice(mapoIndex);
+ const [mapo,pier,bay,donki]=stops.slice(mapoIndex);
  const [walk,ferry,homeward]=b.routes.days[day.n+'-main'].slice(mapoIndex);
  assert.deepEqual([walk.fromUid,walk.toUid],[mapo.uid,pier.uid]);
  assert.ok(walk.parts.some(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped'));
@@ -27,7 +27,7 @@ test('approved calendar has four excursions and the Yokohama waterfront itinerar
  const backup=new URL(ferry.connectionBackup.source);
  assert.equal(backup.searchParams.get('travelmode'),'transit');
  assert.match(backup.searchParams.get('origin'),/山下公園/);
- assert.deepEqual([homeward.fromUid,homeward.toUid],[bay.uid,dinner.uid]);
+ assert.deepEqual([homeward.fromUid,homeward.toUid],[bay.uid,donki.uid]);
  assert.equal(homeward.parts[0].from,bay.name);
  assert.equal(b.data.nightRows.find(row=>row[0]===day.date)[1],day.title);
  const parks=b.data.days.flatMap(d=>d.variants[0].stops).filter(stop=>stop.kind==='sight'&&/공원|교엔|은사정원/.test(stop.name));
@@ -161,7 +161,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  const expected=[
   ['maruhideNikko','tsumikko','meguriCoffee','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','ninoyaShimbashi','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
   ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','takoyakiMuseum','fugetsu'],['okomeOkazu','puddingLabGinza','cafeDeLambre','sushiden','hayashiyaHibiya'],
-  ['bashamichiJubankan','nabegoya2027','bishinshuka','haidilaoYokohama'],['katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
+  ['bashamichiJubankan','nabegoya2027','bishinshuka','haidilaoShinjuku'],['katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
  ];
  const days=b.data.days.slice(1,12);
  for(const [i,d] of days.entries()){
@@ -660,8 +660,8 @@ test('outside the 72-hour pass, city hops use JR where the fare gap is small',()
  assert.deepEqual(lines('7-main',0),['JR-East.ChuoSobuLocal']);assert.deepEqual(lines('7-main',-1),['JR-East.ChuoSobuLocal']);
  assert.deepEqual(lines('8-main',-1),['JR-East.ChuoRapid']);
  assert.deepEqual(lines('9-main',0),['JR-East.ShonanShinjuku','JR-East.KeihinTohokuNegishi']);
- assert.deepEqual(lines('9-main',-2),['JR-East.Tokaido','JR-East.Yamanote']);
+ assert.deepEqual(lines('9-main',-3),['JR-East.Tokaido','JR-East.Yamanote']);
  assert.deepEqual(lines('1-main',-1),['JR-East.SaikyoKawagoe']);assert.deepEqual(lines('11-main',0),['JR-East.SaikyoKawagoe']);
- assert.deepEqual(lines('4-main',8),['JR-East.KeihinTohokuNegishi']);assert.ok(lines('7-main',-2).includes('JR-East.KeihinTohokuNegishi'));assert.deepEqual(lines('9-main',-1),['JR-East.Yamanote']);
+ assert.deepEqual(lines('4-main',8),['JR-East.KeihinTohokuNegishi']);assert.ok(lines('7-main',-2).includes('JR-East.KeihinTohokuNegishi'));assert.deepEqual(lines('9-main',-2),['JR-East.Yamanote']);
  const p=b.data.metadata.transportPlan.pasmo;assert.equal(p.total,p.days.reduce((n,d)=>n+d.amount,0));assert.ok(p.topups.reduce((n,d)=>n+d.amount,0)>=p.totalWithSeaBass);
 });
