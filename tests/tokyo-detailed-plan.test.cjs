@@ -234,9 +234,9 @@ test('budget meal changes retain the bus departures and the confirmed Ginza dinn
 });
 test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed entry',()=>{
  const day=b.data.days.find(day=>day.n===10),stops=day.variants[0].stops,legs=b.routes.days['10-main'];
- const [lunch,humanMade,fender,bakery,teras,cafe,hmv,union,dinner,tower,bar,hotel]=stops.slice(2);
- assert.deepEqual(stops.slice(2).map(stop=>stop.planKey),['katsugyuHarajuku','humanMadeTokyo','fenderFlagshipTokyo','chiikawaBakery','terasHarakado','nextDoorShibuya','hmvRecordShibuya','unionRecordShibuya','bebuya','towerRecordsShibuya','heavenTokyo','hotel']);
- assert.deepEqual([lunch.time,humanMade.time,fender.time,bakery.time,teras.time,cafe.time,hmv.time,union.time],['10:30~11:05','11:15~12:15','12:23~13:15','13:45~14:45','14:55~15:25','15:45~16:40','16:50~17:30','17:35~18:12']);
+ const [lunch,humanMade,ragtag,fender,bakery,teras,cafe,hmv,union,dinner,tower,bar,hotel]=stops.slice(2);
+ assert.deepEqual(stops.slice(2).map(stop=>stop.planKey),['katsugyuHarajuku','humanMadeTokyo','ragtagHarajuku','fenderFlagshipTokyo','chiikawaBakery','terasHarakado','nextDoorShibuya','hmvRecordShibuya','unionRecordShibuya','bebuya','towerRecordsShibuya','heavenTokyo','hotel']);
+ assert.deepEqual([lunch.time,humanMade.time,ragtag.time,fender.time,bakery.time,teras.time,cafe.time,hmv.time,union.time],['10:30~11:05','11:15~11:55','12:01~12:15','12:23~13:15','13:45~14:45','14:55~15:25','15:45~16:40','16:50~17:30','17:35~18:12']);
  assert.match(union.address,/渋谷PARCO B1F/);
  assert.match(lunch.address,/神宮前4-31-11.*B1F/);
  assert.match(lunch.details.reservationNote,/네기시 하라주쿠점/);
@@ -251,23 +251,23 @@ test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed ent
  assert.match(bakery.details.reservationNote,/13:45.*13:30/);
  assert.equal(bakery.timeConfidence,'user-confirmed-start');
  assert.equal(bakery.visitBooking.status,'confirmed');
- assert(T.minutes(fender.end)+legs[4].durationMinutes<=T.minutes(bakery.visitBooking.checkIn));
+ assert(T.minutes(fender.end)+legs[5].durationMinutes<=T.minutes(bakery.visitBooking.checkIn));
  for(const [index,leg] of legs.entries()){
   assert.deepEqual([leg.fromUid,leg.toUid],[stops[index].uid,stops[index+1].uid]);
   assert(leg.durationMinutes<=T.minutes(stops[index+1].start)-T.minutes(stops[index].end));
  }
- assert.ok([legs[2],legs[3],legs[4],legs[5],legs[6],legs[8],legs[9]].every(leg=>leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped')));
+ assert.ok([legs[2],legs[3],legs[4],legs[5],legs[6],legs[7],legs[9],legs[10]].every(leg=>leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped')));
  assert.deepEqual([cafe.diningBooking.status,cafe.diningBooking.arrival],['confirmed','2027-01-17T15:45']);
  assert.match(cafe.details.reservationNote,/예약 완료.*전석 금연/);
  assert(!stops.some(s=>s.planKey==='pokemonCenterShibuya'));
  assert.match(bakery.details.thingsToDo.join(' '),/14:45.*TERAS/);
- assert.doesNotMatch(JSON.stringify(stops.slice(5,9)),/친구 합류|친구 약속|15:15|17:25/);
+ assert.doesNotMatch(JSON.stringify(stops.slice(6,10)),/친구 합류|친구 약속|15:15|17:25/);
  assert.match(dinner.details.reservationNote,/18:45 식당에서 친구 합류/);
  assert.deepEqual(day.rows,stops.map(s=>[s.time,s.name,s.description]));
- assert.ok(legs[9].walkDistanceM<350);
+ assert.ok(legs[10].walkDistanceM<350);
  assert.match(hmv.address,/宇田川町36-2/);
- assert.ok(legs[7].parts.every(p=>p.mode==='walk'));assert.ok(legs[7].walkDistanceM<550);assert.ok(legs[6].walkDistanceM<1200);
- assert.ok(T.minutes(dinner.start)-T.minutes(union.end)-legs[9].durationMinutes>=20);
+ assert.ok(legs[8].parts.every(p=>p.mode==='walk'));assert.ok(legs[8].walkDistanceM<550);assert.ok(legs[7].walkDistanceM<1200);
+ assert.ok(T.minutes(dinner.start)-T.minutes(union.end)-legs[10].durationMinutes>=20);
  assert.equal(dinner.time,'18:45~20:15');
  assert.equal(dinner.diningBooking.status,'confirmed');
  assert.equal(dinner.diningBooking.partySize,3);
@@ -280,7 +280,7 @@ test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed ent
  assert.equal(tower.time,'20:30~21:30');
  assert.match(tower.details.hours,/11:00~22:00/);
  assert.equal(tower.jp,'タワーレコード 渋谷店');
- assert.ok(legs[10].walkDistanceM<550);
+ assert.ok(legs[11].walkDistanceM<550);
  assert.equal(toHotel.parts[0].from,tower.name);
  assert.equal(toHotel.parts[0].to,'시부야');
  assert.equal(hotel.start,'23:50');
