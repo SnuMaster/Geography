@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91408253,
+  "totalBytes": 91415559,
   "files": [
     {
       "path": "account-ui.css",
@@ -17,8 +17,8 @@
     {
       "path": "app.js",
       "kind": "shell",
-      "bytes": 108622,
-      "sha256": "88e4da341d2f9e4ab2bcf349d4f6f8356575de97da29e47583a939e901b677ae"
+      "bytes": 109530,
+      "sha256": "2f9109a45d768264896a7c3e9d9037b7b4703b507d34885517beb691a6a74ff7"
     },
     {
       "path": "assets/airlines/ana.svg",
@@ -525,6 +525,12 @@
       "sha256": "52edd66864e5688b538b12fc4272d89922c9dc396a3b68ff6aea210a2583ad80"
     },
     {
+      "path": "google-tiles.js",
+      "kind": "shell",
+      "bytes": 5350,
+      "sha256": "775ef65a131f04c3287df82b303acb3a7527e69956e265b6d4359fb70796597a"
+    },
+    {
       "path": "day-weather.js",
       "kind": "shell",
       "bytes": 9280,
@@ -593,8 +599,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 37664,
-      "sha256": "4150124022a0316948541b596af02df07192e6d0e9f9c6761aca6f3cb86dbcb0"
+      "bytes": 38356,
+      "sha256": "23922f30a296e542f970d8e04e386f86afd6ca074ec4f877e81af4ff33c1cf6f"
     },
     {
       "path": "interaction-ui.js",
@@ -827,8 +833,8 @@
     {
       "path": "simple-map.css",
       "kind": "shell",
-      "bytes": 10614,
-      "sha256": "a134aa28f161ea2e1f4a8d92c0e9c1944a49522597b85520571ae2447fed7c51"
+      "bytes": 10970,
+      "sha256": "7a6dcf58d1f273e332fbf5b80101268eed662d770c143302606f9a55ba15be49"
     },
     {
       "path": "style.css",

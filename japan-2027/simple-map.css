@@ -60,3 +60,5 @@ body:not(.route-playing) .map-playbar{display:none}body.route-playing .route-foc
 
 #navigationMaps:not([hidden]){display:inline-flex;align-items:center;min-height:44px;padding:8px 10px;border:1px solid #d3ddcd;border-radius:7px;background:#fff;color:#234f40;font:11px RouteSans,sans-serif;text-decoration:none}
 #navigationMaps:focus-visible{outline:3px solid #6b9161;outline-offset:2px}
+
+body[data-tile-provider=google] .leaflet-tile-pane{opacity:1!important;filter:none!important}.google-maps-mark{font:600 15px/18px Roboto,Arial,sans-serif;color:#5e5e5e;margin:0 10px 5px;text-shadow:0 0 3px #fff,0 0 3px #fff;pointer-events:none}.google-tiles-setup .outline-button{width:100%!important}.google-tiles-setup input{width:100%;min-height:44px}
