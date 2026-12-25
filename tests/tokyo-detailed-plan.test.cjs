@@ -159,7 +159,7 @@ test('public map stops have unique new IDs, sources and one connected leg per in
 test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
-  ['maruhideNikko','tsumikko','sakaeyaNikko','meijiCakeNikko','kanayaTerrace','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','ninoyaShimbashi','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
+  ['maruhideNikko','tsumikko','sakaeyaNikko','meijiCakeNikko','kanayaTerrace','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','nezuKamachiku','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
   ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','takoyakiMuseum','fugetsu'],['okomeOkazu','painMaisonGinza','puddingLabGinza','cafeDeLambre','sushiden'],
   ['bashamichiJubankan','nabegoya2027','bishinshuka','haidilaoShinjuku'],['katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
  ];
@@ -383,7 +383,7 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  assert.equal(deckLeg.parts.at(-1).mode,'walk');
  assert.deepEqual(deckLeg.parts.at(-1).coords.at(-1),[deck.lat,deck.lng]);
  assert.doesNotMatch(JSON.stringify([odaiba,b.routes.days['7-main']]),/건담 베이스|gundam-base\.net|유니콘 건담|15:00 변신/);
- for(const [day,expectedName] of [[nikko,'마루히데 식당'],[tower,'니노야 신바시 시오도메점']]){
+ for(const [day,expectedName] of [[nikko,'마루히데 식당'],[tower,'네즈 카마치쿠']]){
   const stops=day.variants[0].stops,index=stops.findIndex(stop=>stop.name===expectedName),meal=stops[index];
   const [inbound,outbound]=b.routes.days[day.n+'-main'].slice(index-1,index+1);
   assert(day.meals.includes(expectedName));
@@ -419,18 +419,18 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  assert.equal(butter.diningBooking,undefined);
  const jan11Legs=b.routes.days['4-main'];
  assert.deepEqual(jan11Legs.slice(0,2).map(l=>l.parts.find(p=>p.lineId).lineId),['Toei.Oedo','JR-East.ChuoRapid']);
- assert.equal(jan11Legs.reduce((sum,l)=>sum+l.fare.icYen,0),1195);
+ assert.equal(jan11Legs.reduce((sum,l)=>sum+l.fare.icYen,0),1411);
  for(const [i,leg] of jan11Legs.entries()){
   assert(T.minutes(towerStops[i+1].start)-T.minutes(towerStops[i].end)>=leg.durationMinutes,leg.from+' → '+leg.to);
  }
- const [view,photo,ninoya,cafe]=towerStops.slice(photoIndex-1,photoIndex+3);
- assert.deepEqual([view.planKey,photo.planKey,ninoya.planKey,cafe.planKey],
-  ['tower','shibaSevenElevenTower','ninoyaShimbashi','cafeZukke']);
+ const [view,photo,kamachiku,cafe]=towerStops.slice(photoIndex-1,photoIndex+3);
+ assert.deepEqual([view.planKey,photo.planKey,kamachiku.planKey,cafe.planKey],
+  ['tower','shibaSevenElevenTower','nezuKamachiku','cafeZukke']);
  assert.equal(view.time,'17:10~17:30');
  assert.equal(photo.time,'17:45~18:00');
  assert.equal(photo.address,'東京都港区芝3丁目15-9');
- assert.equal(ninoya.diningBooking.arrival,'2027-01-11T18:30');
- assert.equal(cafe.diningBooking.arrival,'2027-01-11T20:30');
+ assert.equal(kamachiku.diningBooking.arrival,'2027-01-11T19:00');
+ assert.equal(cafe.diningBooking.arrival,'2027-01-11T21:00');
  const [photoWalk,toDinner,outbound]=b.routes.days['4-main'].slice(photoIndex-1,photoIndex+2);
  assert.equal(photoWalk.routePreference,'google-maps-live-walking');
  assert.equal(photoWalk.fare.icYen,0);
@@ -438,8 +438,8 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  assert.deepEqual(photoWalk.parts.at(-1).coords.at(-1),[photo.lat,photo.lng]);
  assert.deepEqual(toDinner.parts[0].coords[0],[photo.lat,photo.lng]);
  assert.deepEqual(toDinner.parts.filter(part=>part.mode==='metro').map(p=>[p.lineId,p.from,p.to]),
-  [['Toei.Oedo','아카바네바시','시오도메']]);
- assert.deepEqual(outbound.parts.filter(part=>part.mode==='metro').map(part=>[part.from,part.to]),[['신바시','아카사카미쓰케'],['아카사카미쓰케','신주쿠산초메']]);
+  [['Toei.Mita','시바코엔','오테마치'],['TokyoMetro.Chiyoda','오테마치','네즈']]);
+ assert.deepEqual(outbound.parts.filter(part=>part.mode==='metro').map(part=>[part.from,part.to]),[['네즈','신오차노미즈'],['오가와마치','신주쿠산초메']]);
 });
 test('Naka-dori lights fit after the Ginza sushi booking and before the hotel return',()=>{
  const day=dayFor('01/15'),[sushi,light,hotel]=day.variants[0].stops.slice(-3),[inbound,outbound]=b.routes.days['8-main'].slice(-2);

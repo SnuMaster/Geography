@@ -147,7 +147,7 @@
    ['gyutanLemon','https://tabelog.com/tokyo/A1303/A130301/13317740/','시부야역에서 도보 약 5분 · 렝가 빌딩 4층 · 두꺼운 우설 정식 · 전석 금연.'],
    ['newHaloShimokitazawa','https://www.hotpepper.jp/strJ004536765/yoyaku/','시모키타자와에서 공연 전 저녁 · 16:45 금연 테이블석 1인 · 핫페퍼 예약 확정.'],
    ['luvfish','https://www.hotpepper.jp/strJ003560007/','성인의 날 점심 · 카이센동은 현장에서 주문.'],
-   ['ninoyaShimbashi','https://www.hotpepper.jp/strJ003648133/','신바시 시오도메점 · 18:30 금연 카운터 1인 · 오뎅 저녁.'],
+   ['nezuKamachiku','https://www.tablecheck.com/ja/kamachiku','네즈역에서 도보 약 5분 · 1910년 돌창고 우동집 · 좌석만 1시간 30분 · 밤 자릿세 500엔.'],
    ['cafeZukke','https://www.hotpepper.jp/strJ004025966/','신주쿠산초메역 근처 아코드 신주쿠 빌딩 2층 · 음료·디저트.'],
    ['kurofunetei','https://www.hotpepper.jp/strJ000012146/course_cnod41/','핫페퍼에서 매장 승인 알림을 확인하세요.'],
    ['ikinoya','https://www.tablecheck.com/ja/uogashi-ikinoya','도요스 시장 수산중도매동 3층 · 생선조림 정식.'],

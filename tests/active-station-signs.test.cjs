@@ -42,8 +42,8 @@ const verified={
  'Tobu.Nikko':{'春日部':'TS27','東武日光':'TN25'},
  'Tobu.TobuSkytree':{'北千住':'TS09','春日部':'TS27'},
  'Toei.Shinjuku':{'新宿':'S01','新宿三丁目':'S02','九段下':'S05','馬喰横山':'S09','神保町':'S06','岩本町':'S08','小川町':'S07'},
- 'TokyoMetro.Chiyoda':{'新御茶ノ水':'C12','根津':'C14'},
- 'Toei.Mita':{'御成門':'I06','内幸町':'I07','大手町':'I09','春日':'I12','神保町':'I10'},
+ 'TokyoMetro.Chiyoda':{'大手町':'C11','新御茶ノ水':'C12','根津':'C14'},
+ 'Toei.Mita':{'芝公園':'I05','御成門':'I06','内幸町':'I07','大手町':'I09','春日':'I12','神保町':'I10'},
  'Toei.Oedo':{'春日':'E07','青山一丁目':'E24','中野坂上':'E30','東中野':'E31','新宿西口':'E01','都庁前':'E28','上野御徒町':'E09','両国':'E12','西新宿五丁目':'E29','新宿':'E27','月島':'E16','築地市場':'E18','汐留':'E19','大門':'E20','赤羽橋':'E21','六本木':'E23'},
  'TokyoMetro.Ginza':{'表参道':'G02','末広町':'G14','上野広小路':'G15','銀座':'G09','渋谷':'G01','新橋':'G08','赤坂見附':'G05'},
  'TokyoMetro.Hanzomon':{'渋谷':'Z01','表参道':'Z02','青山一丁目':'Z03','九段下':'Z06'},
@@ -100,9 +100,9 @@ test('all active rail legs and their departure profiles show the checked station
 test('compact pairs keep verified line shapes and separate direct-service endpoint styles',()=>{
  const parts=Object.values(routes.days).flat().flatMap(leg=>leg.parts);
  const find=id=>parts.find(part=>part.lineId===id);
- const metro=api.stationPair(find('TokyoMetro.Ginza'));
+ const metro=api.stationPair(find('TokyoMetro.Chiyoda'));
  assert.match(metro,/endpoint-circle operator-station-number operator-outline/);
- assert.match(metro,/operator-station-line">G<\/span>/);
+ assert.match(metro,/operator-station-line">C<\/span>/);
  const setagaya=api.stationPair(find('Tokyu.Setagaya'));
  assert.match(setagaya,/endpoint-rounded operator-station-number operator-filled[^>]+--station-color:#fcc800;--station-ink:#111/);
  const keio=api.stationPair(find('Keio.Inokashira'));

@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91442764,
+  "totalBytes": 91442434,
   "files": [
     {
       "path": "account-ui.css",
@@ -599,8 +599,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38712,
-      "sha256": "350e772b7100497e3182d473fe93379e7f30f9f50e0cfb316cb2a25e0d181834"
+      "bytes": 38698,
+      "sha256": "3d3009c21e86a6e8b0e438d6e328bfe212e30659bdca87a41cdc31dd8b47c407"
     },
     {
       "path": "interaction-ui.js",
@@ -767,8 +767,8 @@
     {
       "path": "rail-ui.js",
       "kind": "shell",
-      "bytes": 55816,
-      "sha256": "c3eb8acf907d8537ab528af9ebb1716a3f96ff96da1f11cb8c34515b4f8905f7"
+      "bytes": 55886,
+      "sha256": "3760af05ed462b3cd51941b694cf8351f1af8b49985f1793647d7e8c58226175"
     },
     {
       "path": "reservation-core.js",
@@ -785,8 +785,8 @@
     {
       "path": "reservation-plan.js",
       "kind": "shell",
-      "bytes": 38819,
-      "sha256": "46a9da038ad5c8e0580f0ba628a54113426cd587febcbcdb94768b820b06ad0c"
+      "bytes": 38857,
+      "sha256": "d825e808e4edec3e9cdb117af985e671f4bc15acc2cb0a46d2d2649835e0a6f9"
     },
     {
       "path": "reservations.js",
@@ -1835,8 +1835,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1670697,
-      "sha256": "b0974b38d44da3b50cbbdba15ad8aa492fbf1cf3ccb22b3bcccdbb6a9aa229ee"
+      "bytes": 1669742,
+      "sha256": "9b3c58b3f689eec29f1a55b7b95c0e373ee96445af21299d00002e3520063505"
     },
     {
       "path": "west-data.json",
@@ -1853,8 +1853,8 @@
     {
       "path": "transit-card.js",
       "kind": "shell",
-      "bytes": 28809,
-      "sha256": "5fa51a36948990d11fa146883b0fa8bf6779abb7474f8a1825a13b35f0f29997"
+      "bytes": 29340,
+      "sha256": "0f7e82fc39ba045b86a0e827028c7b32e1131c0dc4e7fa77eb2368508d48ab72"
     },
     {
       "path": "transit-card.css",

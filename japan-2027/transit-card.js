@@ -10,6 +10,7 @@ window.TransitCard=(()=>{
  const LINES={
   'Toei.Oedo':['도에이 오에도선','오에도선'],'Toei.Shinjuku':['도에이 신주쿠선','신주쿠선'],
   'TokyoMetro.Ginza':['도쿄메트로 긴자선','긴자선'],'TokyoMetro.Marunouchi':['도쿄메트로 마루노우치선','마루노우치선'],
+  'Toei.Mita':['도에이 미타선','미타선'],'TokyoMetro.Chiyoda':['도쿄메트로 지요다선','지요다선'],
   'TokyoMetro.Hibiya':['도쿄메트로 히비야선','히비야선'],'TokyoMetro.Hanzomon':['도쿄메트로 한조몬선','한조몬선'],
   'JR-East.Yamanote':['JR 야마노테선','야마노테선'],'JR-East.JobanRapid':['JR 조반선 쾌속','조반선'],
   'JR-East.ChuoRapid':['JR 주오선 쾌속','주오선'],'JR-East.ChuoSobuLocal':['JR 주오·소부선 각역정차','주오·소부선'],
@@ -28,6 +29,7 @@ window.TransitCard=(()=>{
   'Toei.Oedo|롯폰기|니시신주쿠 고초메':H,'Toei.Oedo|니시신주쿠 고초메|히가시나카노':H,'Toei.Oedo|니시신주쿠 고초메|신주쿠':E,
   'Toei.Oedo|니시신주쿠 고초메|쓰키지시조':E,'Toei.Oedo|니시신주쿠 고초메|아오야마잇초메':E,'Toei.Oedo|니시신주쿠 고초메|다이몬':E,
   'Toei.Oedo|니시신주쿠 고초메|도초마에':E,'Toei.Oedo|아카바네바시|시오도메':'다이몬·료고쿠 방면|大門・両国方面',
+  'Toei.Mita|시바코엔|오테마치':'오테마치·니시타카시마다이라 방면|大手町・西高島平方面','TokyoMetro.Chiyoda|오테마치|네즈':'기타아야세 방면|北綾瀬方面','TokyoMetro.Chiyoda|네즈|신오차노미즈':'요요기우에하라 방면|代々木上原方面','Toei.Shinjuku|오가와마치|신주쿠산초메':'신주쿠·하시모토 방면|新宿・橋本方面',
   'Toei.Oedo|도초마에|우에노오카치마치':'이다바시·료고쿠 방면|飯田橋・両国方面','Toei.Oedo|우에노오카치마치|도초마에':'이다바시·도초마에 방면|飯田橋・都庁前方面',
   'JR-East.Yamanote|신주쿠|시부야':'시부야·시나가와 방면|渋谷・品川方面','JR-East.Yamanote|신주쿠|하라주쿠':'시부야·시나가와 방면|渋谷・品川方面',
   'JR-East.Yamanote|신주쿠|닛포리':'이케부쿠로·우에노 방면|池袋・上野方面','JR-East.Yamanote|신주쿠|이케부쿠로':'이케부쿠로·우에노 방면|池袋・上野方面',
