@@ -592,7 +592,7 @@ test('active routes retain continuous public endpoints and explicit reference-on
  assert.deepEqual(toHotel.parts.filter(part=>part.mode==='metro').map(part=>[part.fromJa,part.toJa]),[['新宿','西新宿五丁目']]);
  assert(T.minutes(ichiran.start)-T.minutes(nikkoStops[7].end)>=toIchiran.durationMinutes);
  assert(T.minutes(hotel.start)-T.minutes(ichiran.end)>=toHotel.durationMinutes);
- assert.deepEqual(nikkoStops.slice(2,6).map(s=>[s.planKey,s.start]),[['maruhideNikko','12:30'],['kegon','14:05'],['tsumikko','14:33'],['chuzenji','15:00']]);
+ assert.deepEqual(nikkoStops.slice(2,6).map(s=>[s.planKey,s.start]),[['maruhideNikko','12:30'],['kegon','14:05'],['tsumikko','14:53'],['chuzenji','15:15']]);
  assert.equal(nikkoStops[2].diningBooking.arrival,'2027-01-09T12:30');
  assert(nikkoLegs[2].walkDistanceM+nikkoLegs[4].walkDistanceM<1700);
  assert.deepEqual(b.routes.days['5-main'][3].busTimetable.trips[0],['12:45','13:12']);
