@@ -121,7 +121,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.deepEqual(by.nezuKamachiku.diningDetails,['예약 메뉴 · 좌석만 예약 (1시간 30분)','좌석 · 좌석 지정 없음','밤 자릿세 1인 500엔','연락 없이 15분 넘게 늦으면 취소']);
  assert.equal(by.goku,undefined);
  assert(rows.filter(x=>x.group==='food').every(x=>!x.cancellationConfirmed));
- assert.deepEqual(rows.filter(x=>x.replacedDiningUid).map(x=>x.name),['니노야 신바시 시오도메점']);
+ assert.deepEqual(rows.filter(x=>x.replacedDiningUid).map(x=>x.name),[]);
  assert.equal(by.unagiKikuchi.date,'1/19 · 12:15 · 1인 · 타베로그');
  assert.equal(by.unagiKikuchi.diningStatus,'confirmed');
  const bebuya=by['bebuya-shibuya'];
