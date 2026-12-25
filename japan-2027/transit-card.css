@@ -139,3 +139,14 @@
 /* Schedule times share the card's numerals, so 08:00 always fits its column. */
 body.command-center.travel-shell.original-sidebar #stopList .stop-card .stop-time{font-family:KisekiSerif,'Noto Serif KR',serif;font-weight:600;white-space:normal}
 body.command-center.travel-shell.original-sidebar #stopList .stop-card .stop-time>span:first-child{white-space:nowrap}
+/* Live status of Toei lines, right under the card heading. */
+.tc-live-list{padding:0 18px 12px;display:flex;flex-direction:column;gap:4px}
+.tc-live{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:14px;line-height:1.5;color:var(--soft)}
+.tc-live i{width:9px;height:9px;border-radius:50%;background:#a59c8c;flex:none}
+.tc-live b{font-weight:600;color:var(--ink)}.tc-live small{font-size:12px;margin-left:auto}
+.tc-live.is-ok i{background:#2f7d4f}.tc-live.is-ok span{color:#27693f}
+.tc-live.is-late i{background:#c77700}.tc-live.is-late span{color:#9a5200;font-weight:600}
+.tc-live.is-stop i{background:#b3261e}.tc-live.is-stop span{color:#b3261e;font-weight:600}
+#liveDelayAlert{margin:10px 0 14px;display:grid;gap:6px}
+#liveDelayAlert p{margin:0;padding:12px 14px;border-radius:6px;font-size:15px;line-height:1.5;background:#fff1d9;color:#7a4100;border:1px solid #e7c088}
+#liveDelayAlert p.is-stop{background:#fdeceb;color:#8c1d18;border-color:#e5b1ad}
