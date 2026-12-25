@@ -160,7 +160,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
   ['maruhideNikko','tsumikko','sakaeyaNikko','meijiCakeNikko','kanayaTerrace','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','nezuKamachiku','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
-  ['kamakuraShokudo','enoshimaOsakana','tsubakiyaShinjuku'],['ikinoya','takoyakiMuseum','fugetsu'],['okomeOkazu','painMaisonGinza','puddingLabGinza','tricoloreGinza','sushiden'],
+  ['kamakuraShokudo','enoshimaOsakana','tsubakiyaShinjuku'],['iroriToyosu','takoyakiMuseum','fugetsu'],['okomeOkazu','painMaisonGinza','puddingLabGinza','tricoloreGinza','sushiden'],
   ['bashamichiJubankan','nabegoya2027','bishinshuka','haidilaoShinjuku'],['katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
  ];
  const days=b.data.days.slice(1,12);
@@ -376,8 +376,8 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  const deckLeg=b.routes.days['7-main'][deckIndex-1];
  assert.equal(market.planKey,'senkyaku');
  assert(!stops.some(stop=>stop.planKey==='toyosu'));
- assert.deepEqual(stops.slice(1,4).map(s=>s.planKey),['streetKartAkiba2','ikinoya','senkyaku']);
- assert.equal(stops.find(stop=>stop.planKey==='ikinoya').diningBooking.arrival,'2027-01-14T14:00');
+ assert.deepEqual(stops.slice(1,4).map(s=>s.planKey),['streetKartAkiba2','iroriToyosu','senkyaku']);
+ assert.equal(stops.find(stop=>stop.planKey==='iroriToyosu').time,'13:30~14:20');
  assert.equal(deck.time,'16:00~16:18');
  assert.deepEqual([deckLeg.fromUid,deckLeg.toUid],[market.uid,deck.uid]);
  assert.equal(deckLeg.parts.at(-1).mode,'walk');

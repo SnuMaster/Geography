@@ -355,7 +355,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
    if(!sushi?.querySelector('.booking-date')?.textContent.includes('1/16 · 18:00')||document.querySelector('[data-booking-item="ibuki"]'))throw Error('Wrong Ginza dinner reservation');
    if(!okkon?.textContent.includes('1/18 · 18:30')||!okkon.querySelector('a[href*="ikyu.com"]'))throw Error('Missing Yokohama dinner reservation');
    if(by['kabukiza-tsuchigumo']||document.querySelector('[data-booking-item="kabukiza-tsuchigumo"]'))throw Error('Removed Kabuki booking still shown');
-   for(const key of ['luvfish','ikinoya','fugetsu','sushiden','bebuya-shibuya','okkon','unagiKikuchi']){
+   for(const key of ['luvfish','fugetsu','sushiden','bebuya-shibuya','okkon','unagiKikuchi']){
     if(!by[key]?.confirmed||!document.querySelector('[data-booking-complete="'+key+'"]').checked)throw Error('Confirmed dining reservation missing: '+key);
    }
    if(by.kurofunetei?.confirmed||by.kurofunetei?.status!=='예약 요청 · 승인 대기'||by.kurofunetei?.time!=='2027-01-13T11:30')throw Error('Dining request state is wrong');

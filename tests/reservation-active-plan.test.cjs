@@ -97,7 +97,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.match(bakery.note,/13:45 우선입장 예약 완료.*13:30/);
  assert.match(bakery.details.join(' '),/13:30.*QR/);
  assert.equal(by.ibuki,undefined);
- const confirmed={luvfish:['1/11 · 12:45','핫페퍼'],ikinoya:['1/14 · 14:00','TableCheck'],fugetsu:['1/14 · 18:00','타베로그'],sushiden:['1/15 · 18:00','이큐'],'bebuya-shibuya':['1/17 · 18:45','타베로그',3]};
+ const confirmed={luvfish:['1/11 · 12:45','핫페퍼'],fugetsu:['1/14 · 18:00','타베로그'],sushiden:['1/15 · 18:00','이큐'],'bebuya-shibuya':['1/17 · 18:45','타베로그',3]};
  for(const [key,[start,provider,partySize=1]] of Object.entries(confirmed)){
   assert.equal(by[key].date,`${start} · ${partySize}인 · ${provider}`);
   assert.equal(by[key].diningStatus,'confirmed');
@@ -115,6 +115,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(by.ginzakashiwa,undefined);
  assert.equal(by.kurofunetei,undefined);
  assert.equal(by.okkon,undefined);
+ assert.equal(by.ikinoya,undefined);
  assert.equal(by.matsumotoro,undefined);
  assert.equal(by.nezuKamachiku.date,'1/11 · 19:00 · 1인 · TableCheck');
  assert.equal(by.nezuKamachiku.kind,'예약 완료');
@@ -136,12 +137,12 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(bus.day,13);assert.equal(bus.leg,2);
  assert(!by['flight-tokyo']);assert(!by['flight-7c1129-20270108']);assert(!by['airport-bus-out']);assert(!by['flight-return-tokyo']);
 });
-test('the thirteen dining reservations match the latest reservation lists',()=>{
+test('the twelve dining reservations match the latest reservation lists',()=>{
  const by=Object.fromEntries(P.build(context(),legacy).map(item=>[item.key,item]));
  const confirmed={
   gyutanLemon:'1/8 · 19:00 · 1인 · 타베로그',maruhideNikko:'1/9 · 12:30 · 1인 · 타베로그',
   kamakuraShokudo:'1/13 · 12:45 · 1인 · 타베로그',enoshimaOsakana:'1/13 · 17:30 · 1인 · 타베로그',
-  idatenKawaguchiko:'1/12 · 12:00 · 1인 · TableCheck',ikinoya:'1/14 · 14:00 · 1인 · TableCheck',fugetsu:'1/14 · 18:00 · 1인 · 타베로그',
+  idatenKawaguchiko:'1/12 · 12:00 · 1인 · TableCheck',fugetsu:'1/14 · 18:00 · 1인 · 타베로그',
   haidilaoShinjuku:'1/16 · 20:30 · 1인 · 타베로그','bebuya-shibuya':'1/17 · 18:45 · 3인 · 타베로그',
   nextDoorShibuya:'1/17 · 15:45 · 1인 · 핫페퍼',kayabaCoffee:'1/19 · 10:15 · 1인 · 토레타',unagiKikuchi:'1/19 · 12:15 · 1인 · 타베로그',bistrotAbientot:'1/19 · 17:30 · 1인 · 타베로그'
  };
