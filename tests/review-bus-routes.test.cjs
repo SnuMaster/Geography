@@ -36,7 +36,7 @@ test('Nikko outbound and inbound use different Irohazaka alignments and directio
  const [out,back]=[outLeg,backLeg].map(leg=>leg.parts.find(p=>p.mode==='bus'));
  assert(out.source.includes('8170947'));assert(back.source.includes('8269070'));assert.notDeepEqual(out.coords,back.coords.toReversed());
  assert.notDeepEqual(out.boardingStop.point,back.alightingStop.point);
- assert.equal(back.boardingStop.name,'中禅寺温泉');assert.equal(back.stopSequence[0].name,'中禅寺温泉');assert.equal(back.alightingStop.name,'神橋');
+ assert.equal(back.boardingStop.name,'中禅寺温泉');assert.equal(back.stopSequence[0].name,'中禅寺温泉');assert.equal(back.alightingStop.name,'東武日光駅');
  assert.equal(backLeg.fare.icYen,1250);
 });
 test('the Nikko lunch stop splits one reviewed bus alignment at Nishisando',()=>{
