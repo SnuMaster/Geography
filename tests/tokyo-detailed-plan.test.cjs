@@ -160,7 +160,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
   ['maruhideNikko','tsumikko','sakaeyaNikko','meijiCakeNikko','kanayaTerrace','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','ninoyaShimbashi','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
-  ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','takoyakiMuseum','fugetsu'],['okomeOkazu','painMaisonGinza','puddingLabGinza','cafeDeLambre','sushiden','hayashiyaHibiya'],
+  ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','takoyakiMuseum','fugetsu'],['okomeOkazu','painMaisonGinza','puddingLabGinza','cafeDeLambre','sushiden'],
   ['bashamichiJubankan','nabegoya2027','bishinshuka','haidilaoShinjuku'],['katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
  ];
  const days=b.data.days.slice(1,12);
@@ -442,14 +442,12 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  assert.deepEqual(outbound.parts.filter(part=>part.mode==='metro').map(part=>[part.from,part.to]),[['신바시','아카사카미쓰케'],['아카사카미쓰케','신주쿠산초메']]);
 });
 test('Naka-dori lights fit after the Ginza sushi booking and before the hotel return',()=>{
- const day=dayFor('01/15'),[sushi,matcha,light,hotel]=day.variants[0].stops.slice(-4),[toMatcha,inbound,outbound]=b.routes.days['8-main'].slice(-3);
- assert.deepEqual([sushi.planKey,matcha.planKey,light.planKey,hotel.planKey],['sushiden','hayashiyaHibiya','marunouchiNakadori','hotel']);
- assert.equal(matcha.time,'20:17~20:55');
- assert(T.minutes(matcha.start)-T.minutes(sushi.end)>=toMatcha.durationMinutes);
+ const day=dayFor('01/15'),[sushi,light,hotel]=day.variants[0].stops.slice(-3),[inbound,outbound]=b.routes.days['8-main'].slice(-2);
+ assert.deepEqual([sushi.planKey,light.planKey,hotel.planKey],['sushiden','marunouchiNakadori','hotel']);
  assert.equal(sushi.diningBooking.arrival,'2027-01-15T18:00');
- assert.equal(light.time,'21:08~21:30');
+ assert.equal(light.time,'20:24~20:46');
  assert.match(light.details.hours,/2027\/2\/14까지 16:00~23:00/);
- assert(T.minutes(light.start)-T.minutes(matcha.end)>=inbound.durationMinutes);
+ assert(T.minutes(light.start)-T.minutes(sushi.end)>=inbound.durationMinutes);
  assert(T.minutes(hotel.start)-T.minutes(light.end)>=outbound.durationMinutes);
  assert.deepEqual(inbound.parts.at(-1).coords.at(-1),[light.lat,light.lng]);
  assert.deepEqual(outbound.parts[0].coords[0],[light.lat,light.lng]);
