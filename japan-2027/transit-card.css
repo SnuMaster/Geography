@@ -150,3 +150,5 @@ body.command-center.travel-shell.original-sidebar #stopList .stop-card .stop-tim
 #liveDelayAlert{margin:10px 0 14px;display:grid;gap:6px}
 #liveDelayAlert p{margin:0;padding:12px 14px;border-radius:6px;font-size:15px;line-height:1.5;background:#fff1d9;color:#7a4100;border:1px solid #e7c088}
 #liveDelayAlert p.is-stop{background:#fdeceb;color:#8c1d18;border-color:#e5b1ad}
+.tc-live-list a.tc-live{min-height:44px;margin:-2px 0;text-decoration:none}
+.tc-live.is-map i{background:transparent;border:2px solid var(--gold);box-sizing:border-box}.tc-live.is-map span{color:var(--gold);font-weight:600;margin-left:auto}
