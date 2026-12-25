@@ -420,7 +420,9 @@ function renderMap(fit=true){
   const a=stops[i-1],b=stops[i],m=MODE[b.modeFromPrevious]||MODE.walk;
   const detailed=getLeg(i);
   if(detailed){
-   legLines.push(...drawMapMovement(detailed,{index:i}));continue;
+   legLines.push(...drawMapMovement(detailed,{index:i}));
+   if(window.LiveDelay&&!window.CommandCore?.privateLeg(detailed,state.data.days))for(const tag of LiveDelay.mapTags(TransitCard.model(detailed).rides))routeVisual(L.marker(tag.at,{interactive:false,keyboard:false,zIndexOffset:300,icon:L.divIcon({className:'map-live-icon',html:tag.html,iconSize:[0,0]})}).on('add',LiveDelay.paintMap).addTo(routeLayer),detailed,i,'metro');
+   continue;
   }
   if(map.distance([a.lat,a.lng],[b.lat,b.lng])<15)continue;
   const points=pathPoints(a,b),style={color:m.color,weight:3.1,opacity:state.night?.45:.88,lineCap:'round',lineJoin:'round',dashArray:null};

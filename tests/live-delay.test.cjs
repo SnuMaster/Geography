@@ -19,15 +19,11 @@ test('suspensions beat train delays, and old or missing data never reads as norm
  assert.equal(summary('Toei.Asakusa','',src,now+7*60000).tone,'none');assert.equal(summary('Toei.Oedo','',null,now).tone,'none');assert.equal(summary('Toei.Oedo','',src,now).tone,'none');
  assert.equal(summary('Toei.Oedo','',{at:now,lines:parse([info('Toei.Oedo')],[])},now).text,'지금 운행 중인 열차 없음');
 });
-test('Toei rides get a live row, every other railway a link to its live map',()=>{
- const r=(lineId,fromCode,toCode,fromJa)=>({rail:true,short:'x',first:{lineId,fromJa,coords:[[35.7,139.7]]},fromCode,toCode});
- const one=html([r('Toei.Oedo','E29','E27')]);assert.match(one,/data-live-line/);assert.doesNotMatch(one,/minitokyo3d/);
- const jr=html([r('JR-East.Yamanote','JY17','JY20','新宿')]);assert.doesNotMatch(jr,/data-live-line/);assert.match(jr,/실시간 지연 보기/);
+test('Toei rides get a live row, other railways one link per official page, the map a tag on Toei lines only',()=>{
+ globalThis.TransitCard={statusUrl:p=>/^JR-East/.test(p.lineId)?'https://traininfo.jreast.co.jp/x':null};
+ const r=(lineId,fromCode,toCode,short)=>({rail:true,short,first:{lineId},fromCode,toCode,group:[{coords:[[35.69,139.68],[35.69,139.70]]}]});
+ const rides=[r('Toei.Oedo','E29','E27','오에도선'),r('JR-East.Yamanote','JY17','JY20','야마노테선'),r('JR-East.ChuoRapid','JC05','JC01','주오선')],out=html(rides);
+ assert.equal((out.match(/data-live-line/g)||[]).length,1);assert.equal((out.match(/공식 운행정보/g)||[]).length,1);assert.match(out,/야마노테선 · 주오선/);assert.doesNotMatch(out,/minitokyo3d/);
+ const tags=globalThis.LiveDelay.mapTags(rides);assert.equal(tags.length,1);assert.ok(Math.abs(tags[0].at[1]-139.686)<1e-6);assert.match(tags[0].html,/data-live-map="Toei\.Oedo"/);
  assert.equal(html([{rail:false,first:{lineId:'TobuBus.Nikko.YK'}}]),'');
-});
-test('every non-Toei train on the trip opens the live map at its station',()=>{
- const trip=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'../japan-2027/trip-update.json'),'utf8')),parts=Object.entries(trip.routes.days).filter(([k])=>k.endsWith('-main')).flatMap(([,l])=>l).flatMap(l=>l?.parts||[]).filter(p=>['rail','metro'].includes(p.mode)&&p.lineId&&!p.lineId.startsWith('Toei.'));
- assert.ok(parts.length>30);const loose=[];
- for(const p of parts){const u=globalThis.LiveDelay.mapUrl(p);assert.match(u||'',/^https:\/\/minitokyo3d\.com\//,p.lineId+' '+p.from);if(!u.includes('selection='))loose.push(p.lineId);}
- assert.deepEqual([...new Set(loose)].filter(id=>id!=='Special.Direct'),[]);
 });

@@ -44,21 +44,27 @@
   return `<i></i><b>${h(s.name)}</b><span>${h(s.text)}</span>${s.tone==='none'?'':`<small>${clock(data.at)} 기준</small>`}`;
  }
  const tone=(line,dir)=>!data&&!failed?'none':summary(line,dir,data).tone;
- // Mini Tokyo 3D shows every other railway live, in Korean, opened at the boarding station.
- const EXTRA={'JR-East.SaikyoKawagoe|渋谷':'Shibuya','JR-East.JobanRapid|日暮里':'Nippori','Tobu.Nikko|春日部':'Kasukabe','Tobu.TobuSkytree|春日部':'Kasukabe','JR-East.JobanRapid|北千住':'KitaSenju','JR-East.ChuoSobuLocal|東中野':'HigashiNakano','Tokyu.Setagaya|宮の坂':'Miyanosaka','JR-East.KeihinTohokuNegishi|東京':'Tokyo','Odakyu.Enoshima|片瀬江ノ島':'KataseEnoshima','Yurikamome.Yurikamome|新橋':'Shimbashi','JR-East.KeihinTohokuNegishi|新橋':'Shimbashi','JR-East.Tokaido|横浜':'Yokohama','JR-East.Yamanote|品川':'Shinagawa','JR-East.SaikyoKawagoe|新宿':'Shinjuku','TokyoMetro.Chiyoda|新御茶ノ水':'ShinOchanomizu','TokyoMetro.Hanzomon|九段下':'Kudanshita'};
- let stations=null;
- function mapUrl(part){
-  if(!part?.lineId||/^(KORAIL|Toei)\./.test(part.lineId))return null;
-  if(!stations){stations=new Map(Object.entries(EXTRA).map(([k,v])=>[k,k.split('|')[0]+'.'+v]));for(const p of Object.values(root.RailDepartureProfiles?.profiles||{}))for(const [ja,id] of [[p.fromJa,p.sourceFromId],[p.toJa,p.sourceToId]])if(id?.startsWith(p.lineId+'.'))stations.set(p.lineId+'|'+ja,id);}
-  const id=stations.get(part.lineId+'|'+String(part.fromJa||'').replace(/駅$/,'')),c=part.coords?.[0],base='https://minitokyo3d.com/?lang=ko';
-  return id?base+'&selection='+encodeURIComponent(id):c?`${base}#15/${Number(c[0]).toFixed(4)}/${Number(c[1]).toFixed(4)}/0/50`:null;
- }
+ // Every other railway opens its own official status page.
+ const official=part=>typeof TransitCard!=='undefined'?TransitCard.statusUrl(part):null;
  function html(rides){
   const seen=new Set();
   const rows=rides.filter(r=>r.rail&&supported(r.first.lineId)).map(r=>({line:r.first.lineId,dir:direction(r.first.lineId,r.fromCode,r.toCode)||''})).filter(r=>{const k=r.line+r.dir;return !seen.has(k)&&seen.add(k);});
-  const maps=rides.filter(r=>r.rail).map(r=>({name:r.short||r.name||'',url:mapUrl(r.first)})).filter(m=>m.url&&!seen.has(m.url)&&seen.add(m.url));
-  return rows.length||maps.length?`<div class="tc-live-list">${rows.map(r=>`<p class="tc-live is-${tone(r.line,r.dir)}" data-live-line="${h(r.line)}" data-live-dir="${h(r.dir)}">${slotHtml(r.line,r.dir)}</p>`).join('')}${maps.map(m=>`<a class="tc-live is-map" href="${h(m.url)}" target="_blank" rel="noopener noreferrer"><i></i><b>${h(m.name)}</b><span>실시간 지연 보기 ↗</span></a>`).join('')}</div>`:'';
+  const pages=new Map();
+  for(const r of rides){if(!r.rail||supported(r.first.lineId))continue;const url=official(r.first),name=r.short||r.name||'';if(!url)continue;const names=pages.get(url)||[];if(!names.includes(name))names.push(name);pages.set(url,names);}
+  return rows.length||pages.size?`<div class="tc-live-list">${rows.map(r=>`<p class="tc-live is-${tone(r.line,r.dir)}" data-live-line="${h(r.line)}" data-live-dir="${h(r.dir)}">${slotHtml(r.line,r.dir)}</p>`).join('')}${[...pages].map(([url,names])=>`<a class="tc-live is-link" href="${h(url)}" target="_blank" rel="noopener noreferrer"><i></i><b>${h(names.join(' · '))}</b><span>공식 운행정보 ↗</span></a>`).join('')}</div>`:'';
  }
+ // On the map the same status is a small tag on the ride's own line.
+ function mapTagHtml(line,dir){const s=data?summary(line,dir,data):null;return !s||s.tone==='none'?'':s.tone==='ok'?'정상':s.minutes?`${s.minutes}분 지연`:h(s.text.split(' · ')[0]);}
+ function along(coords,share){
+  const steps=coords.slice(1).map((c,i)=>Math.hypot(c[0]-coords[i][0],(c[1]-coords[i][1])*.81)),goal=steps.reduce((a,b)=>a+b,0)*share;let sum=0;
+  for(let i=0;i<steps.length;i++){if(sum+steps[i]>=goal&&steps[i]){const t=(goal-sum)/steps[i];return [0,1].map(k=>coords[i][k]+(coords[i+1][k]-coords[i][k])*t);}sum+=steps[i];}
+  return coords[0];
+ }
+ function mapTags(rides){
+  return rides.filter(r=>r.rail&&supported(r.first.lineId)).map(r=>{const line=r.first.lineId,dir=direction(line,r.fromCode,r.toCode)||'',coords=r.group.flatMap(p=>p.coords||[]);
+   return coords.length>1&&{at:along(coords,.3),html:`<span class="map-live is-${tone(line,dir)}" data-live-map="${h(line)}" data-live-dir="${h(dir)}">${mapTagHtml(line,dir)}</span>`};}).filter(Boolean);
+ }
+ function paintMap(){for(const el of document.querySelectorAll('[data-live-map]')){el.className='map-live is-'+tone(el.dataset.liveMap,el.dataset.liveDir);el.innerHTML=mapTagHtml(el.dataset.liveMap,el.dataset.liveDir);}}
  function alertBox(slots){
   const list=document.getElementById('stopList');if(!list)return;
   let box=document.getElementById('liveDelayAlert');
@@ -72,13 +78,13 @@
  function paint(){
   const slots=[...document.querySelectorAll('[data-live-line]')];
   for(const el of slots){el.className='tc-live is-'+tone(el.dataset.liveLine,el.dataset.liveDir);el.innerHTML=slotHtml(el.dataset.liveLine,el.dataset.liveDir);}
-  alertBox(slots);
+  paintMap();alertBox(slots);
  }
  async function get(path){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+path,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json();}finally{clearTimeout(t);}}
  function refresh(){
   return busy||=(async()=>{tried=Date.now();try{const q='?odpt:operator=odpt.Operator:Toei',[info,trains]=await Promise.all([get('odpt:TrainInformation'+q),get('odpt:Train'+q)]);data={at:Date.now(),lines:parse(info,trains)};failed=false;}catch(_){failed=true;}finally{busy=null;paint();}})();
  }
- function tick(){if(document.visibilityState==='hidden'||!document.querySelector('[data-live-line]'))return;if(navigator.onLine===false){failed=true;paint();return;}if(Date.now()-tried>=60000)refresh();else alertBox([...document.querySelectorAll('[data-live-line]')]);}
+ function tick(){if(document.visibilityState==='hidden'||!document.querySelector('[data-live-line],[data-live-map]'))return;if(navigator.onLine===false){failed=true;paint();return;}if(Date.now()-tried>=60000)refresh();else alertBox([...document.querySelectorAll('[data-live-line]')]);}
  if(typeof document!=='undefined'&&document.addEventListener&&typeof setInterval==='function'&&root.fetch){setInterval(tick,5000);setTimeout(tick,1200);document.addEventListener('visibilitychange',tick);}
- root.LiveDelay={html,mapUrl,direction,parse,summary,supported,refresh};
+ root.LiveDelay={html,mapTags,paintMap,direction,parse,summary,supported,refresh};
 })(typeof window==='undefined'?globalThis:window);
