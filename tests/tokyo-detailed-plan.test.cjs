@@ -487,7 +487,7 @@ test('Jan 19 goes from Ueno to Iwamotocho and reaches Shibuya before Shinjuku an
  assert.doesNotMatch(JSON.stringify(day),/SOMPO 미술관|sompoMuseum|시부야 스카이|신주쿠 미나미루미/);
  const lunch=stops.find(s=>s.planKey==='unagiKikuchi');
  assert.equal(lunch.time,'12:15~13:15');
- assert.equal(lunch.details.costMin,1900);
+ assert.equal(lunch.details.costMin,2100);
  assert.equal(lunch.diningBooking.status,'confirmed');assert.equal(lunch.diningBooking.arrival,'2027-01-19T12:15');assert.equal(lunch.diningBooking.partySize,1);assert.equal(lunch.diningBooking.cancellation.at,'2027-01-17T23:59');
  const toLunch=legs.find(l=>l.toUid===lunch.uid),toShibuya=legs.find(l=>l.fromUid===lunch.uid);
  assert.deepEqual(toLunch.parts.filter(p=>p.mode==='metro').map(p=>[p.lineId,p.fromCode,p.toCode]),[['TokyoMetro.Hibiya','H18','H15']]);
