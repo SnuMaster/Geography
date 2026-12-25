@@ -39,7 +39,7 @@
     // Home means leaving the last place before the last train; everything else means arriving on time.
     return {visits,time,arrive:time+travel(day,legs,here,goal.i),total};};
    const inTime=r=>goal.at===null||(goal.type==='home'?r.time:r.arrive)<=goal.at;
-   let best=null;const count=Math.min(options.length,10),pool=options.slice(0,count);
+   let best=null;const count=Math.min(options.length,12),pool=options.slice(0,count);
    for(let mask=0;mask<1<<count;mask++){const keep=pool.filter((_,k)=>mask>>k&1);for(const scale of [1,.75,.5]){const r=simulate(keep,scale);if(!inTime(r))continue;if(!best||r.total>best.total||r.total===best.total&&r.visits.length>best.visits.length)best=r;if(!keep.length)break;}}
    const result=best||simulate([],1),kept=new Set(result.visits.map(v=>v.i));
    for(const i of options){const v=result.visits.find(v=>v.i===i);out.push(v?{kind:v.short?'short':'keep',name:stops[i].name,index:i,arrive:v.arrive,leave:v.leave}:{kind:'skip',name:stops[i].name,index:i});}
