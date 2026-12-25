@@ -160,7 +160,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
   ['maruhideNikko','tsumikko','sakaeyaNikko','meijiCakeNikko','kanayaTerrace','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','nezuKamachiku','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
-  ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','takoyakiMuseum','fugetsu'],['okomeOkazu','painMaisonGinza','puddingLabGinza','cafeDeLambre','sushiden'],
+  ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','takoyakiMuseum','fugetsu'],['okomeOkazu','painMaisonGinza','puddingLabGinza','tricoloreGinza','sushiden'],
   ['bashamichiJubankan','nabegoya2027','bishinshuka','haidilaoShinjuku'],['katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
  ];
  const days=b.data.days.slice(1,12);
@@ -458,7 +458,7 @@ test('Ginza keeps the pudding shop, the non-smoking coffee house, a sunset roof 
  const day=dayFor('01/15'),stops=day.variants[0].stops,index=stops.findIndex(s=>s.planKey==='ginzaSixGarden');
  const chain=stops.slice(index-4,index+4),[muji,hands,pudding,cafe,roof,ancora,dover,sushi]=chain;
  assert.doesNotMatch(JSON.stringify(day),/artAquarium|아트 아쿠아리움|kabukizaTsuchigumo|ginzaLion|midtownGardenIllumination/);
- assert.deepEqual([stops[index-5],...chain].map(s=>[s.planKey,s.time]),[['itoya','13:00~13:50'],['muji','14:00~14:55'],['handsGinza','15:00~15:20'],['puddingLabGinza','15:29~15:42'],['cafeDeLambre','15:50~16:17'],['ginzaSixGarden','16:25~17:00'],['ancoraGinza','17:06~17:24'],['doverStreetMarketGinza','17:30~17:48'],['sushiden','18:00~20:00']]);
+ assert.deepEqual([stops[index-5],...chain].map(s=>[s.planKey,s.time]),[['itoya','13:00~13:50'],['muji','14:00~14:55'],['handsGinza','15:00~15:20'],['puddingLabGinza','15:29~15:42'],['tricoloreGinza','15:50~16:17'],['ginzaSixGarden','16:25~17:00'],['ancoraGinza','17:06~17:24'],['doverStreetMarketGinza','17:30~17:48'],['sushiden','18:00~20:00']]);
  assert.equal(cafe.diningBooking,undefined);
  assert.match(cafe.description,/전석 금연/);
  assert.doesNotMatch(JSON.stringify(day),/suzuCafe|스즈카페/);
