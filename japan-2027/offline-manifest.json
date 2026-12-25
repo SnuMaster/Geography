@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91436436,
+  "totalBytes": 91442834,
   "files": [
     {
       "path": "account-ui.css",
@@ -599,8 +599,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38711,
-      "sha256": "383ad85d2fd6329be2b4a2e4310bb024d505e3580fe72a9e3ac7a58cb1ba8f77"
+      "bytes": 38718,
+      "sha256": "164066c6a8ead39aac92821d0a47b7555837b78d5d3f03a8fb23f22a8b742d3a"
     },
     {
       "path": "interaction-ui.js",
@@ -1853,14 +1853,14 @@
     {
       "path": "transit-card.js",
       "kind": "shell",
-      "bytes": 27452,
-      "sha256": "8ef08bcefd592c6fbfa5f5071f8f4e41bc7975dee022a59e5eb10f55f9c3a8dc"
+      "bytes": 28809,
+      "sha256": "5fa51a36948990d11fa146883b0fa8bf6779abb7474f8a1825a13b35f0f29997"
     },
     {
       "path": "transit-card.css",
       "kind": "shell",
-      "bytes": 14121,
-      "sha256": "df9a296583c86fcf0c5702cd7f53668a9340e6a7054f1321d80279c4025da8fd"
+      "bytes": 16302,
+      "sha256": "dc0b153e5922c5a791837f7cd8abdbdeaba2ddfcca5700c58048764741310f7c"
     },
     {
       "path": "assets/fonts/kiseki-serif-600.woff2",
@@ -1883,14 +1883,20 @@
     {
       "path": "assets/fonts/OFL.txt",
       "kind": "shell",
-      "bytes": 4646,
-      "sha256": "b19669977277e947f4fadbcac57a3595976c108fef5c6849ccd23e798b6c7c0f"
+      "bytes": 4791,
+      "sha256": "e2e3349e2df1c397c5687c626400e5de2b043c6fa85fda324a0cbbc437e61897"
     },
     {
       "path": "live-delay.js",
       "kind": "shell",
       "bytes": 8243,
       "sha256": "187bc3d0380c13a99d5e438ef55eb4d39ec8a1212a61abaa4b19745bcb31ee29"
+    },
+    {
+      "path": "assets/fonts/kiseki-numerals-500.woff2",
+      "kind": "shell",
+      "bytes": 2708,
+      "sha256": "41425f279ebfeb56a69703d770d8445728e341f50c4606722ca369fc11a993f9"
     }
   ]
 }

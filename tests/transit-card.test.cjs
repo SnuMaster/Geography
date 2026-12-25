@@ -37,3 +37,9 @@ test('every train on the trip opens its own railway status page',()=>{
  assert.match(url({lineId:'Special.Direct',line:'나리타 익스프레스 32호'}),/kr\/chyokyori/);assert.match(url({lineId:'JR-East.Yamanote'}),/kr\/kanto/);assert.match(url({lineId:'Toei.Oedo'}),/kotsu\.metro\.tokyo/);
  assert.equal(url({lineId:'KORAIL.KTX'}),null);
 });
+test('only the six reserved expresses get the lacquer ticket, with stations, times and seat',()=>{
+ const rides=legs.flatMap(l=>ctx.TransitCard.model(l).rides);
+ assert.deepEqual(Array.from(rides.filter(r=>r.order),r=>r.name),['나리타 익스프레스 32호','스페이시아 X 5호','스페이시아 X 12호','후지회유 11호','후지회유 48호','특급 로망스카 에노시마 6호']);
+ const html=ctx.TransitCard.html(leg(5,2),2),html2=ctx.TransitCard.html(leg(6,2),2);
+ ctx.window; const body=read('transit-card.js');assert.match(body,/if\(r\.order&&r\.fromJa/);assert.doesNotMatch(html2,/tc-lacquer/);assert.ok(html);
+});

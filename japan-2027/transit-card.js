@@ -149,7 +149,20 @@ window.TransitCard=(()=>{
   const source=leg.travel?.operatorSource;
   return `<p>${h(leg.travel?.notice||leg.note||'')}</p>${/^https:/.test(source||'')?`<a href="${h(source)}" target="_blank" rel="noopener noreferrer">공식 안내 ↗</a>`:''}`;
  }
+ // A reserved express gets the lacquer ticket; everything taken as it comes keeps the ink plate.
+ const kanjiName=text=>String(text||'').replace(/駅$/,'');
+ function lacquer(card,r,i,total){
+  const size=Math.max(...[r.fromJa,r.toJa].map(x=>[...kanjiName(x)].length))-1,side=(name,ja,time)=>`<div class="tc-side-stop"><span lang="ja" class="tc-tate" style="--n:${size}">${h(kanjiName(ja))}</span><span>${h(name)}</span><b>${h(time)}</b></div>`;
+  return `<div class="tc-now">${r.board?`<span class="tc-board">${h(r.board)}</span>`:''}
+   <div class="tc-plate tc-lacquer" style="--line:${h(r.color)}"><div class="tc-lacquer-in">
+    <div class="tc-lacquer-head">${r.logo?`<span class="tc-logo">${r.logo}</span>`:''}<strong>${h(r.name)}</strong></div>
+    <div class="tc-lacquer-way">${side(r.from,r.fromJa,r.depart)}<i aria-label="에서"></i>${side(r.to,r.toJa,r.arrive)}</div>
+    <div class="tc-lacquer-seat">${r.seat?`<strong>${h(r.seat)}</strong>`:''}<span>${h([r.platform&&r.platform+'번 승강장',minutes(r.minutes,false),r.seatNote].filter(Boolean).join(' · '))}</span></div>
+    <button type="button" class="tc-next" data-tc="step" data-tc-step="${i+1}">${i===total-1?'도착했어요':'탔어요, 다음'}</button>
+   </div></div>${links(card,r,i)}</div>`;
+ }
  function plate(card,r,i,total){
+  if(r.order&&r.fromJa&&r.toJa&&r.depart&&r.arrive)return lacquer(card,r,i,total);
   const id=h(card.id),last=i===total-1,when=[r.depart&&`${r.depart} 출발`,r.platform&&`${r.platform}번 승강장`].filter(Boolean).join(' · ');
   return `<div class="tc-now">${r.board?`<span class="tc-board">${h(r.board)}</span>`:''}
    <div class="tc-plate${r.named?' is-named':''}" style="--line:${h(r.color)}">

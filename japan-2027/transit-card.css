@@ -157,3 +157,22 @@ body.command-center.travel-shell.original-sidebar #stopList .stop-card .stop-tim
 .map-live.is-late{background:#b85c00}.map-live.is-stop{background:#b3261e}.map-live.is-none,.map-live:empty{display:none}
 .now-train .tc-live-list{padding:8px 0 0}
 .now-train .tc-live{color:#5d5548}
+/* Reserved express: a lacquer ticket with the two stations set vertically. */
+@font-face{font-family:KisekiNumerals;src:url('assets/fonts/kiseki-numerals-500.woff2') format('woff2');font-weight:500;font-display:swap}
+.tc-plate.tc-lacquer{padding:8px;gap:0;border:0;border-radius:4px;color:#efe6d3;background:linear-gradient(155deg,#2c1613 0%,#1c0f0d 46%,#160b0a 100%);box-shadow:0 10px 22px #32190f3d}
+.tc-lacquer-in{border:1px solid #c9a86a8c;padding:16px 14px 14px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.tc-lacquer-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.tc-lacquer-head strong{font:500 15px/1.4 var(--serif);color:#e3c98f}
+.tc-plate.tc-lacquer .tc-logo{padding:3px 6px}
+.tc-lacquer-way{display:grid;grid-template-columns:minmax(0,1fr) 15px minmax(0,1fr);align-items:stretch;padding:4px 0}
+.tc-side-stop{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}
+.tc-tate{writing-mode:vertical-rl;text-orientation:upright;font:500 clamp(24px,calc(66px - var(--n)*7px),52px)/1 var(--mincho);letter-spacing:.1em;margin:0 0 auto;padding-bottom:12px;color:#f4ecdb;white-space:nowrap}
+.tc-side-stop>span:not(.tc-tate){font:500 15px/1.4 var(--serif)}
+.tc-side-stop>b{font:500 38px/1.1 KisekiNumerals,var(--serif);font-variant-numeric:lining-nums;color:#e6cd9b}
+.tc-lacquer-way>i{align-self:stretch;position:relative;background:linear-gradient(#c9a86a,#c9a86a) center/1px 100% no-repeat}
+.tc-lacquer-way>i:before,.tc-lacquer-way>i:after{content:'';position:absolute;left:4px;width:7px;height:7px;transform:rotate(45deg)}
+.tc-lacquer-way>i:before{top:-3px;background:#c9a86a}.tc-lacquer-way>i:after{bottom:0;border:solid #c9a86a;border-width:0 1px 1px 0}
+.tc-lacquer-seat{text-wrap:balance;border-top:1px solid #c9a86a4d;padding-top:14px;display:flex;flex-direction:column;gap:3px;text-align:center}
+.tc-lacquer-seat strong{font:600 19px/1.4 var(--serif);color:#f0dcb0}.tc-lacquer-seat span{font-size:14px;color:#d8ccb5}
+.tc-card .tc-plate.tc-lacquer .tc-next{background:transparent;border:1px solid #c9a86a;border-radius:0;color:#f0dcb0}
+.tc-card .tc-plate.tc-lacquer .tc-next:hover{background:#c9a86a24}
