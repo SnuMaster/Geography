@@ -42,7 +42,7 @@ window.TransitCard=(()=>{
   'JR-East.ShonanShinjuku|신주쿠|요코하마':'요코하마·오후나 방면|横浜・大船方面','JR-East.ShonanShinjuku|요코하마|시부야':'시부야·신주쿠 방면|渋谷・新宿方面','JR-East.KeihinTohokuNegishi|요코하마|간나이':'이소고·오후나 방면|磯子・大船方面',
   'JR-East.Tokaido|요코하마|시나가와':'시나가와·도쿄 방면|品川・東京方面','JR-East.Yamanote|시나가와|시부야':'시부야·신주쿠 방면|渋谷・新宿方面',
   'JR-East.SaikyoKawagoe|시부야|신주쿠':'신주쿠·이케부쿠로 방면|新宿・池袋方面','JR-East.SaikyoKawagoe|신주쿠|이케부쿠로':'이케부쿠로·오미야 방면|池袋・大宮方面','JR-East.KeihinTohokuNegishi|도쿄|하마마쓰초':'시나가와·요코하마 방면|品川・横浜方面','JR-East.KeihinTohokuNegishi|신바시|아키하바라':'우에노·오미야 방면|上野・大宮方面',
-  'JR-East.ShonanShinjuku|신주쿠|가마쿠라':'요코하마·오후나 방면|横浜・大船方面','Keio.Inokashira|기치조지|시모키타자와':'시부야행|渋谷行',
+  'JR-East.ShonanShinjuku|신주쿠|가마쿠라':'요코하마·오후나 방면|横浜・大船方面','Keio.Inokashira|기치조지|시모키타자와':'시부야행|渋谷行','Keio.Inokashira|기치조지|이케노우에':'각역정차 · 시부야행|各駅停車 渋谷行',
   'Odakyu.Odawara|시모키타자와|고토쿠지':'각역정차 · 혼아쓰기 방면|各駅停車 本厚木方面','Odakyu.Odawara|고토쿠지|시모키타자와':'신주쿠 방면|新宿方面','Odakyu.Odawara|시모키타자와|신주쿠':'신주쿠행|新宿行',
   'Odakyu.Enoshima|가타세에노시마|신주쿠':'신주쿠행|新宿行','Tokyu.Setagaya|미야노사카|야마시타':'시모타카이도행|下高井戸行',
   'TokyoMetro.Ginza|신바시|아카사카미쓰케':'시부야행|渋谷行','TokyoMetro.Marunouchi|아카사카미쓰케|신주쿠산초메':'오기쿠보 방면|荻窪方面','TokyoMetro.Marunouchi|도쿄|나카노사카우에':'신주쿠·오기쿠보 방면|新宿・荻窪方面','Toei.Oedo|나카노사카우에|니시신주쿠 고초메':'도초마에 방면|都庁前方面',

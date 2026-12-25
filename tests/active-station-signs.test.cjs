@@ -30,7 +30,7 @@ const verified={
  'JR-East.Yokosuka':{'鎌倉':'JO07'},
  'JR-East.JobanRapid':{'日暮里':'JJ02','北千住':'JJ05'},
  'JR-East.Yamanote':{'東京':'JY01','日暮里':'JY07','品川':'JY25','浜松町':'JY28','新宿':'JY17','新橋':'JY29','渋谷':'JY20','原宿':'JY19','秋葉原':'JY03','御徒町':'JY04','上野':'JY05','池袋':'JY13'},
- 'Keio.Inokashira':{'吉祥寺':'IN17','下北沢':'IN05'},
+ 'Keio.Inokashira':{'吉祥寺':'IN17','池ノ上':'IN04'},
  'Minatomirai.Minatomirai':{'横浜':'MM01','馬車道':'MM04'},
  'Odakyu.Odawara':{'下北沢':'OH07','豪徳寺':'OH10','新宿':'OH01'},
  'Odakyu.Enoshima':{'片瀬江ノ島':'OE16'},
@@ -103,7 +103,7 @@ test('compact pairs keep verified line shapes and separate direct-service endpoi
  const metro=api.stationPair(find('TokyoMetro.Chiyoda'));
  assert.match(metro,/endpoint-circle operator-station-number operator-outline/);
  assert.match(metro,/operator-station-line">C<\/span>/);
- const setagaya=api.stationPair(find('Tokyu.Setagaya'));
+ const setagaya=api.stationPair({mode:'rail',lineId:'Tokyu.Setagaya',line:'도큐 세타가야선',from:'미야노사카',fromJa:'宮の坂',to:'야마시타',toJa:'山下'});
  assert.match(setagaya,/endpoint-rounded operator-station-number operator-filled[^>]+--station-color:#fcc800;--station-ink:#111/);
  const keio=api.stationPair(find('Keio.Inokashira'));
  assert.match(keio,/endpoint-circle keio-station-number[^>]+--station-color:#024287/);
