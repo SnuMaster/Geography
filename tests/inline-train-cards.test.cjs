@@ -133,7 +133,7 @@ test('explicit contiguous through services keep one boarding number without hidi
 test('train fares retain ticket requirements and place details omit empty activities',()=>{
  const romance=render(6,bundle.routes.days['6-main'][0]);assert.match(romance,/일반 승차권/);assert.match(romance,/자유석 특급권 별도 구매/);
  const place={kind:'sight',description:'특징',details:{feature:'특징',thingsToDo:['','   ']}};assert.doesNotMatch(ctx.detailHtml(place),/<b>할 것<\/b>|<ul>\s*<\/ul>/);
- place.details.thingsToDo=['정원 산책'];assert.match(ctx.detailHtml(place),/<b>할 것<\/b><ul><li>정원 산책<\/li>/);
+ assert.doesNotMatch(ctx.detailHtml(place),/<b>메뉴<\/b>/);place.details.menu='카츠동 980엔';assert.match(ctx.detailHtml(place),/<b>메뉴<\/b><p>카츠동 980엔<\/p>/);place.details.thingsToDo=['정원 산책'];assert.match(ctx.detailHtml(place),/<b>할 것<\/b><ul><li>정원 산책<\/li>/);
 });
 
 
