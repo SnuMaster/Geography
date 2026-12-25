@@ -159,7 +159,7 @@ test('public map stops have unique new IDs, sources and one connected leg per in
 test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
-  ['maruhideNikko','tsumikko','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','ninoyaShimbashi','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
+  ['maruhideNikko','tsumikko','sakaeyaNikko','meijiCakeNikko','kanayaTerrace','ichiranNishiShinjuku'],['tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','ninoyaShimbashi','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
   ['kamakuraShokudo','enoshimaOsakana'],['ikinoya','takoyakiMuseum','fugetsu'],['okomeOkazu','puddingLabGinza','cafeDeLambre','sushiden','hayashiyaHibiya'],
   ['bashamichiJubankan','nabegoya2027','bishinshuka','haidilaoShinjuku'],['katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
  ];
@@ -580,7 +580,7 @@ test('active routes retain continuous public endpoints and explicit reference-on
  const nikko=b.data.days.find(day=>day.date==='01/09'),nikkoStops=nikko.variants[0].stops,nikkoLegs=b.routes.days[nikko.n+'-main'];
  assert.equal(nikkoStops[0].end,'08:35');
  assert.equal(nikkoStops[1].start,'11:49');
- assert.equal(nikkoStops[6].end,'17:44');
+ assert.equal(nikkoStops[9].end,'17:44');
  const [ichiran,hotel]=nikkoStops.slice(-2),[toIchiran,toHotel]=nikkoLegs.slice(-2);
  assert.equal(ichiran.planKey,'ichiranNishiShinjuku');
  assert.equal(ichiran.time,'20:20~21:05');
@@ -590,7 +590,7 @@ test('active routes retain continuous public endpoints and explicit reference-on
  assert.equal(toIchiran.fare.purchaseQuote.amount,21700);
  assert.equal(toIchiran.fare.icYen+toHotel.fare.icYen,4432);
  assert.deepEqual(toHotel.parts.filter(part=>part.mode==='metro').map(part=>[part.fromJa,part.toJa]),[['新宿','西新宿五丁目']]);
- assert(T.minutes(ichiran.start)-T.minutes(nikkoStops[6].end)>=toIchiran.durationMinutes);
+ assert(T.minutes(ichiran.start)-T.minutes(nikkoStops[9].end)>=toIchiran.durationMinutes);
  assert(T.minutes(hotel.start)-T.minutes(ichiran.end)>=toHotel.durationMinutes);
  assert.deepEqual(nikkoStops.slice(2,6).map(s=>[s.planKey,s.start]),[['maruhideNikko','12:30'],['kegon','14:05'],['tsumikko','14:53'],['chuzenji','15:15']]);
  assert.equal(nikkoStops[2].diningBooking.arrival,'2027-01-09T12:30');
@@ -640,9 +640,9 @@ test('recorded payments and the reference bus fare use separate totals',()=>{
 });
 test('the Nikko afternoon takes the bus straight to the station, with one spare bus before the express',()=>{
  const day=dayFor('01/09'),stops=day.variants[0].stops,leg=b.routes.days['2-main'][5];
- assert(!stops.some(s=>s.planKey==='meguriCoffee'));assert.equal(stops[6].time,'16:35~17:44');
+ assert(!stops.some(s=>s.planKey==='meguriCoffee'));assert.deepEqual(stops.slice(6,10).map(s=>s.time),['16:30~16:38','16:40~17:22','17:24~17:29','17:31~17:44']);
  assert.equal(leg.parts.find(p=>p.mode==='bus').toJa,'東武日光駅');assert.deepEqual(leg.busTimetable.trips,[['15:50','16:26'],['16:30','17:06']]);
- assert.equal(day.railOrders[1].leg,7);assert(T.minutes(stops[6].start)-T.minutes(stops[5].end)>=leg.durationMinutes);
+ assert.equal(day.railOrders[1].leg,10);assert(T.minutes(stops[6].start)-T.minutes(stops[5].end)>=leg.durationMinutes);
 });
 test('morning cafes open the Yokohama and Ueno days',()=>{
  const at=(date,key)=>dayFor(date).variants[0].stops.find(s=>s.planKey===key);
