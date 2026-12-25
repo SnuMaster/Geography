@@ -30,3 +30,10 @@ test('bus, flight and ferry cards show their time and mark; walks stay one line'
  assert.match(html(13,1),/peach\.svg[\s\S]*01:55 피치항공 MM809[\s\S]*좌석 12F/);assert.match(html(13,2),/kyungbuk-express\.png[\s\S]*06:20/);
  assert.match(html(1,6),/class="tc-walk"[\s\S]*걸어서 <b>3분/);
 });
+test('every train on the trip opens its own railway status page',()=>{
+ const rides=legs.flatMap(l=>ctx.TransitCard.model(l).rides).filter(r=>r.rail),url=p=>ctx.TransitCard.statusUrl(p);
+ assert.ok(rides.length>40);
+ assert.deepEqual([...new Set(rides.filter(r=>!/^https:\/\//.test(url(r.first)||'')).map(r=>r.first.lineId||r.first.line))],[]);
+ assert.match(url({lineId:'Special.Direct',line:'나리타 익스프레스 32호'}),/kr\/chyokyori/);assert.match(url({lineId:'JR-East.Yamanote'}),/kr\/kanto/);assert.match(url({lineId:'Toei.Oedo'}),/kotsu\.metro\.tokyo/);
+ assert.equal(url({lineId:'KORAIL.KTX'}),null);
+});

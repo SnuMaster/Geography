@@ -122,6 +122,10 @@ window.TransitCard=(()=>{
   return `<span class="tc-sign is-vehicle" style="--line:${h(r.color)}">${icon(MODE[r.first.mode]?.icon||'rail')}${code?`<i>${h(code)}</i>`:''}</span>`;
  }
  const lineName=r=>`<span class="tc-line">${r.logo?`<span class="tc-logo">${r.logo}</span>`:r.mark}<span>${h(r.name)}</span></span>`;
+ // Each railway's own service-status page, opened in Korean where the railway offers it.
+ const JR_STATUS='https://traininfo.jreast.co.jp/train_info/';
+ const STATUS=[[/^JR-East\./,JR_STATUS+'kr/kanto.aspx'],[/^Toei\./,'https://www.kotsu.metro.tokyo.jp/subway/schedule/'],[/^TokyoMetro\./,'https://www.tokyometro.jp/kr/index.html'],[/^Tobu\./,'https://www.tobu.co.jp/service_status/'],[/^Odakyu\./,'https://www.odakyu.jp/cgi-bin/user/emg/emergency_bbs.pl'],[/^Keio\./,'https://www.keio.co.jp/unkou/unkou_pc.html'],[/^Tokyu\./,'https://www.tokyu.co.jp/unten2/unten.html'],[/^Enoden\./,'https://www.enoden.co.jp/'],[/^Yurikamome\./,'https://www.yurikamome.co.jp/ride-guidance/operation.html'],[/^TokyoMonorail\./,JR_STATUS+'line.aspx?gid=1&lineid=monorail']];
+ const statusUrl=p=>/나리타 익스프레스|후지회유/.test(p.line||'')?JR_STATUS+'kr/chyokyori.aspx':STATUS.find(([id])=>id.test(p.lineId||''))?.[1]||null;
  function links(card,r,i){
   const id=h(card.id),p=r.first,open=card.panel===i;
   const a=(url,text,extra='')=>url?`<a href="${h(url)}" target="_blank" rel="noopener noreferrer"${extra}>${text}</a>`:'';
@@ -131,8 +135,8 @@ window.TransitCard=(()=>{
    const origin=r.rail&&p.fromJa?p.fromJa.replace(/駅$/,'')+'駅':point(p),destination=r.rail&&r.last.toJa?r.last.toJa.replace(/駅$/,'')+'駅':point(r.last,true);
    if(origin&&destination)directions='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',origin,destination,travelmode:'transit'});
   }
-  const delay=r.rail?RailDepartures.departureMapUrl({...p,country:p.lineId?.startsWith('KORAIL.')?'KR':'JP'}):null;
-  return `<div class="tc-links"><button type="button" data-tc="panel" data-tc-step="${i}" aria-expanded="${open}">${p.mode==='flight'?'탑승 안내':p.mode==='ferry'?'운항 안내':'시간표'}</button>${a(directions,'길찾기')}${a(delay,'지연 확인',' data-rail-station-map')}<button type="button" data-tc="map">지도</button></div>${open?`<div class="tc-panel">${panel(card,r)}</div>`:''}`;
+  const status=r.rail?statusUrl(p):null,delay=r.rail&&!status?RailDepartures.departureMapUrl({...p,country:p.lineId?.startsWith('KORAIL.')?'KR':'JP'}):null;
+  return `<div class="tc-links"><button type="button" data-tc="panel" data-tc-step="${i}" aria-expanded="${open}">${p.mode==='flight'?'탑승 안내':p.mode==='ferry'?'운항 안내':'시간표'}</button>${a(directions,'길찾기')}${a(status,'지연 확인',' data-rail-status')}${a(delay,'지연 확인',' data-rail-station-map')}<button type="button" data-tc="map">지도</button></div>${open?`<div class="tc-panel">${panel(card,r)}</div>`:''}`;
  }
  function panel(card,r){
   const {leg}=card,day=leg.dayNumber||state.day;
@@ -225,5 +229,5 @@ window.TransitCard=(()=>{
   return element;
  }
  document.addEventListener('click',click);
- return {html,reveal,model,stopCount};
+ return {html,reveal,model,stopCount,statusUrl};
 })();

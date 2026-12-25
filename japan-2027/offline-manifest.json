@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91415559,
+  "totalBytes": 91416583,
   "files": [
     {
       "path": "account-ui.css",
@@ -599,8 +599,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38356,
-      "sha256": "23922f30a296e542f970d8e04e386f86afd6ca074ec4f877e81af4ff33c1cf6f"
+      "bytes": 38359,
+      "sha256": "f000fd355988a69f353890b4864f52843b8f5d2fec7c8232200c9ad9ef58ceb8"
     },
     {
       "path": "interaction-ui.js",
@@ -1853,8 +1853,8 @@
     {
       "path": "transit-card.js",
       "kind": "shell",
-      "bytes": 26342,
-      "sha256": "8736312b06a129d4b91edbcef49e8c3618c7a62d795ac4e8012c914cb96948d8"
+      "bytes": 27363,
+      "sha256": "7493bf75a49ea1e538bf0016f1d37e1645b2846e9181eac9a595649283717ade"
     },
     {
       "path": "transit-card.css",
