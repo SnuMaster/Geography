@@ -52,9 +52,9 @@ test('January 10 has enough time for dinner before the SHELTER show and a flexib
   assert.ok(leg.durationMinutes<=T.minutes(to.start)-T.minutes(from.end));
  }
  assert.equal(bonus.time,'16:13~16:27');
- assert.deepEqual(stops.slice(3,6).map(s=>[s.name,s.time]),[['기치조지 선로드·다이쇼도리','11:53~12:03'],['에테코 브레드','12:36~12:56'],['고토쿠지','13:32~13:55']]);
- assert.equal(entry.time,'14:18~14:25');
- assert.match(day.important,/12:36.*13:32.*16:33.*16:45/);
+ assert.deepEqual(stops.slice(1,6).map(s=>[s.name,s.time]),[['에테코 브레드','09:45~10:10'],['이노카시라공원','10:52~11:16'],['타레카츠 기치조지 북쪽 출구점','11:32~12:15'],['기치조지 선로드·다이쇼도리','12:18~12:33'],['고토쿠지','13:25~13:50']]);
+ assert.equal(entry.time,'14:15~14:25');
+ assert.match(day.important,/09:45.*13:25.*16:33.*16:45/);
  assert.equal(T.minutes(dinner.start)-T.minutes(bonus.end)-toDinner.durationMinutes,12);
  assert.equal(locker.planKey,'shimokitazawaLocker');
  assert.equal(locker.time,'15:55~16:05');
@@ -159,7 +159,7 @@ test('public map stops have unique new IDs, sources and one connected leg per in
 test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
-  ['maruhideNikko','tsumikko','sakaeyaNikko','meijiCakeNikko','kanayaTerrace','ichiranNishiShinjuku'],['tarekatsu','etecoBread','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','nezuKamachiku','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
+  ['maruhideNikko','tsumikko','sakaeyaNikko','meijiCakeNikko','kanayaTerrace','ichiranNishiShinjuku'],['etecoBread','tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','nezuKamachiku','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
   ['kamakuraShokudo','enoshimaOsakana','tsubakiyaShinjuku'],['iroriToyosu','takoyakiMuseum','fugetsu'],['okomeOkazu','painMaisonGinza','puddingLabGinza','tricoloreGinza','sushiden'],
   ['bashamichiJubankan','nabegoya2027','bishinshuka','haidilaoShinjuku'],['katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
  ];
