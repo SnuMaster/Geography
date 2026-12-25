@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91427347,
+  "totalBytes": 91428439,
   "files": [
     {
       "path": "account-ui.css",
@@ -17,8 +17,8 @@
     {
       "path": "app.js",
       "kind": "shell",
-      "bytes": 109908,
-      "sha256": "4ee19125bd4a39ffd709ecff68e8bb48be5df444018efe7651d0b5d0fcbb182c"
+      "bytes": 110001,
+      "sha256": "2445b196370f5bcdeb5f99f0da7ec55a16438f6a55bbd2c7037ceec0599f23dc"
     },
     {
       "path": "assets/airlines/ana.svg",
@@ -521,8 +521,8 @@
     {
       "path": "trip-now.js",
       "kind": "shell",
-      "bytes": 16086,
-      "sha256": "52edd66864e5688b538b12fc4272d89922c9dc396a3b68ff6aea210a2583ad80"
+      "bytes": 17076,
+      "sha256": "6317665fecd7abbed3a9d3bdf1cf3076d83998da3edab52d513e36298a1741c0"
     },
     {
       "path": "google-tiles.js",
@@ -599,8 +599,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 38720,
-      "sha256": "de873350fe646bb3182bd0d9406a1a6be1eef4157a4866a52428741dec34f2d6"
+      "bytes": 38711,
+      "sha256": "383ad85d2fd6329be2b4a2e4310bb024d505e3580fe72a9e3ac7a58cb1ba8f77"
     },
     {
       "path": "interaction-ui.js",
@@ -1859,8 +1859,8 @@
     {
       "path": "transit-card.css",
       "kind": "shell",
-      "bytes": 14028,
-      "sha256": "15ca04fa0d036541313944ab853d07c81e9b277ed38b6d4d1fa64f22b44ad16f"
+      "bytes": 14121,
+      "sha256": "df9a296583c86fcf0c5702cd7f53668a9340e6a7054f1321d80279c4025da8fd"
     },
     {
       "path": "assets/fonts/kiseki-serif-600.woff2",
@@ -1889,8 +1889,8 @@
     {
       "path": "live-delay.js",
       "kind": "shell",
-      "bytes": 8318,
-      "sha256": "6425002787d95b9ae2ce2534ec40c18d4e1696e5ebad6e64523010242dc20995"
+      "bytes": 8243,
+      "sha256": "187bc3d0380c13a99d5e438ef55eb4d39ec8a1212a61abaa4b19745bcb31ee29"
     }
   ]
 }

@@ -65,7 +65,12 @@
   let p=$('nowPanel');if(p)return p;const map=document.querySelector('.map-panel');if(!map)return null;
   p=el('section','now-panel');p.id='nowPanel';p.hidden=true;p.setAttribute('aria-label','지금 할 일');const chip=button('지금 할 일',()=>openNow(),'now-chip');chip.id='nowChip';chip.hidden=true;map.append(p,chip);return p;
  }
- function closeNow(){const p=$('nowPanel');if(p)p.hidden=true;syncChip();$('nowChip')?.focus({preventScroll:true});}
+ // The itinerary behind this screen follows the calendar, also when the app stays open past midnight.
+ const isToday=n=>!!data()&&tripDay(data().days,now())?.day.n===n;
+ function showToday(){const live=data()&&tripDay(data().days,now()),current=window.__routebook?.state.day;if(live&&current!==live.day.n&&typeof navigateScreen==='function')navigateScreen({day:live.day.n,variant:live.day.variants[0].id,view:'daily'});}
+ function closeNow(){const p=$('nowPanel');if(p)p.hidden=true;
+  // The map opens on the ride this screen was talking about, not on the first one of the day.
+  const live=!preview&&data()&&tripDay(data().days,now());if(live){showToday();const at=Math.max(0,indexAt(live.day,live.minute)+offset)+1;if(at<stopsOf(live.day).length&&typeof setFocusedLeg==='function'){setFocusedLeg(at,{fit:true});}}syncChip();$('nowChip')?.focus({preventScroll:true});}
  function syncChip(){const chip=$('nowChip');if(chip)chip.hidden=!$('nowPanel')?.hidden||!data()||!tripDay(data().days,now());}
  function openNow(){if(!ensurePanel()||!data())return;preview=!tripDay(data().days,now());offset=0;lastBase=null;if(preview&&window.ItineraryDrawer?.isOpen()||matchMedia('(max-width:699px)').matches)window.ItineraryDrawer?.close({restore:false});$('nowPanel').hidden=false;drawNow();syncChip();$('nowPanel').querySelector('button')?.focus({preventScroll:true});}
  function drawNow(){
@@ -82,7 +87,7 @@
    else if(s.leaveLabel){const t=el('p','now-leave');t.append(el('b',null,s.leaveLabel),el('span',null,s.boarding?(day.n===13?'출발':'열차 출발'):s.here.kind==='event'?'까지 나가기 (막차)':s.here.kind==='airport'&&day.n!==1||s.here.kind==='bus'?'출발':'에 나가기'));if(!offset&&!preview)t.append(el('em',s.left<0?'is-late':null,left(s.left)));out.push(t);}
    const target=el('div','now-target');target.append(el('small',null,'다음'),el('h2','now-next',s.next.name),el('p',null,[s.next.start&&!(s.moving&&!offset)&&s.next.start+' 도착',s.booked&&(s.next.eventBooking?`${s.booked} 입장 · ${s.next.eventBooking.starts} 공연`:s.next.visitBooking?.checkIn?s.booked+'까지 접수':s.booked+' 예약')].filter(Boolean).join(' · ')));if(s.next.bring)target.append(el('p','now-bring','챙길 것: '+s.next.bring));out.push(target);
    if(s.order){const o=el('div','now-train');o.append(el('b',null,`${s.order.departure.time} ${s.order.service}`),el('span',null,[s.order.departure.platform&&s.order.departure.platform+'번 승강장',s.order.seat].filter(Boolean).join(' · ')),el('span',null,`${s.boarding?'':s.order.departure.station+'에서 탑승 · '}${s.order.arrival.time} ${s.order.arrival.station} 도착`));out.push(o);}
-   if(s.leg&&!s.boarding){const o=el('div','now-train'),line=s.leg.summary||'도보';o.append(el('b',null,line),el('span',null,`${s.leg.durationLabel||''}`));out.push(o);}
+   if(s.leg&&!s.boarding){const o=el('div','now-train'),line=s.leg.summary||'도보';o.append(el('b',null,line),el('span',null,`${s.leg.durationLabel||''}`));const live=typeof TransitCard!=='undefined'&&window.LiveDelay?.html(TransitCard.model(s.leg).rides);if(live)o.insertAdjacentHTML('beforeend',live);out.push(o);}
    if(s.exit){const x=el('div','now-exit');x.append(el('small',null,s.exit.station+'역에서'),el('b',null,exitName(s.exit)),el('span',null,s.exit.hint));out.push(x);}
    const actions=el('div','now-actions'),go=el('a',null,'길찾기');go.href=`https://www.google.com/maps/dir/?api=1&destination=${s.next.lat},${s.next.lng}&travelmode=${(s.leg?.parts||[]).every(x=>x.mode==='walk')&&s.leg?'walking':'transit'}`;go.target='_blank';go.rel='noopener noreferrer';actions.append(go);
    if(day.n<13)actions.append(button('늦었을 때',()=>window.DayHelp.show('late',day,legsOf(day))));actions.append(button('일본어 카드',()=>window.DayHelp.show('cards',day,legsOf(day))));out.push(actions);
@@ -107,7 +112,7 @@
   selected=day;const box=$('dayHelp');if(!box)return;$('dueBox')?.remove();const banner=dueBanner();if(banner){banner.id='dueBox';box.before(banner);}
   const bar=box.querySelector('.day-help-buttons');bar.append(button('지금 할 일',openNow),button('취소 마감',openDeadlines),button('폰 캘린더',openCalendar));
   drawNow();
-  if(!started){started=true;setTimeout(()=>{ensurePanel();if(data()&&tripDay(data().days,now()))openNow();},0);setInterval(drawNow,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){drawNow();syncChip();}});}
+  if(!started){started=true;setTimeout(()=>{ensurePanel();if(data()&&tripDay(data().days,now())){if(performance.getEntriesByType('navigation')[0]?.type!=='reload')showToday();openNow();}},0);setInterval(drawNow,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){drawNow();syncChip();}});}
  }
- window.TripNow={render,openNow,openDeadlines,openCalendar,exitHtml};
+ window.TripNow={render,isToday,openNow,openDeadlines,openCalendar,exitHtml};
 })(typeof window==='undefined'?globalThis:window);

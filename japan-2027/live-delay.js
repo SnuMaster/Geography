@@ -68,9 +68,9 @@
  function alertBox(slots){
   const list=document.getElementById('stopList');if(!list)return;
   let box=document.getElementById('liveDelayAlert');
-  const today=root.DepartureCore?.japanDate(Date.now()),viewed=typeof state!=='undefined'&&root.RailDepartures?.travelDate?.(state.day);
+  const today=typeof state!=='undefined'&&!!root.TripNow?.isToday(state.day);
   const found=new Map();
-  if(data&&today&&today===viewed)for(const el of slots){const s=summary(el.dataset.liveLine,el.dataset.liveDir,data);if((s.tone==='stop'||s.tone==='late'&&(!s.minutes||s.minutes>=5))&&!found.has(s.name))found.set(s.name,s);}
+  if(data&&today)for(const el of slots){const s=summary(el.dataset.liveLine,el.dataset.liveDir,data);if((s.tone==='stop'||s.tone==='late'&&(!s.minutes||s.minutes>=5))&&!found.has(s.name))found.set(s.name,s);}
   if(!found.size){box?.remove();return;}
   if(!box){box=document.createElement('div');box.id='liveDelayAlert';box.setAttribute('role','status');list.before(box);}
   box.innerHTML=[...found.values()].map(s=>`<p class="is-${s.tone}"><b>${h(s.name)}</b> ${h(s.text)}</p>`).join('');

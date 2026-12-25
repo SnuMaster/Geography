@@ -27,3 +27,7 @@ test('Toei rides get a live row, other railways one link per official page, the 
  const tags=globalThis.LiveDelay.mapTags(rides);assert.equal(tags.length,1);assert.ok(Math.abs(tags[0].at[1]-139.686)<1e-6);assert.match(tags[0].html,/data-live-map="Toei\.Oedo"/);
  assert.equal(html([{rail:false,first:{lineId:'TobuBus.Nikko.YK'}}]),'');
 });
+test('the trip-day screen shows live status and the map follows today',()=>{
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../japan-2027/trip-now.js'),'utf8');
+ assert.match(src,/LiveDelay\?\.html\(TransitCard\.model\(s\.leg\)\.rides\)/);assert.match(src,/function showToday\(\)/);assert.match(src,/window\.TripNow=\{render,isToday/);
+});

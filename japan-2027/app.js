@@ -366,7 +366,7 @@ function initMap(){
  map.attributionControl.addAttribution('<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html" target="_blank" rel="noopener">MLIT N02-25 (가공)</a>');
  map.attributionControl.addAttribution('경로: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">FOSSGIS</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">지도 수정</a>');
  L.control.zoom({position:'topright'}).addTo(map);L.control.scale({imperial:false,position:'bottomright',maxWidth:90}).addTo(map);
- showGoogleCredit=window.GoogleTiles?.attach(map);setTiles('gsi');routeLayer=L.layerGroup().addTo(map);map.on('zoomend',updateArrowAngles);initRailHover();RailDepartures.attach(map);window.ItineraryDrawer?.attach(map);DetailView.attach(map);window.addEventListener('resize',()=>map.invalidateSize());
+ showGoogleCredit=window.GoogleTiles?.attach(map);setTiles('gsi');map.createPane('liveDelay').style.cssText='z-index:660;pointer-events:none';routeLayer=L.layerGroup().addTo(map);map.on('zoomend',updateArrowAngles);initRailHover();RailDepartures.attach(map);window.ItineraryDrawer?.attach(map);DetailView.attach(map);window.addEventListener('resize',()=>map.invalidateSize());
  map.on('moveend zoomend',()=>{if(state.view!=='overview'||overviewRendering||DetailView.isOpen()||window.FlightPlayback?.isActive())return;cancelAnimationFrame(overviewMoveFrame);overviewMoveFrame=requestAnimationFrame(()=>{if(state.view==='overview'&&!DetailView.isOpen())renderOverviewMap(false);});});
  window.addEventListener('offline',()=>setTiles('offline',{temporary:true}));window.addEventListener('online',()=>setTiles(state.view==='overview'||isIntercityDay()||state.day>=21?'world':'gsi',{force:true}));
 }
@@ -421,7 +421,7 @@ function renderMap(fit=true){
   const detailed=getLeg(i);
   if(detailed){
    legLines.push(...drawMapMovement(detailed,{index:i}));
-   if(window.LiveDelay&&!window.CommandCore?.privateLeg(detailed,state.data.days))for(const tag of LiveDelay.mapTags(TransitCard.model(detailed).rides))routeVisual(L.marker(tag.at,{interactive:false,keyboard:false,zIndexOffset:300,icon:L.divIcon({className:'map-live-icon',html:tag.html,iconSize:[0,0]})}).on('add',LiveDelay.paintMap).addTo(routeLayer),detailed,i,'metro');
+   if(window.LiveDelay&&!window.CommandCore?.privateLeg(detailed,state.data.days))for(const tag of LiveDelay.mapTags(TransitCard.model(detailed).rides))routeVisual(L.marker(tag.at,{pane:'liveDelay',interactive:false,keyboard:false,zIndexOffset:300,icon:L.divIcon({className:'map-live-icon',html:tag.html,iconSize:[0,0]})}).on('add',LiveDelay.paintMap).addTo(routeLayer),detailed,i,'metro');
    continue;
   }
   if(map.distance([a.lat,a.lng],[b.lat,b.lng])<15)continue;
