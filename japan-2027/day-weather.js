@@ -39,9 +39,18 @@
  }
  function ranges(hours){const out=[];for(const h of hours){const last=out.at(-1);if(last&&last[1]===h-1)last[1]=h;else out.push([h,h]);}return out.map(([a,b])=>`${a}~${b+1}시`).join(', ');}
  function message(day,now){const left=daysUntil(iso(day),now);if(left<0)return '지난 날짜예요.';if(left>RANGE){const open=new Date(Date.parse(iso(day))-RANGE*DAY);return `예보는 ${open.getUTCMonth()+1}/${open.getUTCDate()}부터 나와요.`;}return null;}
+ // Google leaves out gusts, low cloud and later hours in Japan; Open-Meteo fills exactly those and is credited.
+ function merge(g,base){
+  const near=new Map((g.hours||[]).map(x=>[x.h,x])),far=new Map((base?.hours||[]).map(x=>[x.h,x])),hs=[...new Set([...near.keys(),...far.keys()])].sort((a,b)=>a-b),filled=new Set();
+  const hours=hs.map(h=>{const a=near.get(h),b=far.get(h);if(!a){filled.add('시간별 예보');return b;}const gust=a.gust??b?.gust??null;return {...a,gust,low:b?.low??null};});
+  const gust=g.gust??base?.gust??null;if(g.gust==null&&gust!=null)filled.add('돌풍');
+  const feels=[...near.values()].map(x=>x.feel).filter(Number.isFinite),full=feels.length>=8;let feelMin=null,feelMax=null;
+  if(full){feelMin=Math.min(...feels);feelMax=Math.max(...feels);}else if(Number.isFinite(base?.feelMin)&&Number.isFinite(base?.feelMax)){feelMin=base.feelMin;feelMax=base.feelMax;filled.add('체감온도');}
+  return {...g,hours,gust,feelMin,feelMax,filled:[...filled]};
+ }
  // Only values that really arrived are listed.
  function extras(w){return [Number.isFinite(w.feelMin)&&Number.isFinite(w.feelMax)?`체감 ${Math.round(w.feelMin)}° / ${Math.round(w.feelMax)}°`:null,w.air?(/공기/.test(w.air.text)?w.air.text:`공기질 ${w.air.text||w.air.aqi+'점'}`):null,w.pollen?`꽃가루 ${[w.pollen.name,w.pollen.text].filter(Boolean).join(' ')}`:null,Number.isFinite(w.humidity)?`습도 ${w.humidity}%`:null,Number.isFinite(w.uv)?`자외선 ${w.uv}`:null,w.sunrise?`일출 ${w.sunrise}`:null].filter(Boolean);}
- const core={KEY,RANGE,iso,daysUntil,sky,url,pick,tips,ranges,message,extras};
+ const core={KEY,RANGE,iso,daysUntil,sky,url,pick,tips,ranges,message,extras,merge};
  if(typeof module==='object'&&module.exports){module.exports=core;return;}
  let saved={},pending=null,retryAt=0,failed=false,current=null;
  try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');if(v&&typeof v==='object')saved=v;}catch{}
@@ -79,16 +88,17 @@
   let box=document.getElementById('dayWeather');if(!box){box=el('section','day-weather');box.id='dayWeather';box.setAttribute('aria-label','선택한 날짜의 날씨');note.before(box);}
   const day=current.day;box.hidden=!day.weather;if(!day.weather)return;
   const head=el('div','day-weather-head');head.append(el('strong',null,day.weather.label+' 날씨'));box.replaceChildren(head);
-  const why=message(day,Date.now()),base=why?null:usable(day),g=why?null:live(day),lows=new Map((base?.hours||[]).map(x=>[x.h,x.low]));
-  const w=g?.w?{...g.w,feelMin:base?.feelMin,feelMax:base?.feelMax,at:g.got,hours:g.w.hours.map(x=>({...x,low:lows.get(x.h)??null}))}:base;
+  const why=message(day,Date.now()),base=why?null:usable(day),g=why?null:live(day);
+  const w=g?.w?{...merge(g.w,base),at:g.got}:base;
   if(!w){box.append(el('p','day-weather-empty',why||(pending?'예보 불러오는 중…':navigator.onLine===false?'저장된 예보가 없어요. 인터넷 연결 후 확인해요.':failed?'예보를 불러오지 못했어요.':'예보 불러오는 중…')));if(failed&&!why)head.append(button());return;}
   head.append(button());
+  if(w.alerts?.length){const ul=el('ul','day-weather-alerts');for(const a of w.alerts){const li=el('li',null,`⚠️ ${a.title}${a.area?' · '+a.area:''}`);if(a.source){const s=el(a.link?'a':'span',null,a.source);if(a.link){s.href=a.link;s.target='_blank';s.rel='noopener noreferrer';}li.append(' · ',s);}ul.append(li);}box.append(ul);}
   const [icon,name]=sky(w.code),main=el('div','day-weather-main');main.append(el('span','day-weather-icon',icon));
   const text=el('div');text.append(el('b',null,`${w.name||name} · ${Math.round(w.min)}° / ${Math.round(w.max)}°`),el('span',null,[Number.isFinite(w.rain)?'비·눈 '+w.rain+'%':null,Number.isFinite(w.gust)?'돌풍 '+Math.round(w.gust)+'m/s':null,w.sunset?'일몰 '+w.sunset:null].filter(Boolean).join(' · ')));main.append(text);box.append(main);const more=extras(w);if(more.length)box.append(el('p','day-weather-extra',more.join(' · ')));
   const row=el('ol','day-weather-hours');for(const x of w.hours.filter(x=>x.h%2===0)){const li=el('li');li.append(el('small',null,x.h+'시'),el('span',null,Number.isFinite(x.code)?sky(x.code)[0]:'·'),el('b',null,Math.round(x.temp)+'°'),el('small',null,Number.isFinite(x.rain)?x.rain+'%':'-'));row.append(li);}box.append(row);
   const list=tips(day,w);if(list.length){const ul=el('ul','day-weather-tips');for(const t of list){const li=el('li',null,t.text);if(t.link){const a=el('a',null,t.label+' ↗');a.href=t.link;a.target='_blank';a.rel='noopener noreferrer';li.append(' · ',a);}ul.append(li);}box.append(ul);}
   const foot=el('p','day-weather-foot',`${new Date(w.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 기준${daysUntil(iso(day),Date.now())>7?' · 아직 멀어서 참고만':''}${!w.google&&failed?' · 갱신 실패, 저장된 예보':''} · `);
-  if(w.google){const by=el('span','day-weather-google','Google Maps'),jp=el('a','day-weather-google','気象データ提供：株式会社ウェザーニューズ');jp.lang='ja';jp.href='https://jp.weathernews.com/';jp.target='_blank';jp.rel='noopener noreferrer';foot.append(by,' · ',jp);if(Number.isFinite(w.feelMin)){const om=el('a',null,'Open-Meteo');om.href='https://open-meteo.com/';om.target='_blank';om.rel='noopener noreferrer';foot.append(' · 체감온도 ',om);}box.append(foot);return;}
+  if(w.google){const by=el('span','day-weather-google','Google Maps'),jp=el('a','day-weather-google','気象データ提供：株式会社ウェザーニューズ');jp.lang='ja';jp.href='https://jp.weathernews.com/';jp.target='_blank';jp.rel='noopener noreferrer';foot.append(by,' · ',jp);if(w.filled?.length){const om=el('a',null,'Open-Meteo');om.href='https://open-meteo.com/';om.target='_blank';om.rel='noopener noreferrer';foot.append(` · ${w.filled.join('·')}은 `,om);}box.append(foot);return;}
   const src=el('a',null,'Open-Meteo');src.href='https://open-meteo.com/';src.target='_blank';src.rel='noopener noreferrer';foot.append(src);
   if(g?.loading)foot.append(' · 구글 날씨 불러오는 중…');else if(g?.error)foot.append(' · '+g.error);else if(G()?.hasKey()&&!near(day)){const open=new Date(Date.parse(iso(day))-G().RANGE*DAY);foot.append(` · 구글 날씨는 ${open.getUTCMonth()+1}/${open.getUTCDate()}부터`);}
   box.append(foot);

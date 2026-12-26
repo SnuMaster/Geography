@@ -524,6 +524,8 @@ body.command-center.travel-shell #dailyExchangeDialog .exchange-detail-value{fon
 .day-weather-icon{font-size:32px;line-height:1}
 .day-weather-main b,.day-weather-main span{display:block}
 .day-weather-main b{font-size:16px}
+.day-weather-alerts{margin:8px 0;padding:8px 10px;border-left:3px solid #a33a2a;background:#fbeeea;color:#7c2417;list-style:none;font-weight:600}
+.day-weather-alerts a{color:inherit}
 .day-weather-extra{margin:8px 0 0;color:#5a4d3f}
 .day-weather-hours{display:flex;gap:4px;margin:12px 0 0;padding:0 0 4px;list-style:none;overflow-x:auto}
 .day-weather-hours li{flex:1 0 38px;display:grid;justify-items:center;gap:2px}

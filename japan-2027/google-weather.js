@@ -24,7 +24,7 @@
   const max=num(d.maxTemperature?.degrees),min=num(d.minTemperature?.degrees),parts=[d.fullDayForecast,d.daytimeForecast,d.nighttimeForecast].filter(Boolean),main=parts[0],c=code(main?.weatherCondition?.type);
   if(max==null||min==null||c==null)return null;
   const top=list=>{const v=list.filter(Number.isFinite);return v.length?Math.max(...v):null;};
-  const list=(hours||[]).filter(x=>dateOf(x.displayDateTime)===date).map(x=>({h:x.displayDateTime.hours||0,temp:num(x.temperature?.degrees),rain:num(x.precipitation?.probability?.percent),code:code(x.weatherCondition?.type),gust:gust(x.wind),low:null})).filter(x=>x.h>=8&&x.h<=22&&x.temp!=null);
+  const list=(hours||[]).filter(x=>dateOf(x.displayDateTime)===date).map(x=>({h:x.displayDateTime.hours||0,temp:num(x.temperature?.degrees),feel:num(x.feelsLikeTemperature?.degrees),rain:num(x.precipitation?.probability?.percent),code:code(x.weatherCondition?.type),gust:gust(x.wind),low:null})).filter(x=>x.h>=8&&x.h<=22&&x.temp!=null);
   return {code:c,name:main.weatherCondition.description?.text||null,max,min,rain:top(parts.map(p=>p.precipitation?.probability?.percent)),gust:top(parts.map(p=>gust(p.wind))),sunset:clock(d.sunEvents?.sunsetTime),sunrise:clock(d.sunEvents?.sunriseTime),humidity:num((d.daytimeForecast||main).relativeHumidity),uv:top(parts.map(p=>p.uvIndex)),hours:list,google:true};
  }
  function reason(status,text=''){
@@ -46,12 +46,13 @@
  async function load(place,date,left,now=Date.now()){
   const k=key();if(!k)throw Error('구글 날씨 키가 없어요.');
   const days=(await get('days',{...at(place),days:String(left+1),pageSize:'10'},k)).forecastDays;
-  const need=Math.min(240,Math.max(1,Math.ceil((Date.parse(date+'T23:00:00+09:00')-now)/3600000))),hours=[];let token='';
-  for(let i=0;i<10;i++){const page=await get('hours',{...at(place),hours:String(need),pageSize:'24',...(token?{pageToken:token}:{})},k);hours.push(...(page.forecastHours||[]));token=page.nextPageToken||'';if(!token)break;}
+  // Google gives Japan only 72 hourly steps, so farther dates keep the Open-Meteo hours.
+  const until=t=>Math.ceil((Date.parse(date+t)-now)/3600000),need=Math.min(72,Math.max(1,until('T23:00:00+09:00'))),hours=[];let token='';
+  for(let i=0;i<4&&until('T08:00:00+09:00')<72;i++){const page=await get('hours',{...at(place),hours:String(need),pageSize:'24',...(token?{pageToken:token}:{})},k);hours.push(...(page.forecastHours||[]));token=page.nextPageToken||'';if(!token)break;}
   const w=pick(days,hours,date);if(!w)throw Error('구글 날씨에 이 날짜가 아직 없어요.');
   // Extras never hide the forecast: a missing or blocked one is just left out.
-  const [a,p]=await Promise.all([air(place,date,now,k).catch(()=>null),pollen(place,date,left,k).catch(()=>null)]);
-  return {...w,air:a,pollen:p};
+  const [a,p,n]=await Promise.all([air(place,date,now,k).catch(()=>null),pollen(place,date,left,k).catch(()=>null),left>2?[]:alerts(place,date,k).catch(()=>[])]);
+  return {...w,air:a,pollen:p,alerts:n};
  }
  // Universal AQI runs 0-100 and higher is cleaner, so the lowest hour of the outing is the one to show.
  function worstAir(list){let out=null;for(const h of list||[]){const x=(h.indexes||[]).find(i=>i.code==='uaqi');if(x&&Number.isFinite(x.aqi)&&(!out||x.aqi<out.aqi))out={aqi:x.aqi,text:x.category||''};}return out;}
@@ -60,6 +61,12 @@
   const z=t=>new Date(t).toISOString().slice(0,19)+'Z';
   return worstAir((await call(AIR,{},k,{location:{latitude:place.lat,longitude:place.lng},period:{startTime:z(from),endTime:z(to)},pageSize:24,universalAqi:true,languageCode:'ko'})).hourlyForecasts);
  }
+ // Official warnings that overlap the day, strongest first, one line per title.
+ function pickAlerts(list,date){
+  const from=Date.parse(date+'T00:00:00+09:00'),to=from+86400000,rank=['EXTREME','SEVERE','MODERATE','MINOR'],seen=new Set(),order=a=>{const i=rank.indexOf(a.severity);return i<0?rank.length:i;};
+  return (list||[]).filter(a=>a.alertTitle?.text&&!(Date.parse(a.startTime)>=to)&&!(Date.parse(a.expirationTime)<=from)).sort((a,b)=>order(a)-order(b)).filter(a=>!seen.has(a.alertTitle.text)&&seen.add(a.alertTitle.text)).slice(0,4).map(a=>({title:a.alertTitle.text,area:a.areaName||'',source:a.dataSource?.name||'',link:/^https:\/\//.test(a.dataSource?.authorityUri||'')?a.dataSource.authorityUri:''}));
+ }
+ async function alerts(place,date,k){return pickAlerts((await call('https://weather.googleapis.com/v1/publicAlerts:lookup',{...at(place),languageCode:'ko'},k)).weatherAlerts,date);}
  function pickPollen(days,date){
   const d=(days||[]).find(x=>dateOf(x.date)===date);if(!d)return null;
   const all=[...(d.plantInfo||[]),...(d.pollenTypeInfo||[])];let best=null;
@@ -73,7 +80,7 @@
   await get('days',{'location.latitude':'35.6895','location.longitude':'139.6917',days:'1',pageSize:'1'},k);write(KEY,k);
  }
  const clear=()=>write(KEY,'');
- const core={RANGE,FRESH,DAILY_LIMIT,code,pick,worstAir,pickPollen,reason,hasKey,load,setKey,clear};
+ const core={RANGE,FRESH,DAILY_LIMIT,code,pick,worstAir,pickPollen,pickAlerts,reason,hasKey,load,setKey,clear};
  if(typeof module==='object'&&module.exports){module.exports=core;return;}
  function init(){
   const input=document.getElementById('googleWeatherKey'),save=document.getElementById('googleWeatherSave'),remove=document.getElementById('googleWeatherRemove'),status=document.getElementById('googleWeatherStatus');if(!input)return;

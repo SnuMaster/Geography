@@ -34,3 +34,17 @@ test('a blocked extra leaves the forecast in place and far dates skip the extras
  const body=JSON.parse(seen.find(x=>x[0].includes('airquality'))[1].body);assert.deepEqual(body.period,{startTime:'2027-01-08T23:00:00Z',endTime:'2027-01-09T13:00:00Z'});
  seen.length=0;await G.load({lat:36.7,lng:139.5},'2027-01-09',8,Date.parse('2027-01-01T12:00:00+09:00'));assert.equal(seen.some(x=>/airquality|pollen/.test(x[0])),false);
 });
+
+test('Japan gaps are filled from Open-Meteo and named, Google feels-like wins when it covers the day',()=>{
+ const D=require('../japan-2027/day-weather'),base={gust:12,feelMin:-11,feelMax:-9,hours:[8,10,20].map(h=>({h,temp:1,rain:5,code:3,gust:9,low:40}))};
+ const far=D.merge({gust:null,hours:[]},base);assert.deepEqual(far.hours.map(x=>x.h),[8,10,20]);assert.equal(far.gust,12);assert.equal(far.feelMin,-11);assert.deepEqual(far.filled.sort(),['돌풍','시간별 예보','체감온도'].sort());
+ const near=D.merge({gust:null,hours:[...Array(15)].map((_,i)=>({h:8+i,temp:0,feel:-7+i/10,gust:null}))},base);assert.equal(near.feelMin,-7);assert.equal(near.hours[0].gust,9);assert.equal(near.hours[0].low,40);assert.deepEqual(near.filled,['돌풍']);
+ assert.equal(D.merge({gust:null,hours:[]},null).hours.length,0);
+});
+test('warnings are limited to the day and farther dates skip the hourly call',async()=>{
+ const a=(t,sev,s,e)=>({alertTitle:{text:t},severity:sev,startTime:s,expirationTime:e,dataSource:{name:'기상청',authorityUri:'javascript:x'}});
+ const r=G.pickAlerts([a('강풍주의보','MODERATE','2027-01-08T20:00:00Z','2027-01-09T12:00:00Z'),a('대설경보','SEVERE','2027-01-08T20:00:00Z','2027-01-09T12:00:00Z'),a('지난 특보','EXTREME','2027-01-07T00:00:00Z','2027-01-08T10:00:00Z')],'2027-01-09');
+ assert.deepEqual(r.map(x=>x.title),['대설경보','강풍주의보']);assert.equal(r[0].link,'');
+ const store=new Map([['routebook-google-weather-key','x'.repeat(39)]]);global.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+ const seen=[];global.fetch=async u=>{seen.push(u);return {ok:true,status:200,text:async()=>JSON.stringify({forecastDays:[day]})};};await G.load({lat:1,lng:1},'2027-01-09',8,Date.parse('2027-01-01T12:00:00+09:00'));assert.equal(seen.length,1);
+});
