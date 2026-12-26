@@ -23,7 +23,7 @@ test('Kawaguchiko and Nikko both stop for dinner in Shinjuku before returning to
  assert(toHotel.parts.some(p=>p.mode==='metro'));
  assert(G.distance([dinner.lat,dinner.lng],fromDinner.parts[0].coords[0])<2);
  const ichiran=nikkoStops.at(-2),[toIchiran,fromIchiran]=nikkoLegs.slice(-2);
- assert.equal(ichiran.planKey,'ichiranNishiShinjuku');
+ assert.equal(ichiran.planKey,'saizeriyaShinjuku');
  assert(nikko.meals.includes(ichiran.name));
  assert.deepEqual([toIchiran.toUid,fromIchiran.fromUid,fromIchiran.toUid],[ichiran.uid,ichiran.uid,nikkoStops.at(-1).uid]);
  assert.equal(toIchiran.fare.icYen+fromIchiran.fare.icYen,4432);

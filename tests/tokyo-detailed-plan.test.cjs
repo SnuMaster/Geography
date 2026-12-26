@@ -37,12 +37,14 @@ test('approved calendar has four excursions and the Yokohama waterfront itinerar
 });
 test('January 10 has enough time for dinner before the SHELTER show and a flexible return',()=>{
  const day=b.data.days[2],stops=day.variants[0].stops;
- const [locker,bonus,dinner,show,hotel]=stops.slice(-5);
+ const [locker,bonus,dinner,show,ramen,hotel]=stops.slice(-6);
+ assert.equal(ramen.planKey,'ichiranNishiShinjuku');
  const legs=b.routes.days['3-main'];
- const [toShop,toLocker,toBonus,toDinner,toShow,toHotel]=legs.slice(-6);
- const [entry,record,shop]=stops.slice(-8,-5);
+ const [toShop,toLocker,toBonus,toDinner,toShow,toRamen,toHotel]=legs.slice(-7);
+ assert.deepEqual([toRamen.fromUid,toRamen.toUid,toRamen.fare.icYen+toHotel.fare.icYen],[show.uid,ramen.uid,345]);
+ const [entry,record,shop]=stops.slice(-9,-6);
  assert.deepEqual([entry.planKey,record.planKey,shop.planKey,record.time,shop.time],['shimokita','diskunionShimokitazawa','shimokitazawaTrefacEast','14:30~15:15','15:20~15:50']);
- const toRecord=legs.at(-7);
+ const toRecord=legs.at(-8);
  assert.deepEqual([toRecord.fromUid,toRecord.toUid],[entry.uid,record.uid]);
  assert.ok(toRecord.durationMinutes<=T.minutes(record.start)-T.minutes(entry.end));
  assert.match(record.details.hours,/토일·공휴일 11:00~20:00/);
@@ -78,7 +80,7 @@ test('January 10 has enough time for dinner before the SHELTER show and a flexib
  assert.equal(hotel.time,'공연 종료 후');
  assert.equal(toHotel.departureAt,null);
  assert.equal(toHotel.arrivalAt,null);
- assert.equal(toHotel.fromUid,show.uid);
+ assert.equal(toHotel.fromUid,ramen.uid);
  assert.match(hotel.description,/짐 수령.*오다큐선 신주쿠.*니시신주쿠 고초메역 A2/);
  const paid=b.data.prepaidCosts.filter(item=>item.itinerary?.uid===show.uid);
  assert.deepEqual(paid.map(item=>[item.day,item.currency,item.amount]),[[3,'JPY',3840]]);
@@ -159,7 +161,7 @@ test('public map stops have unique new IDs, sources and one connected leg per in
 test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
-  ['maruhideNikko','sakaeyaNikko','meijiCakeNikko','kanayaTerrace','ichiranNishiShinjuku'],['etecoBread','tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','nezuKamachiku','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
+  ['maruhideNikko','sakaeyaNikko','meijiCakeNikko','kanayaTerrace','saizeriyaShinjuku'],['etecoBread','tarekatsu','newHaloShimokitazawa','ichiranNishiShinjuku'],['luvfish','butterBieiMarunouchi','nezuKamachiku','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
   ['kamakuraShokudo','enoshimaOsakana','tsubakiyaShinjuku'],['iroriToyosu','takoyakiMuseum','fugetsu'],['okomeOkazu','painMaisonGinza','puddingLabGinza','tricoloreGinza','sushiden'],
   ['bashamichiJubankan','nabegoya2027','haidilaoShinjuku'],['katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba','sushiroAkihabara'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
  ];
@@ -186,7 +188,8 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  assert.equal(firstDinner.details.mealSlot,'저녁');
  assert.deepEqual(b.data.days[0].mealNotes,[{slot:'점심',name:'미정'}]);
  assert.deepEqual(b.data.days[11].mealNotes,[]);
- assert(dayFor('01/09').meals.includes('이치란 니시신주쿠점'));
+ assert(dayFor('01/09').meals.some(name=>name.startsWith('사이제리야')));
+ assert(dayFor('01/10').meals.includes('이치란 니시신주쿠점'));
  assert(!all.some(s=>/도쿄 돔 호텔|스시노미도리/.test(s.name)));
  assert(all.some(s=>s.name==='도쿄 기프트 팔레트'));
  const [checkin,dinner,drug,gu,donki,hotel]=b.data.days[0].variants[0].stops.slice(-6);
@@ -580,9 +583,9 @@ test('active routes retain continuous public endpoints and explicit reference-on
  assert.equal(nikkoStops[1].start,'11:49');
  assert.equal(nikkoStops[8].end,'17:44');
  const [ichiran,hotel]=nikkoStops.slice(-2),[toIchiran,toHotel]=nikkoLegs.slice(-2);
- assert.equal(ichiran.planKey,'ichiranNishiShinjuku');
- assert.equal(ichiran.time,'20:20~21:05');
- assert.equal(ichiran.details.costMin,1180);
+ assert.equal(ichiran.planKey,'saizeriyaShinjuku');
+ assert.equal(ichiran.time,'20:20~21:10');
+ assert.equal(ichiran.details.costMin,700);
  assert.equal(ichiran.diningBooking,undefined);
  assert.equal(nikko.railOrders.find(order=>order.service==='스페이시아 X 12호').leg,toIchiran.legIndex);
  assert.equal(toIchiran.fare.purchaseQuote.amount,21700);
