@@ -63,7 +63,7 @@ vm.runInContext(appSource.slice(appSource.indexOf('function movementFareText('),
 test('the Nikko timetable summary lists each boarding once and shows the named train',()=>{
  const active=require('../japan-2027/trip-update.json');
  const day=active.data.days.find(day=>day.date==='01/09');
- const [outbound,inbound,hotelReturn]=[0,9,10].map(i=>active.routes.days['2-main'][i]);
+ const [outbound,inbound,hotelReturn]=[0,8,9].map(i=>active.routes.days['2-main'][i]);
  vm.runInContext(appSource.slice(appSource.indexOf('function routeServiceNames('),appSource.indexOf('const itineraryColumns=')),ctx);
  const state=ctx.state;
  ctx.state={...state,data:active.data};
@@ -94,11 +94,11 @@ test('the active trip transport window shows plan fares, buses and operator look
   const day=active.data.days.find(day=>day.n===n),variant=day.variants[0];
   return ctx.window.TripPlanTransport.html(day,variant,active.routes.days[n+'-main'][index-1],index-1);
  };
- const outbound=panel(2,1),inbound=panel(2,10);
+ const outbound=panel(2,1),inbound=panel(2,9);
  assert.match(outbound,/스페이시아 X 5호.*기타센주 10:12 → 도부닛코 11:49/s);
  assert.match(outbound,/21,000원 \+ 1,912엔/);
  assert.match(inbound,/예약 확인 · 스페이시아 X 12호.*도부닛코 17:44 → 기타센주 19:21/s);
- for(const [html,boardings] of [[outbound,4],[inbound,3],[panel(2,11),1]]){
+ for(const [html,boardings] of [[outbound,4],[inbound,3],[panel(2,10),1]]){
   assert.equal((html.match(/class="compact-station-pair"/g)||[]).length,boardings);
   assert.match(html,/data-movement-part="walk"/);
   assert.match(html,/data-movement-part="transfer"/);

@@ -417,8 +417,6 @@
   dining('rakkan','락칸 시모키타자와점','미칸 시모키타 D202. 소금라멘은 메뉴에서 시오(塩) 또는 신주(真珠)를 확인하세요.','https://mikanshimokita.jp/areaguide/detail/?cd=000100');
   dining('oyama','니쿠노오야마 우에노점','멘치카츠는 매장 앞에서 주문해요.','https://tabelog.com/tokyo/A1311/A131101/13016728/');
   dining('kukuru','쿠쿠루 오다이바점','덱스 도쿄 비치 4층에서 타코야키를 현장 주문해요.','https://dotonbori-kukuru.com/shop/');
-  dining('tsumikko','게곤폭포 츠밋코','엘리베이터 입구 앞 간식점. 겨울에는 당일 영업을 확인하세요.','https://www.kegon.jp/foods_taxonomy/category_meal/');
-  dining('bishinshuka','비신슈카 마파두부','1명은 예약 없이 그냥 가요. 현금만. 16:00까지 못 앉으면 같은 골목 케이토쿠친 신관(카드 가능)으로 가요.','https://www.hotpepper.jp/strJ001260607/');
   return entries;
  }
  return {build,onSite};

@@ -526,7 +526,7 @@ const server=http.createServer((req,res)=>{if(new URL(req.url,'http://localhost'
     if(d.n===7&&!/12:20.*도요스 8층 바다 전망 족욕 정원.*13:00.*이키노야.*16:00.*오다이바 덱스 해변 전망 데크.*17:25.*오다이바 레인보우브리지 야경.*18:00.*츠루하시 후게츠/s.test(document.querySelector('#stopList').textContent))throw Error('Missing Toyosu and Odaiba waterfront stops');
     if(d.n===8){
      const itinerary=document.querySelector('#stopList').textContent;
-     if(!/08:35.*12:30.*마루히데 식당.*14:05.*게곤폭포.*14:33.*츠밋코.*15:00.*주젠지호 동쪽 호숫가/s.test(itinerary)||itinerary.includes('수타소바 카츠라'))throw Error('Wrong Nikko lunch and lakeshore itinerary');
+     if(!/08:35.*12:30.*마루히데 식당.*14:05.*게곤폭포.*15:15.*주젠지호 동쪽 호숫가/s.test(itinerary)||itinerary.includes('수타소바 카츠라'))throw Error('Wrong Nikko lunch and lakeshore itinerary');
      const choices=[...document.querySelectorAll('#stopList .connection-backup')].map(box=>box.textContent);
      if(!choices.some(text=>text.includes('기본 13:19 → 13:58 · 대체 13:36 → 14:15')&&text.includes('신쿄와 도쇼구'))||!choices.some(text=>text.includes('기본 15:50 → 16:26 · 대체 16:30 → 17:06')))throw Error('Missing Nikko bus choices in the itinerary');
     }
