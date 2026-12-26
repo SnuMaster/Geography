@@ -119,9 +119,9 @@ test('the two days swap while the 1/11 holiday stays on the calendar',()=>{
 });
 test('Jan 18 adds Ikebukuro before lunch and keeps Jinbocho and the bass street before the 16:00 meetup',()=>{
  const day=dayFor('01/18'),stops=day.variants[0].stops,legs=b.routes.days[day.n+'-main'];
- const [hotel,poke,gacha,lunch,street,shosen,bass,meet,bar,night]=stops;
- assert.deepEqual(stops.map(s=>s.planKey),['hotel','pokemonMegaTokyo','gashaponIkebukuro','shaoyangchunAkiba','jimbochoBookStreet','shosenGrande','ochanomizuBassStreet','akihabaraMeet','heavenTokyo','hotel']);
- assert.deepEqual([meet.time,bar.time,night.time],['16:00~21:00','21:45~23:20','23:45~23:59']);
+ const [hotel,poke,gacha,lunch,street,shosen,bass,meet,sushiro,bar,night]=stops;
+ assert.deepEqual(stops.map(s=>s.planKey),['hotel','pokemonMegaTokyo','gashaponIkebukuro','shaoyangchunAkiba','jimbochoBookStreet','shosenGrande','ochanomizuBassStreet','akihabaraMeet','sushiroAkihabara','heavenTokyo','hotel']);
+ assert.deepEqual([meet.time,sushiro.time,bar.time,night.time],['16:00~19:25','19:30~20:55','21:45~23:20','23:45~23:59']);
  assert.equal(hotel.end,'09:10');
  assert.deepEqual([gacha.time,poke.time,street.time,shosen.time,bass.time],['10:57~11:35','10:00~10:50','13:50~14:40','14:45~15:05','15:15~15:40']);
  assert.match(shosen.details.hours,/11:00~20:00/);
@@ -130,7 +130,7 @@ test('Jan 18 adds Ikebukuro before lunch and keeps Jinbocho and the bass street 
   ['JR-East.ChuoSobuLocal','아키하바라','신주쿠'],['Toei.Oedo','신주쿠니시구치','도초마에'],['Toei.Oedo','도초마에','니시신주쿠 고초메']
  ]);
  assert.equal(b.data.metadata.transportPlan.pasmo.days.find(r=>r.day===day.n).amount,661);
- assert.deepEqual(legs.map(l=>l.fare.passEligible?l.fare.passExtraMin:l.fare.icYen),[199,0,253,0,0,0,0,209,0]);
+ assert.deepEqual(legs.map(l=>l.fare.passEligible?l.fare.passExtraMin:l.fare.icYen),[199,0,253,0,0,0,0,0,209,0]);
  assert.equal(lunch.diningBooking.arrival,'2027-01-18T12:30');
  assert.equal(lunch.diningBooking.status,'confirmed');
  assert.match(bass.address,/神田駿河台2-2/);
@@ -161,7 +161,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  const expected=[
   ['maruhideNikko','sakaeyaNikko','meijiCakeNikko','kanayaTerrace','ichiranNishiShinjuku'],['etecoBread','tarekatsu','newHaloShimokitazawa'],['luvfish','butterBieiMarunouchi','nezuKamachiku','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
   ['kamakuraShokudo','enoshimaOsakana','tsubakiyaShinjuku'],['iroriToyosu','takoyakiMuseum','fugetsu'],['okomeOkazu','painMaisonGinza','puddingLabGinza','tricoloreGinza','sushiden'],
-  ['bashamichiJubankan','nabegoya2027','haidilaoShinjuku'],['katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
+  ['bashamichiJubankan','nabegoya2027','haidilaoShinjuku'],['katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba','sushiroAkihabara'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
  ];
  const days=b.data.days.slice(1,12);
  for(const [i,d] of days.entries()){
