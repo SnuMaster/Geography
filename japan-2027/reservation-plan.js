@@ -163,6 +163,7 @@
    ['unagiKikuchi','https://tabelog.com/tokyo/A1302/A130204/13292343/','고덴마초역 근처 이와모토초 매장 · 점심 장어덮밥 세트 1,900엔부터.'],
    ['kamakuraShokudo','https://tabelog.com/kanagawa/A1404/A140402/14056809/','가마쿠라 고마치도리 · 쇼난 돼지고기 된장구이·전갱이 튀김 정식.'],
    ['shaoyangchunAkiba','https://www.hotpepper.jp/strJ001286505/','1/18 12:30 · 1인 금연 테이블 좌석만 · 핫페퍼 즉시 예약 완료 화면 확인. 온라인 변경·취소 조작 기한 1/18 00:00(1/17 자정), 취소 수수료 금액 미표시.'],
+   ['sushiroAkihabara','https://www.akindo-sushiro.co.jp/shop/detail.php?id=2143','아키하바라역 앞 BiTO AKIBA 지하 1층 · 3인 테이블석 · 라인에서 예약 확인·취소.'],
    ['haidilaoShinjuku','https://tabelog.com/tokyo/A1304/A130401/13213528/','신주쿠 가부키초 6층 · 훠궈 · 이용 90분.'],
    ['enoshimaOsakana','https://tabelog.com/kanagawa/A1404/A140403/14085770/','가타세에노시마역 인근 · 해산물 덮밥과 조개구이.'],
    ['bistrotAbientot','https://yoyaku.tabelog.com/yoyaku/tabelog_booking/send_remind/','시부야 엑셀 호텔 도큐 25층 · 프렌치 비스트로.']

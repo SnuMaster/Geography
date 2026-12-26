@@ -161,7 +161,7 @@ test('the Hot Pepper confirmations and Ginza sushi use the booked times and link
  for(const [key,date]of Object.entries({
   luvfish:'1/11 · 12:45 · 1인 · 핫페퍼',nezuKamachiku:'1/11 · 19:00 · 1인 · TableCheck',cafeZukke:'1/11 · 21:00 · 1인 · 핫페퍼',
   sushiden:'1/15 · 18:00 · 1인 · 이큐',
-  shaoyangchunAkiba:'1/18 · 12:30 · 1인 · 핫페퍼'
+  shaoyangchunAkiba:'1/18 · 12:30 · 1인 · 핫페퍼',sushiroAkihabara:'1/18 · 18:30 · 3인 · 스시로 라인'
  })){
   assert.equal(by[key].date,date,key);
   assert.equal(by[key].diningStatus,'confirmed',key);

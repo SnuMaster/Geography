@@ -123,7 +123,7 @@ test('Jan 18 adds Ikebukuro before lunch and keeps Jinbocho and the bass street 
  const day=dayFor('01/18'),stops=day.variants[0].stops,legs=b.routes.days[day.n+'-main'];
  const [hotel,poke,gacha,lunch,street,shosen,bass,meet,sushiro,bar,night]=stops;
  assert.deepEqual(stops.map(s=>s.planKey),['hotel','pokemonMegaTokyo','gashaponIkebukuro','shaoyangchunAkiba','jimbochoBookStreet','shosenGrande','ochanomizuBassStreet','akihabaraMeet','sushiroAkihabara','heavenTokyo','hotel']);
- assert.deepEqual([meet.time,sushiro.time,bar.time,night.time],['16:00~19:25','19:30~20:55','21:45~23:20','23:45~23:59']);
+ assert.deepEqual([meet.time,sushiro.time,bar.time,night.time],['16:00~18:20','18:30~20:00','21:45~23:20','23:45~23:59']);
  assert.equal(hotel.end,'09:10');
  assert.deepEqual([gacha.time,poke.time,street.time,shosen.time,bass.time],['10:57~11:35','10:00~10:50','13:50~14:40','14:45~15:05','15:15~15:40']);
  assert.match(shosen.details.hours,/11:00~20:00/);
@@ -175,7 +175,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
    if(s.diningBooking){
     const v=d.variants[0],i=v.stops.indexOf(s),legs=b.routes.days[d.n+'-main'];
     assert.equal(s.diningBooking.arrival,T.date(d.n)+'T'+s.start);
-    assert.equal(s.diningBooking.partySize,s.planKey==='bebuya'?3:1);
+    assert.equal(s.diningBooking.partySize,['bebuya','sushiroAkihabara'].includes(s.planKey)?3:1);
     assert(T.minutes(s.start)-T.minutes(v.stops[i-1].end)>=legs[i-1].durationMinutes,s.name);
     assert(T.minutes(v.stops[i+1].start)-T.minutes(s.end)>=legs[i].durationMinutes,s.name);
    }
