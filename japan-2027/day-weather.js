@@ -3,7 +3,7 @@
 (function(root){
  const KEY='routebook-day-weather-v1',RANGE=15,STALE=3*3600000,DAY=86400000;
  const HOURLY=['temperature_2m','precipitation_probability','weather_code','wind_gusts_10m','cloud_cover_low'];
- const DAILY=['weather_code','temperature_2m_max','temperature_2m_min','precipitation_probability_max','wind_gusts_10m_max','sunset'];
+ const DAILY=['weather_code','temperature_2m_max','temperature_2m_min','precipitation_probability_max','wind_gusts_10m_max','sunset','apparent_temperature_max','apparent_temperature_min'];
  const iso=day=>'2027-'+day.date.replace('/','-'),today=now=>new Date(now+9*3600000).toISOString().slice(0,10);
  const daysUntil=(date,now)=>Math.round((Date.parse(date)-Date.parse(today(now)))/DAY);
  function sky(code){
@@ -20,7 +20,7 @@
  function pick(raw,date){
   const i=raw?.daily?.time?.indexOf(date);if(!(i>=0)||!Number.isFinite(raw.daily.temperature_2m_max?.[i])||!Number.isFinite(raw.daily.temperature_2m_min?.[i])||!Number.isFinite(raw.daily.weather_code?.[i]))return null;
   const hours=[];(raw.hourly?.time||[]).forEach((t,n)=>{const h=Number(t.slice(11,13));if(t.startsWith(date)&&h>=8&&h<=22&&Number.isFinite(raw.hourly.temperature_2m?.[n]))hours.push({h,temp:raw.hourly.temperature_2m[n],rain:raw.hourly.precipitation_probability?.[n]??null,code:raw.hourly.weather_code?.[n]??null,gust:raw.hourly.wind_gusts_10m?.[n]??null,low:raw.hourly.cloud_cover_low?.[n]??null});});
-  return {code:raw.daily.weather_code[i],max:raw.daily.temperature_2m_max[i],min:raw.daily.temperature_2m_min[i],rain:raw.daily.precipitation_probability_max?.[i]??null,gust:raw.daily.wind_gusts_10m_max?.[i]??null,sunset:raw.daily.sunset?.[i]?.slice(11,16)||null,hours};
+  return {code:raw.daily.weather_code[i],max:raw.daily.temperature_2m_max[i],min:raw.daily.temperature_2m_min[i],rain:raw.daily.precipitation_probability_max?.[i]??null,gust:raw.daily.wind_gusts_10m_max?.[i]??null,sunset:raw.daily.sunset?.[i]?.slice(11,16)||null,feelMax:raw.daily.apparent_temperature_max?.[i]??null,feelMin:raw.daily.apparent_temperature_min?.[i]??null,hours};
  }
  const between=(w,from,to)=>w.hours.filter(x=>x.h>=from&&x.h<=to),top=(list,key)=>Math.max(...list.map(x=>x[key]).filter(Number.isFinite));
  function tips(day,w){
@@ -39,7 +39,9 @@
  }
  function ranges(hours){const out=[];for(const h of hours){const last=out.at(-1);if(last&&last[1]===h-1)last[1]=h;else out.push([h,h]);}return out.map(([a,b])=>`${a}~${b+1}시`).join(', ');}
  function message(day,now){const left=daysUntil(iso(day),now);if(left<0)return '지난 날짜예요.';if(left>RANGE){const open=new Date(Date.parse(iso(day))-RANGE*DAY);return `예보는 ${open.getUTCMonth()+1}/${open.getUTCDate()}부터 나와요.`;}return null;}
- const core={KEY,RANGE,iso,daysUntil,sky,url,pick,tips,ranges,message};
+ // Only values that really arrived are listed.
+ function extras(w){return [Number.isFinite(w.feelMin)&&Number.isFinite(w.feelMax)?`체감 ${Math.round(w.feelMin)}° / ${Math.round(w.feelMax)}°`:null,w.air?(/공기/.test(w.air.text)?w.air.text:`공기질 ${w.air.text||w.air.aqi+'점'}`):null,w.pollen?`꽃가루 ${[w.pollen.name,w.pollen.text].filter(Boolean).join(' ')}`:null,Number.isFinite(w.humidity)?`습도 ${w.humidity}%`:null,Number.isFinite(w.uv)?`자외선 ${w.uv}`:null,w.sunrise?`일출 ${w.sunrise}`:null].filter(Boolean);}
+ const core={KEY,RANGE,iso,daysUntil,sky,url,pick,tips,ranges,message,extras};
  if(typeof module==='object'&&module.exports){module.exports=core;return;}
  let saved={},pending=null,retryAt=0,failed=false,current=null;
  try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');if(v&&typeof v==='object')saved=v;}catch{}
@@ -78,15 +80,15 @@
   const day=current.day;box.hidden=!day.weather;if(!day.weather)return;
   const head=el('div','day-weather-head');head.append(el('strong',null,day.weather.label+' 날씨'));box.replaceChildren(head);
   const why=message(day,Date.now()),base=why?null:usable(day),g=why?null:live(day),lows=new Map((base?.hours||[]).map(x=>[x.h,x.low]));
-  const w=g?.w?{...g.w,at:g.got,hours:g.w.hours.map(x=>({...x,low:lows.get(x.h)??null}))}:base;
+  const w=g?.w?{...g.w,feelMin:base?.feelMin,feelMax:base?.feelMax,at:g.got,hours:g.w.hours.map(x=>({...x,low:lows.get(x.h)??null}))}:base;
   if(!w){box.append(el('p','day-weather-empty',why||(pending?'예보 불러오는 중…':navigator.onLine===false?'저장된 예보가 없어요. 인터넷 연결 후 확인해요.':failed?'예보를 불러오지 못했어요.':'예보 불러오는 중…')));if(failed&&!why)head.append(button());return;}
   head.append(button());
   const [icon,name]=sky(w.code),main=el('div','day-weather-main');main.append(el('span','day-weather-icon',icon));
-  const text=el('div');text.append(el('b',null,`${w.name||name} · ${Math.round(w.min)}° / ${Math.round(w.max)}°`),el('span',null,[Number.isFinite(w.rain)?'비·눈 '+w.rain+'%':null,Number.isFinite(w.gust)?'돌풍 '+Math.round(w.gust)+'m/s':null,w.sunset?'일몰 '+w.sunset:null].filter(Boolean).join(' · ')));main.append(text);box.append(main);
+  const text=el('div');text.append(el('b',null,`${w.name||name} · ${Math.round(w.min)}° / ${Math.round(w.max)}°`),el('span',null,[Number.isFinite(w.rain)?'비·눈 '+w.rain+'%':null,Number.isFinite(w.gust)?'돌풍 '+Math.round(w.gust)+'m/s':null,w.sunset?'일몰 '+w.sunset:null].filter(Boolean).join(' · ')));main.append(text);box.append(main);const more=extras(w);if(more.length)box.append(el('p','day-weather-extra',more.join(' · ')));
   const row=el('ol','day-weather-hours');for(const x of w.hours.filter(x=>x.h%2===0)){const li=el('li');li.append(el('small',null,x.h+'시'),el('span',null,Number.isFinite(x.code)?sky(x.code)[0]:'·'),el('b',null,Math.round(x.temp)+'°'),el('small',null,Number.isFinite(x.rain)?x.rain+'%':'-'));row.append(li);}box.append(row);
   const list=tips(day,w);if(list.length){const ul=el('ul','day-weather-tips');for(const t of list){const li=el('li',null,t.text);if(t.link){const a=el('a',null,t.label+' ↗');a.href=t.link;a.target='_blank';a.rel='noopener noreferrer';li.append(' · ',a);}ul.append(li);}box.append(ul);}
   const foot=el('p','day-weather-foot',`${new Date(w.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 기준${daysUntil(iso(day),Date.now())>7?' · 아직 멀어서 참고만':''}${!w.google&&failed?' · 갱신 실패, 저장된 예보':''} · `);
-  if(w.google){const by=el('span','day-weather-google','Google Maps'),jp=el('a','day-weather-google','気象データ提供：株式会社ウェザーニューズ');jp.lang='ja';jp.href='https://jp.weathernews.com/';jp.target='_blank';jp.rel='noopener noreferrer';foot.append(by,' · ',jp);box.append(foot);return;}
+  if(w.google){const by=el('span','day-weather-google','Google Maps'),jp=el('a','day-weather-google','気象データ提供：株式会社ウェザーニューズ');jp.lang='ja';jp.href='https://jp.weathernews.com/';jp.target='_blank';jp.rel='noopener noreferrer';foot.append(by,' · ',jp);if(Number.isFinite(w.feelMin)){const om=el('a',null,'Open-Meteo');om.href='https://open-meteo.com/';om.target='_blank';om.rel='noopener noreferrer';foot.append(' · 체감온도 ',om);}box.append(foot);return;}
   const src=el('a',null,'Open-Meteo');src.href='https://open-meteo.com/';src.target='_blank';src.rel='noopener noreferrer';foot.append(src);
   if(g?.loading)foot.append(' · 구글 날씨 불러오는 중…');else if(g?.error)foot.append(' · '+g.error);else if(G()?.hasKey()&&!near(day)){const open=new Date(Date.parse(iso(day))-G().RANGE*DAY);foot.append(` · 구글 날씨는 ${open.getUTCMonth()+1}/${open.getUTCDate()}부터`);}
   box.append(foot);

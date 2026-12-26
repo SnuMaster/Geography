@@ -20,3 +20,17 @@ test('a rejected weather key gets a plain reason and is not saved',async()=>{
  const w=await G.load({lat:36.7,lng:139.5},'2027-01-09',1,Date.parse('2027-01-08T12:00:00+09:00'));assert.deepEqual(w.hours.map(x=>x.h),[8,14]);
  store.set('routebook-google-weather-used',new Date().toISOString().slice(0,10)+':'+G.DAILY_LIMIT);await assert.rejects(G.load({lat:1,lng:1},'2027-01-09',1),/많이 써서/);
 });
+
+test('air quality shows the worst hour and pollen the strongest plant',()=>{
+ assert.deepEqual(G.worstAir([{indexes:[{code:'uaqi',aqi:80,category:'좋음'}]},{indexes:[{code:'uaqi',aqi:55,category:'보통'}]}]),{aqi:55,text:'보통'});assert.equal(G.worstAir([]),null);
+ const date={year:2027,month:1,day:9};
+ assert.deepEqual(G.pickPollen([{date,plantInfo:[{displayName:'삼나무',indexInfo:{value:2,category:'낮음'}}],pollenTypeInfo:[{displayName:'나무',indexInfo:{value:1,category:'매우 낮음'}}]}],'2027-01-09'),{value:2,name:'삼나무',text:'낮음'});
+ assert.equal(G.pickPollen([{date,pollenTypeInfo:[{code:'TREE',inSeason:false}]}],'2027-01-09').text,'철 아님');assert.equal(G.pickPollen([{date,pollenTypeInfo:[{code:'TREE'}]}],'2027-01-09'),null);
+});
+test('a blocked extra leaves the forecast in place and far dates skip the extras',async()=>{
+ const store=new Map([['routebook-google-weather-key','x'.repeat(39)]]);global.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+ const seen=[];global.fetch=async(u,o)=>{seen.push([u,o]);if(/airquality|pollen/.test(u))return {ok:false,status:403,text:async()=>'{}'};return {ok:true,status:200,text:async()=>JSON.stringify(u.includes('/hours:')?{forecastHours:[hour(8)]}:{forecastDays:[day]})};};
+ const w=await G.load({lat:36.7,lng:139.5},'2027-01-09',1,Date.parse('2027-01-08T12:00:00+09:00'));assert.equal(w.code,73);assert.equal(w.air,null);assert.equal(w.pollen,null);
+ const body=JSON.parse(seen.find(x=>x[0].includes('airquality'))[1].body);assert.deepEqual(body.period,{startTime:'2027-01-08T23:00:00Z',endTime:'2027-01-09T13:00:00Z'});
+ seen.length=0;await G.load({lat:36.7,lng:139.5},'2027-01-09',8,Date.parse('2027-01-01T12:00:00+09:00'));assert.equal(seen.some(x=>/airquality|pollen/.test(x[0])),false);
+});

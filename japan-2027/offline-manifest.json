@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91487654,
+  "totalBytes": 91491061,
   "files": [
     {
       "path": "account-ui.css",
@@ -533,14 +533,14 @@
     {
       "path": "google-weather.js",
       "kind": "shell",
-      "bytes": 6612,
-      "sha256": "41835f7240d056aadfba06c86050759ce9943f43966e854c0159e0cddc8b1e85"
+      "bytes": 8833,
+      "sha256": "e108ffab7b627dcd6fcc970e3c5bd5f118b9f99d297440fbe60316c46e271ad7"
     },
     {
       "path": "day-weather.js",
       "kind": "shell",
-      "bytes": 11368,
-      "sha256": "5424f02d5484d2e2a34394c1ff9979208b098859572f34e17037c0c43ad49647"
+      "bytes": 12399,
+      "sha256": "5945fe627b3f25d2daeaefc654421f2adddf58674db737dfca9111cb6002e585"
     },
     {
       "path": "daily-exchange.js",
@@ -605,8 +605,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 39338,
-      "sha256": "311f9c552bb58a3bd3411b5fe3d3a3703e9c6e1fd84173552a0edb9f10a0d695"
+      "bytes": 39444,
+      "sha256": "c1e5862f7111d8768270c2fe59f50066fd09e9e294e651bf9aef06a2010e760a"
     },
     {
       "path": "interaction-ui.js",
@@ -743,8 +743,8 @@
     {
       "path": "planner-theme.css",
       "kind": "shell",
-      "bytes": 62929,
-      "sha256": "1a9b49a890bc8ebd7a8ee08aa4caac38755a0f7d7c3df85dcf3a3e555649f829"
+      "bytes": 62978,
+      "sha256": "6b6bd8839f582a87c5ab9faa6957f3de3ca259af8cc978c22103013b0068e948"
     },
     {
       "path": "lobby-mobile.css",

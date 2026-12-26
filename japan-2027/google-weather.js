@@ -1,7 +1,7 @@
 'use strict';
-// Google Weather for dates within ten days. The key stays in this browser; forecasts are kept in memory only and never stored.
+// Google Weather for dates within ten days, plus air quality (4 days) and pollen (5 days). The key stays in this browser; forecasts are kept in memory only and never stored.
 (function(root){
- const KEY='routebook-google-weather-key',TILES='routebook-google-tiles-key',USED='routebook-google-weather-used',API='https://weather.googleapis.com/v1/forecast/',RANGE=9,FRESH=3600000,DAILY_LIMIT=150;
+ const KEY='routebook-google-weather-key',TILES='routebook-google-tiles-key',USED='routebook-google-weather-used',API='https://weather.googleapis.com/v1/forecast/',AIR='https://airquality.googleapis.com/v1/forecast:lookup',POLLEN='https://pollen.googleapis.com/v1/forecast:lookup',RANGE=9,FRESH=3600000,DAILY_LIMIT=150;
  const read=k=>{try{return localStorage.getItem(k)||'';}catch(_){return '';}},write=(k,v)=>{try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(_){}};
  const key=()=>read(KEY)||read(TILES),hasKey=()=>!!key(),ownKey=()=>!!read(KEY);
  const num=v=>Number.isFinite(v)?v:null,pad=n=>String(n).padStart(2,'0');
@@ -25,7 +25,7 @@
   if(max==null||min==null||c==null)return null;
   const top=list=>{const v=list.filter(Number.isFinite);return v.length?Math.max(...v):null;};
   const list=(hours||[]).filter(x=>dateOf(x.displayDateTime)===date).map(x=>({h:x.displayDateTime.hours||0,temp:num(x.temperature?.degrees),rain:num(x.precipitation?.probability?.percent),code:code(x.weatherCondition?.type),gust:gust(x.wind),low:null})).filter(x=>x.h>=8&&x.h<=22&&x.temp!=null);
-  return {code:c,name:main.weatherCondition.description?.text||null,max,min,rain:top(parts.map(p=>p.precipitation?.probability?.percent)),gust:top(parts.map(p=>gust(p.wind))),sunset:clock(d.sunEvents?.sunsetTime),hours:list,google:true};
+  return {code:c,name:main.weatherCondition.description?.text||null,max,min,rain:top(parts.map(p=>p.precipitation?.probability?.percent)),gust:top(parts.map(p=>gust(p.wind))),sunset:clock(d.sunEvents?.sunsetTime),sunrise:clock(d.sunEvents?.sunriseTime),humidity:num((d.daytimeForecast||main).relativeHumidity),uv:top(parts.map(p=>p.uvIndex)),hours:list,google:true};
  }
  function reason(status,text=''){
   if(/API key not valid|API_KEY_INVALID/i.test(text))return '키가 올바르지 않아요. 다시 복사해서 넣어 주세요.';
@@ -37,24 +37,43 @@
  }
  // A small per-device daily cap keeps the key inside the free monthly amount.
  function spend(){const today=new Date().toISOString().slice(0,10),[day,n]=read(USED).split(':');const used=day===today?Number(n)||0:0;if(used>=DAILY_LIMIT)throw Error('오늘 구글 날씨를 많이 써서 내일 다시 불러와요.');write(USED,today+':'+(used+1));}
- async function get(path,params,k){
+ async function call(url,params,k,body){
   spend();const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);
-  try{const r=await fetch(API+path+':lookup?'+new URLSearchParams({key:k,languageCode:'ko',...params}),{signal:ctl.signal,credentials:'omit'}),text=await r.text();if(!r.ok)throw Error(reason(r.status,text));return JSON.parse(text);}finally{clearTimeout(timer);}
+  try{const r=await fetch(url+'?'+new URLSearchParams({key:k,...params}),{signal:ctl.signal,credentials:'omit',...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})}),text=await r.text();if(!r.ok)throw Error(reason(r.status,text));return JSON.parse(text);}finally{clearTimeout(timer);}
  }
+ const get=(path,params,k)=>call(API+path+':lookup',{languageCode:'ko',...params},k);
  const at=p=>({'location.latitude':String(p.lat),'location.longitude':String(p.lng)});
  async function load(place,date,left,now=Date.now()){
   const k=key();if(!k)throw Error('구글 날씨 키가 없어요.');
   const days=(await get('days',{...at(place),days:String(left+1),pageSize:'10'},k)).forecastDays;
   const need=Math.min(240,Math.max(1,Math.ceil((Date.parse(date+'T23:00:00+09:00')-now)/3600000))),hours=[];let token='';
   for(let i=0;i<10;i++){const page=await get('hours',{...at(place),hours:String(need),pageSize:'24',...(token?{pageToken:token}:{})},k);hours.push(...(page.forecastHours||[]));token=page.nextPageToken||'';if(!token)break;}
-  const w=pick(days,hours,date);if(!w)throw Error('구글 날씨에 이 날짜가 아직 없어요.');return w;
+  const w=pick(days,hours,date);if(!w)throw Error('구글 날씨에 이 날짜가 아직 없어요.');
+  // Extras never hide the forecast: a missing or blocked one is just left out.
+  const [a,p]=await Promise.all([air(place,date,now,k).catch(()=>null),pollen(place,date,left,k).catch(()=>null)]);
+  return {...w,air:a,pollen:p};
  }
+ // Universal AQI runs 0-100 and higher is cleaner, so the lowest hour of the outing is the one to show.
+ function worstAir(list){let out=null;for(const h of list||[]){const x=(h.indexes||[]).find(i=>i.code==='uaqi');if(x&&Number.isFinite(x.aqi)&&(!out||x.aqi<out.aqi))out={aqi:x.aqi,text:x.category||''};}return out;}
+ async function air(place,date,now,k){
+  const H=3600000,from=Math.max(Date.parse(date+'T08:00:00+09:00'),Math.ceil(now/H)*H+H),to=Math.min(Date.parse(date+'T22:00:00+09:00'),Math.floor(now/H)*H+95*H);if(from>=to)return null;
+  const z=t=>new Date(t).toISOString().slice(0,19)+'Z';
+  return worstAir((await call(AIR,{},k,{location:{latitude:place.lat,longitude:place.lng},period:{startTime:z(from),endTime:z(to)},pageSize:24,universalAqi:true,languageCode:'ko'})).hourlyForecasts);
+ }
+ function pickPollen(days,date){
+  const d=(days||[]).find(x=>dateOf(x.date)===date);if(!d)return null;
+  const all=[...(d.plantInfo||[]),...(d.pollenTypeInfo||[])];let best=null;
+  for(const x of all){const v=num(x.indexInfo?.value);if(v>0&&(!best||v>best.value))best={value:v,name:x.displayName||'',text:x.indexInfo.category||''};}
+  if(best)return best;if(all.some(x=>x.indexInfo))return {value:0,name:'',text:'없음'};
+  return all.some(x=>x.inSeason===false)?{value:0,name:'',text:'철 아님'}:null;
+ }
+ async function pollen(place,date,left,k){if(left>4)return null;return pickPollen((await call(POLLEN,{...at(place),days:String(left+1),pageSize:'5',languageCode:'ko',plantsDescription:'false'},k)).dailyInfo,date);}
  async function setKey(value){
   const k=String(value||'').trim();if(!/^[\w-]{20,120}$/.test(k))throw Error('키 모양이 이상해요. 다시 복사해 주세요.');
   await get('days',{'location.latitude':'35.6895','location.longitude':'139.6917',days:'1',pageSize:'1'},k);write(KEY,k);
  }
  const clear=()=>write(KEY,'');
- const core={RANGE,FRESH,DAILY_LIMIT,code,pick,reason,hasKey,load,setKey,clear};
+ const core={RANGE,FRESH,DAILY_LIMIT,code,pick,worstAir,pickPollen,reason,hasKey,load,setKey,clear};
  if(typeof module==='object'&&module.exports){module.exports=core;return;}
  function init(){
   const input=document.getElementById('googleWeatherKey'),save=document.getElementById('googleWeatherSave'),remove=document.getElementById('googleWeatherRemove'),status=document.getElementById('googleWeatherStatus');if(!input)return;
