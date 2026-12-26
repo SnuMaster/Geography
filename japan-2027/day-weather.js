@@ -44,6 +44,19 @@
  let saved={},pending=null,retryAt=0,failed=false,current=null;
  try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');if(v&&typeof v==='object')saved=v;}catch{}
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
+ // Google answers for near dates live in memory only; Open-Meteo stays as the saved fallback.
+ const google=new Map(),G=()=>window.GoogleWeather;
+ const gkey=day=>[iso(day),day.weather.lat,day.weather.lng].join('|');
+ const near=day=>{const left=daysUntil(iso(day),Date.now());return left>=0&&left<=(G()?.RANGE??-1);};
+ const live=day=>G()?.hasKey()&&near(day)?google.get(gkey(day)):null;
+ async function refreshGoogle(day,force=false){
+  if(!day.weather||!G()?.hasKey()||!near(day)||navigator.onLine===false)return;
+  const id=gkey(day),old=google.get(id),now=Date.now();if(old?.loading||(!force&&old&&now-old.at<(old.w?G().FRESH:300000)))return;
+  google.set(id,{at:now,w:old?.w||null,got:old?.got,loading:true});draw();
+  try{const w=await G().load(day.weather,iso(day),daysUntil(iso(day),now),now);google.set(id,{at:now,got:Date.now(),w});}
+  catch(e){google.set(id,{at:now,w:old?.w&&now-old.got<3*G().FRESH?old.w:null,got:old?.got,error:e.name==='AbortError'||e.message==='Failed to fetch'?'구글 날씨에 연결하지 못했어요.':e.message});}
+  draw();
+ }
  // A changed place must not keep showing the old place's forecast.
  const usable=day=>{const s=saved[iso(day)];return s&&s.lat===day.weather.lat&&s.lng===day.weather.lng?s:null;};
  async function refresh(days,force=false){
@@ -64,19 +77,25 @@
   let box=document.getElementById('dayWeather');if(!box){box=el('section','day-weather');box.id='dayWeather';box.setAttribute('aria-label','선택한 날짜의 날씨');note.before(box);}
   const day=current.day;box.hidden=!day.weather;if(!day.weather)return;
   const head=el('div','day-weather-head');head.append(el('strong',null,day.weather.label+' 날씨'));box.replaceChildren(head);
-  const why=message(day,Date.now()),w=why?null:usable(day);
+  const why=message(day,Date.now()),base=why?null:usable(day),g=why?null:live(day),lows=new Map((base?.hours||[]).map(x=>[x.h,x.low]));
+  const w=g?.w?{...g.w,at:g.got,hours:g.w.hours.map(x=>({...x,low:lows.get(x.h)??null}))}:base;
   if(!w){box.append(el('p','day-weather-empty',why||(pending?'예보 불러오는 중…':navigator.onLine===false?'저장된 예보가 없어요. 인터넷 연결 후 확인해요.':failed?'예보를 불러오지 못했어요.':'예보 불러오는 중…')));if(failed&&!why)head.append(button());return;}
   head.append(button());
   const [icon,name]=sky(w.code),main=el('div','day-weather-main');main.append(el('span','day-weather-icon',icon));
-  const text=el('div');text.append(el('b',null,`${name} · ${Math.round(w.min)}° / ${Math.round(w.max)}°`),el('span',null,[Number.isFinite(w.rain)?'비·눈 '+w.rain+'%':null,Number.isFinite(w.gust)?'돌풍 '+Math.round(w.gust)+'m/s':null,w.sunset?'일몰 '+w.sunset:null].filter(Boolean).join(' · ')));main.append(text);box.append(main);
+  const text=el('div');text.append(el('b',null,`${w.name||name} · ${Math.round(w.min)}° / ${Math.round(w.max)}°`),el('span',null,[Number.isFinite(w.rain)?'비·눈 '+w.rain+'%':null,Number.isFinite(w.gust)?'돌풍 '+Math.round(w.gust)+'m/s':null,w.sunset?'일몰 '+w.sunset:null].filter(Boolean).join(' · ')));main.append(text);box.append(main);
   const row=el('ol','day-weather-hours');for(const x of w.hours.filter(x=>x.h%2===0)){const li=el('li');li.append(el('small',null,x.h+'시'),el('span',null,Number.isFinite(x.code)?sky(x.code)[0]:'·'),el('b',null,Math.round(x.temp)+'°'),el('small',null,Number.isFinite(x.rain)?x.rain+'%':'-'));row.append(li);}box.append(row);
   const list=tips(day,w);if(list.length){const ul=el('ul','day-weather-tips');for(const t of list){const li=el('li',null,t.text);if(t.link){const a=el('a',null,t.label+' ↗');a.href=t.link;a.target='_blank';a.rel='noopener noreferrer';li.append(' · ',a);}ul.append(li);}box.append(ul);}
-  const foot=el('p','day-weather-foot',`${new Date(w.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 기준${daysUntil(iso(day),Date.now())>7?' · 아직 멀어서 참고만':''}${failed?' · 갱신 실패, 저장된 예보':''} · `),src=el('a',null,'Open-Meteo');src.href='https://open-meteo.com/';src.target='_blank';src.rel='noopener noreferrer';foot.append(src);box.append(foot);
+  const foot=el('p','day-weather-foot',`${new Date(w.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 기준${daysUntil(iso(day),Date.now())>7?' · 아직 멀어서 참고만':''}${!w.google&&failed?' · 갱신 실패, 저장된 예보':''} · `);
+  if(w.google){const by=el('span','day-weather-google','Google Maps'),jp=el('a','day-weather-google','気象データ提供：株式会社ウェザーニューズ');jp.lang='ja';jp.href='https://jp.weathernews.com/';jp.target='_blank';jp.rel='noopener noreferrer';foot.append(by,' · ',jp);box.append(foot);return;}
+  const src=el('a',null,'Open-Meteo');src.href='https://open-meteo.com/';src.target='_blank';src.rel='noopener noreferrer';foot.append(src);
+  if(g?.loading)foot.append(' · 구글 날씨 불러오는 중…');else if(g?.error)foot.append(' · '+g.error);else if(G()?.hasKey()&&!near(day)){const open=new Date(Date.parse(iso(day))-G().RANGE*DAY);foot.append(` · 구글 날씨는 ${open.getUTCMonth()+1}/${open.getUTCDate()}부터`);}
+  box.append(foot);
  }
- function button(){const b=el('button',null,pending?'확인 중…':'새로고침');b.type='button';b.disabled=!!pending||navigator.onLine===false;b.onclick=()=>refresh(current.days,true);return b;}
- function render(day,days){current={day,days};draw();refresh(days);}
- window.addEventListener('online',()=>{if(current){retryAt=0;refresh(current.days);}});
+ function button(){const b=el('button',null,pending?'확인 중…':'새로고침');b.type='button';b.disabled=!!pending||navigator.onLine===false;b.onclick=()=>{refresh(current.days,true);refreshGoogle(current.day,true);};return b;}
+ function render(day,days){current={day,days};draw();refresh(days);refreshGoogle(day);}
+ function reload(){google.clear();if(!current)return;draw();refreshGoogle(current.day);}
+ window.addEventListener('online',()=>{if(current){retryAt=0;refresh(current.days);refreshGoogle(current.day);}});
  window.addEventListener('offline',draw);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current)refresh(current.days);});
- window.DayWeather={render};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current){refresh(current.days);refreshGoogle(current.day);}});
+ window.DayWeather={render,reload};
 })(typeof window==='undefined'?globalThis:window);

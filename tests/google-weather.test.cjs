@@ -1,0 +1,22 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),G=require('../japan-2027/google-weather');
+const part=(type,over={})=>({weatherCondition:{type,description:{text:'눈'}},precipitation:{probability:{percent:40}},wind:{gust:{value:36,unit:'KILOMETERS_PER_HOUR'}},...over});
+const day={displayDate:{year:2027,month:1,day:9},fullDayForecast:part('SNOW'),maxTemperature:{degrees:-3.9},minTemperature:{degrees:-8},sunEvents:{sunsetTime:'2027-01-09T07:43:00Z'}};
+const hour=h=>({displayDateTime:{year:2027,month:1,day:9,...(h?{hours:h}:{})},weatherCondition:{type:'LIGHT_SNOW'},temperature:{degrees:-5},precipitation:{probability:{percent:30}},wind:{gust:{value:54}}});
+test('a Japan full-day forecast becomes the planner card data',()=>{
+ const w=G.pick([day],[0,7,8,14,22,23].map(hour),'2027-01-09');
+ assert.equal(w.name,'눈');assert.equal(w.code,73);assert.equal(w.max,-3.9);assert.equal(w.rain,40);assert.equal(w.gust,10);assert.equal(w.sunset,'16:43');assert.deepEqual(w.hours.map(x=>x.h),[8,14,22]);assert.equal(w.hours[0].gust,15);assert.equal(w.hours[0].code,71);
+ assert.equal(G.pick([day],[],'2027-01-10'),null);assert.equal(G.pick([{...day,maxTemperature:{}}],[],'2027-01-09'),null);
+});
+test('Japan-only condition names map to an icon that keeps rain and snow visible',()=>{
+ for(const [t,c] of Object.entries({CLEAR:0,PARTLY_CLOUDY:2,CLOUDY:3,CLEAR_WITH_PERIODIC_CLOUDS_LATER:2,CLOUDY_BUT_CLEAR_LATER:2,CLEAR_WITH_BRIEF_SNOW:85,CLOUDY_WITH_RAIN_LATER:80,RAIN_LATER_BECOMING_CLEAR:63,SLEET:73,HEAVY_SNOW:75,CLOUDY_WITH_BRIEF_THUNDERSTORM:95,FOG:45}))assert.equal(G.code(t),c,t);
+ assert.equal(G.code('TYPE_UNSPECIFIED'),null);
+});
+test('a rejected weather key gets a plain reason and is not saved',async()=>{
+ const store=new Map();global.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+ const calls=[];global.fetch=async u=>{calls.push(new URL(u));return {ok:false,status:403,text:async()=>'{"error":{"details":[{"reason":"SERVICE_DISABLED"}]}}'};};
+ await assert.rejects(G.setKey('x'.repeat(39)),/Weather API가 꺼져/);assert.equal(G.hasKey(),false);await assert.rejects(G.setKey('짧음'),/모양/);assert.equal(calls.length,1);assert.equal(calls[0].searchParams.get('languageCode'),'ko');
+ store.set('routebook-google-weather-key','x'.repeat(39));let page=0;global.fetch=async u=>{const hours=u.includes('/hours:');return {ok:true,status:200,text:async()=>JSON.stringify(hours?{forecastHours:page++?[hour(14)]:[hour(8)],nextPageToken:page<2?'t':undefined}:{forecastDays:[day]})};};
+ const w=await G.load({lat:36.7,lng:139.5},'2027-01-09',1,Date.parse('2027-01-08T12:00:00+09:00'));assert.deepEqual(w.hours.map(x=>x.h),[8,14]);
+ store.set('routebook-google-weather-used',new Date().toISOString().slice(0,10)+':'+G.DAILY_LIMIT);await assert.rejects(G.load({lat:1,lng:1},'2027-01-09',1),/많이 써서/);
+});

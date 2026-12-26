@@ -572,3 +572,4 @@ body .cc-dialog.day-help-dialog .cc-dialog-body p.big-card-ja{margin:12px 0 24px
 .day-help-dialog .rain-item h3{margin:2px 0 6px;font-size:17px}
 .rain-item p{margin:0;line-height:1.7}
 .rain-links{display:flex;gap:16px}
+.day-weather-google{color:#5e5e5e!important;font:400 12px/1.6 Roboto,Arial,sans-serif;white-space:nowrap}
