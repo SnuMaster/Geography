@@ -45,7 +45,7 @@ const verified={
  'TokyoMetro.Chiyoda':{'大手町':'C11','新御茶ノ水':'C12','根津':'C14'},
  'Toei.Mita':{'芝公園':'I05','御成門':'I06','内幸町':'I07','大手町':'I09','春日':'I12','神保町':'I10'},
  'Toei.Oedo':{'春日':'E07','青山一丁目':'E24','中野坂上':'E30','東中野':'E31','新宿西口':'E01','都庁前':'E28','上野御徒町':'E09','両国':'E12','西新宿五丁目':'E29','新宿':'E27','月島':'E16','築地市場':'E18','汐留':'E19','大門':'E20','赤羽橋':'E21','六本木':'E23'},
- 'TokyoMetro.Ginza':{'表参道':'G02','末広町':'G14','上野広小路':'G15','銀座':'G09','渋谷':'G01','新橋':'G08','赤坂見附':'G05'},
+ 'TokyoMetro.Ginza':{'表参道':'G02','末広町':'G14','上野':'G16','上野広小路':'G15','銀座':'G09','渋谷':'G01','新橋':'G08','赤坂見附':'G05'},
  'TokyoMetro.Hanzomon':{'渋谷':'Z01','表参道':'Z02','青山一丁目':'Z03','九段下':'Z06'},
  'TokyoMetro.Fukutoshin':{'新宿三丁目':'F13','明治神宮前〈原宿〉':'F15','渋谷':'F16'},
  'TokyoMetro.Hibiya':{'上野':'H18','北千住':'H22','秋葉原':'H16','仲御徒町':'H17','小伝馬町':'H15','銀座':'H09','東銀座':'H10','六本木':'H04'},
@@ -122,7 +122,7 @@ test('station sign lookups keep JR and subway codes separate at shared stations'
  assert.equal(number({...narita,fromCode:'KS41'}).code,'JO36');
  assert.equal(number({lineId:'Toei.Oedo',from:'신주쿠',fromJa:'新宿駅',fromCode:'M08'}).code,'E27');
  assert.equal(number({lineId:'Toei.Oedo',from:'신주쿠',fromJa:'未確認駅',fromCode:'M08'}).code,null);
- const haneda=routes.days['12-main'].at(-1);
+ const haneda=require('./fixtures/haneda-monorail-leg.json');
  const html=api.html(12,haneda,null,{},true);
  for(const code of ['MO01','MO08']){
   assert.match(html,new RegExp('endpoint-circle operator-station-number operator-outline[^>]+aria-label="역 번호 '+code+'"'));

@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91502568,
+  "totalBytes": 91492544,
   "files": [
     {
       "path": "account-ui.css",
@@ -606,7 +606,7 @@
       "path": "index.html",
       "kind": "shell",
       "bytes": 39537,
-      "sha256": "6884a57b218847510d843f37c45862b8c11b14384821f695f658dca9b47d2031"
+      "sha256": "f626945358c29637ed5ddbb8aff1b7d7d2f61c4524c76db8f31ddedc52ae69c2"
     },
     {
       "path": "interaction-ui.js",
@@ -1841,8 +1841,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1714308,
-      "sha256": "fdfdd95a40c31eca61c7e33c1ee1ef0b4cd26b4b84e9287bcd1e054cd3bd6db9"
+      "bytes": 1704050,
+      "sha256": "5711241fb0b3c8e836957011182a8103653fcb9de4ed75a22a75342d9d57640d"
     },
     {
       "path": "west-data.json",
@@ -1859,8 +1859,8 @@
     {
       "path": "transit-card.js",
       "kind": "shell",
-      "bytes": 29586,
-      "sha256": "76f678d5f300a766f1b99102766a6873b4dc2d965a6412582fba4bf73554c6b3"
+      "bytes": 29820,
+      "sha256": "4be9abb5f003aa4f9a4f7f2b6aa24222f20d422c2ab439a010616b84e4a681bf"
     },
     {
       "path": "transit-card.css",

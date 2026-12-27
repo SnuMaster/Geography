@@ -106,7 +106,7 @@ test('the public itinerary begins at Daegu Airport and ends at Dongdaegu Station
  assert.equal(b.data.nightRows.at(-1)[2],station.time);
  assert.deepEqual(flight.parts[0].coords[0],[airport.lat,airport.lng]);
  assert.deepEqual(walk.parts.at(-1).coords.at(-1),[station.lat,station.lng]);
- assert(!['1-main','12-main','13-main'].some(key=>b.routes.days[key].some(leg=>leg.parts.some(part=>part.mode==='taxi'))));
+ assert(!['1-main','13-main'].some(key=>b.routes.days[key].some(leg=>leg.parts.some(part=>part.mode==='taxi'))));
 });
 test('the two days swap while the 1/11 holiday stays on the calendar',()=>{
  const day=b.data.days[3],shibuya=b.data.days[9],garden=shibuya.variants[0].stops.find(s=>s.name==='신주쿠교엔');
@@ -211,7 +211,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  assert.deepEqual(railHome.parts.filter(part=>['rail','metro'].includes(part.mode)).map(part=>[part.lineId,part.from,part.to]),[['JR-East.SaikyoKawagoe','시부야','신주쿠'],['Toei.Oedo','신주쿠','니시신주쿠 고초메']]);
  assert.equal(railHome.fare.icYen,377);assert.match(railHome.connectionBackup.text,/渋64.*230엔/);
  assert.equal(b.data.metadata.transportPlan.pasmo.days[0].amount,178+377+377);
- for(const [i,d] of b.data.metadata.transportPlan.pasmo.days.entries())if([2,3,6,8,11].includes(i))assert.equal(d.amount,b.routes.days[(i+1)+'-main'].filter(l=>l.fare?.currency==='JPY'&&!l.parts.some(p=>['flight','ferry'].includes(p.mode))).reduce((n,l)=>n+(i===11?l.fare.passEligible?0:l.fare.passExtraMin??l.fare.icYen??0:l.fare.icYen??0),0),d.date);
+ for(const [i,d] of b.data.metadata.transportPlan.pasmo.days.entries())if([2,3,6,8,11].includes(i))assert.equal(d.amount,b.routes.days[(i+1)+'-main'].filter(l=>l.fare?.currency==='JPY'&&!l.travel&&!l.parts.some(p=>['flight','ferry','taxi'].includes(p.mode))).reduce((n,l)=>n+(i===11?l.fare.passEligible?0:l.fare.passExtraMin??l.fare.icYen??0:l.fare.icYen??0),0),d.date);
  assert(!b.data.days[0].variants[0].stops.some(s=>/규카츠 아오나|빅카메라 신주쿠|타워레코드 신주쿠/.test(s.name)));
  assert(!b.data.days[0].variants[0].stops.some(s=>s.planKey==='pokemonCenterShibuya'));
  assert(!all.some(s=>s.planKey==='donkiKabukicho'));
@@ -348,18 +348,22 @@ test('Narita Express and airport movements retain the correct local dates and fa
  assert.equal(walkToTaxi.parts[0].mode,'walk');
  assert(!b.data.days[11].pendingReturn);
  const last=b.data.days[11].variants[0].stops;
- assert.equal(last.at(-2).time,'21:45~22:15');
- assert(last[0].description.includes(last.at(-2).start+' 수령'));
- assert(b.data.lodgingBooking.details.some(note=>note.includes(last.at(-2).start+' 수령')));
- assert.match(last.at(-2).name,/짐 수령/);
+ assert.equal(last.at(-3).time,'21:30~21:55');
+ assert(last[0].description.includes(last.at(-3).start+' 수령'));
+ assert(b.data.lodgingBooking.details.some(note=>note.includes(last.at(-3).start+' 수령')));
+ assert.match(last.at(-3).name,/짐 수령/);
+ assert.equal(last.at(-2).planKey,'bustaShinjuku');
+ assert.equal(last.at(-2).time,'22:10~22:20');
  assert.equal(last.at(-1).name,'하네다공항 제3터미널');
- assert.equal(last.at(-1).start,'23:20');
+ assert.equal(last.at(-1).start,'23:05');
  assert.match(last.at(-1).details.reservationNote,/1\/19 23:25부터 1\/20 01:05까지/);
  const airportLeg=b.routes.days['12-main'].at(-1);
- assert.equal(airportLeg.departureLocal,'2027-01-19T22:15');
- assert.equal(airportLeg.arrivalAt,Date.parse('2027-01-19T23:20:00+09:00'));
+ assert.equal(airportLeg.departureLocal,'2027-01-19T22:20');
+ assert.equal(airportLeg.arrivalAt,Date.parse('2027-01-19T23:05:00+09:00'));
+ assert.deepEqual(airportLeg.parts.map(p=>p.mode),['bus']);assert.equal(airportLeg.fare.min,1400);
+ assert.deepEqual(b.routes.days['12-main'].at(-2).parts.map(p=>p.mode),['taxi']);
  assert.equal(airportLeg.routePreference,'google-maps-live-transit');
- assert.match(airportLeg.connectionBackup.text,/22:59편.*23:17.*23:15편.*23:33/);
+ assert.match(airportLeg.connectionBackup.text,/22:20편.*22:50편.*23:30/);
  const airportStation=b.data.days[0].variants[0].stops.find(s=>s.uid===nex.fromUid);
  assert.match(airportStation.description,/TOURIST PASMO.*JR 개찰구.*15:18/);
  assert.match(airportStation.details.floorMapUrl,/img_map_narita_2-3sta/);
@@ -480,40 +484,41 @@ test('Ginza keeps the pudding shop, the non-smoking coffee house, a sunset roof 
 test('Jan 19 goes from Ueno to Iwamotocho and reaches Shibuya before Shinjuku and the airport',()=>{
  const day=b.data.days[11],stops=day.variants[0].stops,legs=b.routes.days['12-main'];
  assert.equal(day.date,'01/19');
- assert.deepEqual(stops.slice(1,-2).map(s=>s.planKey),['kayabaCoffee','atreUeno','unagiKikuchi','shibuyaStream','shibuyaVintageJam','ikebeShibuya','bistrotAbientot','tochoNorthObservatory']);
- assert.deepEqual(stops.slice(2,-2).map(s=>s.start),['11:25','12:15','14:20','14:55','16:05','17:30','20:00']);
- assert.equal(stops[1].time,'10:15~11:00');
- assert.equal(stops[2].end,'11:40');
+ assert.deepEqual(stops.slice(1,-3).map(s=>s.planKey),['kayabaCoffee','unagiKikuchi','atreUeno','shibuyaStream','ikebeShibuya','bistrotAbientot','tochoNorthObservatory']);
+ assert.deepEqual(stops.slice(2,-3).map(s=>s.start),['12:15','13:40','15:35','16:10','17:30','20:00']);
+ assert.equal(stops[1].time,'10:15~11:20');
+ assert.equal(stops[3].end,'14:50');
  assert(legs.slice(1,3).every(l=>l.parts[0].mode==='walk'&&l.parts[0].geometryAccuracy==='mapped'));
- assert.doesNotMatch(JSON.stringify(day),/SOMPO 미술관|sompoMuseum|시부야 스카이|신주쿠 미나미루미/);
+ assert.doesNotMatch(JSON.stringify(day),/빈티지 JAM|모노레일|SOMPO 미술관|sompoMuseum|시부야 스카이|신주쿠 미나미루미/);
  const lunch=stops.find(s=>s.planKey==='unagiKikuchi');
  assert.equal(lunch.time,'12:15~13:15');
  assert.equal(lunch.details.costMin,2100);
  assert.equal(lunch.diningBooking.status,'confirmed');assert.equal(lunch.diningBooking.arrival,'2027-01-19T12:15');assert.equal(lunch.diningBooking.partySize,1);assert.equal(lunch.diningBooking.cancellation.at,'2027-01-17T23:59');
- const toLunch=legs.find(l=>l.toUid===lunch.uid),toShibuya=legs.find(l=>l.fromUid===lunch.uid);
- assert.deepEqual(toLunch.parts.filter(p=>p.mode==='metro').map(p=>[p.lineId,p.fromCode,p.toCode]),[['TokyoMetro.Hibiya','H18','H15']]);
- assert.equal(toLunch.fare.icYen,178);
- assert.deepEqual(toShibuya.parts.filter(p=>p.mode==='metro').map(p=>[p.lineId,p.from,p.to]),[['Toei.Shinjuku','바쿠로요코야마','구단시타'],['TokyoMetro.Hanzomon','구단시타','시부야']]);
- assert.equal(toShibuya.fare.icYen,286);
+ const toLunch=legs.find(l=>l.toUid===lunch.uid),toAtre=legs.find(l=>l.fromUid===lunch.uid),toShibuya=legs.find(l=>l.toUid===stops[4].uid);
+ assert.deepEqual(toLunch.parts.filter(p=>p.mode==='metro').map(p=>[p.lineId,p.from,p.to]),[['TokyoMetro.Chiyoda','네즈','신오차노미즈'],['Toei.Shinjuku','오가와마치','이와모토초']]);
+ assert.equal(toLunch.fare.icYen,286);
+ assert.deepEqual(toAtre.parts.filter(p=>p.mode==='metro').map(p=>[p.lineId,p.fromCode,p.toCode]),[['TokyoMetro.Hibiya','H15','H18']]);
+ assert.equal(toAtre.fare.icYen,178);
+ assert.deepEqual(toShibuya.parts.filter(p=>p.mode==='metro').map(p=>[p.lineId,p.fromCode,p.toCode]),[['TokyoMetro.Ginza','G16','G01']]);
+ assert.equal(toShibuya.fare.icYen,209);
  const dinner=stops.find(s=>s.planKey==='bistrotAbientot');
  assert.equal(dinner.time,'17:30~19:00');
  assert.equal(dinner.diningBooking.status,'confirmed');
  assert.equal(dinner.diningBooking.provider,'타베로그');
  assert.match(dinner.details.address,/渋谷エクセルホテル東急25F/);
- const [stream,jam,ikebe]=stops.slice(4,7);
- assert.equal(jam.time,'14:55~15:45');
- assert.equal(ikebe.time,'16:05~17:10');
+ const [stream,ikebe]=stops.slice(4,6);
+ assert.equal(ikebe.time,'16:10~17:10');
  assert.match(ikebe.address,/道玄坂1-7-4/);
- const [jamWalk,ikebeWalk,dinnerWalk]=legs.slice(4,7);
- for(const [from,to,leg] of [[stream,jam,jamWalk],[jam,ikebe,ikebeWalk],[ikebe,dinner,dinnerWalk]]){
+ const [ikebeWalk,dinnerWalk]=legs.slice(4,6);
+ for(const [from,to,leg] of [[stream,ikebe,ikebeWalk],[ikebe,dinner,dinnerWalk]]){
   assert.deepEqual([leg.fromUid,leg.toUid],[from.uid,to.uid]);
   assert(leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped'));
   assert(leg.durationMinutes<=T.minutes(to.start)-T.minutes(from.end));
  }
  assert.deepEqual(legs.find(l=>l.fromUid===dinner.uid).parts.filter(p=>['rail','metro'].includes(p.mode)).map(p=>p.lineId),['JR-East.Yamanote']);
  assert.deepEqual(legs[0].parts.filter(p=>p.mode==='metro').map(p=>p.to),['신주쿠','오가와마치','네즈']);
- const observatory=stops.at(-3);
- const [inbound,outbound]=legs.slice(-3,-1);
+ const observatory=stops.at(-4);
+ const [inbound,outbound]=legs.slice(-4,-2);
  assert.equal(observatory.end,'21:15');
  assert.equal(observatory.details.costMax,0);
  assert.match(observatory.details.hours,/북쪽 전망대.*22:00.*21:30/);
@@ -528,7 +533,7 @@ test('Jan 19 goes from Ueno to Iwamotocho and reaches Shibuya before Shinjuku an
  assert(outbound.parts.every(p=>p.mode==='walk')&&outbound.durationMinutes<=15);
  assert.equal(T.minutes(legs.at(-1).departureLocal.slice(-5)),T.minutes(stops.at(-2).end));
  assert.ok(T.minutes(stops.at(-1).start)-T.minutes(stops.at(-2).end)>=legs.at(-1).durationMinutes);
- assert.equal(stops.at(-1).start,'23:20');
+ assert.equal(stops.at(-1).start,'23:05');
 });
 test('mapped geometry has actual intermediate vertices and no airport route is invented',()=>{
  for(const legs of Object.values(b.routes.days))for(const l of legs)for(const p of l.parts){
@@ -611,10 +616,10 @@ test('recorded payments and the reference bus fare use separate totals',()=>{
  const display=items.map(entry=>Currency.expense(entry,b.data.priceDisplay));
  assert.deepEqual(display.filter(entry=>entry.currency==='KRW').map(entry=>entry.amount),[26320,16400,83700,359000,29767,21000,38295,38295]);
  assert.deepEqual(Core.expenses(display,1).total,{KRW:612777,JPY:41789});
- assert.equal(estimates.length,1);
- assert.equal(estimates[0].amount,58800);
- assert.equal(estimates[0].currency,'KRW');
- assert.equal(Currency.expense(estimates[0],b.data.priceDisplay).amount,7135);
+ assert.equal(estimates.length,2);
+ assert.deepEqual([estimates[1].amount,estimates[1].currency],[58800,'KRW']);
+ assert.deepEqual([estimates[0].amount,estimates[0].currency],[1400,'JPY']);
+ assert.equal(Currency.expense(estimates[1],b.data.priceDisplay).amount,7135);
  assert.equal(items.filter(row=>row.category==='숙박비').length,0);
  assert.equal(b.data.days.reduce((total,day)=>total+Core.dayExpenses(items,day.n).filter(item=>item.category==='숙박비').reduce((sum,item)=>sum+item.amount,0),0),0);
  const saved=Core.itineraryExpense([],{day:1,variant:'main',type:'leg',uid:'d1-main-leg-1'},'KRW',359000,'항공료');

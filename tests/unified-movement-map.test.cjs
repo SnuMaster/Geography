@@ -33,7 +33,7 @@ test('every daily and overview movement has one complete hit target and all stro
  }
 });
 test('the Haneda journey from Nishishinjuku uses Oedo and the Monorail',()=>{
- const {ctx}=context(),leg=bundle.routes.days['12-main'].at(-1),plan=ctx.movementMapPlan(leg);
+ const {ctx}=context(),leg=require('./fixtures/haneda-monorail-leg.json'),plan=ctx.movementMapPlan(leg);
  assert(plan.parts.some(p=>p.lineId==='TokyoMonorail.HanedaAirport'));assert.equal(plan.boardings,2);
  assert.equal(leg.parts.filter(p=>p.mode==='walk'&&p.from==='다이몬'&&p.durationMinutes>0).length,1);
  const html=ctx.railHoverHtml(leg,plan.hover);assert.match(html,/환승 1회/);assert.doesNotMatch(html,/직통 열차 · 환승 없이 계속 탑승/);
@@ -42,7 +42,7 @@ test('the Haneda journey from Nishishinjuku uses Oedo and the Monorail',()=>{
  assert.equal(ctx.movementMapPlan(hotelReturn).boardings,1,'Oedo Line after dinner');
 });
 test('walking, rail and schematic segments keep their own colors and dash patterns',()=>{
- const {ctx}=context(),leg=structuredClone(bundle.routes.days['12-main'].at(-1)),p=leg.parts.find(p=>p.mode==='rail');p.geometryAccuracy='schematic';
+ const {ctx}=context(),leg=structuredClone(require('./fixtures/haneda-monorail-leg.json')),p=leg.parts.find(p=>p.mode==='rail');p.geometryAccuracy='schematic';
  const plan=ctx.movementMapPlan(leg);ctx.drawMapMovement(leg,{symbols:false});
  for(const [i,part]of plan.parts.entries()){
   const visual=ctx.routeVisuals.filter(v=>v.role==='movement-line')[i],style=ctx.routeLineStyles(part).line;
