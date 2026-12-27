@@ -165,7 +165,7 @@ test('public map stops have unique new IDs, sources and one connected leg per in
 test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
-  ['maruhideNikko','sakaeyaNikko','meijiCakeNikko','kanayaTerrace','saizeriyaShinjuku'],['etecoBread','tarekatsu','newHaloShimokitazawa','ichiranNishiShinjuku'],['luvfish','butterBieiMarunouchi','nezuKamachiku','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
+  ['maruhideNikko','sakaeyaNikko','meijiCakeNikko','kanayaTerrace','saizeriyaShinjuku'],['etecoBread','tarekatsu','newHaloShimokitazawa','ichiranNishiShinjuku'],['luvfish','nezuKamachiku','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
   ['kamakuraShokudo','enoshimaOsakana','tsubakiyaShinjuku'],['iroriToyosu','takoyakiMuseum','fugetsu'],['okomeOkazu','painMaisonGinza','puddingLabGinza','tricoloreGinza','sushiden'],
   ['bashamichiJubankan','nabegoya2027','haidilaoShinjuku'],['shinpachiGyoen','katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba','sushiroAkihabara'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
  ];
@@ -409,7 +409,7 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
   assert(T.minutes(stops[index+1].start)-T.minutes(meal.end)>=outbound.durationMinutes);
  }
  const towerStops=tower.variants[0].stops,photoIndex=towerStops.findIndex(stop=>stop.planKey==='shibaSevenElevenTower');
- const [hotel,mocha,gift,lunch,character,stamp,kitte,marunouchi,butter]=towerStops;
+ const [hotel,mocha,gift,lunch,character,stamp,kitte,marunouchi]=towerStops;
  assert(!towerStops.some(stop=>stop.planKey==='chiikawaBakeryMini'));
  assert.equal(hotel.end,'09:20');
  assert.equal(mocha.planKey,'mochaShinjuku');
@@ -425,13 +425,13 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  assert.equal(character.time,'14:00~15:00');
  assert.equal(stamp.planKey,'tokyoStationStamp');
  assert.match(kitte.name,/KITTE/);
- assert.equal(kitte.time,'15:30~15:50');
+ assert.equal(kitte.time,'15:30~16:10');
  assert.equal(marunouchi.planKey,'marunouchi');
- assert.equal(butter.planKey,'butterBieiMarunouchi');
- assert.equal(butter.time,'16:05~16:35');
- assert.match(butter.description,/구움과자 포장.*시바공원.*16:35 출발/);
- assert.match(dayFor('01/11').note,/14:00~15:00.*구움과자 포장.*16:35 출발/);
- assert.equal(butter.diningBooking,undefined);
+ assert.equal(marunouchi.time,'16:15~16:35');
+ assert(!towerStops.some(stop=>stop.planKey==='butterBieiMarunouchi'));
+ assert.equal(b.data.food.butterBieiMarunouchi,undefined);
+ assert.doesNotMatch(JSON.stringify(tower),/BUTTER|구움과자/);
+ assert.match(dayFor('01/11').note,/14:00~15:00.*KITTE.*16:35 출발/);
  const jan11Legs=b.routes.days['4-main'];
  assert.deepEqual(jan11Legs.slice(0,2).map(l=>l.parts.find(p=>p.lineId).lineId),['Toei.Oedo','JR-East.ChuoRapid']);
  assert.equal(jan11Legs.reduce((sum,l)=>sum+l.fare.icYen,0),1411);
@@ -674,6 +674,6 @@ test('outside the 72-hour pass, city hops use JR where the fare gap is small',()
  assert.deepEqual(lines('9-main',0),['JR-East.ShonanShinjuku','JR-East.KeihinTohokuNegishi']);
  assert.deepEqual(lines('9-main',-3),['JR-East.ShonanShinjuku']);
  assert.deepEqual(lines('1-main',-1),['JR-East.SaikyoKawagoe']);assert.deepEqual(lines('11-main',0),['JR-East.SaikyoKawagoe']);
- assert.deepEqual(lines('4-main',8),['JR-East.KeihinTohokuNegishi']);assert.ok(lines('7-main',-3).includes('JR-East.KeihinTohokuNegishi'));assert.deepEqual(lines('9-main',-2),[]);
+ assert.deepEqual(lines('4-main',7),['JR-East.KeihinTohokuNegishi']);assert.ok(lines('7-main',-3).includes('JR-East.KeihinTohokuNegishi'));assert.deepEqual(lines('9-main',-2),[]);
  const p=b.data.metadata.transportPlan.pasmo;assert.equal(p.total,p.days.reduce((n,d)=>n+d.amount,0));assert.ok(p.topups.reduce((n,d)=>n+d.amount,0)>=p.totalWithSeaBass);
 });
