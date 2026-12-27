@@ -10,8 +10,10 @@
   const eligible=currency==='JPY'&&!variable&&!excluded&&subway&&(f.passEligible===true||(finite(f.passExtraMin)&&baseAmount!==null&&f.passExtraMin<baseAmount));
   const pass=options.pass||{enabled:!!options.passEnabled},window=passWindow(pass),day=options.day??leg.dayNumber;
   const simulation=!!pass.enabled&&window.startAt===null;
-  const boundaryUncertain=window.startAt!==null&&Number.isFinite(leg.arrivalAt)&&Number.isFinite(leg.departureAt)&&((leg.departureAt<window.startAt&&leg.arrivalAt>window.startAt)||(leg.departureAt<window.expiresAt&&leg.arrivalAt>window.expiresAt));
-  const inWindow=!boundaryUncertain&&window.startAt!==null&&Number.isFinite(leg.departureAt)&&leg.departureAt>=window.startAt&&leg.departureAt<window.expiresAt;
+  // A known ticket-gate time settles whether the 72 hours cover this ride.
+  const gateAt=Number.isFinite(leg.gateAt)?leg.gateAt:null,entryAt=gateAt??leg.departureAt;
+  const boundaryUncertain=gateAt===null&&window.startAt!==null&&Number.isFinite(leg.arrivalAt)&&Number.isFinite(leg.departureAt)&&((leg.departureAt<window.startAt&&leg.arrivalAt>window.startAt)||(leg.departureAt<window.expiresAt&&leg.arrivalAt>window.expiresAt));
+  const inWindow=!boundaryUncertain&&window.startAt!==null&&Number.isFinite(entryAt)&&entryAt>=window.startAt&&entryAt<window.expiresAt;
   const applied=!!pass.enabled&&eligible&&(simulation?(day>=1&&day<=22):inWindow);
   const amount=baseAmount===null?null:applied?(f.passEligible===true?0:f.passExtraMin):baseAmount;
   const prepaid=f.paymentStatus==='prepaid'||f.prepaid===true;

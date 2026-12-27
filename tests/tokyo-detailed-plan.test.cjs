@@ -210,7 +210,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  assert.deepEqual(railHome.parts.filter(part=>['rail','metro'].includes(part.mode)).map(part=>[part.lineId,part.from,part.to]),[['JR-East.SaikyoKawagoe','시부야','신주쿠'],['Toei.Oedo','신주쿠','니시신주쿠 고초메']]);
  assert.equal(railHome.fare.icYen,377);assert.match(railHome.connectionBackup.text,/渋64.*230엔/);
  assert.equal(b.data.metadata.transportPlan.pasmo.days[0].amount,178+377+377);
- for(const [i,d] of b.data.metadata.transportPlan.pasmo.days.entries())if([2,3,6,8,11].includes(i))assert.equal(d.amount,b.routes.days[(i+1)+'-main'].filter(l=>l.fare?.currency==='JPY'&&!l.travel&&!l.parts.some(p=>['flight','ferry','taxi'].includes(p.mode))).reduce((n,l)=>n+(i===11?l.fare.passEligible?0:l.fare.passExtraMin??l.fare.icYen??0:l.fare.icYen??0),0),d.date);
+ for(const [i,d] of b.data.metadata.transportPlan.pasmo.days.entries())if([2,3,6,8,11].includes(i))assert.equal(d.amount,b.routes.days[(i+1)+'-main'].filter(l=>l.fare?.currency==='JPY'&&!l.travel&&!l.parts.some(p=>['flight','ferry','taxi'].includes(p.mode))).reduce((n,l)=>n+(i===11||(i===8&&l.legIndex===11)?l.fare.passEligible?0:l.fare.passExtraMin??l.fare.icYen??0:l.fare.icYen??0),0),d.date);
  assert(!b.data.days[0].variants[0].stops.some(s=>/규카츠 아오나|빅카메라 신주쿠|타워레코드 신주쿠/.test(s.name)));
  assert(!b.data.days[0].variants[0].stops.some(s=>s.planKey==='pokemonCenterShibuya'));
  assert(!all.some(s=>s.planKey==='donkiKabukicho'));
