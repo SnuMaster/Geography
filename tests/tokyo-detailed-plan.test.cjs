@@ -466,17 +466,17 @@ test('Naka-dori lights fit after the Ginza sushi booking and before the hotel re
 });
 test('Ginza keeps the pudding shop, the non-smoking coffee house, a sunset roof and a clothing stop before the confirmed sushi dinner',()=>{
  const day=dayFor('01/15'),stops=day.variants[0].stops,index=stops.findIndex(s=>s.planKey==='ginzaSixGarden');
- const chain=stops.slice(index-4,index+4),[muji,hands,pudding,cafe,roof,ancora,dover,sushi]=chain;
+ const chain=stops.slice(index-5,index+4),[muji,daiso,hands,pudding,cafe,roof,ancora,dover,sushi]=chain;
  assert.doesNotMatch(JSON.stringify(day),/artAquarium|아트 아쿠아리움|kabukizaTsuchigumo|ginzaLion|midtownGardenIllumination/);
- assert.deepEqual([stops[index-5],...chain].map(s=>[s.planKey,s.time]),[['itoya','13:00~13:50'],['muji','14:00~14:55'],['handsGinza','15:00~15:20'],['puddingLabGinza','15:29~15:42'],['tricoloreGinza','15:50~16:17'],['ginzaSixGarden','16:25~17:00'],['ancoraGinza','17:06~17:24'],['doverStreetMarketGinza','17:30~17:48'],['sushiden','18:00~20:00']]);
+ assert.deepEqual([stops[index-6],...chain].map(s=>[s.planKey,s.time]),[['itoya','13:00~13:50'],['muji','14:00~14:30'],['daisoGinza','14:34~14:57'],['handsGinza','15:00~15:20'],['puddingLabGinza','15:29~15:42'],['tricoloreGinza','15:50~16:17'],['ginzaSixGarden','16:25~17:00'],['ancoraGinza','17:06~17:24'],['doverStreetMarketGinza','17:30~17:48'],['sushiden','18:00~20:00']]);
  assert.equal(cafe.diningBooking,undefined);
  assert.match(cafe.description,/전석 금연/);
  assert.doesNotMatch(JSON.stringify(day),/suzuCafe|스즈카페/);
  assert.equal(dover.kind,'shopping');
  assert.match(dover.address,/銀座6丁目9-5 ギンザコマツ西館/);
  assert.equal(sushi.diningBooking.status,'confirmed');
- for(const [offset,from] of [muji,hands,pudding,cafe,roof,ancora,dover].entries()){
-  const to=chain[offset+1],leg=b.routes.days[day.n+'-main'][index-4+offset];
+ for(const [offset,from] of [muji,daiso,hands,pudding,cafe,roof,ancora,dover].entries()){
+  const to=chain[offset+1],leg=b.routes.days[day.n+'-main'][index-5+offset];
   assert.deepEqual([leg.fromUid,leg.toUid],[from.uid,to.uid]);
   assert.deepEqual([leg.from,leg.to],[from.name,to.name]);
   assert(leg.parts.some(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped'));
