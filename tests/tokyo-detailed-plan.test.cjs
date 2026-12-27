@@ -37,29 +37,29 @@ test('approved calendar has four excursions and the Yokohama waterfront itinerar
 });
 test('January 10 has enough time for dinner before the SHELTER show and a flexible return',()=>{
  const day=b.data.days[2],stops=day.variants[0].stops;
- const [locker,bonus,dinner,show,ramen,hotel]=stops.slice(-6);
+ const [kaldi,locker,dinner,show,ramen,hotel]=stops.slice(-6);
  assert.equal(ramen.planKey,'ichiranNishiShinjuku');
  const legs=b.routes.days['3-main'];
- const [toShop,toLocker,toBonus,toDinner,toShow,toRamen,toHotel]=legs.slice(-7);
+ const [toShop,toKaldi,toLocker,toDinner,toShow,toRamen,toHotel]=legs.slice(-7);
  assert.deepEqual([toRamen.fromUid,toRamen.toUid,toRamen.fare.icYen+toHotel.fare.icYen],[show.uid,ramen.uid,345]);
  const [entry,record,shop]=stops.slice(-9,-6);
- assert.deepEqual([entry.planKey,record.planKey,shop.planKey,record.time,shop.time],['shimokita','diskunionShimokitazawa','shimokitazawaTrefacEast','14:30~15:15','15:20~15:50']);
+ assert.deepEqual([entry.planKey,record.planKey,shop.planKey,record.time,shop.time],['shimokita','diskunionShimokitazawa','shimokitazawaTrefacEast','14:30~15:15','15:20~15:40']);
  const toRecord=legs.at(-8);
  assert.deepEqual([toRecord.fromUid,toRecord.toUid],[entry.uid,record.uid]);
  assert.ok(toRecord.durationMinutes<=T.minutes(record.start)-T.minutes(entry.end));
  assert.match(record.details.hours,/토일·공휴일 11:00~20:00/);
  assert(!stops.some(stop=>/VintageJam$/.test(stop.planKey||'')));
- for(const [from,to,leg] of [[record,shop,toShop],[shop,locker,toLocker],[locker,bonus,toBonus],[bonus,dinner,toDinner]]){
+ for(const [from,to,leg] of [[record,shop,toShop],[shop,kaldi,toKaldi],[kaldi,locker,toLocker],[locker,dinner,toDinner]]){
   assert.deepEqual([leg.fromUid,leg.toUid],[from.uid,to.uid]);
   assert.ok(leg.durationMinutes<=T.minutes(to.start)-T.minutes(from.end));
  }
- assert.equal(bonus.time,'16:13~16:27');
+ assert.deepEqual([kaldi.planKey,kaldi.time],['kaldiShimokitazawa','15:45~16:25']);
  assert.deepEqual(stops.slice(1,6).map(s=>[s.name,s.time]),[['에테코 브레드','09:45~10:10'],['이노카시라공원','10:52~11:16'],['타레카츠 기치조지 북쪽 출구점','11:32~12:15'],['기치조지 선로드·다이쇼도리','12:18~12:33'],['고토쿠지','13:25~13:50']]);
  assert.equal(entry.time,'14:15~14:25');
- assert.match(day.important,/09:45.*13:25.*16:33.*16:45/);
- assert.equal(T.minutes(dinner.start)-T.minutes(bonus.end)-toDinner.durationMinutes,12);
+ assert.match(day.important,/09:45.*13:25.*16:40.*16:45/);
+ assert.equal(T.minutes(dinner.start)-T.minutes(locker.end)-toDinner.durationMinutes,5);
  assert.equal(locker.planKey,'shimokitazawaLocker');
- assert.equal(locker.time,'15:55~16:05');
+ assert.equal(locker.time,'16:27~16:35');
  assert.match(locker.description,/중앙구 개찰구 밖 자동발매기 옆/);
  assert.equal(dinner.planKey,'newHaloShimokitazawa');
  assert.equal(dinner.time,'16:45~17:30');
