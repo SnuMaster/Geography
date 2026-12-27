@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const root=path.join(__dirname,'../japan-2027'),read=f=>fs.readFileSync(path.join(root,f),'utf8'),trip=JSON.parse(read('trip-update.json'));
 require('../japan-2027/rail-departure-profiles');
 const esc=v=>String(v??'');
-const ctx=vm.createContext({console,URL,URLSearchParams,document:{addEventListener(){},querySelector:()=>null},localStorage:{getItem:()=>null,setItem(){}},RailDepartureProfiles:globalThis.RailDepartureProfiles,
+const ctx=vm.createContext({console,structuredClone,URL,URLSearchParams,document:{addEventListener(){},querySelector:()=>null},localStorage:{getItem:()=>null,setItem(){}},RailDepartureProfiles:globalThis.RailDepartureProfiles,
  esc,icon:n=>`<svg data-icon="${n}"></svg>`,stationLabel:v=>v,movementFareText:()=>'100 JP¥',distanceText:n=>n+' m',railGoogleLink:()=>'',RailDepartures:{departureMapUrl:()=>null},
  MODE:{walk:{icon:'walk',color:'#000'},metro:{icon:'rail',color:'#000'},rail:{icon:'rail',color:'#000'},bus:{icon:'bus',color:'#000'},flight:{icon:'flight',color:'#000'},ferry:{icon:'ferry',color:'#000'}},state:{data:trip.data,day:1,variant:'main'}});
 ctx.window=ctx;vm.runInContext(read('rail-ui.js')+'\n'+read('transit-card.js'),ctx);
@@ -42,4 +42,14 @@ test('only the six reserved expresses get the lacquer ticket, with stations, tim
  assert.deepEqual(Array.from(rides.filter(r=>r.order),r=>r.name),['나리타 익스프레스 32호','스페이시아 X 5호','스페이시아 X 12호','후지회유 11호','후지회유 48호','특급 로망스카 에노시마 6호']);
  const html=ctx.TransitCard.html(leg(5,2),2),html2=ctx.TransitCard.html(leg(6,2),2);
  ctx.window; const body=read('transit-card.js');assert.match(body,/if\(r\.order&&r\.fromJa/);assert.doesNotMatch(html2,/tc-lacquer/);assert.ok(html);
+});
+test('the ride to the airport bus switches between subway and taxi and back',()=>{
+ const data=structuredClone(trip.data),routes=structuredClone(trip.routes),l=routes.days['12-main'][8],stop=()=>data.days[11].variants[0].stops[9].modeFromPrevious,saved=ctx.localStorage.getItem;
+ const as=key=>{ctx.localStorage.getItem=()=>JSON.stringify({[l.legId]:key});ctx.TransitCard.applyChoices(data,routes);};
+ try{
+  as('taxi');assert.equal(l.parts[0].mode,'taxi');assert.equal(l.durationMinutes,15);assert.equal(l.exit,undefined);assert.equal(stop(),'taxi');
+  assert.match(ctx.TransitCard.html(l,9),/data-leg-choice="taxi"[^>]*aria-pressed="true"/);
+  as('subway');assert.equal(l.durationMinutes,25);assert.equal(l.exit.label,'A1');assert.equal(stop(),'metro');
+  as('nothing');assert.equal(l.choice,'subway');
+ }finally{ctx.localStorage.getItem=saved;}
 });

@@ -176,3 +176,11 @@ body.command-center.travel-shell.original-sidebar #stopList .stop-card .stop-tim
 .tc-lacquer-seat strong{font:600 19px/1.4 var(--serif);color:#f0dcb0}.tc-lacquer-seat span{font-size:14px;color:#d8ccb5}
 .tc-card .tc-plate.tc-lacquer .tc-next{background:transparent;border:1px solid #c9a86a;border-radius:0;color:#f0dcb0}
 .tc-card .tc-plate.tc-lacquer .tc-next:hover{background:#c9a86a24}
+/* Two ways to make one movement: pick one and the card below follows. */
+.tc-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+#stopList .tc-choice button{min-height:52px;padding:8px 12px;border:1px solid #dccfb8;border-radius:6px;background:#fffdf8;color:#231f1b;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;cursor:pointer;word-break:keep-all}
+#stopList .tc-choice strong{font:600 16px/1.35 KisekiSerif,'Noto Serif KR',serif}
+#stopList .tc-choice small{font-size:13px;line-height:1.4;color:#665d51}
+#stopList .tc-choice button[aria-pressed=true]{background:#2a2219;border-color:#2a2219;color:#faf8f2}
+#stopList .tc-choice button[aria-pressed=true] small{color:#d8ccb5}
+#stopList .tc-choice button:focus-visible{outline:2px solid #7a5c2b;outline-offset:2px}

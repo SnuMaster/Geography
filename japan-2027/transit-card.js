@@ -7,6 +7,29 @@ window.TransitCard=(()=>{
  const loadSteps=()=>{if(!steps){try{steps=JSON.parse(localStorage.getItem(STORE))||{};}catch(_){steps={};}}return steps;};
  function saveStep(id,step){const all=loadSteps();if(step<0)delete all[id];else all[id]=step;try{localStorage.setItem(STORE,JSON.stringify(all));}catch(_){}}
 
+ // A movement can offer two ways to go. The picked one replaces the leg, so the map, times and fares follow it.
+ const CHOICE='kiseki-leg-choice-v1';
+ const loadChoices=()=>{try{return JSON.parse(localStorage.getItem(CHOICE))||{};}catch(_){return {};}};
+ function applyChoice(data,leg,key){
+  const pick=leg.choices.find(c=>c.key===key)||leg.choices[0];
+  for(const name of new Set(leg.choices.flatMap(c=>Object.keys(c.set))))delete leg[name];
+  Object.assign(leg,structuredClone(pick.set));leg.choice=pick.key;
+  for(const day of data?.days||[])for(const variant of day.variants)for(const stop of variant.stops)if(stop.uid===leg.toUid&&day.n===leg.dayNumber)Object.assign(stop,pick.stop);
+  return pick.key;
+ }
+ function applyChoices(data,routes){const saved=loadChoices();for(const legs of Object.values(routes?.days||{}))for(const leg of legs)if(leg?.choices?.length)applyChoice(data,leg,saved[leg.legId]);}
+ const choiceHtml=leg=>leg.choices?.length?`<div class="tc-choice" role="group" aria-label="가는 방법 고르기">${leg.choices.map(c=>`<button type="button" data-leg-choice="${h(c.key)}" data-leg-id="${h(leg.legId)}" aria-pressed="${c.key===(leg.choice||leg.choices[0].key)}"><strong>${h(c.label)}</strong><small>${h(c.hint)}</small></button>`).join('')}</div>`:'';
+ function choose(button){
+  const leg=Object.values(state.routeData?.days||{}).flat().find(l=>l?.legId===button.dataset.legId);if(!leg?.choices)return;
+  const key=applyChoice(state.data,leg,button.dataset.legChoice),all=loadChoices();all[leg.legId]=key;
+  try{localStorage.setItem(CHOICE,JSON.stringify(all));}catch(_){}
+  const id=button.parentElement.nextElementSibling?.dataset.transitCard;if(id){saveStep(id,-1);view.delete(id);}
+  RailDepartures.setRouteReferences(state.routeData);refreshDistanceSummaries();
+  if(state.view!=='overview'){renderHeader();renderStops();}
+  renderMap(false);
+  document.querySelector(`#stopList [data-leg-id="${leg.legId}"][data-leg-choice="${key}"]`)?.focus({preventScroll:true});
+ }
+
  const LINES={
   'Toei.Oedo':['도에이 오에도선','오에도선'],'Toei.Shinjuku':['도에이 신주쿠선','신주쿠선'],
   'TokyoMetro.Ginza':['도쿄메트로 긴자선','긴자선'],'TokyoMetro.Marunouchi':['도쿄메트로 마루노우치선','마루노우치선'],
@@ -213,7 +236,7 @@ window.TransitCard=(()=>{
   const saved=loadSteps()[id],card={id,leg,index,...built,step:Number.isInteger(saved)?Math.min(saved,built.rides.length):-1,open:!!view.get(id)?.open,panel:null};
   if(built.rides.length===1&&card.step<0)card.step=0;
   cards.set(id,card);
-  return `<section class="tc-card${built.rides.length===1?' is-one':''}" data-transit-card="${h(id)}" data-transit-leg="${index}" aria-label="${h(place(leg.to))}까지 가는 길">${inner(card)}</section>`;
+  return `${choiceHtml(leg)}<section class="tc-card${built.rides.length===1?' is-one':''}" data-transit-card="${h(id)}" data-transit-leg="${index}" aria-label="${h(place(leg.to))}까지 가는 길">${inner(card)}</section>`;
  }
  function paint(card,element,focus){
   view.set(card.id,{open:card.open});
@@ -227,6 +250,7 @@ window.TransitCard=(()=>{
   selectLeg(card.index,{showGoogle:true});
  }
  function click(event){
+  const pick=event.target.closest?.('[data-leg-choice]');if(pick){choose(pick);return;}
   const button=event.target.closest?.('[data-tc]'),element=button?.closest('[data-transit-card]'),card=element&&cards.get(element.dataset.transitCard);if(!card)return;
   const action=button.dataset.tc,step=Number(button.dataset.tcStep);
   if(action==='map'){openMap(card);return;}
@@ -244,5 +268,5 @@ window.TransitCard=(()=>{
   return element;
  }
  document.addEventListener('click',click);
- return {html,reveal,model,stopCount,statusUrl};
+ return {html,reveal,model,stopCount,statusUrl,applyChoices};
 })();

@@ -353,17 +353,20 @@ test('Narita Express and airport movements retain the correct local dates and fa
  assert(b.data.lodgingBooking.details.some(note=>note.includes(last.at(-3).start+' 수령')));
  assert.match(last.at(-3).name,/짐 수령/);
  assert.equal(last.at(-2).planKey,'bustaShinjuku');
- assert.equal(last.at(-2).time,'22:10~22:20');
+ assert.equal(last.at(-2).time,'22:20~22:50');
  assert.equal(last.at(-1).name,'하네다공항 제3터미널');
- assert.equal(last.at(-1).start,'23:05');
+ assert.equal(last.at(-1).start,'23:30');
  assert.match(last.at(-1).details.reservationNote,/1\/19 23:25부터 1\/20 01:05까지/);
  const airportLeg=b.routes.days['12-main'].at(-1);
- assert.equal(airportLeg.departureLocal,'2027-01-19T22:20');
- assert.equal(airportLeg.arrivalAt,Date.parse('2027-01-19T23:05:00+09:00'));
+ assert.equal(airportLeg.departureLocal,'2027-01-19T22:50');
+ assert.equal(airportLeg.arrivalAt,Date.parse('2027-01-19T23:30:00+09:00'));
  assert.deepEqual(airportLeg.parts.map(p=>p.mode),['bus']);assert.equal(airportLeg.fare.min,1400);
- assert.deepEqual(b.routes.days['12-main'].at(-2).parts.map(p=>p.mode),['taxi']);
+ const toBus=b.routes.days['12-main'].at(-2);
+ assert.deepEqual(toBus.choices.map(c=>c.key),['subway','taxi']);
+ for(const c of toBus.choices){assert(c.set.parts.some(p=>p.mode===(c.key==='taxi'?'taxi':'metro')));assert(c.set.arrivalAt<=Date.parse('2027-01-19T22:20:00+09:00'));}
+ assert.deepEqual(toBus.parts,toBus.choices[0].set.parts);
  assert.equal(airportLeg.routePreference,'google-maps-live-transit');
- assert.match(airportLeg.connectionBackup.text,/22:20편.*22:50편.*23:30/);
+ assert.match(airportLeg.connectionBackup.text,/22:50편이 막차.*22:20편\(23:05 도착\)/);
  const airportStation=b.data.days[0].variants[0].stops.find(s=>s.uid===nex.fromUid);
  assert.match(airportStation.description,/TOURIST PASMO.*JR 개찰구.*15:18/);
  assert.match(airportStation.details.floorMapUrl,/img_map_narita_2-3sta/);
@@ -533,7 +536,7 @@ test('Jan 19 goes from Ueno to Iwamotocho and reaches Shibuya before Shinjuku an
  assert(outbound.parts.every(p=>p.mode==='walk')&&outbound.durationMinutes<=15);
  assert.equal(T.minutes(legs.at(-1).departureLocal.slice(-5)),T.minutes(stops.at(-2).end));
  assert.ok(T.minutes(stops.at(-1).start)-T.minutes(stops.at(-2).end)>=legs.at(-1).durationMinutes);
- assert.equal(stops.at(-1).start,'23:05');
+ assert.equal(stops.at(-1).start,'23:30');
 });
 test('mapped geometry has actual intermediate vertices and no airport route is invented',()=>{
  for(const legs of Object.values(b.routes.days))for(const l of legs)for(const p of l.parts){

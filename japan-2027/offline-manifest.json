@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91492544,
+  "totalBytes": 91506060,
   "files": [
     {
       "path": "account-ui.css",
@@ -17,8 +17,8 @@
     {
       "path": "app.js",
       "kind": "shell",
-      "bytes": 110001,
-      "sha256": "2445b196370f5bcdeb5f99f0da7ec55a16438f6a55bbd2c7037ceec0599f23dc"
+      "bytes": 110064,
+      "sha256": "1723d944e420d0f728cba50b5853e2c786ba1d13a9e2dfe26f47691a70286ae9"
     },
     {
       "path": "assets/airlines/ana.svg",
@@ -605,8 +605,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 39537,
-      "sha256": "f626945358c29637ed5ddbb8aff1b7d7d2f61c4524c76db8f31ddedc52ae69c2"
+      "bytes": 39527,
+      "sha256": "38abdb084a765a13d9951c742790d73c85c81a3da689a26da7b0e278cf3e7f07"
     },
     {
       "path": "interaction-ui.js",
@@ -1841,8 +1841,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1704050,
-      "sha256": "5711241fb0b3c8e836957011182a8103653fcb9de4ed75a22a75342d9d57640d"
+      "bytes": 1714545,
+      "sha256": "0d499c17fbfaa6b4daa75e32604a1f68aa1aa82fcd741a930f89442cbc64661b"
     },
     {
       "path": "west-data.json",
@@ -1859,14 +1859,14 @@
     {
       "path": "transit-card.js",
       "kind": "shell",
-      "bytes": 29820,
-      "sha256": "4be9abb5f003aa4f9a4f7f2b6aa24222f20d422c2ab439a010616b84e4a681bf"
+      "bytes": 31945,
+      "sha256": "81397893e803dab5ca6fb34f5e9c42ed8b3ee6442d3ed1706ab6b72a9b1e382b"
     },
     {
       "path": "transit-card.css",
       "kind": "shell",
-      "bytes": 16302,
-      "sha256": "dc0b153e5922c5a791837f7cd8abdbdeaba2ddfcca5700c58048764741310f7c"
+      "bytes": 17145,
+      "sha256": "a4de0d215b7c08a0a7f42bd1025ee45133d95839cea9d27e3a3f7f5592280695"
     },
     {
       "path": "assets/fonts/kiseki-serif-600.woff2",
