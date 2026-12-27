@@ -62,7 +62,7 @@ window.TransitCard=(()=>{
   'JR-East.JobanRapid|닛포리|기타센주':'도리데 방면|取手方面','JR-East.JobanRapid|기타센주|닛포리':'우에노 방면|上野方面',
   'JR-East.ChuoRapid|신주쿠|도쿄':'도쿄행|東京行','JR-East.ChuoSobuLocal|히가시나카노|기치조지':'미타카 방면|三鷹方面','JR-East.ChuoSobuLocal|아키하바라|신주쿠':'신주쿠·미타카 방면|新宿・三鷹方面',
   'JR-East.Yamanote|신바시|신주쿠':'시나가와·시부야 방면|品川・渋谷方面','JR-East.ChuoRapid|도쿄|신주쿠':'신주쿠·다카오 방면|新宿・高尾方面','JR-East.ChuoSobuLocal|신주쿠|아키하바라':'오차노미즈·지바 방면|御茶ノ水・千葉方面',
-  'JR-East.ShonanShinjuku|신주쿠|요코하마':'요코하마·오후나 방면|横浜・大船方面','JR-East.ShonanShinjuku|요코하마|시부야':'시부야·신주쿠 방면|渋谷・新宿方面','JR-East.KeihinTohokuNegishi|요코하마|간나이':'이소고·오후나 방면|磯子・大船方面',
+  'JR-East.ShonanShinjuku|신주쿠|요코하마':'요코하마·오후나 방면|横浜・大船方面','JR-East.ShonanShinjuku|요코하마|시부야':'시부야·신주쿠 방면|渋谷・新宿方面','JR-East.ShonanShinjuku|요코하마|신주쿠':'시부야·신주쿠 방면|渋谷・新宿方面','JR-East.KeihinTohokuNegishi|요코하마|간나이':'이소고·오후나 방면|磯子・大船方面',
   'JR-East.Tokaido|요코하마|시나가와':'시나가와·도쿄 방면|品川・東京方面','JR-East.Yamanote|시나가와|시부야':'시부야·신주쿠 방면|渋谷・新宿方面',
   'JR-East.SaikyoKawagoe|시부야|신주쿠':'신주쿠·이케부쿠로 방면|新宿・池袋方面','JR-East.SaikyoKawagoe|신주쿠|이케부쿠로':'이케부쿠로·오미야 방면|池袋・大宮方面','JR-East.KeihinTohokuNegishi|도쿄|하마마쓰초':'시나가와·요코하마 방면|品川・横浜方面','JR-East.KeihinTohokuNegishi|신바시|아키하바라':'우에노·오미야 방면|上野・大宮方面',
   'JR-East.ShonanShinjuku|신주쿠|가마쿠라':'요코하마·오후나 방면|横浜・大船方面','Keio.Inokashira|기치조지|시모키타자와':'시부야행|渋谷行','Keio.Inokashira|이케노우에|이노카시라코엔':'각역정차 · 기치조지행|各駅停車 吉祥寺行',
