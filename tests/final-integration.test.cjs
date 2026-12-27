@@ -45,3 +45,8 @@ test('the 72-hour ticket starts on the night of Jan 16 and still covers the last
  assert.equal(applied(9,0),false);assert.equal(applied(9,-1),true);assert.equal(applied(10,0),true);assert.equal(applied(12,-2),true);
  assert.equal(Fare.quote(routes.days['12-main'].at(-2).fare,{...routes.days['12-main'].at(-2),gateAt:Date.parse(plan.expires)},{pass}).amount,178);
 });
+test('the planned subway ticket is loaded the same way at start and after an account sync',()=>{
+ const app=require('node:fs').readFileSync(require('node:path').join(__dirname,'../japan-2027/app.js'),'utf8');
+ assert.equal(app.match(/loadPass\(\);/g).length,2);
+ assert.equal(app.match(/getItem\('routebook-pass-v2'\)/g).length,1);
+});

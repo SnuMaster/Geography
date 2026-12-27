@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91492429,
+  "totalBytes": 91492467,
   "files": [
     {
       "path": "account-ui.css",
@@ -17,8 +17,8 @@
     {
       "path": "app.js",
       "kind": "shell",
-      "bytes": 110149,
-      "sha256": "c0a6e93544993791f58d7650b3ed87edc4866648f997fdcbd03de0a520a87c2c"
+      "bytes": 110187,
+      "sha256": "2cc71855aef626d088bf55e181e6a18150b18a8b75e37cd9262989d152c33f31"
     },
     {
       "path": "assets/airlines/ana.svg",
@@ -606,7 +606,7 @@
       "path": "index.html",
       "kind": "shell",
       "bytes": 39522,
-      "sha256": "38efda27526a9a4b23de32401d491ae561a743fadf6a4e1c6629cab3595ed278"
+      "sha256": "203575d124dbb6a5294704a08910514a8551ee048067e09ac30d567739a10372"
     },
     {
       "path": "interaction-ui.js",
