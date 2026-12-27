@@ -119,7 +119,7 @@ test('the two days swap while the 1/11 holiday stays on the calendar',()=>{
  assert.match(shibuya.title,/시부야/);
  assert.equal(shibuya.publicHoliday,undefined);
  assert.equal(day.publicHoliday.name,'성년의 날');
- assert.equal(garden.start,'09:05');
+ assert.equal(garden.start,'09:10');
  assert.match(garden.details.hours,/일요일 09:00~16:30/);
  require('../japan-2027/rail-departure-profiles');
  assert(globalThis.RailDepartureProfiles.holidays.includes(T.date(day.n)));
@@ -167,7 +167,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  const expected=[
   ['maruhideNikko','sakaeyaNikko','meijiCakeNikko','kanayaTerrace','saizeriyaShinjuku'],['etecoBread','tarekatsu','newHaloShimokitazawa','ichiranNishiShinjuku'],['luvfish','butterBieiMarunouchi','nezuKamachiku','cafeZukke'],['idatenKawaguchiko','spontiniShinjuku'],
   ['kamakuraShokudo','enoshimaOsakana','tsubakiyaShinjuku'],['iroriToyosu','takoyakiMuseum','fugetsu'],['okomeOkazu','painMaisonGinza','puddingLabGinza','tricoloreGinza','sushiden'],
-  ['bashamichiJubankan','nabegoya2027','haidilaoShinjuku'],['katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba','sushiroAkihabara'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
+  ['bashamichiJubankan','nabegoya2027','haidilaoShinjuku'],['shinpachiGyoen','katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba','sushiroAkihabara'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
  ];
  const days=b.data.days.slice(1,12);
  for(const [i,d] of days.entries()){
@@ -241,40 +241,40 @@ test('budget meal changes retain the bus departures and the confirmed Ginza dinn
 });
 test('Jan 17 Harajuku shopping reaches bakery reception before the confirmed entry',()=>{
  const day=b.data.days.find(day=>day.n===10),stops=day.variants[0].stops,legs=b.routes.days['10-main'];
- const [lunch,humanMade,ragtag,fender,bakery,teras,cafe,hmv,union,dinner,tower,bar,hotel]=stops.slice(2);
- assert.deepEqual(stops.slice(2).map(stop=>stop.planKey),['katsugyuHarajuku','humanMadeTokyo','ragtagHarajuku','fenderFlagshipTokyo','chiikawaBakery','terasHarakado','nextDoorShibuya','hmvRecordShibuya','unionRecordShibuya','bebuya','towerRecordsShibuya','heavenTokyo','hotel']);
+ const [lunch,humanMade,ragtag,fender,bakery,teras,cafe,hmv,union,dinner,tower,bar,hotel]=stops.slice(3);
+ assert.deepEqual(stops.slice(3).map(stop=>stop.planKey),['katsugyuHarajuku','humanMadeTokyo','ragtagHarajuku','fenderFlagshipTokyo','chiikawaBakery','terasHarakado','nextDoorShibuya','hmvRecordShibuya','unionRecordShibuya','bebuya','towerRecordsShibuya','heavenTokyo','hotel']);
  assert.deepEqual([lunch.time,humanMade.time,ragtag.time,fender.time,bakery.time,teras.time,cafe.time,hmv.time,union.time],['10:30~11:05','11:15~11:55','12:01~12:15','12:23~13:15','13:45~14:45','14:55~15:25','15:45~16:40','16:50~17:30','17:35~18:12']);
  assert.match(union.address,/渋谷PARCO B1F/);
  assert.match(lunch.address,/神宮前4-31-11.*B1F/);
  assert.match(lunch.details.reservationNote,/네기시 하라주쿠점/);
  assert.equal(humanMade.modeFromPrevious,'walk');
  assert.equal(fender.modeFromPrevious,'walk');
- const surface=legs[1].parts.find(part=>part.lineId==='JR-East.Yamanote');
+ const surface=legs[2].parts.find(part=>part.lineId==='JR-East.Yamanote');
  assert.deepEqual([surface.fromJa,surface.toJa,surface.geometryAccuracy],['新宿','原宿','mapped']);
- assert.equal(legs[1].fare.passExtraMax,155);
+ assert.equal(legs[2].fare.passExtraMax,155);
  assert.match(humanMade.address,/神宮前6-25-10/);
  assert.match(teras.address,/ハラカド.*3F/);
  assert.match(bakery.address,/オモカド.*3F/);
  assert.match(bakery.details.reservationNote,/13:45.*13:30/);
  assert.equal(bakery.timeConfidence,'user-confirmed-start');
  assert.equal(bakery.visitBooking.status,'confirmed');
- assert(T.minutes(fender.end)+legs[5].durationMinutes<=T.minutes(bakery.visitBooking.checkIn));
+ assert(T.minutes(fender.end)+legs[6].durationMinutes<=T.minutes(bakery.visitBooking.checkIn));
  for(const [index,leg] of legs.entries()){
   assert.deepEqual([leg.fromUid,leg.toUid],[stops[index].uid,stops[index+1].uid]);
   assert(leg.durationMinutes<=T.minutes(stops[index+1].start)-T.minutes(stops[index].end));
  }
- assert.ok([legs[2],legs[3],legs[4],legs[5],legs[6],legs[7],legs[9],legs[10]].every(leg=>leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped')));
+ assert.ok([legs[3],legs[4],legs[5],legs[6],legs[7],legs[8],legs[10],legs[11]].every(leg=>leg.parts.every(part=>part.mode==='walk'&&part.geometryAccuracy==='mapped')));
  assert.deepEqual([cafe.diningBooking.status,cafe.diningBooking.arrival],['confirmed','2027-01-17T15:45']);
  assert.match(cafe.details.reservationNote,/예약 완료.*전석 금연/);
  assert(!stops.some(s=>s.planKey==='pokemonCenterShibuya'));
  assert.match(bakery.details.thingsToDo.join(' '),/14:45.*TERAS/);
- assert.doesNotMatch(JSON.stringify(stops.slice(6,10)),/친구 합류|친구 약속|15:15|17:25/);
+ assert.doesNotMatch(JSON.stringify(stops.slice(7,11)),/친구 합류|친구 약속|15:15|17:25/);
  assert.match(dinner.details.reservationNote,/18:45 식당에서 친구 합류/);
  assert.deepEqual(day.rows,stops.map(s=>[s.time,s.name,s.description]));
- assert.ok(legs[10].walkDistanceM<350);
+ assert.ok(legs[11].walkDistanceM<350);
  assert.match(hmv.address,/宇田川町36-2/);
- assert.ok(legs[8].parts.every(p=>p.mode==='walk'));assert.ok(legs[8].walkDistanceM<550);assert.ok(legs[7].walkDistanceM<1200);
- assert.ok(T.minutes(dinner.start)-T.minutes(union.end)-legs[10].durationMinutes>=20);
+ assert.ok(legs[9].parts.every(p=>p.mode==='walk'));assert.ok(legs[9].walkDistanceM<550);assert.ok(legs[8].walkDistanceM<1200);
+ assert.ok(T.minutes(dinner.start)-T.minutes(union.end)-legs[11].durationMinutes>=20);
  assert.equal(dinner.time,'18:45~20:15');
  assert.equal(dinner.diningBooking.status,'confirmed');
  assert.equal(dinner.diningBooking.partySize,3);
@@ -379,7 +379,7 @@ test('Narita Express and airport movements retain the correct local dates and fa
 });
 test('single Nishishinjuku stay, daily breakfasts and lakeshore scenery',()=>{
  assert.match(b.data.days[11].variants[0].stops[0].name,/니시신주쿠 고초메 에키마에 타워 · 체크아웃/);
- assert(b.data.days.slice(1,12).every(d=>d.breakfast.startsWith(d.variants[0].stops[0].start+'쯤 기상')&&T.minutes(d.variants[0].stops[0].end)-T.minutes(d.variants[0].stops[0].start)>=60&&/편의점|간단히 식사|주반칸|카야바/.test(d.breakfast)));
+ assert(b.data.days.slice(1,12).every(d=>d.breakfast.startsWith(d.variants[0].stops[0].start+'쯤 기상')&&T.minutes(d.variants[0].stops[0].end)-T.minutes(d.variants[0].stops[0].start)>=60&&/맥도날드|마쓰야|고마치|쓰키지|주반칸|신파치|카야바/.test(d.breakfast)));
  const nikko=dayFor('01/09').variants[0].stops;
  assert(nikko.some(s=>s.planKey==='kegon'));assert(nikko.some(s=>s.planKey==='chuzenji'));assert(!nikko.some(s=>s.planKey==='sanbon'));
  assert(!nikko.some(s=>/도쇼구/.test(s.name)));
