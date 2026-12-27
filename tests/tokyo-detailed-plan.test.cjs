@@ -366,7 +366,8 @@ test('Narita Express and airport movements retain the correct local dates and fa
  for(const c of toBus.choices){assert(c.set.parts.some(p=>p.mode===(c.key==='taxi'?'taxi':'metro')));assert(c.set.arrivalAt<=Date.parse('2027-01-19T22:20:00+09:00'));}
  assert.deepEqual(toBus.parts,toBus.choices[0].set.parts);
  assert.equal(airportLeg.routePreference,'google-maps-live-transit');
- assert.match(airportLeg.connectionBackup.text,/22:50편이 막차.*22:20편\(23:05 도착\)/);
+ assert.match(airportLeg.connectionBackup.text,/예약한 22:50편이 막차.*택시/);assert.deepEqual([airportLeg.fare.purchase.amount,airportLeg.fare.purchase.currency],[11500,'KRW']);
+ assert.equal(b.data.days[11].travelBookings.find(item=>item.key==='airport-bus-haneda-2250').leg,airportLeg.legIndex);
  const airportStation=b.data.days[0].variants[0].stops.find(s=>s.uid===nex.fromUid);
  assert.match(airportStation.description,/TOURIST PASMO.*JR 개찰구.*15:18/);
  assert.match(airportStation.details.floorMapUrl,/img_map_narita_2-3sta/);
@@ -615,14 +616,13 @@ test('active routes retain continuous public endpoints and explicit reference-on
 test('recorded payments and the reference bus fare use separate totals',()=>{
  const Core=require('../japan-2027/assistant-core'),Fare=require('../japan-2027/fare-core'),Currency=require('../japan-2027/currency-display');
  const {items,estimates}=Core.tripExpenses(b.data,b.routes,[],()=> 'main');
- assert.deepEqual(Core.expenses(items,1).total,{KRW:612777,JPY:41789});
+ assert.deepEqual(Core.expenses(items,1).total,{KRW:624277,JPY:41789});
  const display=items.map(entry=>Currency.expense(entry,b.data.priceDisplay));
- assert.deepEqual(display.filter(entry=>entry.currency==='KRW').map(entry=>entry.amount),[26320,16400,83700,359000,29767,21000,38295,38295]);
- assert.deepEqual(Core.expenses(display,1).total,{KRW:612777,JPY:41789});
- assert.equal(estimates.length,2);
- assert.deepEqual([estimates[1].amount,estimates[1].currency],[58800,'KRW']);
- assert.deepEqual([estimates[0].amount,estimates[0].currency],[1400,'JPY']);
- assert.equal(Currency.expense(estimates[1],b.data.priceDisplay).amount,7135);
+ assert.deepEqual(display.filter(entry=>entry.currency==='KRW').map(entry=>entry.amount),[26320,16400,83700,359000,29767,21000,38295,38295,11500]);
+ assert.deepEqual(Core.expenses(display,1).total,{KRW:624277,JPY:41789});
+ assert.equal(estimates.length,1);
+ assert.deepEqual([estimates[0].amount,estimates[0].currency],[58800,'KRW']);
+ assert.equal(Currency.expense(estimates[0],b.data.priceDisplay).amount,7135);
  assert.equal(items.filter(row=>row.category==='숙박비').length,0);
  assert.equal(b.data.days.reduce((total,day)=>total+Core.dayExpenses(items,day.n).filter(item=>item.category==='숙박비').reduce((sum,item)=>sum+item.amount,0),0),0);
  const saved=Core.itineraryExpense([],{day:1,variant:'main',type:'leg',uid:'d1-main-leg-1'},'KRW',359000,'항공료');
