@@ -188,8 +188,8 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  }
  const [firstDinner]=b.data.days[0].variants[0].stops.filter(s=>s.kind==='food');
  assert.equal(firstDinner.planKey,'sushiroShibuya');
- assert.equal(firstDinner.diningBooking,undefined);
- assert.match(firstDinner.details.reservationNote,/예약 필요/);
+ assert.equal(firstDinner.diningBooking.arrival,'2027-01-08T18:45');
+ assert.match(firstDinner.details.reservationNote,/예약 완료/);
  assert.equal(firstDinner.details.mealSlot,'저녁');
  assert.deepEqual(b.data.days[0].mealNotes,[{slot:'점심',name:'미정'}]);
  assert.deepEqual(b.data.days[11].mealNotes,[]);
