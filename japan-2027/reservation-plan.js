@@ -144,7 +144,6 @@
    push(ibuki);
   }
   const diningBookings=[
-   ['gyutanLemon','https://tabelog.com/tokyo/A1303/A130301/13317740/','시부야역에서 도보 약 5분 · 렝가 빌딩 4층 · 두꺼운 우설 정식 · 전석 금연.'],
    ['newHaloShimokitazawa','https://www.hotpepper.jp/strJ004536765/yoyaku/','시모키타자와에서 공연 전 저녁 · 16:45 금연 테이블석 1인 · 핫페퍼 예약 확정.'],
    ['luvfish','https://www.hotpepper.jp/strJ003560007/','성인의 날 점심 · 카이센동은 현장에서 주문.'],
    ['nezuKamachiku','https://www.tablecheck.com/ja/kamachiku','네즈역에서 도보 약 5분 · 1910년 돌창고 우동집 · 좌석만 1시간 30분 · 밤 자릿세 500엔.'],

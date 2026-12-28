@@ -137,10 +137,10 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(bus.day,13);assert.equal(bus.leg,2);
  assert(!by['flight-tokyo']);assert(!by['flight-7c1129-20270108']);assert(!by['airport-bus-out']);assert(!by['flight-return-tokyo']);
 });
-test('the twelve dining reservations match the latest reservation lists',()=>{
+test('the eleven dining reservations match the latest reservation lists',()=>{
  const by=Object.fromEntries(P.build(context(),legacy).map(item=>[item.key,item]));
  const confirmed={
-  gyutanLemon:'1/8 · 19:00 · 1인 · 타베로그',maruhideNikko:'1/9 · 12:30 · 1인 · 타베로그',
+  maruhideNikko:'1/9 · 12:30 · 1인 · 타베로그',
   kamakuraShokudo:'1/13 · 12:45 · 1인 · 타베로그',enoshimaOsakana:'1/13 · 17:30 · 1인 · 타베로그',
   idatenKawaguchiko:'1/12 · 12:00 · 1인 · TableCheck',fugetsu:'1/14 · 18:00 · 1인 · 타베로그',
   haidilaoShinjuku:'1/16 · 20:30 · 1인 · 타베로그','bebuya-shibuya':'1/17 · 18:45 · 3인 · 타베로그',
