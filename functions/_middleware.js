@@ -1,7 +1,7 @@
 // Server-side login gate for the private travel planner (this branch only).
 // The planner account is checked against the existing account Worker; nothing
 // from the itinerary is sent until that check succeeds.
-const ENFORCE = false;
+const ENFORCE = true;
 const API = 'https://japan-2027-assistant.yonghun0915.workers.dev';
 const SITE = 'https://codex-japan-ai-assistant.geography-3tt.pages.dev';
 const COOKIE = '__Host-kiseki';
