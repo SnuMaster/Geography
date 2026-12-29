@@ -50,6 +50,17 @@ function operatorLogo(part,extra=''){
  const type=isUber?'uber':isKtx?'ktx':'shinkansen',name=isUber?'Uber':isKtx?'KTX':'신칸센';
  return '<img class="operator-logo operator-'+type+' '+extra+'" src="assets/operators/'+type+'.svg" alt="'+name+' 로고" width="72" height="27" decoding="async">';
 }
+// Operating company of an ordinary train. Named expresses keep their own service logo.
+const RAIL_COMPANIES=[
+ [/^JR-East\./,'jr-east','JR 동일본'],[/^TokyoMetro\./,'tokyo-metro','도쿄메트로'],[/^Toei\./,'toei','도에이 교통'],
+ [/^Odakyu\./,'odakyu','오다큐'],[/^Keio\./,'keio','게이오'],[/^Enoden\./,'enoden','에노덴'],[/^Tobu\./,'tobu','도부철도']
+];
+function railCompanyLogo(part,extra=''){
+ if(!['rail','metro'].includes(part?.mode))return '';
+ const company=RAIL_COMPANIES.find(([match])=>match.test(part.lineId||''));if(!company)return '';
+ return `<img class="rail-company-logo company-${company[1]} ${extra}" src="assets/operators/${company[1]}.svg" alt="${company[2]} 로고" title="${company[2]}" decoding="async">`;
+}
+function ferryLogo(part){return part?.mode==='ferry'&&part.operatorBrand==='seabass'?'<img class="operator-logo operator-seabass" src="assets/operators/seabass.svg" alt="시바스 SEABASS 로고" width="99" height="17" decoding="async">':'';}
 function airlineLogo(part,extra=''){const key=airlineFor(part);if(!key)return '';const b=AIRLINE_BRANDS[key];return `<img class="airline-logo airline-${key} ${extra}" src="${b.src}" alt="${b.name} 로고" width="96" height="30" decoding="async">`;}
 function travelLogo(part,placement){return airlineLogo(part,'airline-'+placement+'-logo')||busCompanyLogo(part,'bus-'+placement+'-logo');}
 // Line letters follow the operators' published station-numbering maps.
@@ -247,6 +258,7 @@ function railInfo(part){return RAIL_LINES[part.lineId]||(skylinerLogo(part)?{cod
 function busCompanyFor(part){
  if(part?.mode!=='bus')return null;
  if(part.operatorBrand==='kyungbuk-express')return {id:'kyungbuk-express',name:'경북고속',src:'assets/operators/kyungbuk-express.png'};
+ if(part.operatorBrand==='airport-limousine')return {id:'airport-limousine',name:'도쿄공항교통 리무진버스',src:'assets/operators/airport-limousine.svg'};
  if(part.lineId?.startsWith('TobuBus.Nikko.'))return {id:'tobu-bus',name:'도부 버스',src:'assets/operators/tobu-bus.svg'};
  if(['FujikyuBus.KawaguchikoRed','Fujikyu.Kawaguchiko.Red'].includes(part.lineId)||part.line==='가와구치코 관광버스 레드라인')return {id:'fujikyu-bus',name:'후지큐 버스',src:'assets/operators/fujikyu-bus.png'};
  return null;
@@ -448,7 +460,7 @@ function railDayKey(legs=state.routeData?.days?.[`${state.day}-${getVariant().id
 function dailyRailFareLogos(row,legs){
  const leg=legs[row.legIndex-1];if(!leg)return '';
  const seen=new Set(),services=railParts({...leg,parts:leg.parts.filter(p=>['rail','metro'].includes(p.mode)&&(row.lineIds.length?row.lineIds.includes(p.lineId):row.lines.includes(p.line)))}).filter(p=>{const key=namedTrainLogo(p)||p.lineId||p.line;if(seen.has(key))return false;seen.add(key);return true;});
- return '<span class="daily-rail-logos">'+services.map(p=>railLineBadge(p)).join('')+'</span>';
+ return '<span class="daily-rail-logos">'+services.map(p=>(namedTrainLogo(p)?'':railCompanyLogo(p))+railLineBadge(p)).join('')+'</span>';
 }
 function dailyRailFareHtml(total){
  const legs=dailyRailLegs(state.day,getVariant().id),items=FareCore.railItems(legs);

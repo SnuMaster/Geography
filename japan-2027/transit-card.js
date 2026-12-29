@@ -111,7 +111,7 @@ window.TransitCard=(()=>{
   const first=group[0],last=group.at(-1),rail=['rail','metro'].includes(first.mode),travel=leg.travel;
   const order=rail?plannedRailOrder(day,leg,group):null;
   const known=LINES[first.lineId],plain=first.line.replace(/ · .*$/,'').replace(/ → .*$/,'');
-  const logo=(rail?namedTrainLogo({...first,serviceName:order?.service||first.serviceName}):'')||airlineLogo(first)||busCompanyLogo(first)||operatorLogo(first);
+  const logo=(rail?namedTrainLogo({...first,serviceName:order?.service||first.serviceName}):'')||airlineLogo(first)||busCompanyLogo(first)||ferryLogo(first)||operatorLogo(first);
   const name=order?.service||first.serviceName||known?.[0]||plain;
   const info=railInfo(first)||{color:MODE[first.mode]?.color||'#8c6b3a',shape:'rounded'};
   const [bound='',boundJa='']=(BOUND[[first.lineId,first.from,last.to].join('|')]||'').split('|');
@@ -122,7 +122,7 @@ window.TransitCard=(()=>{
   const arrive=order?.arrival.time||clock(last.alightingStop?.arrival)||clock(travel?.arrive?.replace(/^\d+\/\d+ /,''))||'';
   const span=depart&&arrive?(([a,b])=>(b-a+1440)%1440)([depart,arrive].map(t=>{const [x,y]=t.split(':');return x*60+Number(y);})):null;
   return {group,first,last,rail,order,logo,name,short:order?order.service.replace(/ ?\d+호$/,'').replace(/^특급 /,'').replace(/ 에노시마$| X$/,''):known?.[1]||plain,color:info.color,round:info.shape==='circle',named:!!(rail&&logo),
-   mark:logo?'':railLineBadge(first),bound,boundJa,from:station(first.from),to:station(last.to),fromJa:order||rail||first.fromJa?first.fromJa||'':'',toJa:last.toJa||'',fromCode,toCode,
+   mark:first.mode==='bus'&&railInfo(first)?transitVehicleBadge(first,{vehicle:'bus',...railInfo(first)}):logo?'':railCompanyLogo(first)+railLineBadge(first),bound,boundJa,from:station(first.from),to:station(last.to),fromJa:order||rail||first.fromJa?first.fromJa||'':'',toJa:last.toJa||'',fromCode,toCode,
    platform:order?.departure.platform||(/(\d+)번 승강장/.exec(first.departureInfo?.description||'')||[])[1]||'',depart,arrive,
    stops:rail?stopCount(first,last,fromCode,toCode):null,seat:seatMain,seatNote:seatParts.filter(p=>p!==seatMain).join(' · '),
    minutes:order&&span?span:group.reduce((n,p)=>n+(p.durationMinutes||0),0)||span||leg.durationMinutes};
@@ -146,7 +146,8 @@ window.TransitCard=(()=>{
   const code=/渋\d+/.exec(r.first.line)?.[0];
   return `<span class="tc-sign is-vehicle" style="--line:${h(r.color)}">${icon(MODE[r.first.mode]?.icon||'rail')}${code?`<i>${h(code)}</i>`:''}</span>`;
  }
- const lineName=r=>`<span class="tc-line">${r.logo?`<span class="tc-logo">${r.logo}</span>`:r.mark}<span>${h(r.name)}</span></span>`;
+ const marks=r=>(r.logo?`<span class="tc-logo">${r.logo}</span>`:'')+r.mark;
+ const lineName=r=>`<span class="tc-line">${marks(r)}<span>${h(r.name)}</span></span>`;
  // Each railway's own service-status page, opened in Korean where the railway offers it.
  const JR_STATUS='https://traininfo.jreast.co.jp/train_info/';
  const STATUS=[[/^JR-East\./,JR_STATUS+'kr/kanto.aspx'],[/^Toei\./,'https://www.kotsu.metro.tokyo.jp/subway/schedule/'],[/^TokyoMetro\./,'https://www.tokyometro.jp/kr/index.html'],[/^Tobu\./,'https://www.tobu.co.jp/service_status/'],[/^Odakyu\./,'https://www.odakyu.jp/cgi-bin/user/emg/emergency_bbs.pl'],[/^Keio\./,'https://www.keio.co.jp/unkou/unkou_pc.html'],[/^Tokyu\./,'https://www.tokyu.co.jp/unten2/unten.html'],[/^Enoden\./,'https://www.enoden.co.jp/'],[/^Yurikamome\./,'https://www.yurikamome.co.jp/ride-guidance/operation.html'],[/^TokyoMonorail\./,JR_STATUS+'line.aspx?gid=1&lineid=monorail']];
@@ -220,11 +221,11 @@ window.TransitCard=(()=>{
    const [r]=rides,title=[r.depart,r.first.mode==='bus'?r.bound||r.short:r.rail&&!r.order?r.short:r.name].filter(Boolean).join(' ');
    const sub=[r.rail&&!r.order&&r.bound,`${r.to}에서 내려${egress&&!same(place(leg.to),r.to)?` ${egress}분 걷기`:'요'}`].filter(Boolean).join(' · ');
    const status=done?'도착했어요':r.first.mode==='flight'?`${r.arrive} ${r.to} 도착`:sub;
-   return `<button type="button" class="tc-head is-single" data-tc="toggle" aria-expanded="${open}"><span class="tc-main"><span class="tc-mark">${r.logo?`<span class="tc-logo">${r.logo}</span>`:r.mark||icon(MODE[r.first.mode]?.icon||'rail')}</span><strong>${h(title)}</strong><span class="tc-sub">${h(status)}</span>${r.seat?`<span class="tc-seat">${h(r.seat)}</span>`:''}</span><span class="tc-side"><span class="tc-min">${minutes(r.minutes)}</span><small>${label}</small></span></button>${live}${open?bodyHtml(card):''}`;
+   return `<button type="button" class="tc-head is-single" data-tc="toggle" aria-expanded="${open}"><span class="tc-main"><span class="tc-mark">${marks(r)||icon(MODE[r.first.mode]?.icon||'rail')}</span><strong>${h(title)}</strong><span class="tc-sub">${h(status)}</span>${r.seat?`<span class="tc-seat">${h(r.seat)}</span>`:''}</span><span class="tc-side"><span class="tc-min">${minutes(r.minutes)}</span><small>${label}</small></span></button>${live}${open?bodyHtml(card):''}`;
   }
   const status=done?'도착했어요':step>=0?`${ORDINAL[total]||total} 번 중 ${step+1}번째 · ${rides[step].name}`:[minutes(leg.durationMinutes,false),fare(leg)].filter(Boolean).join(' · ');
   return `<button type="button" class="tc-head" data-tc="toggle" aria-expanded="${open}"><span class="tc-main"><strong>${h(place(leg.to))}까지</strong><span class="tc-sub">${h(status)}</span></span><span class="tc-side">${arrival(leg)?`<span class="tc-arrive">${arrival(leg)}</span>`:`<span class="tc-min">${minutes(leg.durationMinutes)}</span>`}<small>${label}</small></span></button>
-   <div class="tc-track" style="--rides:${total}">${rides.map((r,i)=>`<button type="button" data-tc="step" data-tc-step="${i}" class="is-${step>i?'past':step===i?'now':'future'}" style="--line:${h(r.color)}" aria-label="${h(`${i+1}번째 ${r.name} · ${r.from}에서 ${r.to}`)}"><i></i><span class="tc-track-mark">${r.logo?`<span class="tc-logo">${r.logo}</span>`:r.mark}</span><span class="tc-track-name">${h(r.short)}</span></button>`).join('')}</div>${live}${open?bodyHtml(card):''}`;
+   <div class="tc-track" style="--rides:${total}">${rides.map((r,i)=>`<button type="button" data-tc="step" data-tc-step="${i}" class="is-${step>i?'past':step===i?'now':'future'}" style="--line:${h(r.color)}" aria-label="${h(`${i+1}번째 ${r.name} · ${r.from}에서 ${r.to}`)}"><i></i><span class="tc-track-mark">${marks(r)}</span><span class="tc-track-name">${h(r.short)}</span></button>`).join('')}</div>${live}${open?bodyHtml(card):''}`;
  }
  function html(leg,index,{walkUrl=null}={}){
   const id=[leg.dayNumber||state.day,leg.variant||state.variant,index].join('-'),built=model(leg);
