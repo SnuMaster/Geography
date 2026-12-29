@@ -112,7 +112,7 @@ test('the public itinerary begins at Daegu Airport and ends at Dongdaegu Station
  assert.equal(b.data.nightRows.at(-1)[2],station.time);
  assert.deepEqual(flight.parts[0].coords[0],[airport.lat,airport.lng]);
  assert.deepEqual(walk.parts.at(-1).coords.at(-1),[station.lat,station.lng]);
- assert(!['1-main','13-main'].some(key=>b.routes.days[key].some(leg=>leg.parts.some(part=>part.mode==='taxi'))));
+ assert(!['1-main','13-main'].some(key=>b.routes.days[key].slice(0,key==='1-main'?-1:undefined).some(leg=>leg.parts.some(part=>part.mode==='taxi'))));
 });
 test('the two days swap while the 1/11 holiday stays on the calendar',()=>{
  const day=b.data.days[3],shibuya=b.data.days[9],garden=shibuya.variants[0].stops.find(s=>s.name==='신주쿠교엔');
@@ -199,7 +199,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  assert(all.some(s=>s.name==='도쿄 기프트 팔레트'));
  const [checkin,dinner,bic,drug,gu,donki,hotel]=b.data.days[0].variants[0].stops.slice(-7);
  assert.deepEqual([checkin,dinner,bic,drug,gu,donki,hotel].map(stop=>stop.planKey),[undefined,'sushiroShibuya','bicShibuyaEast','sunDrugShibuya','guShibuya','megaDonkiShibuya','hotel']);
- assert.deepEqual([checkin,dinner,bic,drug,gu,donki,hotel].map(stop=>stop.start),['17:30','18:45','20:00','20:30','21:07','21:44','23:15']);
+ assert.deepEqual([checkin,dinner,bic,drug,gu,donki,hotel].map(stop=>stop.start),['17:30','18:45','20:00','20:30','21:07','21:44','22:55']);
  assert.match(gu.details.hours,/11:00~22:00/);
  assert(gu.end<'22:00');assert(bic.end<'22:00');assert.equal(bic.details.hours,'10:00~22:00');
  assert.equal(b.data.nightRows.find(row=>row[0]==='01/08')[2],hotel.time);
@@ -212,10 +212,10 @@ test('scheduled meals have a dated stop, address and menu',()=>{
   assert.deepEqual(leg.parts.filter(part=>part.mode==='metro').map(part=>[part.from,part.to]),[metro]);
   assert.equal(leg.fare.icYen,377);
  }
- const railHome=dayOne.at(-1);
- assert.deepEqual(railHome.parts.filter(part=>['rail','metro'].includes(part.mode)).map(part=>[part.lineId,part.from,part.to]),[['JR-East.SaikyoKawagoe','시부야','신주쿠'],['Toei.Oedo','신주쿠','니시신주쿠 고초메']]);
- assert.equal(railHome.fare.icYen,377);assert.match(railHome.connectionBackup.text,/渋64.*230엔/);
- assert.equal(b.data.metadata.transportPlan.pasmo.days[0].amount,178+377+377);
+ const taxiHome=dayOne.at(-1);
+ assert.deepEqual(taxiHome.parts.map(part=>part.mode),['taxi']);
+ assert.equal(taxiHome.fare.status,'variable');assert.match(taxiHome.connectionBackup.text,/渋64.*230엔/);
+ assert.equal(b.data.metadata.transportPlan.pasmo.days[0].amount,178+377);
  for(const [i,d] of b.data.metadata.transportPlan.pasmo.days.entries())if([2,3,6,8,11].includes(i))assert.equal(d.amount,b.routes.days[(i+1)+'-main'].filter(l=>l.fare?.currency==='JPY'&&!l.travel&&!l.parts.some(p=>['flight','ferry','taxi'].includes(p.mode))).reduce((n,l)=>n+(i===11||(i===8&&l.legIndex===12)?l.fare.passEligible?0:l.fare.passExtraMin??l.fare.icYen??0:l.fare.icYen??0),0),d.date);
  assert(!b.data.days[0].variants[0].stops.some(s=>/규카츠 아오나|빅카메라 신주쿠|타워레코드 신주쿠/.test(s.name)));
  assert(!b.data.days[0].variants[0].stops.some(s=>s.planKey==='pokemonCenterShibuya'));
@@ -674,7 +674,7 @@ test('outside the 72-hour pass, city hops use JR where the fare gap is small',()
  assert.deepEqual(lines('8-main',-1),['JR-East.ChuoRapid']);
  assert.deepEqual(lines('9-main',0),['JR-East.ShonanShinjuku','JR-East.KeihinTohokuNegishi']);
  assert.deepEqual(lines('9-main',-3),['JR-East.ShonanShinjuku']);
- assert.deepEqual(lines('1-main',-1),['JR-East.SaikyoKawagoe']);assert.deepEqual(lines('11-main',0),['JR-East.SaikyoKawagoe']);
+ assert.equal(b.routes.days['1-main'].at(-1).parts[0].mode,'taxi');assert.deepEqual(lines('11-main',0),['JR-East.SaikyoKawagoe']);
  assert.deepEqual(lines('4-main',7),['JR-East.KeihinTohokuNegishi']);assert.ok(lines('7-main',-3).includes('JR-East.KeihinTohokuNegishi'));assert.deepEqual(lines('9-main',-2),[]);
  const p=b.data.metadata.transportPlan.pasmo;assert.equal(p.total,p.days.reduce((n,d)=>n+d.amount,0));assert.ok(p.topups.reduce((n,d)=>n+d.amount,0)>=p.totalWithSeaBass);
 });
