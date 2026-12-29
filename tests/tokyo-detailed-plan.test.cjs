@@ -166,7 +166,7 @@ test('public map stops have unique new IDs, sources and one connected leg per in
 test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
-  ['maruhideNikko','sakaeyaNikko','meijiCakeNikko','kanayaTerrace','negishiShinjuku'],['etecoBread','tarekatsu','newHaloShimokitazawa','ichiranNishiShinjuku'],['luvfish','nezuKamachiku','cafeZukke'],['idatenKawaguchiko','saizeriyaKuyakusho'],
+  ['maruhideNikko','sakaeyaNikko','meijiCakeNikko','kanayaTerrace','negishiShinjuku','misterDonutShinjuku'],['etecoBread','tarekatsu','newHaloShimokitazawa','ichiranNishiShinjuku'],['luvfish','nezuKamachiku','cafeZukke'],['idatenKawaguchiko','saizeriyaKuyakusho'],
   ['kamakuraShokudo','enoshimaOsakana','tsubakiyaShinjuku'],['iroriToyosu','takoyakiMuseum','fugetsu'],['okomeOkazu','painMaisonGinza','puddingLabGinza','tricoloreGinza','sushiden'],
   ['bashamichiJubankan','nabegoya2027','haidilaoShinjuku'],['shinpachiGyoen','katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba','sushiroAkihabara'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
  ];
@@ -596,7 +596,7 @@ test('active routes retain continuous public endpoints and explicit reference-on
  assert.equal(nikkoStops[0].end,'08:35');
  assert.equal(nikkoStops[1].start,'11:49');
  assert.equal(nikkoStops[9].end,'17:44');
- const [ichiran,hotel]=nikkoStops.slice(-2),[toIchiran,toHotel]=nikkoLegs.slice(-2);
+ const [ichiran,,hotel]=nikkoStops.slice(-3),[toIchiran,,toHotel]=nikkoLegs.slice(-3);
  assert.equal(ichiran.planKey,'negishiShinjuku');
  assert.equal(ichiran.time,'20:20~21:10');
  assert.equal(ichiran.details.costMin,1500);
@@ -604,7 +604,7 @@ test('active routes retain continuous public endpoints and explicit reference-on
  assert.equal(nikko.railOrders.find(order=>order.service==='스페이시아 X 12호').leg,toIchiran.legIndex);
  assert.equal(toIchiran.fare.purchaseQuote.amount,21700);
  assert.equal(toIchiran.fare.icYen+toHotel.fare.icYen,4432);
- assert.deepEqual(toHotel.parts.filter(part=>part.mode==='metro').map(part=>[part.fromJa,part.toJa]),[['新宿','西新宿五丁目']]);
+ assert.deepEqual(toHotel.parts.filter(part=>part.mode==='metro').map(part=>[part.fromJa,part.toJa]),[['新宿西口','都庁前'],['都庁前','西新宿五丁目']]);
  assert(T.minutes(ichiran.start)-T.minutes(nikkoStops[8].end)>=toIchiran.durationMinutes);
  assert(T.minutes(hotel.start)-T.minutes(ichiran.end)>=toHotel.durationMinutes);
  assert.deepEqual(nikkoStops.slice(2,5).map(s=>[s.planKey,s.start]),[['maruhideNikko','12:30'],['kegon','14:05'],['chuzenji','15:15']]);
@@ -638,7 +638,7 @@ test('recorded payments and the reference bus fare use separate totals',()=>{
  assert.deepEqual(Core.expenses(Core.tripExpenses(b.data,b.routes,express,()=> 'main').items,1).total,Core.expenses(items,1).total);
  assert.equal(Fare.summarize([out],{scope:'japan-rail'}).ic,1912);
  assert.equal(Fare.format(out.fare,out),'특급권 결제 · 21,000원');
- const [back,hotelReturn]=b.routes.days[nikko.n+'-main'].slice(-2);
+ const [back,,hotelReturn]=b.routes.days[nikko.n+'-main'].slice(-3);
  const planned=Fare.summarize([back,hotelReturn],{scope:'japan-rail'});
  assert.equal(Fare.format(back.fare,back),'특급권 기록 금액 · 21,700원');
  assert.deepEqual([planned.krw,planned.ic,planned.prepaid.KRW],[21700,1912,0]);

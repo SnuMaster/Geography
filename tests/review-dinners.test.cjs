@@ -21,11 +21,12 @@ test('Kawaguchiko and Nikko both stop for dinner in Shinjuku before returning to
  assert(G.distance([dinner.lat,dinner.lng],toDinner.parts.at(-1).coords.at(-1))<2);
  assert(toHotel.parts.some(p=>p.mode==='metro'));
  assert(G.distance([dinner.lat,dinner.lng],fromDinner.parts[0].coords[0])<2);
- const ichiran=nikkoStops.at(-2),[toIchiran,fromIchiran]=nikkoLegs.slice(-2);
+ const ichiran=nikkoStops.at(-3),[toIchiran,fromIchiran,nikkoHotel]=nikkoLegs.slice(-3);
+ assert.equal(nikkoStops.at(-2).planKey,'misterDonutShinjuku');
  assert.equal(ichiran.planKey,'negishiShinjuku');
  assert(nikko.meals.includes(ichiran.name));
- assert.deepEqual([toIchiran.toUid,fromIchiran.fromUid,fromIchiran.toUid],[ichiran.uid,ichiran.uid,nikkoStops.at(-1).uid]);
- assert.equal(toIchiran.fare.icYen+fromIchiran.fare.icYen,4432);
+ assert.deepEqual([toIchiran.toUid,fromIchiran.fromUid,fromIchiran.toUid,nikkoHotel.toUid],[ichiran.uid,ichiran.uid,nikkoStops.at(-2).uid,nikkoStops.at(-1).uid]);
+ assert.equal(toIchiran.fare.icYen+fromIchiran.fare.icYen+nikkoHotel.fare.icYen,4432);
  for(const [stops,legs] of [[fujiStops,fujiLegs],[nikkoStops,nikkoLegs]]){
   assert.deepEqual(C.warnings(stops,legs).filter(w=>['overlap','travel'].includes(w.type)),[]);
  }
