@@ -258,7 +258,7 @@ function railInfo(part){return RAIL_LINES[part.lineId]||(skylinerLogo(part)?{cod
 function busCompanyFor(part){
  if(part?.mode!=='bus')return null;
  if(part.operatorBrand==='kyungbuk-express')return {id:'kyungbuk-express',name:'경북고속',src:'assets/operators/kyungbuk-express.png'};
- if(part.operatorBrand==='airport-limousine')return {id:'airport-limousine',name:'도쿄공항교통 리무진버스',src:'assets/operators/airport-limousine.svg'};
+ if(part.operatorBrand==='airport-limousine')return {id:'airport-limousine',name:'도쿄공항교통(東京空港交通)',src:'assets/operators/airport-limousine-ja.svg'};
  if(part.lineId?.startsWith('TobuBus.Nikko.'))return {id:'tobu-bus',name:'도부 버스',src:'assets/operators/tobu-bus.svg'};
  if(['FujikyuBus.KawaguchikoRed','Fujikyu.Kawaguchiko.Red'].includes(part.lineId)||part.line==='가와구치코 관광버스 레드라인')return {id:'fujikyu-bus',name:'후지큐 버스',src:'assets/operators/fujikyu-bus.png'};
  return null;

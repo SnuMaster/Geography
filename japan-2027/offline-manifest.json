@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91570591,
+  "totalBytes": 91567748,
   "files": [
     {
       "path": "account-ui.css",
@@ -171,16 +171,16 @@
       "sha256": "822ac134c4a68a0de2f19f147507c9a65734b5698a918bc432beaa4ee78a3fab"
     },
     {
-      "path": "assets/operators/airport-limousine.svg",
+      "path": "assets/operators/airport-limousine-ja.svg",
       "kind": "shell",
-      "bytes": 9933,
-      "sha256": "fbd951905aaab18af9cf31275da70dfcce9c2059604ad1b15391e5d0039f9f86"
+      "bytes": 7031,
+      "sha256": "c1c5619ec18b04c762ebc270638f358ac072467373c0f18982183dd8fd904644"
     },
     {
       "path": "assets/operators/RAIL-COMPANY-LOGOS-NOTICE.txt",
       "kind": "shell",
-      "bytes": 1156,
-      "sha256": "18631ea9b8c9fddbda3f2e67d2e16205115c488c37166e96b90a43d4c855ba3d"
+      "bytes": 1204,
+      "sha256": "47fcb788259905f8323c0aea3582ba9be4b52e48f7f26b7f20fdc5ee591103be"
     },
     {
       "path": "assets/operators/BUS-LOGOS-NOTICE.txt",
@@ -665,8 +665,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 39550,
-      "sha256": "6406a92b71f2e738895691630c73a04696a3e23af5c5134cea164dd91aaa75b5"
+      "bytes": 39554,
+      "sha256": "09b930fbe05e8d9835e33dc8b593ef0812158941d7e886180fe7f57c12b888fe"
     },
     {
       "path": "interaction-ui.js",
@@ -833,8 +833,8 @@
     {
       "path": "rail-ui.js",
       "kind": "shell",
-      "bytes": 57182,
-      "sha256": "49a12d1d801c756fc3d06b7c3558959a496501604843f0c8f4ad65e26bf1afc1"
+      "bytes": 57189,
+      "sha256": "d7821c257c5ba37d85906125afa08c8b9840bb77458bc006eb021fd95a3deb2c"
     },
     {
       "path": "reservation-core.js",
@@ -1926,7 +1926,7 @@
       "path": "transit-card.css",
       "kind": "shell",
       "bytes": 19118,
-      "sha256": "0f4c00c6259ffc8b894466b1197c1b3f7f8ecac4576d5ab045fba5612f55084b"
+      "sha256": "78fa885aa807f203b5ef305a39979beb2b83fd3e55acf42b14898dd4badbd50e"
     },
     {
       "path": "assets/fonts/kiseki-serif-600.woff2",

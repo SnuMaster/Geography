@@ -200,7 +200,7 @@ body.command-center.travel-shell.original-sidebar #stopList .stop-card .stop-tim
 /* In a narrow column only the symbol at the left end of the lockup is shown. */
 #stopList [data-transit-card] .tc-track-mark .rail-company-logo:is(.company-toei,.company-tokyo-metro){width:20px!important;height:20px!important;object-fit:cover;object-position:left center}
 .bus-company-logo.operator-airport-limousine{background:#173b71;border-radius:3px;padding:5px 7px}
-#stopList [data-transit-card] .tc-logo img.operator-airport-limousine{max-width:150px!important}
+#stopList [data-transit-card] .tc-logo img.operator-airport-limousine{max-width:176px!important}
 #stopList [data-transit-card] .tc-logo img.operator-seabass{max-width:110px!important;height:18px!important;padding:0;background:transparent}
 .daily-rail-fares .daily-rail-logos{align-items:center}
 .daily-rail-fares .rail-company-logo{height:18px;max-width:74px}

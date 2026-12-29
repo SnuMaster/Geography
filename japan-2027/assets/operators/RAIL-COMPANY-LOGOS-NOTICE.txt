@@ -9,8 +9,8 @@ keio.svg         https://commons.wikimedia.org/wiki/File:KeioRailway_logo_m.svg
 enoden.svg       https://commons.wikimedia.org/wiki/File:EnoshimaElectricRailway_logo.svg
 tobu.svg         https://commons.wikimedia.org/wiki/File:Tobu_group_logo.svg
 
-Unmodified SVG files from the operators' own websites:
-airport-limousine.svg  https://www.limousinebus.co.jp/img/logo-w.svg (white artwork, shown on a dark background)
+SVG files from the operators' own websites:
+airport-limousine-ja.svg  https://www.limousinebus.co.jp/img/logo-w_full.svg (Japanese company-name part only, paths unmodified; white artwork, shown on a dark background)
 seabass.svg            https://yokohama-cruising.jp/seabass/_assets/_common/img/logo-seabass.svg
 
 The marks are trademarks of their respective owners. This independent planner uses
