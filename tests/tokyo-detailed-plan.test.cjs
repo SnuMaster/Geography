@@ -48,7 +48,7 @@ test('January 10 has enough time for dinner before the SHELTER show and a flexib
  const [toShop,toPark,toLocker,toDinner,toShow,toRamen,toHotel]=legs.slice(-7);
  assert.deepEqual([toRamen.fromUid,toRamen.toUid,toRamen.fare.icYen+toHotel.fare.icYen],[show.uid,ramen.uid,345]);
  const [entry,record,shop]=stops.slice(-9,-6);
- assert.deepEqual([entry.planKey,record.planKey,shop.planKey,record.time,shop.time],['villageVanguardShimokitazawa','diskunionShimokitazawa','shimokitazawaTrefacEast','15:03~15:38','15:43~16:08']);
+ assert.deepEqual([entry.planKey,record.planKey,shop.planKey,record.time,shop.time],['villageVanguardShimokitazawa','diskunionShimokitazawa','ragtagShimokitazawa','15:03~15:38','15:43~16:08']);
  const toRecord=legs.at(-8);
  assert.deepEqual([toRecord.fromUid,toRecord.toUid],[entry.uid,record.uid]);
  assert.ok(toRecord.durationMinutes<=T.minutes(record.start)-T.minutes(entry.end));
