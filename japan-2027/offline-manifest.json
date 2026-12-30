@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91570422,
+  "totalBytes": 91613974,
   "files": [
     {
       "path": "account-ui.css",
@@ -665,8 +665,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 39554,
-      "sha256": "09b930fbe05e8d9835e33dc8b593ef0812158941d7e886180fe7f57c12b888fe"
+      "bytes": 39550,
+      "sha256": "58f1d024dc76feb240894ca4fbcefda3bdd72568fc120d0f9651a53fea6c7cf6"
     },
     {
       "path": "interaction-ui.js",
@@ -833,8 +833,8 @@
     {
       "path": "rail-ui.js",
       "kind": "shell",
-      "bytes": 57189,
-      "sha256": "d7821c257c5ba37d85906125afa08c8b9840bb77458bc006eb021fd95a3deb2c"
+      "bytes": 57413,
+      "sha256": "fb5b48ad0870268c84cef936b8811f63fcbae8a103087f0f41bb02288780e056"
     },
     {
       "path": "reservation-core.js",
@@ -1901,8 +1901,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1721641,
-      "sha256": "029a09386985cca1b90b7d1adb26a008a3e00e48e0bb955934ed7b55f73d0216"
+      "bytes": 1722010,
+      "sha256": "43da30a8a73fad30966e066e80d779cea4a48f5e8e22f4c21aaa012b0e505ec3"
     },
     {
       "path": "west-data.json",
@@ -1919,14 +1919,14 @@
     {
       "path": "transit-card.js",
       "kind": "shell",
-      "bytes": 32123,
-      "sha256": "929ac1b34eec06df3e88aca1781ae652d26d4e46c5aa20792bbbba98f9259e8c"
+      "bytes": 32193,
+      "sha256": "9fb90b81ef6eacc459ab76b477cf7bb561f16b766fb7cbf052a0764e8487b27a"
     },
     {
       "path": "transit-card.css",
       "kind": "shell",
-      "bytes": 19118,
-      "sha256": "78fa885aa807f203b5ef305a39979beb2b83fd3e55acf42b14898dd4badbd50e"
+      "bytes": 19468,
+      "sha256": "65f590b67d27c11173c8fe29194ba13cc8bdb78b4a3adefada6afea314a29b7a"
     },
     {
       "path": "assets/fonts/kiseki-serif-600.woff2",
@@ -1963,6 +1963,12 @@
       "kind": "shell",
       "bytes": 2708,
       "sha256": "41425f279ebfeb56a69703d770d8445728e341f50c4606722ca369fc11a993f9"
+    },
+    {
+      "path": "assets/operators/green-car.png",
+      "kind": "shell",
+      "bytes": 42543,
+      "sha256": "ee83a41f5183ec72f7c34dfa655dd0d959f0c3c61890d9f8fdd37820d6f375fa"
     }
   ]
 }

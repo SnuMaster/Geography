@@ -117,12 +117,12 @@ window.TransitCard=(()=>{
   const [bound='',boundJa='']=(BOUND[[first.lineId,first.from,last.to].join('|')]||'').split('|');
   const code=side=>rail?railStationNumber(side==='from'?first:last,side)?.code||'':'';
   const fromCode=code('from'),toCode=code('to');
-  const seatParts=(order?.seat||'').replace('예약 내역 표시','예약 확인').split(' · ').filter(Boolean),seatMain=seatParts.find(p=>/호차|Room/.test(p))||seatParts[0]||(/좌석 (\d+[A-Z]|\d+번)/.exec(travel?.notice||'')||[])[0]||'';
+  const seatParts=(order?.seat||first.greenCar?.seat||'').replace('예약 내역 표시','예약 확인').split(' · ').filter(Boolean),seatMain=seatParts.find(p=>/호차|Room/.test(p))||seatParts[0]||(/좌석 (\d+[A-Z]|\d+번)/.exec(travel?.notice||'')||[])[0]||'';
   const depart=order?.departure.time||clock(first.boardingStop?.departure)||clock(travel?.depart?.replace(/^\d+\/\d+ /,''))||(/(\d{1,2}:\d{2}) [가-힣]+행/.exec(first.departureInfo?.description||'')||[])[1]||'';
-  const arrive=order?.arrival.time||clock(last.alightingStop?.arrival)||clock(travel?.arrive?.replace(/^\d+\/\d+ /,''))||'';
+  const arrive=order?.arrival.time||clock(last.alightingStop?.arrival)||clock(travel?.arrive?.replace(/^\d+\/\d+ /,''))||clock(last.plannedArrival)||'';
   const span=depart&&arrive?(([a,b])=>(b-a+1440)%1440)([depart,arrive].map(t=>{const [x,y]=t.split(':');return x*60+Number(y);})):null;
   return {group,first,last,rail,order,logo,name,short:order?order.service.replace(/ ?\d+호$/,'').replace(/^특급 /,'').replace(/ 에노시마$| X$/,''):known?.[1]||plain,color:info.color,round:info.shape==='circle',named:!!(rail&&logo),
-   mark:first.mode==='bus'&&railInfo(first)?transitVehicleBadge(first,{vehicle:'bus',...railInfo(first)}):logo?'':railCompanyLogo(first)+railLineBadge(first),bound,boundJa,from:station(first.from),to:station(last.to),fromJa:order||rail||first.fromJa?first.fromJa||'':'',toJa:last.toJa||'',fromCode,toCode,
+   mark:first.mode==='bus'&&railInfo(first)?transitVehicleBadge(first,{vehicle:'bus',...railInfo(first)}):logo?'':railCompanyLogo(first)+railLineBadge(first)+greenCarMark(first),bound,boundJa,from:station(first.from),to:station(last.to),fromJa:order||rail||first.fromJa?first.fromJa||'':'',toJa:last.toJa||'',fromCode,toCode,
    platform:order?.departure.platform||(/(\d+)번 승강장/.exec(first.departureInfo?.description||'')||[])[1]||'',depart,arrive,
    stops:rail?stopCount(first,last,fromCode,toCode):null,seat:seatMain,seatNote:seatParts.filter(p=>p!==seatMain).join(' · '),
    minutes:order&&span?span:group.reduce((n,p)=>n+(p.durationMinutes||0),0)||span||leg.durationMinutes};

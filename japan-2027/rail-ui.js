@@ -60,6 +60,7 @@ function railCompanyLogo(part,extra=''){
  const company=RAIL_COMPANIES.find(([match])=>match.test(part.lineId||''));if(!company)return '';
  return `<img class="rail-company-logo company-${company[1]} ${extra}" src="assets/operators/${company[1]}.svg" alt="${company[2]} 로고" title="${company[2]}" decoding="async">`;
 }
+function greenCarMark(part){return part?.mode==='rail'&&part.greenCar?'<img class="green-car-mark" src="assets/operators/green-car.png" alt="그린샤 마크" title="그린샤" width="24" height="24" decoding="async">':'';}
 function ferryLogo(part){return part?.mode==='ferry'&&part.operatorBrand==='seabass'?'<img class="operator-logo operator-seabass" src="assets/operators/seabass.svg" alt="시바스 SEABASS 로고" width="99" height="17" decoding="async">':'';}
 function airlineLogo(part,extra=''){const key=airlineFor(part);if(!key)return '';const b=AIRLINE_BRANDS[key];return `<img class="airline-logo airline-${key} ${extra}" src="${b.src}" alt="${b.name} 로고" width="96" height="30" decoding="async">`;}
 function travelLogo(part,placement){return airlineLogo(part,'airline-'+placement+'-logo')||busCompanyLogo(part,'bus-'+placement+'-logo');}

@@ -204,3 +204,5 @@ body.command-center.travel-shell.original-sidebar #stopList .stop-card .stop-tim
 #stopList [data-transit-card] .tc-logo img.operator-seabass{max-width:110px!important;height:18px!important;padding:0;background:transparent}
 .daily-rail-fares .daily-rail-logos{align-items:center}
 .daily-rail-fares .rail-company-logo{height:18px;max-width:74px}
+#stopList [data-transit-card] .green-car-mark,.green-car-mark{display:block;width:24px!important;height:24px!important;max-width:24px;object-fit:contain;flex:none}
+#stopList [data-transit-card] .tc-plate .green-car-mark{width:28px!important;height:28px!important;max-width:28px;background:#fffdf8;border-radius:3px;padding:3px;box-sizing:border-box}
