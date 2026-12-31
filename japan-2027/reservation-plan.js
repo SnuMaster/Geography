@@ -102,7 +102,7 @@
      ...(Number.isFinite(airportTrain.shownKrw)?['승차권 결제액 '+krw(airportTrain.shownKrw)]:[]),
      '나리타 T2 지하 1층 JR 개찰구 · 출발 1번 승강장, 신주쿠 도착 5번 승강장.',
      airportTrain.status==='confirmed'?'탑승 전에 승차권·지정석권과 탑승 차량을 확인하세요.':'신청처에서 발권을 확인한 뒤 승차권·지정석권과 탑승 차량을 확인하세요.',
-     'TOURIST PASMO 구입처는 나리타 T2 지하 1층 게이세이 안내센터예요.'
+     '스이카는 나리타 T2 지하 1층 JR 발매기에서, 기념 파스모는 옆 게이세이 발매기에서 사요.'
     ]
    });
    for(const variant of airportTrain?[]:departure.variants||[]){
@@ -237,11 +237,11 @@
     action:confirmed?undefined:selected?'confirm':'reserve',paymentStatus:confirmed?'paid':undefined,
     date:date(romance.day)+(order?` · ${order.departure.time} → ${order.arrival.time}`:''),
     note:'가타세에노시마 → 신주쿠 직통 · 후지사와 19:49 경유'+(selected&&!confirmed?' · e-Romancecar 구입 완료 화면이나 메일 확인':''),
-    confirmedNote:'특급권 구매 확인 완료 · PASMO 기본운임 649엔 별도',
+    confirmedNote:'특급권 구매 확인 완료 · 스이카 기본운임 649엔 별도',
     url:'https://odakyu-global.com/korean/passes/romancecar/',bookingUrl:'https://www.web-odakyu.com/e-romancecar/',
     bookingLabel:'로망스카 공식 예매·조회',source:'https://www.odakyu.jp/romancecar/booking/',railTickets:ticket?[ticket]:[],
     details:[
-     'PASMO 기본운임 649엔 별도 · 총 1,349엔',
+     '스이카 기본운임 649엔 별도 · 총 1,349엔',
      ...(selected||confirmed?['탑승 때 e-Romancecar에서 구입한 전자 특급권을 표시할 수 있도록 준비하세요.']:[opening[1],'차량·좌석 미확정 · 판매 개시 후 지정석 구매']),
      ...(!confirmed?['매진 시 20:12 일반열차 → 후지사와 환승']:[])
     ],
@@ -390,8 +390,8 @@
    if(day)entries.push({name,date:date(day),note,url,group});
   };
   const dining=(key,name,note,url)=>add(key,name,note,url,'food');
-  add('공항제2빌딩역','TOURIST PASMO','나리타 제2터미널 지하 1층 SKYLINER & KEISEI INFORMATION CENTER에서 살 수 있어요.','https://www.keisei.co.jp/keisei/tetudou/skyliner/us/findus/skyliner.php');
-  entries.push({name:'도쿄 시내 일반 열차·지하철',note:'야마노테선·주오선 쾌속·도쿄메트로·유리카모메·도쿄 모노레일 등은 좌석 예약 없이 PASMO나 Suica로 타면 돼요.',url:'https://www.pasmo.co.jp/visitors/en/'});
+  add('공항제2빌딩역','일반 스이카·기념 파스모','나리타 제2터미널 지하 1층에서 사요. 스이카는 JR 검은색 발매기, 파스모는 게이세이 발매기예요. 둘 다 현금이에요.','https://www.keisei.co.jp/keisei/tetudou/skyliner/us/findus/skyliner.php');
+  entries.push({name:'도쿄 시내 일반 열차·지하철',note:'야마노테선·주오선 쾌속·도쿄메트로·유리카모메·도쿄 모노레일 등은 좌석 예약 없이 스이카로 타면 돼요.',url:'https://www.pasmo.co.jp/visitors/en/'});
   add('gyoen','신주쿠교엔','1월 일반 방문은 현장 입장권을 살 수 있어요.','https://policies.env.go.jp/national-garden/shinjukugyoen/english/guide/information/');
   add('tokyoNationalMuseum','도쿄국립박물관 본관','성인 상설전 1,000엔. 정문 매표소에서 구매할 수 있어요.','https://www.tnm.jp/modules/r_free_page/index.php?id=113-0&lang=en');
   add('edoTokyoMuseum','에도도쿄박물관','성인 상설전 800엔. 1층 매표소에서 당일권을 살 수 있어요.','https://www.edo-tokyo-museum.or.jp/en/information/guide/');

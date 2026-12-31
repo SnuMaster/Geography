@@ -298,7 +298,7 @@ test('PASMO estimates and walking summaries agree with the active trip',()=>{
  const plan=b.data.metadata.transportPlan.pasmo;
  for(const row of plan.days){
   const day=b.data.days.find(d=>d.n===row.day);
-  const notedAmount=day.note.match(/PASMO 예상 ([\d,]+)엔/);
+  const notedAmount=day.note.match(/스이카 예상 ([\d,]+)엔/);
   if(notedAmount)assert.equal(row.amount,Number(notedAmount[1].replaceAll(',','')),day.date);
  }
  for(const date of ['01/11','01/15']){
@@ -374,7 +374,7 @@ test('Narita Express and airport movements retain the correct local dates and fa
  assert.match(airportLeg.connectionBackup.text,/예약한 22:50편이 막차.*택시/);assert.deepEqual([airportLeg.fare.purchase.amount,airportLeg.fare.purchase.currency],[11500,'KRW']);
  assert.equal(b.data.days[11].travelBookings.find(item=>item.key==='airport-bus-haneda-2250').leg,airportLeg.legIndex);
  const airportStation=b.data.days[0].variants[0].stops.find(s=>s.uid===nex.fromUid);
- assert.match(airportStation.description,/TOURIST PASMO.*JR 개찰구.*15:18/);
+ assert.match(airportStation.description,/일반 스이카.*기념용 일반 파스모.*JR 개찰구.*15:18/);
  assert.match(airportStation.details.floorMapUrl,/img_map_narita_2-3sta/);
  assert.deepEqual(busBack.connectionBackup.options.map(o=>o.depart),['06:50','07:20']);
 });

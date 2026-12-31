@@ -1,6 +1,6 @@
 {
   "revision": "20261218-kiseki-jan10-11",
-  "totalBytes": 91613974,
+  "totalBytes": 91614789,
   "files": [
     {
       "path": "account-ui.css",
@@ -17,8 +17,8 @@
     {
       "path": "app.js",
       "kind": "shell",
-      "bytes": 110187,
-      "sha256": "2cc71855aef626d088bf55e181e6a18150b18a8b75e37cd9262989d152c33f31"
+      "bytes": 110195,
+      "sha256": "e76ac6339cd66aa315255125b4a9c96527d582a1d7588f5b9ec9bb67de569bba"
     },
     {
       "path": "assets/airlines/ana.svg",
@@ -575,8 +575,8 @@
     {
       "path": "day-help.js",
       "kind": "shell",
-      "bytes": 16700,
-      "sha256": "1b87c90c69b59b5a05efeec312a1d79e8f72bc29e8ce374e2c672db750e5b7d7"
+      "bytes": 16708,
+      "sha256": "b8cdf0cd190b8f48694d43ffa9daa5b7308358ca8d83af3245c1787785abfbda"
     },
     {
       "path": "trip-now.js",
@@ -665,8 +665,8 @@
     {
       "path": "index.html",
       "kind": "shell",
-      "bytes": 39550,
-      "sha256": "58f1d024dc76feb240894ca4fbcefda3bdd72568fc120d0f9651a53fea6c7cf6"
+      "bytes": 39553,
+      "sha256": "b8dfe9e6fac3c1de4e70a91c1fd5b8a3c580132c314f98b201a76e8d367193c4"
     },
     {
       "path": "interaction-ui.js",
@@ -851,8 +851,8 @@
     {
       "path": "reservation-plan.js",
       "kind": "shell",
-      "bytes": 38669,
-      "sha256": "b540454bc41a5f4f2e57333144e479ae3fa955f418916cbfaa0ded7663c51a4c"
+      "bytes": 38784,
+      "sha256": "caf35346070cee3d3e29d8b46037c4bf6e2e04bcb1be5ba6b159000a1c0381cc"
     },
     {
       "path": "reservations.js",
@@ -1901,8 +1901,8 @@
     {
       "path": "trip-update.json",
       "kind": "json",
-      "bytes": 1722010,
-      "sha256": "43da30a8a73fad30966e066e80d779cea4a48f5e8e22f4c21aaa012b0e505ec3"
+      "bytes": 1722691,
+      "sha256": "ef26b389cda96f90cd596e4c626fe16ff91de4af3f0c5773fdf6e55779b68c6c"
     },
     {
       "path": "west-data.json",

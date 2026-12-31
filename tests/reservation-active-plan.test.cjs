@@ -82,7 +82,7 @@ test('booking checklist follows the actual itinerary dates and removes retired t
  assert.equal(enoshimaTicket.price,'700엔');
  assert.equal(enoshimaTicket.confirmed,true);
  assert.equal(JSON.parse(enoshimaTicket.selection).at(-1),'지정석 · 차량·좌석 미확정');
- assert.match(romancecar.details.join(' '),/PASMO 기본운임 649엔 별도/);
+ assert.match(romancecar.details.join(' '),/스이카 기본운임 649엔 별도/);
  const enoshimaDay=bundle.data.days.find(day=>day.n===6);
  assert.match(enoshimaDay.note,/기존 19:00 예약은 취소 완료.*700엔 구매 완료.*6호차 8D/);
  assert.match(bundle.data.food.enoshimaOsakana.note,/기존 19:00 예약은 타베로그에서 취소 완료/);
@@ -217,7 +217,7 @@ test('a removed destination removes its booking instead of keeping an unrelated 
 test('the arrival IC card and local buses are listed as on-site purchases for the active itinerary',()=>{
  const rows=P.onSite(context());
  assert(!rows.some(x=>x.name.includes('로프웨이')));
- assert.match(rows.find(x=>x.name==='TOURIST PASMO').note,/제2터미널 지하 1층/);
+ assert.match(rows.find(x=>x.name==='일반 스이카·기념 파스모').note,/제2터미널 지하 1층/);
  assert(!rows.some(x=>x.name.includes('스카이라이너')));
  assert.equal(rows.find(x=>x.name.includes('레드라인')).date,'1/12');
  const nikkoBus=rows.find(x=>x.name.includes('주젠지온센'));
