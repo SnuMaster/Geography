@@ -130,8 +130,8 @@ test('Jan 18 visits Sensoji before lunch and keeps Jinbocho and the bass street 
  const [hotel,temple,lunch,street,shosen,bass,bridge,screw,meet,sushiro,night]=stops;
  assert.deepEqual(stops.map(s=>s.planKey),['hotel','sensoji','shaoyangchunAkiba','jimbochoBookStreet','shosenGrande','ochanomizuBassStreet','hijiribashi','sengokuDensho','akihabaraMeet','sushiroAkihabara','hotel']);
  assert.deepEqual([bridge.time,screw.time,meet.time,sushiro.time,night.time],['15:34~15:50','15:59~16:13','16:20~18:20','18:30~20:00','21:45~22:05']);
- assert.equal(hotel.end,'10:00');
- assert.deepEqual([temple.time,street.time,shosen.time,bass.time],['10:43~11:50','13:50~14:30','14:35~14:55','15:05~15:30']);
+ assert.equal(hotel.end,'09:00');
+ assert.deepEqual([temple.time,street.time,shosen.time,bass.time],['09:48~11:50','13:50~14:30','14:35~14:55','15:05~15:30']);
  assert.match(shosen.details.hours,/11:00~20:00/);
  assert.deepEqual(legs.flatMap(l=>l.parts.filter(p=>['metro','rail'].includes(p.mode)).map(p=>[p.lineId,p.from,p.to])),[
   ['Toei.Oedo','니시신주쿠 고초메','도초마에'],['Toei.Oedo','도초마에','우에노오카치마치'],['TokyoMetro.Ginza','우에노히로코지','아사쿠사'],['TokyoMetro.Ginza','아사쿠사','스에히로초'],['Toei.Shinjuku','이와모토초','진보초'],
