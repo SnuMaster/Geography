@@ -73,7 +73,7 @@ window.TransitCard=(()=>{
   'Toei.Shinjuku|오가와마치|이와모토초':'모토야와타 방면|本八幡方面','Toei.Shinjuku|이와모토초|진보초':'신주쿠 방면|新宿方面','Toei.Shinjuku|바쿠로요코야마|구단시타':'신주쿠 방면|新宿方面',
   'Enoden.Enoden|가마쿠라|시치리가하마':'후지사와행|藤沢行','Enoden.Enoden|시치리가하마|에노시마':'후지사와행|藤沢行',
   'Yurikamome.Yurikamome|신바시|시조마에':'도요스행|豊洲行','Yurikamome.Yurikamome|시조마에|도쿄국제크루즈터미널':'신바시행|新橋行','Yurikamome.Yurikamome|오다이바카이힌코엔|시오도메':'신바시행|新橋行',
-  'TokyoMetro.Hibiya|히가시긴자|롯폰기':'나카메구로 방면|中目黒方面','TokyoMetro.Hibiya|나카오카치마치|고덴마초':'나카메구로 방면|中目黒方面','TokyoMetro.Ginza|우에노|시부야':'시부야행|渋谷行','TokyoMetro.Hibiya|고덴마초|우에노':'기타센주 방면|北千住方面','TokyoMetro.Hibiya|우에노|고덴마초':'나카메구로 방면|中目黒方面','TokyoMetro.Chiyoda|신오차노미즈|네즈':'아야세 방면|綾瀬方面',
+  'TokyoMetro.Hibiya|히가시긴자|롯폰기':'나카메구로 방면|中目黒方面','TokyoMetro.Hibiya|나카오카치마치|고덴마초':'나카메구로 방면|中目黒方面','TokyoMetro.Ginza|우에노|시부야':'시부야행|渋谷行','TokyoMetro.Ginza|우에노히로코지|아사쿠사':'아사쿠사행|浅草行','TokyoMetro.Ginza|아사쿠사|스에히로초':'시부야행|渋谷行','TokyoMetro.Hibiya|고덴마초|우에노':'기타센주 방면|北千住方面','TokyoMetro.Hibiya|우에노|고덴마초':'나카메구로 방면|中目黒方面','TokyoMetro.Chiyoda|신오차노미즈|네즈':'아야세 방면|綾瀬方面',
   'TokyoMetro.Hanzomon|아오야마잇초메|시부야':'시부야 방면|渋谷方面','TokyoMetro.Hanzomon|오모테산도|시부야':'시부야·주오린칸 방면|渋谷・中央林間方面','TokyoMetro.Hanzomon|구단시타|시부야':'시부야 방면|渋谷方面',
   'Tokyu.Toyoko|시부야|요코하마':'모토마치·주카가이행 급행|元町・中華街行 急行','Minatomirai.Minatomirai|요코하마|바샤미치':'모토마치·주카가이행|元町・中華街行','Tokyu.Toyoko|요코하마|시부야':'시부야 방면|渋谷方面',
   'TokyoMonorail.HanedaAirport|모노레일 하마마쓰초|하네다공항 제3터미널':'하네다공항 방면|羽田空港方面',
