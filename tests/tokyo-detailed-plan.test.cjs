@@ -428,11 +428,13 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  assert.match(kitte.name,/KITTE/);
  assert.equal(kitte.time,'15:30~16:10');
  assert.equal(marunouchi.planKey,'marunouchi');
- assert.equal(marunouchi.time,'16:15~16:35');
+ assert.equal(marunouchi.time,'16:15~16:25');
+ assert.equal(towerStops[8].planKey,'portDeck');
+ assert.equal(towerStops[8].time,'16:43~16:58');
  assert(!towerStops.some(stop=>stop.planKey==='butterBieiMarunouchi'));
  assert.equal(b.data.food.butterBieiMarunouchi,undefined);
  assert.doesNotMatch(JSON.stringify(tower),/BUTTER|구움과자/);
- assert.match(dayFor('01/11').note,/14:00~15:00.*KITTE.*16:35 출발/);
+ assert.match(dayFor('01/11').note,/14:00~15:00.*KITTE.*16:25 출발.*포트 데크/);
  const jan11Legs=b.routes.days['4-main'];
  assert.deepEqual(jan11Legs.slice(0,2).map(l=>l.parts.find(p=>p.lineId).lineId),['Toei.Oedo','JR-East.ChuoRapid']);
  assert.equal(jan11Legs.reduce((sum,l)=>sum+l.fare.icYen,0),1411);
@@ -442,7 +444,7 @@ test('the Odaiba deck and revised restaurant pins have connected routes',()=>{
  const [view,photo,kamachiku,cafe]=towerStops.slice(photoIndex-1,photoIndex+3);
  assert.deepEqual([view.planKey,photo.planKey,kamachiku.planKey,cafe.planKey],
   ['tower','shibaSevenElevenTower','nezuKamachiku','cafeZukke']);
- assert.equal(view.time,'17:10~17:30');
+ assert.equal(view.time,'17:20~17:32');
  assert.equal(photo.time,'17:45~18:00');
  assert.equal(photo.address,'東京都港区芝3丁目15-9');
  assert.equal(kamachiku.diningBooking.arrival,'2027-01-11T19:00');
