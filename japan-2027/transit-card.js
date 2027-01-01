@@ -48,7 +48,7 @@ window.TransitCard=(()=>{
  // Bound-for wording follows the operators' platform signs and the saved timetables' terminals.
  const E='신주쿠·롯폰기 방면|新宿・六本木方面',H='히카리가오카행|光が丘行';
  const BOUND={
-  'Toei.Oedo|신주쿠니시구치|도초마에':'도초마에 방면|都庁前方面','Toei.Oedo|도초마에|니시신주쿠 고초메':H,'Toei.Oedo|신주쿠|니시신주쿠 고초메':H,
+  'Toei.Oedo|신주쿠니시구치|도초마에':'도초마에 방면|都庁前方面','Toei.Oedo|히가시신주쿠|도초마에':'도초마에 방면|都庁前方面','JR-East.Yamanote|신주쿠|신오쿠보':'이케부쿠로·우에노 방면|池袋・上野方面','Toei.Oedo|도초마에|니시신주쿠 고초메':H,'Toei.Oedo|신주쿠|니시신주쿠 고초메':H,
   'Toei.Oedo|롯폰기|니시신주쿠 고초메':H,'Toei.Oedo|니시신주쿠 고초메|히가시나카노':H,'Toei.Oedo|니시신주쿠 고초메|신주쿠':E,
   'Toei.Oedo|니시신주쿠 고초메|쓰키지시조':E,'Toei.Oedo|니시신주쿠 고초메|아오야마잇초메':E,'Toei.Oedo|니시신주쿠 고초메|다이몬':E,
   'Toei.Oedo|니시신주쿠 고초메|도초마에':E,'Toei.Oedo|아카바네바시|시오도메':'다이몬·료고쿠 방면|大門・両国方面',

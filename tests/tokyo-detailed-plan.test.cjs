@@ -167,7 +167,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
   ['maruhideNikko','sakaeyaNikko','meijiCakeNikko','kanayaTerrace','negishiShinjuku','misterDonutShinjuku'],['etecoBread','tarekatsu','newHaloShimokitazawa','ichiranNishiShinjuku'],['luvfish','nezuKamachiku','cafeZukke'],['idatenKawaguchiko','saizeriyaKuyakusho'],
-  ['kamakuraShokudo','enoshimaOsakana','tsubakiyaShinjuku'],['iroriToyosu','takoyakiMuseum','fugetsu'],['okomeOkazu','painMaisonGinza','kanadayaGinza','tricoloreGinza','sushiden'],
+  ['kamakuraShokudo','enoshimaOsakana'],['iroriToyosu','takoyakiMuseum','fugetsu'],['okomeOkazu','painMaisonGinza','kanadayaGinza','tricoloreGinza','sushiden'],
   ['bashamichiJubankan','nabegoya2027','haidilaoShinjuku'],['shinpachiGyoen','katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba','sushiroAkihabara'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
  ];
  const days=b.data.days.slice(1,12);
@@ -495,8 +495,8 @@ test('Ginza keeps the pudding shop, the non-smoking coffee house, a sunset roof 
 test('Jan 19 goes from Ueno to Iwamotocho and reaches Shibuya before Shinjuku and the airport',()=>{
  const day=b.data.days[11],stops=day.variants[0].stops,legs=b.routes.days['12-main'];
  assert.equal(day.date,'01/19');
- assert.deepEqual(stops.slice(1,-3).map(s=>s.planKey),['kayabaCoffee','unagiKikuchi','atreUeno','shibuyaStream','ikebeShibuya','bistrotAbientot','tochoNorthObservatory']);
- assert.deepEqual(stops.slice(2,-3).map(s=>s.start),['12:15','13:40','15:35','16:10','17:30','20:00']);
+ assert.deepEqual(stops.slice(1,-3).map(s=>s.planKey),['kayabaCoffee','unagiKikuchi','atreUeno','shibuyaStream','ikebeShibuya','bistrotAbientot','tochoNorthObservatory','shinjukuSignRing']);
+ assert.deepEqual(stops.slice(2,-3).map(s=>s.start),['12:15','13:40','15:35','16:10','17:30','20:00','21:08']);
  assert.equal(stops[1].time,'10:15~11:20');
  assert.equal(stops[3].end,'14:50');
  assert(legs.slice(1,3).every(l=>l.parts[0].mode==='walk'&&l.parts[0].geometryAccuracy==='mapped'));
@@ -528,9 +528,9 @@ test('Jan 19 goes from Ueno to Iwamotocho and reaches Shibuya before Shinjuku an
  }
  assert.deepEqual(legs.find(l=>l.fromUid===dinner.uid).parts.filter(p=>['rail','metro'].includes(p.mode)).map(p=>p.lineId),['JR-East.Yamanote']);
  assert.deepEqual(legs[0].parts.filter(p=>p.mode==='metro').map(p=>p.to),['신주쿠','오가와마치','네즈']);
- const observatory=stops.at(-4);
- const [inbound,outbound]=legs.slice(-4,-2);
- assert.equal(observatory.end,'21:15');
+ const observatory=stops.at(-5);
+ const [inbound,outbound,home]=legs.slice(-5,-2);
+ assert.equal(observatory.end,'21:00');assert.equal(home.toUid,stops.at(-3).uid);assert(home.parts.every(p=>p.mode==='walk'&&p.geometryAccuracy==='mapped')&&home.durationMinutes<=T.minutes(stops.at(-3).start)-T.minutes(stops.at(-4).end));
  assert.equal(observatory.details.costMax,0);
  assert.match(observatory.details.hours,/북쪽 전망대.*22:00.*21:30/);
  assert.equal(inbound.fromUid,dinner.uid);

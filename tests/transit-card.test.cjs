@@ -44,7 +44,7 @@ test('only the six reserved expresses get the lacquer ticket, with stations, tim
  ctx.window; const body=read('transit-card.js');assert.match(body,/if\(r\.order&&r\.fromJa/);assert.doesNotMatch(html2,/tc-lacquer/);assert.ok(html);
 });
 test('the ride to the airport bus switches between subway and taxi and back',()=>{
- const data=structuredClone(trip.data),routes=structuredClone(trip.routes),l=routes.days['12-main'][8],stop=()=>data.days[11].variants[0].stops[9].modeFromPrevious,saved=ctx.localStorage.getItem;
+ const data=structuredClone(trip.data),routes=structuredClone(trip.routes),l=routes.days['12-main'][9],stop=()=>data.days[11].variants[0].stops[10].modeFromPrevious,saved=ctx.localStorage.getItem;
  const as=key=>{ctx.localStorage.getItem=()=>JSON.stringify({[l.legId]:key});ctx.TransitCard.applyChoices(data,routes);};
  try{
   as('taxi');assert.equal(l.parts[0].mode,'taxi');assert.equal(l.durationMinutes,15);assert.equal(l.exit,undefined);assert.equal(stop(),'taxi');
