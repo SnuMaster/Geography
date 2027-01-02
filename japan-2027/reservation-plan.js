@@ -408,7 +408,6 @@
   dining('poni','포니피리카 저녁','매장 안내 기준으로 토·일·공휴일은 예약을 받지 않아요. 일요일 저녁은 현장에서 줄을 서면 돼요.','https://tabelog.com/tokyo/A1318/A131802/13164953/');
   dining('acacia','아카시아 신주쿠 본점','전 좌석 자유석이라 현장에서 이용해요.','https://www.restaurant-acacia.com/%E3%82%A2%E3%82%AB%E3%82%B7%E3%82%A2shinjuku-honten/');
   dining('fudou','호토 후도 가와구치코 북본점','예약은 10명 이상부터라 1인은 현장 방문이에요. 호토 면이 소진되면 일찍 마감할 수 있어요.','https://tabelog.com/yamanashi/A1903/A190303/19000116/');
-  dining('okomeOkazu','오코메토 오카즈 히가시긴자점','금요일 점심은 현장 방문. 치킨 난반 정식 1,265엔.','https://okometookazu-higashiginza.owst.jp/lunches');
   dining('gansen','간센 아키하바라','좌석 예약을 받지 않아요. 수요일 저녁은 현장에서 주문해요.','https://tabelog.com/tokyo/A1311/A131101/13024420/');
   dining('nakaei','나카에이 도요스점','좌석 예약을 받지 않아요. 도요스 시장 수산중도매동 3층에서 현장 주문해요.','https://tabelog.com/tokyo/A1313/A131307/13227147/');
   dining('boteya','보테쥬 오다이바점','아쿠아시티 1층 푸드코트 매장이에요. 현장에서 주문해요.','https://botejyu.co.jp/shop_detail/aquacity/');

@@ -167,7 +167,7 @@ test('scheduled meals have a dated stop, address and menu',()=>{
  const all=b.data.days.flatMap(d=>d.variants[0].stops);
  const expected=[
   ['maruhideNikko','sakaeyaNikko','meijiCakeNikko','kanayaTerrace','negishiShinjuku','misterDonutShinjuku'],['etecoBread','tarekatsu','newHaloShimokitazawa','ichiranNishiShinjuku'],['luvfish','nezuKamachiku','cafeZukke'],['idatenKawaguchiko','tonchinkan'],
-  ['kamakuraShokudo','enoshimaOsakana'],['iroriToyosu','takoyakiMuseum','fugetsu'],['okomeOkazu','painMaisonGinza','kanadayaGinza','tricoloreGinza','sushiden'],
+  ['kamakuraShokudo','enoshimaOsakana'],['iroriToyosu','takoyakiMuseum','fugetsu'],['tonkatsuAokiGinza','painMaisonGinza','kanadayaGinza','tricoloreGinza','sushiden'],
   ['bashamichiJubankan','nabegoya2027','haidilaoShinjuku'],['shinpachiGyoen','katsugyuHarajuku','nextDoorShibuya','bebuya'],['shaoyangchunAkiba','sushiroAkihabara'],['kayabaCoffee','unagiKikuchi','bistrotAbientot']
  ];
  const days=b.data.days.slice(1,12);
@@ -236,7 +236,7 @@ test('budget meal changes retain the bus departures and the confirmed Ginza dinn
  assert.equal(fuji[4].end,'14:32');
  assert.match(fuji[4].description,/14:42.*13:31~14:32/);
  const ginza=dayFor('01/15').variants[0].stops;
- assert.equal(ginza[2].details.costMin,1265);
+ assert.equal(ginza[2].details.costMin,2200);
  assert.equal(ginza[2].diningBooking,undefined);
  assert.equal(ginza.find(stop=>stop.planKey==='sushiden').diningBooking.arrival,'2027-01-15T18:00');
 });
@@ -476,7 +476,7 @@ test('Ginza keeps the pudding shop, the non-smoking coffee house, a sunset roof 
  const day=dayFor('01/15'),stops=day.variants[0].stops,index=stops.findIndex(s=>s.planKey==='ginzaSixGarden');
  const chain=stops.slice(index-5,index+4),[muji,daiso,hands,pudding,cafe,roof,ancora,dover,sushi]=chain;
  assert.doesNotMatch(JSON.stringify(day),/artAquarium|아트 아쿠아리움|kabukizaTsuchigumo|ginzaLion|midtownGardenIllumination/);
- assert.deepEqual([stops[index-6],...chain].map(s=>[s.planKey,s.time]),[['itoya','13:00~13:50'],['muji','14:00~14:30'],['daisoGinza','14:34~14:57'],['handsGinza','15:00~15:20'],['kanadayaGinza','15:29~15:42'],['tricoloreGinza','15:50~16:17'],['ginzaSixGarden','16:25~17:00'],['ancoraGinza','17:06~17:24'],['doverStreetMarketGinza','17:30~17:48'],['sushiden','18:00~20:00']]);
+ assert.deepEqual([stops[index-6],...chain].map(s=>[s.planKey,s.time]),[['itoya','13:14~13:50'],['muji','14:00~14:30'],['daisoGinza','14:34~14:57'],['handsGinza','15:00~15:20'],['kanadayaGinza','15:29~15:42'],['tricoloreGinza','15:50~16:17'],['ginzaSixGarden','16:25~17:00'],['ancoraGinza','17:06~17:24'],['doverStreetMarketGinza','17:30~17:48'],['sushiden','18:00~20:00']]);
  assert.equal(cafe.diningBooking,undefined);
  assert.match(cafe.description,/전석 금연/);
  assert.doesNotMatch(JSON.stringify(day),/suzuCafe|스즈카페/);

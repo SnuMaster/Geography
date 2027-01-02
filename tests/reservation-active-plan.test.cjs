@@ -231,7 +231,7 @@ test('the arrival IC card and local buses are listed as on-site purchases for th
  assert(!dining.some(x=>/난타이|마루히데/.test(x.name)));
  assert(!dining.some(x=>/무테키야|가야시마|포니피리카|호토 후도 가와구치코 북본점/.test(x.name)));
  assert(!dining.some(x=>/호토 후도|이다텐/.test(x.name)));
- assert.equal(dining.find(x=>x.name==='오코메토 오카즈 히가시긴자점').date,'1/15');
+ assert(!dining.some(x=>/오코메토/.test(x.name)));
  assert.deepEqual(P.onSite({days:[]}),[]);
 });
 test('pre-departure prep items open the reservation photo dialog like other bookings',()=>{
