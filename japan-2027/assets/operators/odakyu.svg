@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
+<!-- Created with Inkscape (http://www.inkscape.org/) by Marsupilami -->
+<svg
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   version="1.0"
+   width="768"
+   height="768"
+   viewBox="-2.30403009 -2.30403009 81.40906318 81.40906318"
+   id="svg7197">
+  <defs
+     id="defs7199" />
+  <path
+     d="M 48.825998,0.50000925 C 48.825998,0.50000925 51.799998,61.438015 31.733998,75.928015 L 76.299998,75.928015 L 76.299998,0.73900925 L 48.825998,0.50000925 z"
+     id="path7150"
+     style="opacity:0.75;fill:#00a0e9" />
+  <path
+     d="M 0.49999826,76.301005 L 76.300998,76.301005 L 76.300998,0.50000925 L 68.520998,0.50000925 C 68.520998,0.50000925 52.869998,69.108005 0.49999826,76.301005 z"
+     id="path7152"
+     style="opacity:0.75;fill:#0086d1" />
+  <rect
+     width="75.801003"
+     height="75.801003"
+     x="0.5"
+     y="0.5"
+     id="rect7154"
+     style="fill:none;stroke:#0086d1" />
+</svg>
+<!-- version: 20090314, original size: 76.801003 76.801003, border: 3% -->

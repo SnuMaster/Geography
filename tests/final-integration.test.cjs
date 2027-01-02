@@ -38,3 +38,15 @@ test('P0 crossing the pass expiry during a mixed trip requires boarding confirma
 test('P3 screen-read flight reference never claims raw recorded GPS',()=>{const T=require('../japan-2027/data-model');assert.equal(T.geometry({mode:'flight',flightTrack:{status:'screen-reference'}}).kind,'map-reference');assert.match(T.geometry({mode:'flight',flightTrack:{status:'screen-reference'}}).label,/GPS 항적 아님/);});
 test('P0 Jan19 Tokyo Hibiya segment remains eligible when a real 72-hour window covers it',()=>{const {routes}=require('../scripts/japan-qa.cjs').load(),leg=routes.days['12-main'][0],start=Date.parse('2027-01-17T09:00:00+09:00');assert.equal(leg.parts.find(p=>p.mode==='metro').lineId,'TokyoMetro.Hibiya');assert.equal(Fare.quote(leg.fare,leg,{pass:{enabled:true,startAt:start}}).amount,0);assert.equal(Fare.quote(routes.days['12-main'][1].fare,routes.days['12-main'][1],{pass:{enabled:true,startAt:start}}).passApplied,false);});
 test('P1 Uji route search never links the Yamazaki main alternative through a stale summary',()=>{const {data,routes}=require('../scripts/japan-qa.cjs').load(),J=require('../japan-2027/journey-state');const results=J.search(data.days,'우지',{},'all',routes.days).filter(r=>r.day===14);assert.ok(results.length);assert.ok(results.every(r=>r.variant==='no-yamazaki'));});
+test('the 72-hour ticket starts on the night of Jan 16 and still covers the last subway ride on Jan 19',()=>{
+ const {data,routes:{days}}=require('../japan-2027/trip-update.json'),routes={days},plan=data.metadata.transportPlan.pass,pass={enabled:true,purchased:true,startAt:Date.parse(plan.firstUse)};
+ assert.equal(Fare.passWindow(pass).expiresAt,Date.parse(plan.expires));
+ const applied=(day,index)=>Fare.quote(routes.days[day+'-main'].at(index).fare,routes.days[day+'-main'].at(index),{pass}).passApplied;
+ assert.equal(applied(9,0),false);assert.equal(applied(9,-1),true);assert.equal(applied(10,0),true);assert.equal(applied(12,-2),true);
+ assert.equal(Fare.quote(routes.days['12-main'].at(-2).fare,{...routes.days['12-main'].at(-2),gateAt:Date.parse(plan.expires)},{pass}).amount,178);
+});
+test('the planned subway ticket is loaded the same way at start and after an account sync',()=>{
+ const app=require('node:fs').readFileSync(require('node:path').join(__dirname,'../japan-2027/app.js'),'utf8');
+ assert.equal(app.match(/loadPass\(\);/g).length,2);
+ assert.equal(app.match(/getItem\('routebook-pass-v2'\)/g).length,1);
+});

@@ -1,0 +1,9 @@
+Odakyu Romancecar identification mark
+Source: https://www.odakyu.jp/common/img/logo_romance.svg
+The orange symbol retains the original SVG path and fill. The viewBox isolates it from the wordmark.
+
+Narita Express logo
+Source: https://commons.wikimedia.org/wiki/File:Logo_of_NEX.png
+250 px Wikimedia Commons thumbnail of the public-domain file uploaded by Ariakepeoples.
+
+The marks identify the corresponding scheduled services in the independent itinerary.

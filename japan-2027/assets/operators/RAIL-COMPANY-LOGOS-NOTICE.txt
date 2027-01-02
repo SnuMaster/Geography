@@ -1,0 +1,17 @@
+Railway, bus and boat company marks — source record, checked 2026-12-30
+
+Unmodified SVG files from Wikimedia Commons, each marked public domain there:
+jr-east.svg      https://commons.wikimedia.org/wiki/File:JR_logo_(east).svg
+tokyo-metro.svg  https://commons.wikimedia.org/wiki/File:Tokyo_Metro_logo_(full).svg
+toei.svg         https://commons.wikimedia.org/wiki/File:Toei_Transportation_combined_logo.svg
+odakyu.svg       https://commons.wikimedia.org/wiki/File:Odakyu_Logo.svg
+keio.svg         https://commons.wikimedia.org/wiki/File:KeioRailway_logo_m.svg
+enoden.svg       https://commons.wikimedia.org/wiki/File:EnoshimaElectricRailway_logo.svg
+tobu.svg         https://commons.wikimedia.org/wiki/File:Tobu_group_logo.svg
+
+SVG files from the operators' own websites:
+airport-limousine-ja.svg  https://www.limousinebus.co.jp/img/logo-w_full.svg (Japanese company-name part only, paths unmodified; white artwork, shown on a dark background)
+seabass.svg            https://yokohama-cruising.jp/seabass/_assets/_common/img/logo-seabass.svg
+
+The marks are trademarks of their respective owners. This independent planner uses
+them only to identify the transport provider and does not imply endorsement.
